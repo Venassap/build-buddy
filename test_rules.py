@@ -620,6 +620,9 @@ for race, cls, want in (("Goblin", "Fighter", True), ("Snow Goblin", "Knight", F
     check(f"{race} {cls}: can't-ride note is {want}", any("ride" in x and ("goblin" in x or "can't" in x)
                                                             for it in gn.buff_items for x in it.notes), want)
 
+check("Item typo 'Bonus Feat: Mounted Archer' reads as Mounted Archery",
+      G.Item("Main hand", "Bonus Feat: Mounted Archer").feats, ["Mounted Archery"])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

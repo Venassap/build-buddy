@@ -727,9 +727,15 @@ def parse_damage(text):
     return f"{amt.group(1)} {nice}"
 
 
+# typos in Arelith's own item texts
+FEAT_TYPOS = {"mounted archer": "Mounted Archery"}    # Scourge of Wind (Tuigan Horse Mounted Archer Shortbow)
+
+
 def feat_name(text):
     """A feat named loosely ("Spell Focus Necromancy") -> the game's name ("Spell Focus (Necromancy)") if one fits."""
     names = FEAT_NAMES()
+    if text.strip().lower() in FEAT_TYPOS:
+        return FEAT_TYPOS[text.strip().lower()]
     text = re.sub(r":\s*(\w+)$", r" \1", text)            # "Spell Focus: Necromancy"
     for f in names:
         if f.lower() == text.lower():
