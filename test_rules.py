@@ -789,6 +789,11 @@ for cls, abil in (("Bard", "Cha"), ("Cleric", "Wis"), ("Druid", "Wis"), ("Elemen
     check(f"{cls} at level 1 with {abil} 10: problem; with 11: fine", (start(cls, abil, 10), start(cls, abil, 11)), (1, 0))
 check("Fighter 1 then Bard 2 with Cha 8: no problem (multiclassing later)", start("Bard", "Cha", 8, second="Fighter"), 0)
 check("Fighter at level 1 with Cha 8: no problem", start("Fighter", "Cha", 8), 0)
+se = R.Build()
+se.race, se.base["Int"] = D.race_by_name["Sun Elf"]["id"], 9
+se.levels[0]["class"] = D.class_by_name["Wizard"]["id"]
+check("Sun Elf Wizard: point buy Int 9 + 2 racial = 11 is enough (screen: 29 points left)",
+      (len(R.Planner(D, se).starting_caster_problems()), 30 - R.Planner(D, se).point_buy_used()), (0, 29))
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
