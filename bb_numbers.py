@@ -604,7 +604,7 @@ class Geared(Numbers):
         # NWN: weapon and spell attack bonuses together are capped at +20 (feats and abilities are outside it)
         if weapon_ab + spell_ab > 20:
             parts.append(("Cap: weapon + spell bonuses +20", 20 - weapon_ab - spell_ab))
-        if weapon_ab:
+        if weapon_ab and it.sure_strike <= weapon_ab:
             notes.append(f"Gets through damage reduction up to +{weapon_ab} (enhancement or attack bonus).")
         if self.has_group_feat("Weapon Focus", w):
             parts.append(("Weapon Focus", 1))
@@ -654,7 +654,7 @@ class Geared(Numbers):
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")
-        dr = max(weapon_ab, it.sure_strike)
+        dr = it.sure_strike if it.sure_strike > weapon_ab else 0
         if dr:
             notes.append(f"Beats damage reduction up to +{dr}" + (" (Sure Striking)" if it.sure_strike > weapon_ab else "")
                          + ".")

@@ -4,6 +4,7 @@ game's own tables (and the Arelith wiki). The PGCC stays the final word.
 Run: python build_buddy.py
 """
 import json
+import re
 import os
 import sys
 import tkinter as tk
@@ -806,6 +807,8 @@ class App:
                                  font=self.small, undo=True)
         self.gear_text.pack(fill="both", expand=True)
         self.gear_text.bind("<KeyRelease>", lambda e: self._gear_live())
+        self.gear_base_cb.bind("<<ComboboxSelected>>", lambda e: self._gear_live())
+        self.gear_name_entry_bind()
         self.gear_read = self.reading_box(ed)
         bot = tk.Frame(ed, bg=PANEL)
         bot.pack(fill="x", pady=6)
@@ -822,6 +825,8 @@ class App:
         sel = self.gear_list.curselection()
         if not sel:
             return
+        if self.__dict__.get("_gear_job"):
+            self._gear_autosave()
         self.gear_slot = G.SLOTS[sel[0]]
         it = self.build.gear.get(self.gear_slot, {})
         self.gear_name.set(it.get("name", ""))
@@ -844,6 +849,11 @@ class App:
         self.gear_text.delete("1.0", "end")
         self.gear_text.insert("1.0", it.get("text", ""))
         self._gear_preview(G.Item(self.gear_slot, it.get("text", ""), it.get("name", ""), it.get("base")))
+
+    def gear_name_entry_bind(self):
+        for w in self.gear_name_row.winfo_children():
+            if isinstance(w, tk.Entry):
+                w.bind("<KeyRelease>", lambda e: self._gear_live())
 
     def reading_box(self, parent, height=7):
         """A read-only box listing each line and what Build Buddy reads it as."""
@@ -885,6 +895,23 @@ class App:
             return
         self._gear_preview(G.Item(self.gear_slot, self.gear_text.get("1.0", "end-1c"), self.gear_name.get(),
                                   self.gear_base.get() or None))
+        job = self.__dict__.get("_gear_job")
+        if job:
+            self.root.after_cancel(job)
+        self._gear_job = self.root.after(700, self._gear_autosave)
+
+    def _gear_fields(self):
+        d = {"name": self.gear_name.get().strip(), "base": self.gear_base.get() or None,
+             "text": self.gear_text.get("1.0", "end-1c").strip()}
+        if self.gear_slot == "Armour" and d["base"] and str(d["base"]).isdigit():
+            d["base"] = int(d["base"])
+        return {k: v for k, v in d.items() if v not in (None, "")}
+
+    def _gear_autosave(self):
+        """Your edits count straight away: the item is saved when you stop typing (if it changed)."""
+        self._gear_job = None
+        if self.gear_slot and self._gear_fields() != self.build.gear.get(self.gear_slot, {}):
+            self._gear_save()
 
     def _gear_preview(self, item):
         rows = []
@@ -964,8 +991,12 @@ class App:
             bits.append(f"Massive criticals {item.massive}")
         if item.spell_slots:
             bits.append("Bonus spell slots: " + ", ".join(item.spell_slots))
-        if item.properties:
-            bits.append("Properties: " + ", ".join(item.properties))
+        sneak = [p for p in item.properties if re.fullmatch(r"sneak attack\s*:?\s*\+?\d+d6", p.strip().lower())]
+        dice_rx = re.compile(r"(\d+d6)")
+        bits += ["Sneak attack +" + dice_rx.search(p.lower()).group(1) for p in sneak]
+        other = [p for p in item.properties if p not in sneak]
+        if other:
+            bits.append("Properties: " + ", ".join(other))
         for x in item.notes:
             bits.append("Note: " + x)
         if item.umd:
@@ -977,6 +1008,10 @@ class App:
     def _gear_save(self):
         if not self.gear_slot:
             return
+        job = self.__dict__.get("_gear_job")
+        if job:
+            self.root.after_cancel(job)
+            self._gear_job = None
         d = {"name": self.gear_name.get().strip(), "base": self.gear_base.get() or None,
              "text": self.gear_text.get("1.0", "end-1c").strip()}
         if self.gear_slot == "Armour" and d["base"] and d["base"].isdigit():
