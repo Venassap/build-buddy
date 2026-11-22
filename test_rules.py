@@ -709,6 +709,16 @@ ab20.gear = {"Main hand": {"name": "Sword", "base": "Longsword", "text": ""}}
 wa3 = N.Geared(R.Planner(D, ab20), 30).weapon_attack()
 check("Assassinate: Assassin 20 + Int +4 = 24 vs the marked target", any(x.startswith("24 Assassinate") for x in wa3["extra"]), True)
 
+# the three sneak attack weapons (user, 2026-11-22), as the recipe list gives them
+HC = "Attack Bonus: +1\nBonus Feat: Point Blank Shot\nBonus Feat: Rapid Shot\nBonus Feat: Rapid Reload\nBonus Feat: Sneak Attack (+1d6)"
+SP = "Attack Bonus +4\nMighty +4\nBonus Feat: Point Blank Shot\nBonus Feat: Sneak Attack (+5d6)\nMassive Criticals 2d6"
+xb = lambda t: {"Main hand": {"name": "x", "base": "Light Crossbow", "text": t}}
+check("Hand Crossbow on a Bard 20 / Knight 10: 1d6", sneak([("Bard", 20), ("Knight", 10)], gear=xb(HC)), 1)
+check("Sithyrr'tyne on a Bard 20 / Knight 10: 5d6", sneak([("Bard", 20), ("Knight", 10)], gear=xb(SP)), 5)
+check("Sithyrr'tyne on a Rogue 5 (3d6): the bonus feat is the higher Sneak Attack, 5d6", sneak([("Rogue", 5), ("Fighter", 25)], gear=xb(SP)), 5)
+check("...on a Rogue 30 (15d6): no more (one Sneak Attack feat line)", sneak([("Rogue", 30)], gear=xb(SP)), 15)
+check("...but Brutal Attack still stacks with it", sneak([("Blackguard", 20), ("Fighter", 10)], gear=xb(SP)), 11)
+
 # Knight (wiki Knight page, 2026-11-22)
 def knight(path, cha=10):
     b = bardb([("Bard", 20), ("Knight", 10)])
