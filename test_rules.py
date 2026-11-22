@@ -623,6 +623,17 @@ for race, cls, want in (("Goblin", "Fighter", True), ("Snow Goblin", "Knight", F
 check("Item typo 'Bonus Feat: Mounted Archer' reads as Mounted Archery",
       G.Item("Main hand", "Bonus Feat: Mounted Archer").feats, ["Mounted Archery"])
 
+# item level: recipe items need their recipe's level (wiki Level column)
+sw = rider(weapon="Shortbow")
+sw.gear["Main hand"]["name"] = "Scourge of Wind (Tuigan Horse Mounted Archer Shortbow)"
+check("Scourge of Wind needs level 21 (recipe level)", G.Gear(D, sw.gear).items["Main hand"].needs.get("level"), 21)
+check("At level 15 it isn't worn yet", N.Geared(R.Planner(D, sw), 15).too_low, [(sw.gear["Main hand"]["name"], 21)])
+check("At level 25 it is", N.Geared(R.Planner(D, sw), 25).too_low, [])
+for lvl in sw.levels[15:]:
+    lvl["class"] = None
+check("A 15-level build gets the Problem 'needs level 21'",
+      any("needs level 21" in x.text for x in R.Planner(D, sw).problems()), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

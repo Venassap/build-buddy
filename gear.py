@@ -659,6 +659,21 @@ class Item:
 
 SKILLS = []
 _FEATS = []
+_RECIPE_LEVELS = {}
+
+
+def recipe_level(name):
+    """The level a crafted item needs (the wiki recipe tables' Level column), found by the item's name."""
+    if not _RECIPE_LEVELS:
+        try:
+            with open(os.path.join(R.DATA, "recipes.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            for r in (d["recipes"] if isinstance(d, dict) else d):
+                if r.get("lv"):
+                    _RECIPE_LEVELS[r["n"].strip().lower()] = int(r["lv"])
+        except (OSError, ValueError, KeyError):
+            _RECIPE_LEVELS[""] = 0
+    return _RECIPE_LEVELS.get((name or "").strip().lower())
 LATER_IGNORE = re.compile(r"^(light\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
                           r"base item weight|base weight|restoration \(|this has not been)", re.I)
 ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", "ln": "Lawful Neutral",
@@ -770,6 +785,9 @@ class Gear:
         self.d = data
         self.items = {s: Item(s, **{k: v for k, v in (saved or {}).get(s, {}).items() if k in ("text", "name", "base")})
                       for s in SLOTS}
+        for it in self.items.values():          # a recipe item needs its recipe's level
+            if not it.needs.get("level") and recipe_level(it.name):
+                it.needs["level"] = recipe_level(it.name)
 
     def worn(self, slot):
         it = self.items[slot]
@@ -855,10 +873,10 @@ class Gear:
                 out["unknown"].append(x)
         return out
 
-    def requirements_met(self, item, planner):
+    def requirements_met(self, item, planner, level=None):
         """[why not] for an item's level and base ability requirements (UMD doesn't help with these)."""
         out = []
-        lv = planner.last_level()
+        lv = min(level, planner.last_level()) if level else planner.last_level()
         if item.needs.get("level") and lv < item.needs["level"]:
             out.append(f"needs level {item.needs['level']}")
         hard = planner.abilities(lv or 1)

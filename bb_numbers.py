@@ -257,6 +257,17 @@ class Geared(Numbers):
         self.G = G
         self.gear = gear or G.Gear(planner.d, planner.b.gear)
         super().__init__(planner, level)
+        # items needing a higher level than this one aren't worn yet
+        self.too_low = []
+        items = dict(self.gear.items)
+        for slot, it in items.items():
+            need = it.needs.get("level")
+            if need and self.level < need:
+                self.too_low.append((it.name or slot, need))
+                items[slot] = G.Item(slot)
+        if self.too_low:
+            self.gear = G.Gear(planner.d, {})
+            self.gear.items = items
         # feats the gear gives ("Bonus Feat: Alertness") count for the numbers
         for it in self.gear.all_items():
             for f in it.feats:
@@ -316,7 +327,7 @@ class Geared(Numbers):
         if asf and arcane:
             out.append(("warning", f"Arcane spell failure {asf}%: {', '.join(sorted(arcane))} spells can fail."))
         for it in self.gear.all_items():
-            for x in self.gear.requirements_met(it, self.p):
+            for x in self.gear.requirements_met(it, self.p, self.level):
                 out.append(("error", f"{it.name or it.slot}: {x}."))
             for note in it.notes:       # "Divine Shield is ineffective while wearing this armour"
                 hit = [f for f in self.feats if f.lower() in note.lower() and len(f) > 4]

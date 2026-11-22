@@ -586,6 +586,7 @@ class App:
         self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
         self.num_text.tag_configure("dim", foreground=DIM)
+        self.num_text.tag_configure("bad", foreground=ERROR)
         # gear
         gf = tk.Frame(nb, bg=PANEL)
         nb.insert(2, gf, text="Gear")
@@ -962,6 +963,10 @@ class App:
         n = N.Buffed(p, lv) if buffed else N.Geared(p, lv) if geared else n0
         self.num_head.configure(text=f"At level {lv}" + (", with your gear and buffs" if buffed else
                                                          ", with your gear" if geared else ", naked"))
+        for name, need in getattr(n, "too_low", []):
+            t.insert("end", f"Not worn yet: {name} needs level {need}.\n", "bad")
+        if getattr(n, "too_low", []):
+            t.insert("end", "\n")
 
         def block(title, total, parts, notes=()):
             t.insert("end", f"{title}  ", "big")
