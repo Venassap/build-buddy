@@ -37,6 +37,30 @@ def S(n):
     return int(round(n * SCALE))
 
 
+SKILL_SHORT = {"Sleight-of-hand": "SoH", "Move Silently": "MS"}
+GIFT_SHORT = {  # gifts whose effect isn't a plain number
+    "Gift of Wealth": "gold over time",
+    "Gift of Tongues": "4000 language points",
+    "Gift of Hardiness": "5% elemental immunity",
+    "Gift of Darkness": "Darkness 1/day",
+    "Gift of Hiding": "Invisibility",
+    "Gift of Light": "Light 1/day",
+    "Gift of Craftsmanship": "+10 crafting points",
+    "Gift of Devotion": "faith perks",
+    "Gift of Greenfingers": "tend plants",
+}
+
+
+def gift_short(g):
+    """'+2 Str', '+4 Hide, +4 MS', '-2 Str, +2 Wis'... for showing beside a gift's name."""
+    if g["name"] in GIFT_SHORT:
+        return GIFT_SHORT[g["name"]]
+    parts = [f"{v:+d} {k}" for k, v in g.get("abilities", {}).items()]
+    parts += [f"{v:+d} {SKILL_SHORT.get(k, k)}" for k, v in g.get("skills", {}).items()]
+    parts += [f"{v:+d} all saves" for k, v in g.get("saves", {}).items()]
+    return ", ".join(parts)
+
+
 def load_settings():
     try:
         with open(SETTINGS, encoding="utf-8") as f:
@@ -232,7 +256,10 @@ class App:
 
         self.label(f, "Gifts", DIM, self.small).pack(anchor="w", **pad)
         gifts = self.data.gifts.get("gifts", [])
-        self.gift_names = [""] + [g["name"] for g in gifts]
+        # the list shows what each gift gives: "Gift of Might   (+2 Str)"
+        self.gift_shown = {g["name"]: f"{g['name']}   ({gift_short(g)})" if gift_short(g) else g["name"] for g in gifts}
+        self.gift_from_shown = {v: k for k, v in self.gift_shown.items()}
+        self.gift_names = [""] + list(self.gift_shown.values())
         self.gift_vars = []
         for i in range(3):
             v = tk.StringVar()
@@ -311,7 +338,7 @@ class App:
         self.mark_dirty()
 
     def set_gifts(self):
-        self.build.gifts = [v.get() for v in self.gift_vars if v.get()]
+        self.build.gifts = [self.gift_from_shown.get(v.get(), v.get()) for v in self.gift_vars if v.get()]
         self.mark_dirty()
 
     def bump(self, a, d):
@@ -1086,7 +1113,7 @@ class App:
                     lines.append(f"{dn}: " + "; ".join(bits))
         self.faith_info.configure(text="\n".join(lines))
         for i, v in enumerate(self.gift_vars):
-            v.set(b.gifts[i] if i < len(b.gifts) else "")
+            v.set(self.gift_shown.get(b.gifts[i], b.gifts[i]) if i < len(b.gifts) else "")
         info = {g["name"]: g for g in self.data.gifts.get("gifts", [])}
         self.gift_info.configure(text="\n".join(f"{g}: {info[g]['effect']}" for g in b.gifts if g in info))
         used = p.point_buy_used()
