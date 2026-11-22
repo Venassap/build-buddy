@@ -124,9 +124,8 @@ class App:
         self.big = ("Segoe UI", 12, "bold")
         s.configure(".", background=PANEL, foreground=TEXT, fieldbackground=BG, font=self.font,
                     bordercolor=EDGE, lightcolor=PANEL, darkcolor=PANEL)
-        from tkinter import font as tkfont
-        row = tkfont.Font(root=self.root, font=self.font).metrics("linespace") + S(6)
-        s.configure("Treeview", background=BG, fieldbackground=BG, foreground=TEXT, rowheight=row, borderwidth=0)
+        s.configure("Treeview", background=BG, fieldbackground=BG, foreground=TEXT, borderwidth=0)
+        self._row_height()
         s.map("Treeview", background=[("selected", SELECTED_BG)], foreground=[("selected", TEXT)])
         s.configure("Treeview.Heading", background=PANEL, foreground=DIM, relief="flat", font=self.small)
         s.map("Treeview.Heading", background=[("active", HOVER_BG)])
@@ -140,6 +139,16 @@ class App:
         s.map("TNotebook.Tab", background=[("selected", PANEL)], foreground=[("selected", TEXT)])
         s.configure("TCheckbutton", background=PANEL, foreground=TEXT)
         s.configure("Vertical.TScrollbar", background=PANEL, troughcolor=BG, arrowcolor=DIM)
+
+    def _row_height(self):
+        """Table rows fit the text; Compact rows trims the space around it (the text stays the same size)."""
+        from tkinter import font as tkfont
+        pad = S(1) if self.settings.get("compact_rows") else S(6)
+        ttk.Style().configure("Treeview", rowheight=tkfont.Font(root=self.root, font=self.font).metrics("linespace") + pad)
+
+    def set_compact(self):
+        self.settings["compact_rows"] = bool(self.compact_var.get())
+        self._row_height()
 
     def button(self, parent, text, cmd, **kw):
         b = tk.Button(parent, text=text, command=cmd, bg=HOVER_BG, fg=TEXT, activebackground=SELECTED_BG,
@@ -319,9 +328,17 @@ class App:
         self.label(head, "Levels", font=self.big).pack(side="left")
         self.split_lbl = self.label(head, "", ACCENT, self.bold)
         self.split_lbl.pack(side="left", padx=12)
+        self.compact_var = tk.BooleanVar(value=bool(self.settings.get("compact_rows")))
+        tk.Checkbutton(head, text="Compact rows", variable=self.compact_var, command=self.set_compact,
+                       bg=BG, fg=DIM, selectcolor=BG, activebackground=BG, activeforeground=TEXT,
+                       font=self.small, bd=0, highlightthickness=0).pack(side="right")
+        self.label(head, "drag the bar under the list to resize", DIM, self.small).pack(side="right", padx=10)
         cols = ("lvl", "class", "bab", "inc", "feats", "ok")
-        frame = tk.Frame(f, bg=BG)
-        frame.pack(fill="both", expand=True, pady=(4, 6))
+        # the list and the level editor share the height; the bar between them drags
+        self.lv_pane = tk.PanedWindow(f, orient="vertical", bg=EDGE, sashwidth=S(6), bd=0, sashrelief="flat",
+                                      sashcursor="sb_v_double_arrow")
+        self.lv_pane.pack(fill="both", expand=True, pady=(4, 0))
+        frame = tk.Frame(self.lv_pane, bg=BG)
         self.tree = ttk.Treeview(frame, columns=cols, show="headings", selectmode="browse", height=18)
         for c, h, w, anchor in (("lvl", "Lvl", 40, "center"), ("class", "Class", 150, "w"),
                                 ("bab", "BAB", 44, "center"), ("inc", "+1", 44, "center"),
@@ -340,8 +357,26 @@ class App:
         for lv in range(1, R.MAX_LEVEL + 1):
             self.tree.insert("", "end", iid=str(lv), values=(lv, "", "", "", "", ""))
 
-        self.editor = tk.Frame(f, bg=PANEL)
-        self.editor.pack(fill="x")
+        # the editor scrolls when the bar is dragged down past its contents
+        ed = tk.Frame(self.lv_pane, bg=PANEL)
+        self.ed_canvas = tk.Canvas(ed, bg=PANEL, highlightthickness=0, bd=0)
+        esb = ttk.Scrollbar(ed, orient="vertical", command=self.ed_canvas.yview)
+        self.ed_canvas.configure(yscrollcommand=esb.set)
+        self.editor = tk.Frame(self.ed_canvas, bg=PANEL)
+        win = self.ed_canvas.create_window(0, 0, window=self.editor, anchor="nw")
+        self.editor.bind("<Configure>", lambda e: self.ed_canvas.configure(scrollregion=self.ed_canvas.bbox("all")))
+        self.ed_canvas.bind("<Configure>", lambda e: self.ed_canvas.itemconfigure(win, width=e.width))
+        self.ed_canvas.pack(side="left", fill="both", expand=True)
+        esb.pack(side="right", fill="y")
+
+        def wheel(e):
+            if self.editor.winfo_reqheight() > self.ed_canvas.winfo_height():
+                self.ed_canvas.yview_scroll(int(-e.delta / 120), "units")
+        self.ed_canvas.bind("<Enter>", lambda e: self.ed_canvas.bind_all("<MouseWheel>", wheel))
+        self.ed_canvas.bind("<Leave>", lambda e: self.ed_canvas.unbind_all("<MouseWheel>"))
+        self.ed_frame = ed
+        self.lv_pane.add(frame, stretch="always", minsize=S(120))
+        self.lv_pane.add(ed, stretch="never", minsize=S(50), height=self.settings.get("editor_height") or S(250))
 
     def _row_selected(self, e=None):
         sel = self.tree.selection()
@@ -1213,6 +1248,7 @@ class App:
         if not self.confirm_discard():
             return
         self.settings["geometry"] = self.root.geometry()
+        self.settings["editor_height"] = self.ed_frame.winfo_height()
         save_settings(self.settings)
         self.root.destroy()
 
