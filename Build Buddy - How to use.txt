@@ -1,12 +1,24 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                          (Alpha 0.1)
+                         (Alpha 0.1.1)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 0.1.1
+  - "Import from compendium..." reads far more of the builders' sheets:
+    several feats in one cell ("Imp Expertise, Power attack"), their
+    shorthand (Imp, Gr, SF Abj, EWF: 1h Conc, TWF, EDR, Auto Still 3,
+    FE: Halfling...), small typos ("Experise"), ability increases
+    written alone ("Str"), and class names like FvS, Pdk, CoT and
+    Weaponmaster. Across the whole Build Compendium, unmatched feats
+    went from 204 to 33 (mostly the builders' own reminders).
+    Typos it guessed are listed in the build's Notes to check.
+  - "Make shortcut" at the top: Desktop and Start menu shortcuts with
+    Build Buddy's icon, ready to pin to the taskbar.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
