@@ -16,6 +16,7 @@ import importer as I
 import bb_numbers as N
 import gear as G
 import buffs as BF
+import shortcuts
 
 APP_NAME = "Build Buddy"
 VERSION = "Alpha 0.1"
@@ -60,6 +61,11 @@ class App:
         root.configure(bg=BG)
         root.geometry(self.settings.get("geometry", "1400x860"))
         root.minsize(1100, 680)
+        try:
+            if os.path.exists(shortcuts.ICON):
+                root.iconbitmap(default=shortcuts.ICON)
+        except tk.TclError:
+            pass
         try:
             self.logo = tk.PhotoImage(file=os.path.join(HERE, "build_buddy_logo.png"))
             root.iconphoto(True, self.logo.subsample(max(1, self.logo.width() // 64)))
@@ -135,7 +141,8 @@ class App:
         bar = tk.Frame(self.root, bg=BG)
         bar.pack(fill="x", padx=8, pady=8)
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
-                          ("Save as…", self.save_as), ("Import from compendium…", self.import_compendium)):
+                          ("Save as…", self.save_as), ("Import from compendium…", self.import_compendium),
+                          ("Make shortcut", self.make_shortcut)):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
         self.label(bar, "Build name", DIM).pack(side="left", padx=(14, 4))
         self.name_var = tk.StringVar(value=self.build.name)
@@ -1169,6 +1176,20 @@ class App:
         self.settings["builds_dir"] = os.path.dirname(path)
         return self.save()
 
+    def make_shortcut(self):
+        """Desktop and Start menu shortcuts with the Forge Hammer icon (pin either to the taskbar)."""
+        try:
+            made = shortcuts.create_shortcuts()
+        except Exception as e:
+            messagebox.showerror(APP_NAME, f"Couldn't make the shortcuts:\n{e}", parent=self.root)
+            return
+        if made:
+            messagebox.showinfo(APP_NAME, "Shortcuts made:\n" + "\n".join(made) + "\n\nTo pin Build Buddy to the taskbar, "
+                                "right-click the Desktop shortcut and choose \"Pin to taskbar\" (on Windows 11 it may be "
+                                "under \"Show more options\").", parent=self.root)
+        else:
+            messagebox.showwarning(APP_NAME, "Windows didn't make the shortcuts.", parent=self.root)
+
     def import_compendium(self):
         if not self.confirm_discard():
             return
@@ -1623,6 +1644,7 @@ def main():
         windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
+    shortcuts.set_app_id()              # so a taskbar pin and this window are one icon
     root = tk.Tk()
     App(root)
     root.mainloop()
