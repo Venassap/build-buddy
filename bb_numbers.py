@@ -101,6 +101,12 @@ class Numbers:
         return out
 
     # ------------------------------------------------------------ armour class (naked)
+    def bard_dodge(self, armour_base=0):
+        """Arelith (wiki Bard page): +1 dodge AC in medium or lighter armour (base AC 5 or less) for pure
+        Bards or characters with 20+ Bard levels."""
+        bard = self.classes.get("Bard", 0)
+        return bool(bard) and (bard >= 20 or set(self.classes) == {"Bard"}) and (armour_base or 0) <= 5
+
     def hard_ranks(self, skill):
         """Ranks put into a skill by this level (the skills plan is the final one; earlier levels are
         capped at what they could reach)."""
@@ -121,6 +127,8 @@ class Numbers:
             parts.append(("Armor Skin (natural)", 2))
         if self.has("Secret Knowledge of Dodge Trick"):
             parts.append(("Dodge Trick (dodge)", 1))
+        if self.bard_dodge():
+            parts.append(("Bard, medium or lighter armour (dodge)", 1))
         t = min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
         if t:
             parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))
@@ -357,7 +365,16 @@ class Geared(Numbers):
         return out
 
     def spell_failure(self):
-        return self.gear.spell_failure(self.feats)
+        """The gear's spell failure, less the Bard's -20% on the armour and -20% on the shield (wiki Bard
+        page; multiclass Bards from Bard 6). Never below 0."""
+        total, parts = self.gear.spell_failure(self.feats)
+        bard = self.classes.get("Bard", 0)
+        if bard >= (1 if set(self.classes) == {"Bard"} else 6):
+            for w, v in list(parts):
+                if v > 0 and (w.startswith("Armour (") or w.startswith("Shield (")):
+                    parts.append((f"Bard ({w.split(' ')[0].lower()} -20%)", -min(20, v)))
+            total = max(0, sum(v for _, v in parts))
+        return total, parts
 
     def concealment(self):
         return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
@@ -452,6 +469,8 @@ class Geared(Numbers):
         dodge = list(by_type["dodge"])
         if self.has("Secret Knowledge of Dodge Trick"):
             dodge.append((1, "Dodge Trick"))
+        if self.bard_dodge(self.gear.armour_base() if self.gear.worn("Armour") else 0):
+            dodge.append((1, "Bard, medium or lighter armour"))
         for v, w in dodge:
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)

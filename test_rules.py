@@ -637,6 +637,43 @@ for lvl in sw.levels[15:]:
 check("A 15-level build gets the Problem 'needs level 21'",
       any("needs level 21" in x.text for x in R.Planner(D, sw).problems()), True)
 
+# Bards (wiki Bard page, 2026-11-22): +1 dodge AC in medium or lighter armour for pure Bards or 20+ Bard
+# levels (the user's Bard 20 / Knight 10: "Unknown Origin +1 Dodge, Permanent", naked AC 21);
+# -20% arcane spell failure on the armour and on the shield, multiclass Bards from Bard 6
+def bardb(split, armour=None, shield=None):
+    b = R.Build()
+    b.race = D.race_by_name["Human"]["id"]
+    i = 0
+    for cls, n in split:
+        for _ in range(n):
+            b.levels[i]["class"] = D.class_by_name[cls]["id"]
+            i += 1
+    b.gear = {}
+    if armour:
+        b.gear["Armour"] = {"name": "Armour", "text": f"Base Armor Class: {armour}"}
+    if shield:
+        b.gear["Off hand"] = {"name": shield, "base": shield, "text": ""}
+    return b
+
+
+def bard_ac(b):
+    return [w for w, v in N.Geared(R.Planner(D, b), b.levels and R.Planner(D, b).last_level()).ac()[1] if "Bard" in w]
+
+
+brando = bardb([("Bard", 20), ("Knight", 10)])
+check("Bard 20 / Knight 10, naked: +1 dodge AC", [w for w, v in N.Numbers(R.Planner(D, brando), 30).ac()[1] if "Bard" in w],
+      ["Bard, medium or lighter armour (dodge)"])
+check("...in medium armour (base 5): still +1", bard_ac(bardb([("Bard", 20), ("Knight", 10)], armour=5)) != [], True)
+check("...in heavy armour (base 6): no", bard_ac(bardb([("Bard", 20), ("Knight", 10)], armour=6)), [])
+check("Bard 19 / Fighter 11: no", bard_ac(bardb([("Bard", 19), ("Fighter", 11)])), [])
+check("Pure Bard 5: yes", bard_ac(bardb([("Bard", 5)])) != [], True)
+asf = lambda b: N.Geared(R.Planner(D, b), R.Planner(D, b).last_level()).spell_failure()[0]
+check("Bard 6 / Fighter 3, armour base 5 (30%) + large shield (15%): 45 - 20 - 15 = 10%",
+      asf(bardb([("Bard", 6), ("Fighter", 3)], armour=5, shield="Large Shield")), 10)
+check("Bard 5 / Fighter 3: not yet (multiclass from Bard 6): 45%",
+      asf(bardb([("Bard", 5), ("Fighter", 3)], armour=5, shield="Large Shield")), 45)
+check("Pure Bard 3, armour base 4 (20%): 0%", asf(bardb([("Bard", 3)], armour=4)), 0)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
