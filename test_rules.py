@@ -610,6 +610,9 @@ noMC = N.Buffed(R.Planner(D, rider(mc=False)), 30, state={"active": ["Mounted"]}
 check("No Mounted Combat: 10% arcane spell failure while riding", noMC.spell_failure()[0], 10)
 bow = N.Buffed(R.Planner(D, rider(weapon="Longbow")), 30, state={"active": ["Mounted"]})
 check("Longbow while mounted: -8", ("Longbow while mounted", -8) in bow.weapon_attack()["parts"], True)
+sbow = N.Buffed(R.Planner(D, rider(weapon="Shortbow")), 30, state={"active": ["Mounted"]})
+sfoot = N.Buffed(R.Planner(D, rider(weapon="Shortbow")), 30)
+check("Mounted Combat's +1 AB is melee only: not a shortbow", sbow.weapon_attack()["ab"] - sfoot.weapon_attack()["ab"], 0)
 
 for race, cls, want in (("Goblin", "Fighter", True), ("Snow Goblin", "Knight", False), ("Fey", "Fighter", False)):
     gb = rider()

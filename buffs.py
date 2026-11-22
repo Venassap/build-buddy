@@ -174,7 +174,7 @@ def describe(name, cl, level, feats=()):
     if name == "Corrupt Weapon":
         return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
     if name == "Mounted":
-        return "on a horse (6+ Ride): Mounted Combat +1 AB and Ride dodge AC; no Tumble AC; -50 to some skills"
+        return "on a horse (6+ Ride): Mounted Combat +1 melee AB and Ride dodge AC; no Tumble AC; -50 to some skills"
     if name == "Blood Frenzy":
         if "Ranger" in feats:
             return "Ranger: 1d4 bleeding on the weapon"
@@ -233,7 +233,7 @@ GOBLINS = ("Goblin", "Grodd Goblin", "Snow Goblin")
 
 
 def _mounted(it, nums, feats):
-    """Riding: Mounted Combat gives +1 AB and dodge AC of (hard Ride ranks + Cavalier levels) / 7, max 4;
+    """Riding: Mounted Combat gives +1 melee AB and dodge AC of (hard Ride ranks + Cavalier levels) / 7, max 4;
     Tumble gives no AC while riding; -50 to the riding-penalty skills; 10% arcane spell failure
     without Mounted Combat. (Longbow / Heavy Crossbow -8 AB is in the attack.)"""
     ride = nums.hard_ranks("Ride")
@@ -245,7 +245,7 @@ def _mounted(it, nums, feats):
     if ride < 6:
         it.notes.append(f"riding needs 6 hard ranks of Ride (you have {ride})")
     if "Mounted Combat" in feats:
-        it.ab_bonus = 1
+        it.melee_ab = 1          # melee only (Arelith), and a feat's bonus: outside the +20 cap
         cav = nums.classes.get("Cavalier", 0)
         v = min(4, (ride + cav) // 7)
         if v:

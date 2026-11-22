@@ -151,6 +151,8 @@ class Numbers:
         for x in items:
             if getattr(x, "ab_bonus", 0):
                 parts.append((x.name, x.ab_bonus))
+            if getattr(x, "melee_ab", 0):
+                parts.append((f"{x.name} (melee)", x.melee_ab))
         if self.has("Weapon Finesse") and self.mods["Dex"] > self.mods["Str"]:
             parts.append(("Dex (Weapon Finesse)", self.mods["Dex"]))
         else:
@@ -547,6 +549,8 @@ class Geared(Numbers):
                 parts.append((x.name, x.ab_bonus))
                 if x.ab_bonus > 0:
                     spell_ab += x.ab_bonus
+            if getattr(x, "melee_ab", 0) and not ranged:
+                parts.append((f"{x.name} (melee)", x.melee_ab))
         # NWN: weapon and spell attack bonuses together are capped at +20 (feats and abilities are outside it)
         if weapon_ab + spell_ab > 20:
             parts.append(("Cap: weapon + spell bonuses +20", 20 - weapon_ab - spell_ab))

@@ -9,7 +9,7 @@ send a report (see "Something not right?" at the bottom). Every report
 makes it better.
 
 WHAT'S NEW IN 0.1.4
-  - Buffs: "Mounted" (Class and feats). With Mounted Combat: +1 AB and
+  - Buffs: "Mounted" (Class and feats). With Mounted Combat: +1 melee AB and
     Ride dodge AC ((hard Ride ranks + Cavalier levels) / 7, max 4).
     Riding: no Tumble AC, -50 to Hide, Move Silently, Tumble and other
     riding-penalty skills, Longbow / Heavy Crossbow -8 AB, and 10%
