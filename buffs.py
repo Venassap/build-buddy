@@ -106,6 +106,7 @@ BUFFS = {
     "Elemental Weapon": ("Weapon", "temporary essence", None),
     "Darkfire": ("Weapon", "temporary essence", None),
     "Deafening Clang": ("Weapon", "temporary essence", None),
+    "Corrupt Weapon": ("Class and feats", "weapon enhancement", "Corrupt Weapon"),
     "Divine Shield": ("Class and feats", None, "Divine Shield"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
@@ -169,6 +170,8 @@ def describe(name, cl, level, feats=()):
         return "+" + ("1d4" if cl < 14 else "1d6" if cl < 21 else "1d8" if cl < 28 else "1d10") + " sonic"
     if name in ABILITY_SPELLS:
         return f"+{zoo_max(feats)} (stacked casts)"
+    if name == "Corrupt Weapon":
+        return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
     if name == "Blood Frenzy":
         if "Ranger" in feats:
             return "Ranger: 1d4 bleeding on the weapon"
@@ -347,6 +350,13 @@ def items(state, nums):
             it.weapon_attack, it.dmg_bonus = ab, [f"{dmg} Fire"]
         elif n == "Deafening Clang":
             it.dmg_bonus = ["1d4 Sonic" if cl < 14 else "1d6 Sonic" if cl < 21 else "1d8 Sonic" if cl < 28 else "1d10 Sonic"]
+        elif n == "Corrupt Weapon":
+            # Arelith's feat text: +1 enhancement per 4 Blackguard levels; Unholy Accuracy (BG 20) +1 more;
+            # 2d6 physical vs good at 6, 2d6 divine vs outsiders at 12, vs dragons at 16. Not restricted.
+            bg = nums.classes.get("Blackguard", 0)
+            it.weapon_enh = max(1, bg // 4) + (1 if "Unholy Accuracy" in feats else 0)
+            it.vs = ([f"2d6 physical vs Good"] if bg >= 6 else []) + (["2d6 Divine vs Outsiders"] if bg >= 12 else []) + \
+                (["2d6 Divine vs Dragons"] if bg >= 16 else [])
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Divine Might":

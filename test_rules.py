@@ -551,6 +551,22 @@ check("Fighter LM BG level 1: Expertise, Improved Expertise, Power Attack",
 check("Fighter LM BG level 3: Skill Focus (Lore)", [D.feat_name(x) for x in b.levels[2]["feats"].values()], ["Skill Focus (Lore)"])
 check("Fighter LM BG: 'Experise' flagged for checking", any("Experise" in n and "check" in n for n in notes), True)
 
+# Entropy damage, damage "vs" at the end, Corrupt Weapon (user, 2026-11-22)
+it = G.Item("Main hand", "Damage bonus: 1d4 Entropy\nDamage bonus: 2d6 slashing vs good\nKeen\nEnhancement bonus: +5")
+check("Entropy damage is read", it.damage, ["1d4 Entropy"])
+check("'2d6 slashing vs good' is only vs good", it.vs, ["2d6 Slashing vs Good"])
+check("...and nothing is left unread", it.unread, [])
+bg = R.Build()
+bg.race, bg.alignment = D.race_by_name["Human"]["id"], "LE"
+bg.base = {"Str": 16, "Dex": 10, "Con": 14, "Int": 10, "Wis": 10, "Cha": 14}
+for i in range(30):
+    bg.levels[i]["class"] = D.class_by_name["Fighter" if i < 6 else "Paladin" if False else "Blackguard" if i < 26 else "Fighter"]["id"]
+bg.gear = {"Main hand": {"name": "Bronze Scimitar", "base": "Scimitar", "text": "Damage bonus: 1d4 Entropy\nKeen"}}
+bg.buffs = {"active": ["Corrupt Weapon"]}
+wa = N.Buffed(R.Planner(D, bg), 30).weapon_attack()
+check("Corrupt Weapon at Blackguard 20 with Unholy Accuracy: +6", [v for w, v in wa["parts"] if w.startswith("Enhancement")], [6])
+check("Corrupt Weapon: 2d6 vs good, outsiders, dragons", len([x for x in wa["extra"] if x.startswith("only") and "Corrupt" in x]), 3)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

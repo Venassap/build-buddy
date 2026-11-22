@@ -318,6 +318,11 @@ class Item:
 
     def _more2(self, line, low):
         """Wordings seen on the wiki's Ranged_Weapons and Armor pages (2026-11-22). True if handled."""
+        # damage "vs" something at the END ("Damage bonus: 2d6 slashing vs good"): only against them
+        m = re.match(r"(?:damage bonus|damage)\s*:?\s*(.+?)\s+vs\.?\s+(.+)$", low)
+        if m and parse_damage(m.group(1)):
+            self.vs.append(f"{parse_damage(m.group(1))} vs {m.group(2).strip().title()}")
+            return True
         # spell uses and charges: "Charm Person (10) 3 uses/day", "Cure Light Wound (2) 1 Charge/use", "50 Charges"
         if re.search(r"\buses?\s*/\s*day|\buses? per|charges?\s*/\s*use|^\d+\s+charges?$", low):
             return True
@@ -662,7 +667,8 @@ ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", 
 CLASS_ABBR = {"fvs": "Favored Soul", "favoured soul": "Favored Soul", "rdd": "Red Dragon Disciple", "pm": "Pale Master"}
 DAMAGE_TYPES = ("negative energy", "positive energy", "bludgeoning", "piercing", "slashing", "physical", "electrical",
                 "electricity", "magical", "magic", "divine", "sonic", "fire", "cold", "acid", "force", "psychic",
-                "bleeding", "bleed", "random elemental", "negative", "electric", "lightning")
+                "bleeding", "bleed", "random elemental", "negative", "electric", "lightning", "entropy", "poison",
+                "positive")
 _NAMES = {}
 
 
