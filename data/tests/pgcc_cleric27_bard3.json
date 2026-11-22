@@ -1,0 +1,153 @@
+{
+ "name": "Cleric 27 / Bard 3 (Standard Battle Cleric, Plant/War), Human Slave",
+ "source": "PGCC screenshots by the user, 2026-11-21 (PGCC screenshots\\Cleric27 Bard3 *.png) and the user's cast log; build from the Build Compendium sheet 'Cleric(27), Bard(3) STR' (Standard B.Cleric)",
+ "build": {
+  "race": "Human",
+  "status": "Slave (Andunor slave clamp)",
+  "domains": [
+   "Plant",
+   "War"
+  ],
+  "path": "Path of the Cleric",
+  "order": "Cleric 1-27, Bard 1-3 (28-30)",
+  "start_abilities": {
+   "Str": 17,
+   "Dex": 8,
+   "Con": 14,
+   "Int": 14,
+   "Wis": 18,
+   "Cha": 8
+  },
+  "start_note": "Fits 30-point buy with two Major Gifts: Str 15 + Gift of Might, Wis 16 + Gift of Insight (8 + 0 + 6 + 6 + 10 = 30).",
+  "ability_increases": "+1 Str at 4, 8, 12, 24, 28; +1 Wis at 16, 20",
+  "user_fixes": [
+   "Extend Spell at 3 and Weapon Focus (1H Edged) at 6 (no weapon proficiency until the level-3 Path lands)",
+   "Greater Spell Focus (Abjuration) at 24 and Epic Weapon Focus (1H Edged) at 26 (26 is a Cleric bonus slot)"
+  ]
+ },
+ "unbuffed": {
+  "note": "Naked, unbuffed, unarmed",
+  "abilities": {
+   "Str": [
+    22,
+    6
+   ],
+   "Dex": [
+    8,
+    -1
+   ],
+   "Con": [
+    14,
+    2
+   ],
+   "Int": [
+    14,
+    2
+   ],
+   "Wis": [
+    20,
+    5
+   ],
+   "Cha": [
+    8,
+    -1
+   ]
+  },
+  "ac": 17,
+  "hp": 294,
+  "bab": 20,
+  "attack": "+26/+21/+16 unarmed",
+  "saves": {
+   "Fort": 20,
+   "Ref": 10,
+   "Will": 21
+  },
+  "skills": {
+   "Appraise": 2,
+   "Bluff": -1,
+   "Climb": 6,
+   "Concentration": 35,
+   "Craft Mastery": 32,
+   "Disable Trap": 3,
+   "Discipline": 39,
+   "Heal": 5,
+   "Hide": -1,
+   "Intimidate": -1,
+   "Leadership": -1,
+   "Linguistics": 2,
+   "Listen": 5,
+   "Lore": 15,
+   "Move Silently": -1,
+   "Open Lock": 0,
+   "Parry": -1,
+   "Perform": -1,
+   "Ride": -1,
+   "Sail": 5,
+   "Search": 2,
+   "Spellcraft": 35,
+   "Spot": 36,
+   "Taunt": -1,
+   "Tumble": 29,
+   "Use Magic Device": 32
+  },
+  "effects": [
+   "Fortitude Saving Throw Increased",
+   "Saving Throw Decreased"
+  ]
+ },
+ "buffed": {
+  "note": "Gear + potions to +12 Str, Con, Wis; potion +5 Dex. Cast: Haste, Bless, Deafening Clang, Divine Favor, Shield of Faith, Mage Armor, Aid, Barkskin, Divine Power, Magic Vestment on armour and shield, Prayer, Battletide, War Cry. Gear: Dragonbone Plate, Serpent's Woe Aegis (via UMD), Masterly Scimitar (Damask), +1 AC boots.",
+  "abilities": {
+   "Str": [
+    34,
+    12
+   ],
+   "Dex": [
+    13,
+    1
+   ],
+   "Con": [
+    26,
+    8
+   ],
+   "Int": [
+    14,
+    2
+   ],
+   "Wis": [
+    32,
+    11
+   ],
+   "Cha": [
+    9,
+    -1
+   ]
+  },
+  "ac": 56,
+  "hp": "507/474 (33 temporary)",
+  "bab": 20,
+  "attack": "+53/+48/+43, damage 1d6 + 12 (+6 slashing, +1d10 sonic, +5 magical, +1 slashing, +2 slashing), critical 15-20/x2",
+  "saves": {
+   "Fort": 27,
+   "Ref": 12,
+   "Will": 30
+  }
+ },
+ "worked_out": {
+  "bab": "Cleric 20 (3/4) = +15, +5 epic = 20. Matches. Bard levels are all epic.",
+  "attack_unbuffed": "20 + Str 6 = 26. Matches.",
+  "attack_buffed": "20 + Str 12 + Weapon Focus 1 + Epic Weapon Focus 2 + Divine Power 5 (BAB of a fighter of the same level: 25 instead of 20) + Divine Favor 5 (+1 per 3 CL, max 5) + Aid 1 + Bless 1 + Prayer 1 + one +2 (War Cry or Battletide) + weapon AB 3 = 53. Matches. Only one of War Cry / Battletide's +2 is active (one +2 slashing line, and no +2 on saves): Battletide's self-bonus seems not to stack with War Cry, or to need enemies. To test.",
+  "damage": "1d6 + Str 12; extra lines: weapon +6 slashing, Deafening Clang 1d10 sonic, Divine Favor +5 magical, Prayer +1, War Cry/Battletide +2. Critical: scimitar 18-20, Improved Critical doubles to 15-20.",
+  "saves_unbuffed": "Cleric 20 = 12/6/12, +5 epic = 17/11/17; + Con 2 / Dex -1 / Wis 5 = 19/10/22. Slave status: Fort +1 ('Fortitude Saving Throw Increased') and Will -1 ('Saving Throw Decreased') = 20/10/21. Matches. (Inferred from these numbers: the wiki's Slave page has no mechanics.)",
+  "saves_buffed": "17/11/17 + Con 8 / Dex 1 / Wis 11 + Slave (+1 Fort, -1 Will) + Prayer +1 all + Serpent's Woe Aegis (Will +2, Reflex -1) = 27/12/30. Matches. No Battletide +2 on saves.",
+  "hp": "Max hit die: 27 x 8 + 3 x 6 = 234; + Con 2 x 30 = 294 (no Toughness). Buffed Con 8: 234 + 240 = 474. Temporary 33 = Divine Power +1 per caster level (27) + Aid 1d8 (rolled 6). Matches.",
+  "ac_unbuffed": "10 + Dex -1 + Armor Skin 2 + Tumble 6 = 17. Matches.",
+  "ac_buffed": "10 + Dragonbone Plate 8 base + 5 (Magic Vestment +1 per 3 CL, max 5, beats its +4 and Mage Armor's +1 enhancement) + Dex 1 (max Dex 1) + shield 3 base + 5 (Magic Vestment beats its +3) + Shield of Faith 5 (2 + 1 per 6 CL, max 5) + Barkskin 5 (CL 13+) + Armor Skin 2 + Tumble 6 + Haste 4 + Mage Armor dodge 1 + boots 1 = 56. Matches the PGCC and the sheet's breakdown.",
+  "skill_points": "Total 237 from the class data: Cleric 4 + Int 2 + Human 1 = 7 a level (x4 at level 1), Bard 6 + 2 + 1 = 9: 28 + 26 x 7 + 3 x 9 = 237. Matches the guide; the user's ranks matched it exactly.",
+  "skills": "Ranks + ability; Lore 15 = 10 + Int 2 + Bardic Knowledge 3 (Bard level); Spot 36 = 31 + Wis 5."
+ },
+ "open_questions": [
+  "SOLVED (user, 2026-11-21): Slave status gives +1 Fortitude and -1 Will.",
+  "SOLVED (Arelith's War Cry spell page, via the user): 'Attack bonuses do not stack with Battletide.' Battletide's +2 saves didn't show either, so War Cry cast after Battletide seems to cancel Battletide's whole self-bonus. Confirmed by the user: casting either removes all of the other's bonuses; the last one cast is the one you have."
+ ]
+}

@@ -1,0 +1,925 @@
+"""Build Buddy's rules: what a build is, what each level gives, and whether each pick is legal.
+
+Everything here reads the data files in data\\ (made by tools\\*.py from the game's own tables
+and the Arelith wiki). No window code: the planner window (build_buddy.py) and the tests use this.
+The PGCC is the final word on legality; this is a planning aid.
+"""
+import json
+import re
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+ABILITIES = ("Str", "Dex", "Con", "Int", "Wis", "Cha")
+MAX_LEVEL = 30
+MAX_CLASSES = 3
+MIN_CLASS_RUN = 3                       # a new class is taken for at least 3 levels in a row
+POINT_BUY = 30
+POINT_COST = {8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 6, 15: 8, 16: 10, 17: 13, 18: 16}
+GENERAL_FEAT_LEVELS = (1,) + tuple(range(3, MAX_LEVEL + 1, 3))
+ABILITY_INCREASE_LEVELS = tuple(range(4, MAX_LEVEL + 1, 4))
+ABILITY_GIFTS = {"Gift of Might": "Str", "Gift of Grace": "Dex", "Gift of Endurance": "Con",
+                 "Gift of Learning": "Int", "Gift of Insight": "Wis", "Gift of Confidence": "Cha"}
+# Great and Legendary Ability: +1 hard each (Arelith allows only these two)
+GREAT_ABILITY = ("Great ", "Legendary ")
+# Epic Skill Focus Hide / Move Silently: taking one grants the other (Arelith wiki)
+FREE_WITH = {"Epic Skill Focus (Hide)": "Epic Skill Focus (Move Silently)",
+             "Epic Skill Focus (Move Silently)": "Epic Skill Focus (Hide)"}
+SKILL_CAP_CLASS = MAX_LEVEL + 3          # 33
+SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
+
+
+def mod(score):
+    return (score - 10) // 2
+
+
+def _load(name):
+    with open(os.path.join(DATA, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+ALIGNMENTS = ("LG", "NG", "CG", "LN", "TN", "CN", "LE", "NE", "CE")
+ALIGNMENT_NAMES = {"LG": "Lawful Good", "NG": "Neutral Good", "CG": "Chaotic Good", "LN": "Lawful Neutral",
+                   "TN": "True Neutral", "CN": "Chaotic Neutral", "LE": "Lawful Evil", "NE": "Neutral Evil",
+                   "CE": "Chaotic Evil"}
+# classes.2da AlignRestrict bits (on the axes AlignRstrctType names: 1 law/chaos, 2 good/evil)
+_ALIGN_BIT = {"L": 0x02, "C": 0x04, "N": 0x01, "G": 0x08, "E": 0x10}
+WIZARD_SCHOOLS = ("General", "Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion",
+                  "Necromancy", "Transmutation")
+# religious classes (the wiki's piety list): deity rules apply to these
+DIVINE_CLASSES = ("Cleric", "Paladin", "Favored Soul", "Shaman", "Blackguard", "Liberator", "Divine Champion", "Druid")
+HERESIES = ("Risen Sun", "Three-Faced Sun", "Dark Moon", "Cult of Shared Suffering", "Harlot's Coin", "Freth Faith")
+# which pantheons a race may follow (deity "Race" fields name a race of the pantheon)
+RACE_FAMILY = {
+    "elf": ("Elf", "Moon Elf", "Sun Elf", "Wood Elf", "Wild Elf", "Aquatic Elf", "Avariel"),
+    "dwarf": ("Dwarf", "Shield Dwarf", "Gold Dwarf", "Wild Dwarf", "Arctic Dwarf"),
+    "gnome": ("Gnome", "Rock Gnome", "Forest Gnome"),
+    "halfling": ("Halfling", "Lightfoot Halfling", "Ghostwise Halfling", "Strongheart Halfling"),
+    "human": ("Human", "Deep Imaskari"),
+    "orc": ("Orc", "Half-Orc", "Orog"),
+}
+TWO_PANTHEONS = {"Half-Orc": ("orc", "human"), "Half-Elf": ("human", "elf"), "Lightfoot Halfling": ("halfling", "elf"),
+                 "Strongheart Halfling": ("halfling", "dwarf")}
+
+
+def alignment_allowed(k, align):
+    """May a character of alignment `align` ("LG"...) take class `k` (classes.json row)?"""
+    if not align:
+        return True
+    try:
+        mask, kind = int(k.get("align_restrict") or "0", 16), int(k.get("align_type") or "0", 16)
+    except ValueError:
+        return True
+    if not mask or not kind:
+        return True
+    lc, ge = ("N" if align[0] == "T" else align[0]), align[1]
+    hit = ((kind & 1) and (_ALIGN_BIT[lc] & mask)) or ((kind & 2) and (_ALIGN_BIT[ge] & mask))
+    return bool(hit) if k.get("align_invert") else not hit
+
+
+def race_family(race_name):
+    for fam, names in RACE_FAMILY.items():
+        if race_name in names:
+            return fam
+    return None
+
+
+class GameData:
+    """All the tables a build is checked against, loaded once."""
+
+    def __init__(self):
+        c = _load("classes.json")
+        self.classes = {k["id"]: k for k in c["classes"]}
+        self.class_by_name = {k["name"]: k for k in c["classes"]}
+        f = _load("feats.json")
+        self.feats = {x["id"]: x for x in f["feats"]}
+        self.feat_by_name = {}
+        for x in f["feats"]:
+            self.feat_by_name.setdefault(x["name"], x)
+        # Race stand-ins: "Ambidexterity (Half-Orc)" is a character-creation placeholder that the game
+        # swaps for the real Ambidexterity when you leave the entry area ("satisfies feat
+        # requirements as if it were the Ambidexterity feat"). Treat it as the real feat.
+        self.stand_in = {}
+        for x in f["feats"]:
+            if "as if it were" in x["description"] and " (" in x["name"]:
+                real = self.feat_by_name.get(x["name"].split(" (")[0])
+                if real:
+                    self.stand_in[x["id"]] = real["id"]
+        sk = _load("skills.json")["skills"]
+        self.skills = {s["id"]: s for s in sk if not s.get("hidden")}
+        self.skill_by_name = {s["name"]: s for s in self.skills.values()}
+        rf = _load("race_feats.json")["races"]
+        self.races = {r["id"]: r for r in rf}
+        self.race_by_name = {r["name"]: r for r in rf}
+        try:
+            self.gifts = _load(os.path.join("wiki", "gifts.json"))
+        except OSError:
+            self.gifts = {}
+        try:
+            self.auto = _load(os.path.join("wiki", "auto_granted.json"))
+        except OSError:
+            self.auto = {}
+        try:
+            self.deities = {x["Name"]: x for x in _load(os.path.join("wiki", "arelith_deities.json"))["deities"]}
+            self.deity_rules = _load(os.path.join("wiki", "deity_rules.json"))
+        except OSError:
+            self.deities, self.deity_rules = {}, {}
+        try:
+            self.domains = {x["name"]: x for x in _load(os.path.join("wiki", "domains.json"))["domains"]}
+        except OSError:
+            self.domains = {}
+        # class feat lists by feat id: {class id: (how, level)}
+        # A class-table entry at level 99 is how Arelith marks a feat its scripts hand out
+        # (Possess Creature, Player Tools, domain powers...): never a pick, so kept apart.
+        self.feat_classes, self.script_granted = {}, {}
+        for k in self.classes.values():
+            for x in k["feats"]:
+                if (x["level"] or 0) >= 99:
+                    self.script_granted.setdefault(x["id"], []).append(k["id"])
+                    continue
+                self.feat_classes.setdefault(x["id"], {})[k["id"]] = (x["how"], x["level"])
+
+    def class_list(self):
+        return sorted(self.classes.values(), key=lambda k: k["name"])
+
+    def feat_name(self, fid):
+        f = self.feats.get(fid)
+        return f["name"] if f else f"feat {fid}"
+
+
+class Build:
+    """A build as saved in a .json file."""
+
+    def __init__(self):
+        self.name = "New build"
+        self.race = None                    # race id (racialtypes row)
+        self.gifts = []                     # gift names
+        self.base = {a: 8 for a in ABILITIES}   # point-buy scores, before race and gifts
+        self.levels = [{"class": None, "increase": None, "feats": {}} for _ in range(MAX_LEVEL)]
+        self.skills = {}                    # skill name -> ranks at level 30
+        self.notes = ""
+        self.alignment = None               # "LG" ... "CE" ("TN" = true neutral)
+        self.deity = None                   # deity name
+        self.domains = []                   # Cleric domains (2)
+        self.school = None                  # Wizard school
+        self.status = "Free"                # Free / Slave / Outcast (slaves: Fort +1, Will -1)
+        self.gear = {}                      # slot -> {"name", "base", "text"} (see gear.py)
+        self.buffs = {}                     # {"active": [buff names], "cl": caster level, "potions": {abil: n}}
+
+    def to_json(self):
+        return {"format": "Build Buddy build", "version": 1, "name": self.name, "race": self.race,
+                "gifts": self.gifts, "base_abilities": self.base, "levels": self.levels,
+                "skills": self.skills, "notes": self.notes, "alignment": self.alignment, "deity": self.deity,
+                "domains": self.domains, "school": self.school, "status": self.status,
+                "gear": self.gear, "buffs": self.buffs}
+
+    @classmethod
+    def from_json(cls, d):
+        b = cls()
+        b.name = d.get("name", b.name)
+        b.race = d.get("race")
+        b.gifts = list(d.get("gifts", []))
+        b.base.update(d.get("base_abilities", {}))
+        for i, lv in enumerate(d.get("levels", [])[:MAX_LEVEL]):
+            b.levels[i] = {"class": lv.get("class"), "increase": lv.get("increase"),
+                           "feats": {k: v for k, v in (lv.get("feats") or {}).items() if v is not None}}
+        b.skills = {k: int(v) for k, v in (d.get("skills") or {}).items() if v}
+        b.notes = d.get("notes", "")
+        b.alignment = d.get("alignment")
+        b.deity = d.get("deity")
+        b.domains = list(d.get("domains") or [])
+        b.school = d.get("school")
+        b.status = d.get("status") or "Free"
+        b.gear = dict(d.get("gear") or {})
+        b.buffs = dict(d.get("buffs") or {})
+        return b
+
+
+class Problem:
+    """Something wrong (error) or worth a look (warning / info) with a build."""
+
+    def __init__(self, level, kind, text, where=None):
+        self.level, self.kind, self.text, self.where = level, kind, text, where
+
+    def __repr__(self):
+        return f"{self.kind} L{self.level}: {self.text}"
+
+
+class Planner:
+    """Works out everything a build gives, level by level, and what's wrong with it."""
+
+    def __init__(self, data, build):
+        self.d, self.b = data, build
+
+    # ------------------------------------------------------------ levels and classes
+    def classes_up_to(self, level):
+        """{class id: class levels} after character level `level`."""
+        out = {}
+        for lv in self.b.levels[:level]:
+            if lv["class"] is not None:
+                out[lv["class"]] = out.get(lv["class"], 0) + 1
+        return out
+
+    def class_level_at(self, level):
+        """(class id, its class level) of character level `level` (1-based)."""
+        cid = self.b.levels[level - 1]["class"]
+        if cid is None:
+            return None, 0
+        return cid, self.classes_up_to(level)[cid]
+
+    def last_level(self):
+        n = 0
+        for i, lv in enumerate(self.b.levels):
+            if lv["class"] is None:
+                break
+            n = i + 1
+        return n
+
+    def run_breaks(self):
+        """[(first level, class id, levels in a row)] for each class first taken but followed by another
+        class before 3 levels in a row."""
+        out, seen, last = [], set(), self.last_level()
+        for lv in range(1, last + 1):
+            cid = self.b.levels[lv - 1]["class"]
+            if cid in seen:
+                continue
+            seen.add(cid)
+            run = 0
+            while lv + run <= last and self.b.levels[lv + run - 1]["class"] == cid and run < MIN_CLASS_RUN:
+                run += 1
+            if run < MIN_CLASS_RUN and lv + run <= last:
+                out.append((lv, cid, run))
+        return out
+
+    def bab(self, level):
+        """Base attack bonus at character level `level`: the class tables for the first 20
+        levels, then +1 per 2 levels after 20 (Arelith, confirmed in the PGCC)."""
+        total = 0
+        for cid, n in self.classes_up_to(min(level, 20)).items():
+            t = self.d.classes[cid]["bab"]
+            total += t[n - 1] if n <= len(t) else 0
+        if level > 20:
+            total += (level - 19) // 2
+        return total
+
+    def base_saves(self, level):
+        f = r = w = 0
+        for cid, n in self.classes_up_to(min(level, 20)).items():
+            t = self.d.classes[cid]["saves"]
+            if n <= len(t):
+                f, r, w = f + t[n - 1][0], r + t[n - 1][1], w + t[n - 1][2]
+        if level > 20:
+            e = (level - 19) // 2
+            f, r, w = f + e, r + e, w + e
+        return f, r, w
+
+    # ------------------------------------------------------------ abilities
+    def race(self):
+        return self.d.races.get(self.b.race)
+
+    def point_buy_used(self):
+        return sum(POINT_COST.get(v, 99) for v in self.b.base.values())
+
+    def start_abilities(self):
+        """Scores at level 1: point buy + race + ability Gifts (hard)."""
+        r = self.race()
+        out = dict(self.b.base)
+        for a in ABILITIES:
+            if r:
+                out[a] += r["abilities"].get(a, 0)
+        for g in self.b.gifts:
+            if g in ABILITY_GIFTS:
+                out[ABILITY_GIFTS[g]] += 2
+        return out
+
+    def abilities(self, level):
+        """Hard scores at character level `level` (increases and Great/Legendary Ability
+        taken up to and including that level)."""
+        out = self.start_abilities()
+        for i, lv in enumerate(self.b.levels[:level]):
+            if lv.get("increase") in out and (i + 1) in ABILITY_INCREASE_LEVELS:
+                out[lv["increase"]] += 1
+            for fid in lv["feats"].values():
+                n = self.d.feat_name(fid)
+                for p in GREAT_ABILITY:
+                    if n.startswith(p):
+                        a = n[len(p):][:3].title()
+                        if a in out:
+                            out[a] += 1
+        return out
+
+    # ------------------------------------------------------------ feats
+    def granted_at(self, level):
+        """Feats this character level grants: class feats at that class level, race feats at 1."""
+        out = []
+        cid, n = self.class_level_at(level)
+        if cid is not None:
+            for x in self.d.classes[cid]["feats"]:
+                if x["how"] == "granted" and x["level"] == n:
+                    out.append(x["id"])
+        if level == 1 and self.race():
+            out.extend(self.d.stand_in.get(x, x) for x in self.race()["feats"])
+        if cid is not None and n == 1 and self.d.classes[cid]["name"] == "Cleric" and "War" in self.b.domains:
+            # War domain: "proficient with all weapons in the Martial category" (wiki)
+            wp = self.d.feat_by_name.get("Weapon Proficiency (martial)")
+            if wp:
+                out.append(wp["id"])
+        if cid is not None and n == 1 and self.d.classes[cid]["name"] == "Cleric":
+            for dn in self.b.domains:              # each domain's "Domain Power - X" (domains.2da)
+                gf = self.d.domains.get(dn, {}).get("granted_feat")
+                if gf is not None:
+                    out.append(gf)
+        if cid is not None:                 # the wiki's "Automatically granted by: Druid 1, Ranger 4..."
+            cname = self.d.classes[cid]["name"]
+            for fname, c, at in self.d.auto.get("by_class", []):
+                if c == cname and at == n and fname in self.d.feat_by_name:
+                    out.append(self.d.feat_by_name[fname]["id"])
+        return out
+
+    def pick_grants(self, fid):
+        """Names of what a picked feat gives through Arelith's scripts (feats or abilities)."""
+        name = self.d.feat_name(fid)
+        out = list(self.d.auto.get("by_feat", {}).get(name, []))
+        m = re.match(r"Discipline: (\w+) \((\w+)\)$", name)
+        if m:
+            out += self.d.auto.get("disciplines", {}).get(m.group(1), {}).get(m.group(2), [])
+        out += [self.d.feat_name(x) for x in self.scripted_grants(fid, auto=False)]
+        return out
+
+    def slots_at(self, level):
+        """[(slot key, slot kind, class id or None)] this level can fill."""
+        out = []
+        if level in GENERAL_FEAT_LEVELS:
+            out.append(("general", "general", None))
+        r = self.race()
+        if level == 1 and r and r.get("extra_feat_at_1"):
+            for i in range(r["extra_feat_at_1"]):
+                out.append((f"race{i + 1}", "general", None))
+        cid, n = self.class_level_at(level)
+        if cid is not None and n in self.d.classes[cid]["bonus_feat_levels"]:
+            out.append(("bonus", "bonus", cid))
+        return out
+
+    def owned_before(self, level):
+        """Feat ids owned when picking at `level`: what this and earlier levels grant (a path
+        token granted at 3 is used at 3) plus the picks of earlier levels (a feat picked at a
+        level, e.g. a Path giving weapon proficiencies, can't be a requirement at that level)."""
+        out = set()
+        for lv in range(1, min(level, MAX_LEVEL) + 1):
+            out.update(self.granted_at(lv))
+        for lv in range(1, level):
+            for fid in self.b.levels[lv - 1]["feats"].values():
+                out.add(fid)
+                out.update(self.scripted_grants(fid))
+                other = FREE_WITH.get(self.d.feat_name(fid))
+                if other and other in self.d.feat_by_name:
+                    out.add(self.d.feat_by_name[other]["id"])
+        return out
+
+    def scripted_grants(self, fid, auto=True):
+        """Feats a picked feat gives through Arelith's scripts once the level-up is done, read from
+        its description ("Weapon Proficiency: Simple", "Armor Proficiency: Light, Medium, Shield").
+        Path of the Cleric is the default path: the Cleric's usual simple weapons, all armour, shields."""
+        f = self.d.feats.get(fid)
+        if not f:
+            return []
+        text = f["description"]
+        if f["name"] == "Path of the Cleric":
+            text += "\nWeapon Proficiency: Simple\nArmor Proficiency: Light, Medium, Heavy, Shield"
+        out = []
+        for kind, items in re.findall(r"(Weapon|Armor) Proficiency:\s*([^\n.]+)", text):
+            for it in re.split(r",\s*|\s+and\s+", items):
+                it = it.strip().lower()
+                if not it:
+                    continue
+                name = "Shield Proficiency" if it == "shield" else f"{kind} Proficiency ({it})"
+                if name in self.d.feat_by_name:
+                    out.append(self.d.feat_by_name[name]["id"])
+        if auto:       # the wiki's feat triggers and the Monk discipline tiers
+            for n in self.pick_grants(fid):
+                if n in self.d.feat_by_name:
+                    out.append(self.d.feat_by_name[n]["id"])
+        return out
+
+    def owned_for_pick(self, level, key):
+        """What counts as owned for the pick in slot `key` at `level`: owned_before plus the
+        level's other picks (a Human can take Expertise and Improved Expertise at 1)."""
+        out = self.owned_before(level)
+        for k, fid in self.b.levels[level - 1]["feats"].items():
+            if k != key:
+                out.add(fid)
+        return out
+
+    def owned_all(self):
+        return self.owned_before(self.last_level() + 1)
+
+    def slot_allows(self, kind, cid, fid, level):
+        """Is this feat the right kind for this slot (before its requirements)?"""
+        f = self.d.feats.get(fid)
+        if not f:
+            return False, "unknown feat"
+        lists = self.d.feat_classes.get(fid, {})
+        if kind == "bonus":
+            how = lists.get(cid, (None,))[0]
+            if how in ("general or bonus", "bonus only"):
+                return True, ""
+            return False, f"not on the {self.d.classes[cid]['name']} bonus feat list"
+        if f["all_classes"]:
+            return True, ""
+        mine = self.classes_up_to(level)
+        for c in mine:
+            if lists.get(c, (None,))[0] in ("general", "general or bonus"):
+                return True, ""
+        if any(lists.get(c, (None,))[0] == "bonus only" for c in mine):
+            return False, "a bonus-feat-only pick (needs a class bonus slot)"
+        return False, "not open to your classes"
+
+    def reachable_ranks(self, skill_id, level):
+        """The most ranks this skill could have at `level` if every point went there,
+        given each level's class (class skill: level + 3 cap, 1 point; cross-class: half, 2 points)."""
+        ranks, pool = 0, 0
+        for lv in range(1, level + 1):
+            cid, _ = self.class_level_at(lv)
+            if cid is None:
+                break
+            pool += self.skill_points_at(lv)
+            is_class = skill_id in self.d.classes[cid]["class_skill_ids"]
+            cap = lv + 3 if is_class else (lv + 3) // 2
+            cost = 1 if is_class else 2
+            while ranks < cap and pool >= cost:
+                ranks += 1
+                pool -= cost
+        return ranks
+
+    def check_feat(self, fid, level, owned=None):
+        """Reasons this feat can't be taken at `level` ([] = fine). Warnings are prefixed '~'."""
+        f = self.d.feats.get(fid)
+        if not f:
+            return ["unknown feat"]
+        req = f["requires"]
+        owned = self.owned_before(level) if owned is None else owned
+        why = []
+        if fid in owned and fid not in self.granted_at(level):
+            why.append("already have it")
+        for p in req.get("feats", []):
+            if self.d.stand_in.get(p, p) not in owned:
+                why.append(f"needs {self.d.feat_name(self.d.stand_in.get(p, p))}")
+        anyf = list(dict.fromkeys(self.d.stand_in.get(p, p) for p in req.get("any_feat", [])))
+        if anyf and not any(p in owned for p in anyf):
+            why.append(("needs " if len(anyf) == 1 else "needs one of ") + ", ".join(self.d.feat_name(p) for p in anyf))
+        if req.get("bab") and self.bab(level) < req["bab"]:
+            why.append(f"needs BAB {req['bab']} (you'd have {self.bab(level)})")
+        ab = self.abilities(level)
+        for a, v in req.get("abilities", {}).items():
+            if ab[a] < v:
+                why.append(f"needs {a} {v} (you'd have {ab[a]} hard)")
+        for sid, rk in req.get("skills", []):
+            if rk and self.reachable_ranks(sid, level) < rk:
+                sk = self.d.skills.get(sid, {}).get("name", f"skill {sid}")
+                why.append(f"needs {rk} ranks of {sk} (at most {self.reachable_ranks(sid, level)} by this level)")
+        if req.get("level"):
+            if req.get("level_class") is not None:
+                have = self.classes_up_to(level).get(req["level_class"], 0)
+                if have < req["level"]:
+                    cn = self.d.classes.get(req["level_class"], {}).get("name", "?")
+                    why.append(f"needs {cn} level {req['level']}")
+            elif level < req["level"]:
+                why.append(f"needs character level {req['level']}")
+        if req.get("max_level") and level > req["max_level"]:
+            why.append(f"only up to level {req['max_level']}")
+        if req.get("fort") and self.base_saves(level)[0] < req["fort"]:
+            why.append(f"needs base Fortitude {req['fort']}")
+        if req.get("epic") and level < 21:
+            why.append("epic feat (level 21+)")
+        if (req.get("spell_level") or 0) >= 100:
+            return ["not available on Arelith (replaced, e.g. by the weapon-group feats)"]
+        if req.get("spell_level"):
+            have = self.spell_level(level)
+            if have is None:
+                why.append(f"~needs spell level {req['spell_level']} (not checked for these classes: see the PGCC)")
+            elif have < req["spell_level"]:
+                why.append(f"needs spell level {req['spell_level']} (you'd cast up to {have})")
+        return why
+
+    # rough highest spell level by class level (Wizard-like, Sorcerer-like, Bard-like, half casters)
+    SPELL_LEVEL = {"Wizard": lambda n: min(9, (n + 1) // 2), "Cleric": lambda n: min(9, (n + 1) // 2),
+                   "Druid": lambda n: min(9, (n + 1) // 2), "Sorcerer": lambda n: min(9, n // 2),
+                   "Favored Soul": lambda n: min(9, n // 2),
+                   "Bard": lambda n: 0 if n < 2 else min(6, (n + 2) // 3),
+                   "Ranger": lambda n: max(0, min(4, (n - 1) // 3)),
+                   "Paladin": lambda n: max(0, min(4, (n - 1) // 3))}
+
+    def spell_level(self, level):
+        """Highest spell level castable at `level` (estimate), or None if no class here is known.
+        Prestige classes that add caster levels (ArcSpellLvlMod / DivSpellLvlMod) raise the best
+        arcane / divine class."""
+        have = self.classes_up_to(level)
+        best, known = 0, False
+        arc_bonus = div_bonus = 0
+        for cid, n in have.items():
+            k = self.d.classes[cid]
+            if k.get("arcane_cl_mod"):
+                arc_bonus += n // k["arcane_cl_mod"] if k["arcane_cl_mod"] > 0 else 0
+            if k.get("divine_cl_mod"):
+                div_bonus += n // k["divine_cl_mod"] if k["divine_cl_mod"] > 0 else 0
+        for cid, n in have.items():
+            k = self.d.classes[cid]
+            f = self.SPELL_LEVEL.get(k["name"])
+            if f:
+                known = True
+                extra = arc_bonus if k.get("arcane") else div_bonus
+                best = max(best, f(n + extra))
+        return best if known else None
+
+    # ------------------------------------------------------------ skills
+    def skill_points_at(self, level):
+        cid, _ = self.class_level_at(level)
+        if cid is None:
+            return 0
+        k = self.d.classes[cid]
+        r = self.race() or {}
+        per = max(1, k["skill_points"] + mod(self.abilities(level)["Int"])) + (r.get("extra_skill_points") or 0)
+        return per * (r.get("first_level_skill_mult") or 4) if level == 1 else per
+
+    def skill_points_total(self):
+        return sum(self.skill_points_at(lv) for lv in range(1, self.last_level() + 1))
+
+    def is_class_skill(self, skill_id):
+        """A skill costs 1 point if any of the build's classes has it (players save points)."""
+        return any(skill_id in self.d.classes[c]["class_skill_ids"] for c in self.classes_up_to(MAX_LEVEL))
+
+    def skill_cost(self):
+        used = 0
+        for name, ranks in self.b.skills.items():
+            s = self.d.skill_by_name.get(name)
+            if s:
+                used += ranks * (1 if self.is_class_skill(s["id"]) else 2)
+        return used
+
+    # ------------------------------------------------------------ the whole build
+    def problems(self):
+        out = []
+        d, b = self.d, self.b
+        last = self.last_level()
+        if self.race() is None:
+            out.append(Problem(1, "error", "Pick a race.", "race"))
+        used = self.point_buy_used()
+        if used != POINT_BUY:
+            out.append(Problem(1, "error" if used > POINT_BUY else "warning",
+                               f"Point buy uses {used} of {POINT_BUY} points.", "abilities"))
+        for a, v in b.base.items():
+            if not 8 <= v <= 18:
+                out.append(Problem(1, "error", f"{a} {v}: point buy goes from 8 to 18.", "abilities"))
+        out.extend(self.gift_problems())
+        out.extend(self.faith_problems())
+        # classes: at most 3, each run at least 3 levels, prestige requirements, class max level
+        seen, order = {}, []
+        for lv in range(1, last + 1):
+            cid = b.levels[lv - 1]["class"]
+            if cid not in seen:
+                seen[cid] = lv
+                order.append(cid)
+                run = 0
+                for x in range(lv, min(lv + MIN_CLASS_RUN, last + 1)):
+                    if b.levels[x - 1]["class"] == cid:
+                        run += 1
+                    else:
+                        break
+                if run < MIN_CLASS_RUN and lv + run <= last:        # another class came too soon
+                    out.append(Problem(lv + run, "error", f"{d.classes[cid]['name']} was first taken at level {lv}: "
+                                                          f"take {MIN_CLASS_RUN - run} more {d.classes[cid]['name']} "
+                                                          f"level(s) before another class ({MIN_CLASS_RUN} in a row).",
+                                       "class"))
+                elif run < MIN_CLASS_RUN:                             # the build simply ends here for now
+                    out.append(Problem(lv + run, "warning", f"{d.classes[cid]['name']} needs {MIN_CLASS_RUN - run} more "
+                                                            f"level(s) in a row ({MIN_CLASS_RUN} when first taken).",
+                                       "class"))
+                out.extend(self._class_requirements(cid, lv))
+            n = self.classes_up_to(lv)[cid]
+            mx = d.classes[cid]["max_level"]
+            if mx and n > mx:
+                out.append(Problem(lv, "error", f"{d.classes[cid]['name']} only goes to level {mx}.", "class"))
+        if len(order) > MAX_CLASSES:
+            out.append(Problem(seen[order[MAX_CLASSES]], "error", f"At most {MAX_CLASSES} classes.", "class"))
+        if last < MAX_LEVEL:
+            out.append(Problem(last + 1, "info", f"Levels {last + 1}-{MAX_LEVEL} have no class yet.", "class"))
+        # ability increases
+        for lv in ABILITY_INCREASE_LEVELS:
+            if lv <= last and b.levels[lv - 1].get("increase") not in ABILITIES:
+                out.append(Problem(lv, "warning", "Choose an ability increase.", "increase"))
+        # feats: every slot filled, every pick legal
+        for lv in range(1, last + 1):
+            owned = self.owned_before(lv)
+            slots = {k: (kind, cid) for k, kind, cid in self.slots_at(lv)}
+            picks = b.levels[lv - 1]["feats"]
+            for key, fid in picks.items():
+                if key not in slots:
+                    out.append(Problem(lv, "error", f"{d.feat_name(fid)}: this level has no such feat slot.", key))
+                    continue
+                ok, why = self.slot_allows(slots[key][0], slots[key][1], fid, lv)
+                if not ok:
+                    out.append(Problem(lv, "error", f"{d.feat_name(fid)}: {why}.", key))
+                for w in self.check_feat(fid, lv, self.owned_for_pick(lv, key)):
+                    if w.startswith("~"):
+                        out.append(Problem(lv, "warning", f"{d.feat_name(fid)}: {w[1:]}.", key))
+                    else:
+                        out.append(Problem(lv, "error", f"{d.feat_name(fid)}: {w}.", key))
+            # two picks of the same feat at one level
+            vals = list(picks.values())
+            for fid in set(v for v in vals if vals.count(v) > 1):
+                out.append(Problem(lv, "error", f"{d.feat_name(fid)} picked twice.", None))
+            for key in slots:
+                if key not in picks:
+                    out.append(Problem(lv, "warning", f"Empty {('bonus' if slots[key][0] == 'bonus' else 'general')} "
+                                                      "feat slot.", key))
+        # skills
+        total, used = self.skill_points_total(), self.skill_cost()
+        if used > total:
+            out.append(Problem(MAX_LEVEL, "error", f"Skills use {used} points; the build has {total}.", "skills"))
+        out.extend(self.skill_requirement_problems())
+        if any((v or {}).get("text") or (v or {}).get("name") for v in (b.gear or {}).values()) and last:
+            import bb_numbers as N                      # gear: restrictions and Use Magic Device
+            for kind, text in N.Geared(self, MAX_LEVEL).gear_problems():
+                out.append(Problem(MAX_LEVEL, kind, text, "gear"))
+        for name, ranks in b.skills.items():
+            s = d.skill_by_name.get(name)
+            if not s:
+                out.append(Problem(MAX_LEVEL, "warning", f"Unknown skill {name}.", "skills"))
+                continue
+            cap = SKILL_CAP_CLASS if self.is_class_skill(s["id"]) else SKILL_CAP_CROSS
+            if ranks > cap:
+                out.append(Problem(MAX_LEVEL, "error", f"{name} {ranks}: at most {cap} ranks.", "skills"))
+            if ranks > self.reachable_ranks(s["id"], last):
+                out.append(Problem(MAX_LEVEL, "error", f"{name} {ranks}: more than the levels allow "
+                                                       f"({self.reachable_ranks(s['id'], last)}).", "skills"))
+        return out
+
+    def skill_requirements(self):
+        """Every skill-rank requirement in the build: [(due level, skill id, ranks, what needs it)].
+        A feat taken at level L needs the ranks at L (skills are spent before feats in a level-up);
+        a prestige class first taken at L needs them by L - 1."""
+        out = []
+        last = self.last_level()
+        for lv in range(1, last + 1):
+            for fid in self.b.levels[lv - 1]["feats"].values():
+                f = self.d.feats.get(fid)
+                for sid, rk in (f or {}).get("requires", {}).get("skills", []):
+                    if rk:
+                        out.append((lv, sid, rk, f["name"]))
+        seen = set()
+        for lv in range(1, last + 1):
+            cid = self.b.levels[lv - 1]["class"]
+            if cid in seen:
+                continue
+            seen.add(cid)
+            for r in self.d.classes[cid].get("requires", []):
+                if r.get("type") == "SKILL":
+                    try:
+                        sid, rk = int(r["a"]), int(r.get("b") or 0)
+                    except (TypeError, ValueError):
+                        continue
+                    if rk:
+                        out.append((max(1, lv - 1), sid, rk, self.d.classes[cid]["name"]))
+        return out
+
+    def skill_requirement_problems(self):
+        """Can the levels pay for all the skill requirements together, each by its level? (Earliest
+        deadline first, with each level's own rank cap and class-skill cost.) And do the planned
+        level-30 skills keep at least those ranks?"""
+        out = []
+        reqs = self.skill_requirements()
+        if not reqs:
+            return out
+        need = {}                                  # skill -> [(due, ranks, what)]
+        for due, sid, rk, what in reqs:
+            need.setdefault(sid, []).append((due, rk, what))
+        ranks = {sid: 0 for sid in need}
+        pool = 0
+        last = self.last_level()
+        reported = set()
+        for lv in range(1, last + 1):
+            cid, _ = self.class_level_at(lv)
+            pool += self.skill_points_at(lv)
+            k = self.d.classes[cid]
+            pending = sorted(((due, rk, sid) for sid, lst in need.items() for due, rk, what in lst
+                              if due >= lv and ranks[sid] < rk), key=lambda x: x[0])
+            for due, rk, sid in pending:
+                is_class = sid in k["class_skill_ids"]
+                cap, cost = (lv + 3, 1) if is_class else ((lv + 3) // 2, 2)
+                while ranks[sid] < min(rk, cap) and pool >= cost:
+                    ranks[sid] += 1
+                    pool -= cost
+            for sid, lst in need.items():
+                for due, rk, what in lst:
+                    # one that's impossible even alone is already reported with the feat / class
+                    if due == lv and ranks[sid] < rk and (sid, due) not in reported                             and self.reachable_ranks(sid, due) >= rk:
+                        reported.add((sid, due))
+                        sk = self.d.skills.get(sid, {}).get("name", f"skill {sid}")
+                        out.append(Problem(lv, "error", f"{what}: needs {rk} ranks of {sk} by level {due}, but "
+                                           "together with your other skill requirements the levels can't pay "
+                                           f"for it (at most {ranks[sid]}).", "skills"))
+        if self.b.skills:
+            for sid, lst in need.items():
+                sk = self.d.skills.get(sid, {}).get("name", f"skill {sid}")
+                most = max(lst, key=lambda x: x[1])
+                have = self.b.skills.get(sk, 0)
+                if have < most[1]:
+                    out.append(Problem(most[0], "error", f"{most[2]} needs {most[1]} ranks of {sk}; your skills "
+                                                         f"plan has {have}.", "skills"))
+        else:
+            out.append(Problem(MAX_LEVEL, "info", "Enter your skills on the Skills tab to check them against "
+                                                  "the skill ranks your feats and classes need.", "skills"))
+        return out
+
+    def build_class_names(self):
+        return {self.d.classes[c]["name"] for c in self.classes_up_to(MAX_LEVEL)}
+
+    def deity_race_ok(self, deity):
+        """Can this race follow the deity? (The wiki: no race restriction, or the deity is of your race;
+        Half-Orcs, Half-Elves and two halfling races have two pantheons; Gift of Devotion lifts it.)"""
+        r = self.race()
+        if not r or not deity or deity.get("Race") in (None, "", "All Races"):
+            return True
+        if "Gift of Devotion" in self.b.gifts:
+            return True
+        dr = deity["Race"]
+        if dr == r["name"]:
+            return True
+        mine = set(TWO_PANTHEONS.get(r["name"], ())) | {race_family(r["name"])}
+        return race_family(dr) is not None and race_family(dr) in mine
+
+    def faith_problems(self):
+        """Alignment against each class, and the deity rules for religious classes (wiki Deity Basics)."""
+        out = []
+        al = self.b.alignment
+        names = self.build_class_names()
+        firsts = {}
+        for lv in range(1, self.last_level() + 1):
+            firsts.setdefault(self.b.levels[lv - 1]["class"], lv)
+        if not al and any(self.d.classes[c].get("align_restrict") not in (None, "0x00") for c in firsts):
+            out.append(Problem(1, "warning", "Pick an alignment: some of your classes have alignment rules.",
+                               "alignment"))
+        for cid, lv in firsts.items():
+            k = self.d.classes[cid]
+            if al and not alignment_allowed(k, al):
+                out.append(Problem(lv, "error", f"{k['name']} can't be {ALIGNMENT_NAMES[al]}.", "alignment"))
+        religious = [n for n in names if n in DIVINE_CLASSES]
+        deity = self.d.deities.get(self.b.deity) if self.b.deity else None
+        if religious and not deity:
+            out.append(Problem(1, "warning", f"Pick a deity ({', '.join(sorted(religious))} follow one).", "deity"))
+        if deity and religious:
+            ca = [x.strip() for x in (deity.get("ClericAlign") or "").split(",") if x.strip()]
+            bound = [n for n in religious if n in ("Cleric", "Paladin", "Druid")]
+            if al and ca and bound and al not in ca:
+                out.append(Problem(1, "error", f"{deity['Name']} accepts {', '.join(ca)} "
+                                               f"{'/'.join(bound)}s, not {al}.", "deity"))
+            if not self.deity_race_ok(deity) and any(n in ("Cleric", "Paladin", "Druid", "Blackguard")
+                                                     for n in religious):
+                out.append(Problem(1, "error", f"{deity['Name']} is a {deity['Race']} deity (Gift of Devotion "
+                                               "would lift this). Check the wiki if your race counts.", "deity"))
+            if "Paladin" in names and deity["Name"] not in self.d.deity_rules.get("paladin", []):
+                out.append(Problem(1, "error", f"Paladins must follow a Paladin deity; {deity['Name']} isn't one.",
+                                   "deity"))
+            if "Druid" in names and deity["Name"] not in self.d.deity_rules.get("druid", []):
+                out.append(Problem(1, "warning", f"{deity['Name']} isn't a Druid deity: without one a Druid "
+                                                 "can't cast all their spells.", "deity"))
+            if deity["Name"] in HERESIES and "Gift of Devotion" not in self.b.gifts and not (
+                    deity["Name"] == "Freth Faith" and (self.race() or {}).get("name") == "Drow"):
+                out.append(Problem(1, "error", f"{deity['Name']} is a heresy: religious classes need Gift of "
+                                               "Devotion.", "deity"))
+        if "Cleric" in names:
+            doms = [x for x in self.b.domains if x]
+            if len(doms) < 2:
+                out.append(Problem(1, "warning", "Pick two Cleric domains.", "domains"))
+            if len(set(doms)) != len(doms):
+                out.append(Problem(1, "error", "The same domain twice.", "domains"))
+            banned = set(deity.get("BannedDomains") or []) if deity else set()
+            for x in doms:
+                if x in banned:
+                    out.append(Problem(1, "error", f"{deity['Name']} bans the {x} domain: the game replaces it "
+                                                   "with a random one.", "domains"))
+        if "Wizard" in names and not self.b.school:
+            out.append(Problem(1, "info", "Pick a Wizard school (General if none).", "school"))
+        return out
+
+    def gift_allowance(self):
+        """(major, minor) Gifts this race may take (wiki Gifts page, by base ECL), or None if unknown."""
+        r = self.race()
+        if not r:
+            return None
+        for row in self.d.gifts.get("allowance", []):
+            for name in row["races"]:
+                if name == r["name"] or (name in r["name"] and name.startswith("Half-")):
+                    return row["major"], row["minor"]
+        return None
+
+    def gift_problems(self):
+        out = []
+        info = {g["name"]: g for g in self.d.gifts.get("gifts", [])}
+        majors = [g for g in self.b.gifts if info.get(g, {}).get("major")]
+        minors = [g for g in self.b.gifts if g in info and not info[g].get("major")]
+        if len(set(self.b.gifts)) != len(self.b.gifts):
+            out.append(Problem(1, "error", "The same Gift twice.", "gifts"))
+        allow = self.gift_allowance()
+        if allow:
+            mj, mn = allow
+            if len(majors) > mj:
+                out.append(Problem(1, "error", f"This race may take {mj} Major Gift(s).", "gifts"))
+            elif len(minors) > mn + (mj - len(majors)):
+                out.append(Problem(1, "error", f"This race may take {mj} Major and {mn} Minor Gift(s) "
+                                               "(a Minor may replace a Major).", "gifts"))
+        return out
+
+    def describe_requirements(self, fid):
+        """A feat's requirements as short lines of text."""
+        f = self.d.feats.get(fid)
+        if not f:
+            return []
+        req, out = f["requires"], []
+        if req.get("feats"):
+            out.append("Feats: " + ", ".join(self.d.feat_name(x) for x in req["feats"]))
+        anyf = list(dict.fromkeys(self.d.stand_in.get(x, x) for x in req.get("any_feat", [])))
+        if len(anyf) == 1:
+            out.append("Feat: " + self.d.feat_name(anyf[0]))
+        elif anyf:
+            out.append("One of: " + ", ".join(self.d.feat_name(x) for x in anyf))
+        if req.get("bab"):
+            out.append(f"Base attack bonus {req['bab']}")
+        for a, v in req.get("abilities", {}).items():
+            out.append(f"{a} {v}")
+        for sid, rk in req.get("skills", []):
+            sk = self.d.skills.get(sid, {}).get("name", f"skill {sid}")
+            out.append(f"{sk} {rk} ranks" if rk else f"{sk} (trained)")
+        if req.get("level"):
+            cn = self.d.classes.get(req.get("level_class"), {}).get("name") if req.get("level_class") is not None else None
+            out.append(f"{cn} level {req['level']}" if cn else f"Character level {req['level']}")
+        if req.get("fort"):
+            out.append(f"Base Fortitude {req['fort']}")
+        if req.get("spell_level") and req["spell_level"] < 100:
+            out.append(f"Spell level {req['spell_level']}")
+        if req.get("epic"):
+            out.append("Epic (level 21+)")
+        return out
+
+    def _class_requirements(self, cid, level):
+        """A prestige class's requirements, checked when it's first taken at `level`."""
+        out = []
+        k = self.d.classes[cid]
+        owned = self.owned_before(level)
+        name = k["name"]
+        feat_or, feat_or_label = [], None
+        for r in k.get("requires", []):
+            t, a, bb = r.get("type"), r.get("a"), r.get("b")
+            try:
+                ai = int(a) if a is not None else None
+            except ValueError:
+                ai = None
+            if t == "FEAT" and ai is not None and ai not in owned:
+                out.append(Problem(level, "error", f"{name} needs {self.d.feat_name(ai)} first.", "class"))
+            elif t == "FEATOR" and ai is not None:
+                feat_or.append(ai)
+            elif t == "BAB" and ai is not None and self.bab(level - 1) < ai:
+                out.append(Problem(level, "error", f"{name} needs BAB {ai} first.", "class"))
+            elif t == "SKILL" and ai is not None:
+                need = int(bb or 0)
+                if self.reachable_ranks(ai, level - 1) < need:
+                    sk = self.d.skills.get(ai, {}).get("name", f"skill {ai}")
+                    out.append(Problem(level, "error", f"{name} needs {need} ranks of {sk} first.", "class"))
+            elif t == "VAR":
+                label = r.get("label") or ""
+                if label == "ScriptVar":
+                    continue        # the module's on/off switch for the class, not a player requirement
+                if label == "IntelligenceCheck":      # Loremaster: base Intelligence 16 (wiki)
+                    have = self.abilities(level - 1 if level > 1 else 1)["Int"]
+                    if have < 16:
+                        out.append(Problem(level, "error", f"{name} needs base Intelligence 16 "
+                                                           f"(you'd have {have}).", "class"))
+                    continue
+                out.append(Problem(level, "info", f"{name} also has a server-checked requirement "
+                                                  f"({label or a}): see the wiki and the PGCC.", "class"))
+        if feat_or and not any(f in owned for f in feat_or):
+            out.append(Problem(level, "error", f"{name} needs one of: " +
+                               ", ".join(self.d.feat_name(f) for f in feat_or[:6]) +
+                               (" ..." if len(feat_or) > 6 else ""), "class"))
+        return out
+
+    # ------------------------------------------------------------ search
+    def search_feats(self, text):
+        """Feats whose name contains `text`, with where each comes from."""
+        t = text.lower().strip()
+        out = []
+        if not t:
+            return out
+        for f in self.d.feats.values():
+            if t in f["name"].lower():
+                where = []
+                for cid, (how, lvl) in sorted(self.d.feat_classes.get(f["id"], {}).items(),
+                                              key=lambda x: self.d.classes[x[0]]["name"]):
+                    cn = self.d.classes[cid]["name"]
+                    where.append(f"{cn}: granted at {lvl}" if how == "granted" and lvl else f"{cn}: {how}")
+                if f["all_classes"]:
+                    where.insert(0, "anyone (general)")
+                if f["id"] in self.d.script_granted and not where:
+                    where.append("given by Arelith's scripts (not a pick): see the wiki for when")
+                out.append((f, where))
+        return sorted(out, key=lambda x: x[0]["name"])

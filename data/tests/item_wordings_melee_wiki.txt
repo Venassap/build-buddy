@@ -1,0 +1,159 @@
+# One example of every property wording on wiki.nwnarelith.com/Melee_Weapons (read 2026-11-22).
+# test_rules.py reads each line and fails if the item reader doesn't understand it.
++3 Vampiric Regeneration
++5 Sure Striking
+AC Bonus +1
+AC Bonus vs. Alignment Group: Evil +5
+AC Bonus vs. Elemental, Fey, Outsider, Undead +2
+AC Bonus vs. Racial Group: Undead +5
+Ability Bonus: +1 Charisma
+Ability Bonus: Charisma +1
+Additional Property: Use Magic Device - +30
+Additional Property: Use Magic Device 50
+Alignment Requirement: Chaotic
+Alignment Requirement: Lawful Good, Neutral Good
+Alignment Requirement: Non-Evil
+Alignment Requirement: Non-lawful
+All except Craft Mastery +1
+Animal Empathy +1
+Armor Bonus vs.: Shapechanger +5 (AC Deflection Modifier)
+Armor Bonus: +3 (AC Deflection Modifier)
+Attack Bonus +1
+Attack Bonus vs Dwarf: +5
+Attack Bonus vs. Aberration, Elemental, Fey, Outsider, Undead +3
+Attack Bonus vs. Racial Group: Outsider +3
+Attack Bonus vs.: Half Orc +5
+Attack Bonus vs: Undead +6
+Attack Bonus: +1
+Attack Bonus: +5 vs Dragon
+Bard
+Bard Spell Slot: 1, 2, 3
+Base Item Weight Reduction: 40% of Weight (1.6lbs)
+Base Strength of 22 Required
+Base Strength of 24+ Required
+Base Weight Reduction: 60%
+Bleeding Damage: 1d6
+Bluff +1
+Bonus Feat: Cleave
+Bonus Feat: Spell Focus (Conjuration)
+Bonus Feat: Spell Focus Necromancy
+Bonus Spell Slot of Level: Sorcerer Level 3
+Bonus Spell Slot: Harbinger 1
+CHARISMA REQUIREMENT 18+
+Carry Weight: -10 lbs
+Cast Spell: Isaac's Lesser Missle Storm [20] [unlimited] +2CL
+Class Requirement: Barbarian
+Class Requirement: Cleric, Bard, Dirgesinger, Druid, Favored Soul, Monk, Shaman
+Cleric
+Cleric Spell Slot: 3 x2, 4, 5, 6
+Cleric, Druid, Favored Soul, Ranger, Shaman
+Concentration Skill: +2
+Damage Bonus vs Abberation: Force 1d6
+Damage Bonus vs Aberration: 2 Magic
+Damage Bonus vs Lawful: Slashing 2 Damage
+Damage Bonus vs.: Aberration 1d6 Damage Piercing
+Damage Bonus: +2 Piercing
+Damage Bonus: 1 Bludgeoning
+Damage Bonus: 1d10 Acid
+Damage Bonus: Divine 1d4 Damage
+Damage Bonus : Psychic 2d6 Damage
+Damage Immunity: 10% Psychic
+Damage Resistance: Fire Resist 10 / -
+Damage Resistance: Psychic 10/-
+Damage bonus vs.: Half-Orcs Cold 2 Damage
+Damage vs Beast: 1d4 Magical
+Damage vs Chaotic Evil: 1d4 Piercing
+Darkvision
+Disable Trap +5
+Druid, Ranger
+Enchantment Bonus: +1
+Enhancement Bonus +4
+Enhancement Bonus vs Aberration +5
+Enhancement Bonus vs. Racial Group: Undead +5
+Enhancement Bonus vs.: Shapechanger +5
+Enhancement Bonus: +1
+Enhancement Bonus: Strength +1
+Enhancement: +4
+Evil, CN, TN, LN
+Extra Damage Type: Bludgeoning
+Extra Melee Damage Type: Bludgeoning +2
+Favored Soul, Shaman, and Cleric Spell Slot: 7
+Feat: Spell Focus Divination
+Fiendish Rune, Tier 3
+Good, CN, TN, LN
+ILR 21
+ILR: 21
+INTELLIGENCE REQUIREMENT 18+
+Immunity Damage Type: 5% Acid
+Immunity: Damage Type: Negative Energy 10% Immunity Bonus
+Improved Saving Throws: +5 vs Fear
+Improved Saving Throws: Mind Affecting +2
+Improved Saving Throws: Reflex +1
+Increase UMD Requirement (30)
+Increased UMD Requirement: 30
+Increased UMD requirement: 50
+Keen
+Light Dim (5m) Green
+Light: Normal (15m) Orange
+Mass Critical: 2d8
+Massive Critical 1d12
+Massive Critical: 4
+Massive Criticals 1d8 Damage
+Massive Criticals: 2 Damage
+Neutral
+Neutral, CG, CE
+No Damage
+Note: A Masterwork Woven rune can be applied to this item prior to using the ability to apply variable damage.
+On Hit: Slow DC-16 50% / 2 Rounds
+Only Usable By: Assassin OR Monk OR Cleric OR Favored Soul
+Only Usable While Mounted
+Only Usable by Evil
+Only Usable by: Chaotic good OR Lawful Good OR Lawful Neutral OR Neutral Good
+Only Useable By: Aquatic Elf OR Avariel OR Half-Elf OR Moon Elf OR Sun Elf
+Only usable by: Cleric, Shaman, Paladin, FvS, Druid, Paladin, Ranger
+Quality: Masterwork
+Race Requirement: Elf (any), Half-elf
+Race Requirement: Gold Dwarf
+Ranger Spell Slot: 3
+Regeneration +1
+Requirement: Cleric, Divine Champion, Favored Soul
+Requirement: Half-Giant, Half-Orc, Ogre, Orog
+Restoration (7) 3 Charges/Use (Charges: 50)
+Restricted:
+Saving Throw Bonus: +1 Will
+Saving Throw Bonus: +1 vs Fear
+Saving Throw: Universal +1
+Sequencer: No
+Skill Bonus: +1 Concentration
+Skill Bonus : Hide +2
+Skill Penalty: -2 Concentration
+Sleight-of-hand +2
+Some of the physical bonus damage on this weapon stacks with enhancement
+Sorcerer Spell Slot:: 1, 2, 3
+Special : Ghost Walk (Allows you to move through enemies.)
+Spell Resistance: 12
+Spell Slot: Cleric 5, Druid 7, Favored Soul 5, Ranger 3 x2
+Spell: Barkskin (12), 1 per day
+Spellsword & Wizard Spell Slot: 1, 2, 3
+Strength: +1
+Sure Striking +5
+The physical bonus damage on this weapon does not stack with enhancement
+This has not been confirmed if its a feature or a bug.
+Tier 1 Rune (Fiendish)
+UMD Requirement (25)
+UMD Requirement: 30
+Unique Power: +2d6 (Random Elemental Damage)
+Use Limitation (Alignment): Non-Chaotic
+Use Limitation (Class): Cleric, Divine Champion, Harper Paragon, Knight, Paladin
+Use Limitation: Alignment Group: Evil
+Use Limitation: Class : Rogue
+Use Magic Device +2
+Use Traps +1
+Vampiric Regen: +5
+Vampiric Regeneration: +2
+Visual Effect: Flames, Red
+Visual Effect : Drops, Red
+WISDOM REQUIREMENT 18+
+Warlock OR Harbinger
+Weigh Reduction: 80% of Weight (2.4 lbs)
+Wizard, Spellsword

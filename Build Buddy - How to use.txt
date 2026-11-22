@@ -1,0 +1,153 @@
+=====================================================================
+                    BUILD BUDDY - HOW TO USE
+                          (Alpha 0.1)
+=====================================================================
+
+This is an ALPHA version for builders to test: it works, but it's new
+and still being checked. If a number or a rule looks wrong, please
+send a report (see "Something not right?" at the bottom). Every report
+makes it better.
+
+Build Buddy plans an Arelith build level by level, the way builders do
+in spreadsheets, but it knows the rules: it checks every class, feat,
+skill and ability pick as you make it, and works out the numbers
+(HP, AB, AC, saves, skills, damage) with your gear and buffs.
+
+It's an offline planner. It never touches the game. Its rules come
+from Arelith's own game files, the Arelith wiki and real characters
+made in the PGCC. The PGCC is still the final word on what's legal.
+
+
+---------------------------------------------------------------------
+STEP 1 - INSTALL PYTHON (one time only)
+---------------------------------------------------------------------
+
+Build Buddy is a Python program, so you need Python on your PC.
+(If you already run Arelith Buddy, you have it: skip to Step 2.)
+
+  1. Go to https://www.python.org/downloads/ and click the big
+     "Download Python" button.
+  2. Run what you downloaded and let it finish.
+  3. Newer versions install with the "Python install manager", which
+     opens a black window with a few questions the first time. Type  y
+     and press Enter for each.
+     Older versions show an installer window instead: tick "Add
+     python.exe to PATH" at the bottom of the first screen, then
+     click "Install Now".
+
+That's it. Nothing else needs installing.
+
+
+---------------------------------------------------------------------
+STEP 2 - RUN BUILD BUDDY
+---------------------------------------------------------------------
+
+  1. Unzip the whole zip somewhere of its own (for example
+     Documents\Build Buddy). Keep the files and the "data" folder
+     together: Build Buddy needs them all.
+  2. Double-click build_buddy.py.
+  3. The Build Buddy window opens. A black console window may open
+     behind it: leave it open, closing it closes Build Buddy.
+
+Your builds are saved in a "Builds" folder next to build_buddy.py
+(Save / Open at the top). A build is one small .json file, easy to
+send to a friend.
+
+
+---------------------------------------------------------------------
+A QUICK TOUR
+---------------------------------------------------------------------
+
+LEFT: Character
+  Race, Gifts (checked against your race's allowance), alignment,
+  deity (the Choose... button lists only deities your build can
+  follow), Cleric domains, Wizard school and status (Free, Slave,
+  Outcast). Point buy with - and +: 30 points, as in the PGCC.
+  "Lvl 30" shows your hard ability scores at 30.
+
+MIDDLE: Levels
+  30 rows. Click a level to edit it below the table:
+  - Class: pick one and "for N levels" fills several at once.
+    A new class must be taken 3 levels in a row; Build Buddy won't
+    let you break that.
+  - +1 ability on levels 4, 8, 12...
+  - Feat slots (general, Human bonus, class bonus). The feat picker
+    shows only what you can take in that slot. Tick "Show feats I
+    can't take here" to see the rest, each with the reason
+    ("needs BAB 8 (you'd have 6)").
+  - "Granted" lists what the level gives you for free.
+
+RIGHT: tabs
+  Problems  Everything wrong with the build (red), worth a look
+            (yellow) or a reminder (blue). Click one to jump to its
+            level.
+  Numbers   HP, attacks, AC and saves at the level you've selected,
+            with a breakdown of every number: naked, with your gear,
+            and with your buffs.
+  Gear      Your items, slot by slot. "Pick from recipes..." lists
+            the Arelith wiki's craftable items for that slot (search
+            and filter by type). For anything else (loot, custom
+            items) paste the properties from the item's window, or
+            type shorthand like "+1 Str, Con, Wis" or "+1 AC".
+            Under the text it shows what it understood, and anything
+            it didn't, in yellow.
+  Buffs     Tick what's on. Set the caster level (blank = your level)
+            and potions. Divine Power and Divine Favor follow your
+            Cleric path. Buffs that don't stack (War Cry and
+            Battletide, two weapon enchantments...): the one ticked
+            last counts, like the last one cast.
+            Custom buffs: anything not listed, or a buff that works
+            differently for you, written like item properties
+            ("+2 Attack Bonus", "+4 dodge AC").
+  Skills    Your ranks at level 30. Double-click a skill (or select it
+            and type) to set its ranks. Points spent and left, each
+            skill's maximum, and its total with every bonus (click a
+            skill for the breakdown).
+  Feat search  Find any feat: which classes get it, when, and what it
+            needs.
+
+"Import from compendium..." loads any build from the Arelith Discord
+Build Compendium (saved in Build Buddy). Levels, classes, feats and
+ability increases come in; set race, point buy, Gifts and skills
+yourself. Anything it couldn't match is in the build's Notes.
+Builders' sheets can be out of date: check the Problems tab.
+
+
+---------------------------------------------------------------------
+WHAT IT KNOWS (AND WHAT IT DOESN'T YET)
+---------------------------------------------------------------------
+
+Checked against real PGCC characters (Wizard/Loremaster/Specialist,
+Fighter/Loremaster, Cleric/Bard, Rogue/Invisible Blade, Ranger, a
+double-axe Ranger/Rogue): naked, geared and buffed HP, AB, AC, saves,
+damage and critical range all match.
+
+Not covered yet:
+  - Monk AC (Ki Barrier and the disciplines).
+  - Animal companions and summons.
+  - Some spells' exact numbers: if one is off, use a custom buff and
+    please report it.
+  - Server-side rules the game files don't show. The PGCC decides.
+
+
+---------------------------------------------------------------------
+SOMETHING NOT RIGHT?
+---------------------------------------------------------------------
+
+Please send:
+  - your build (the .json file from the Builds folder),
+  - what Build Buddy says, and what the PGCC (or the game) says,
+    ideally with a screenshot of the character sheet,
+  - for an item that isn't read right: its properties text.
+
+
+---------------------------------------------------------------------
+CREDITS
+---------------------------------------------------------------------
+
+Rules and data: Arelith's game files and the Arelith wiki
+(wiki.nwnarelith.com) and its editors. Builds: the Arelith Discord
+Build Compendium and the builders who wrote them. Item recipes: the
+Arelith wiki, via Arelith Buddy.
+
+Build Buddy is a fan-made planning aid, not an official Arelith tool.

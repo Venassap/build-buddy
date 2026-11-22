@@ -1,0 +1,1632 @@
+"""Build Buddy: plan an Arelith build, level by level, with every pick checked against the
+game's own tables (and the Arelith wiki). The PGCC stays the final word.
+
+Run: python build_buddy.py
+"""
+import json
+import os
+import sys
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rules as R
+import importer as I
+import bb_numbers as N
+import gear as G
+import buffs as BF
+
+APP_NAME = "Build Buddy"
+VERSION = "Alpha 0.1"
+# Arelith Buddy's colours, so the two look like one family
+BG, PANEL, TEXT, DIM = "#1b1c1e", "#26282b", "#dcdde0", "#6c7077"
+HOVER_BG, SELECTED_BG, EDGE = "#373a3f", "#454950", "#373a3f"
+ERROR, WARN, OK, INFO, ACCENT = "#ff5c8a", "#ffd166", "#7bd88f", "#6fb3ff", "#f2a541"
+KIND_COLOR = {"error": ERROR, "warning": WARN, "info": INFO}
+KIND_MARK = {"error": "✗", "warning": "!", "info": "i"}
+SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
+# the order of Arelith's character creation window (Wisdom before Intelligence)
+SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
+
+
+def load_settings():
+    try:
+        with open(SETTINGS, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_settings(s):
+    try:
+        with open(SETTINGS, "w", encoding="utf-8") as f:
+            json.dump(s, f, indent=1)
+    except OSError:
+        pass
+
+
+class App:
+    def __init__(self, root):
+        self.root = root
+        self.data = R.GameData()
+        self.build = R.Build()
+        self.path = None
+        self.dirty = False
+        self.settings = load_settings()
+        self.sel_level = 1
+        self._style()
+        root.title(f"{APP_NAME} {VERSION}")
+        root.configure(bg=BG)
+        root.geometry(self.settings.get("geometry", "1400x860"))
+        root.minsize(1100, 680)
+        try:
+            self.logo = tk.PhotoImage(file=os.path.join(HERE, "build_buddy_logo.png"))
+            root.iconphoto(True, self.logo.subsample(max(1, self.logo.width() // 64)))
+        except tk.TclError:
+            pass
+        root.protocol("WM_DELETE_WINDOW", self.quit)
+        self._toolbar()
+        body = tk.PanedWindow(root, orient="horizontal", bg=BG, sashwidth=6, bd=0)
+        body.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        # the character panel scrolls when the window is shorter than it
+        outer = tk.Frame(body, bg=PANEL)
+        self.left_canvas = tk.Canvas(outer, bg=PANEL, highlightthickness=0, bd=0)
+        lsb = ttk.Scrollbar(outer, orient="vertical", command=self.left_canvas.yview)
+        self.left_canvas.configure(yscrollcommand=lsb.set)
+        self.left = tk.Frame(self.left_canvas, bg=PANEL)
+        win = self.left_canvas.create_window(0, 0, window=self.left, anchor="nw")
+        self.left.bind("<Configure>", lambda e: self.left_canvas.configure(scrollregion=self.left_canvas.bbox("all")))
+        self.left_canvas.bind("<Configure>", lambda e: self.left_canvas.itemconfigure(win, width=e.width))
+        self.left_canvas.pack(side="left", fill="both", expand=True)
+        lsb.pack(side="right", fill="y")
+
+        def wheel(e):
+            if self.left.winfo_reqheight() > self.left_canvas.winfo_height():
+                self.left_canvas.yview_scroll(int(-e.delta / 120), "units")
+        self.left_canvas.bind("<Enter>", lambda e: self.left_canvas.bind_all("<MouseWheel>", wheel))
+        self.left_canvas.bind("<Leave>", lambda e: self.left_canvas.unbind_all("<MouseWheel>"))
+        self.mid = tk.Frame(body, bg=BG)
+        self.right = tk.Frame(body, bg=PANEL)
+        body.add(outer, minsize=270, width=300)
+        body.add(self.mid, minsize=520, width=640)
+        body.add(self.right, minsize=330, width=440)
+        self._character_panel()
+        self._levels_panel()
+        self._right_panel()
+        self.refresh()
+
+    # ------------------------------------------------------------ look
+    def _style(self):
+        s = ttk.Style()
+        s.theme_use("clam")
+        self.font = ("Segoe UI", 10)
+        self.bold = ("Segoe UI", 10, "bold")
+        self.small = ("Segoe UI", 9)
+        self.big = ("Segoe UI", 12, "bold")
+        s.configure(".", background=PANEL, foreground=TEXT, fieldbackground=BG, font=self.font,
+                    bordercolor=EDGE, lightcolor=PANEL, darkcolor=PANEL)
+        s.configure("Treeview", background=BG, fieldbackground=BG, foreground=TEXT, rowheight=22, borderwidth=0)
+        s.map("Treeview", background=[("selected", SELECTED_BG)], foreground=[("selected", TEXT)])
+        s.configure("Treeview.Heading", background=PANEL, foreground=DIM, relief="flat", font=self.small)
+        s.map("Treeview.Heading", background=[("active", HOVER_BG)])
+        s.configure("TCombobox", fieldbackground=BG, background=PANEL, foreground=TEXT, arrowcolor=TEXT)
+        s.map("TCombobox", fieldbackground=[("readonly", BG)], foreground=[("readonly", TEXT)])
+        self.root.option_add("*TCombobox*Listbox.background", BG)
+        self.root.option_add("*TCombobox*Listbox.foreground", TEXT)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", SELECTED_BG)
+        s.configure("TNotebook", background=PANEL, borderwidth=0)
+        s.configure("TNotebook.Tab", background=BG, foreground=DIM, padding=(12, 4))
+        s.map("TNotebook.Tab", background=[("selected", PANEL)], foreground=[("selected", TEXT)])
+        s.configure("TCheckbutton", background=PANEL, foreground=TEXT)
+        s.configure("Vertical.TScrollbar", background=PANEL, troughcolor=BG, arrowcolor=DIM)
+
+    def button(self, parent, text, cmd, **kw):
+        b = tk.Button(parent, text=text, command=cmd, bg=HOVER_BG, fg=TEXT, activebackground=SELECTED_BG,
+                      activeforeground=TEXT, relief="flat", bd=0, padx=10, pady=3, font=self.font,
+                      cursor="hand2", **kw)
+        return b
+
+    def label(self, parent, text="", fg=TEXT, font=None, **kw):
+        return tk.Label(parent, text=text, bg=parent["bg"], fg=fg, font=font or self.font, **kw)
+
+    # ------------------------------------------------------------ toolbar
+    def _toolbar(self):
+        bar = tk.Frame(self.root, bg=BG)
+        bar.pack(fill="x", padx=8, pady=8)
+        for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
+                          ("Save as…", self.save_as), ("Import from compendium…", self.import_compendium)):
+            self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
+        self.label(bar, "Build name", DIM).pack(side="left", padx=(14, 4))
+        self.name_var = tk.StringVar(value=self.build.name)
+        e = tk.Entry(bar, textvariable=self.name_var, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
+                     width=34, font=self.font)
+        e.pack(side="left", ipady=3)
+        self.name_var.trace_add("write", lambda *a: self._set_name())
+        self.label(bar, "Planning aid: the PGCC is the final word on what's legal.", DIM, self.small
+                   ).pack(side="right")
+
+    def _set_name(self):
+        if self.build.name != self.name_var.get():
+            self.build.name = self.name_var.get()
+            self.mark_dirty()
+
+    # ------------------------------------------------------------ left: character
+    def _character_panel(self):
+        f = self.left
+        pad = {"padx": 12}
+        self.label(f, "Character", font=self.big).pack(anchor="w", pady=(10, 6), **pad)
+        self.label(f, "Race", DIM, self.small).pack(anchor="w", **pad)
+        self.race_names = sorted(self.data.race_by_name)
+        self.race_var = tk.StringVar()
+        cb = ttk.Combobox(f, textvariable=self.race_var, values=self.race_names, state="readonly", height=24)
+        cb.pack(fill="x", **pad)
+        cb.bind("<<ComboboxSelected>>", lambda e: self.set_race())
+        self.race_info = self.label(f, "", DIM, self.small, justify="left", wraplength=250)
+        self.race_info.pack(anchor="w", pady=(2, 8), **pad)
+
+        faith = tk.Frame(f, bg=PANEL)
+        faith.pack(fill="x", pady=(0, 8), **pad)
+        faith.columnconfigure(1, weight=1)
+        faith.columnconfigure(2, weight=1)
+        self.label(faith, "Alignment", DIM, self.small).grid(row=0, column=0, sticky="w", pady=1)
+        self.align_var = tk.StringVar()
+        al = ttk.Combobox(faith, textvariable=self.align_var, state="readonly", height=10,
+                          values=[""] + [R.ALIGNMENT_NAMES[a] for a in R.ALIGNMENTS])
+        al.grid(row=0, column=1, columnspan=2, sticky="ew", pady=1)
+        al.bind("<<ComboboxSelected>>", lambda e: self.set_alignment())
+        self.label(faith, "Deity", DIM, self.small).grid(row=1, column=0, sticky="w", pady=1)
+        self.deity_btn = self.button(faith, "Choose…", lambda: DeityPicker(self), anchor="w")
+        self.deity_btn.grid(row=1, column=1, columnspan=2, sticky="ew", pady=1)
+        self.label(faith, "Domains", DIM, self.small).grid(row=2, column=0, sticky="w", pady=1, padx=(0, 6))
+        self.domain_vars = []
+        for i in range(2):
+            v = tk.StringVar()
+            d = ttk.Combobox(faith, textvariable=v, state="readonly", height=20, width=10,
+                             values=[""] + sorted(self.data.domains))
+            d.grid(row=2, column=1 + i, sticky="ew", pady=1, padx=(0 if i == 0 else 2, 0))
+            d.bind("<<ComboboxSelected>>", lambda e: self.set_domains())
+            self.domain_vars.append(v)
+        self.label(faith, "School", DIM, self.small).grid(row=3, column=0, sticky="w", pady=1)
+        self.school_var = tk.StringVar()
+        sc = ttk.Combobox(faith, textvariable=self.school_var, state="readonly", values=("",) + R.WIZARD_SCHOOLS)
+        sc.grid(row=3, column=1, columnspan=2, sticky="ew", pady=1)
+        sc.bind("<<ComboboxSelected>>", lambda e: self.set_school())
+        self.label(faith, "Status", DIM, self.small).grid(row=4, column=0, sticky="w", pady=1)
+        self.status_var = tk.StringVar()
+        st = ttk.Combobox(faith, textvariable=self.status_var, state="readonly", values=("Free", "Slave", "Outcast"))
+        st.grid(row=4, column=1, columnspan=2, sticky="ew", pady=1)
+        st.bind("<<ComboboxSelected>>", lambda e: self.set_status())
+        self.faith_info = self.label(f, "", DIM, self.small, justify="left", wraplength=250)
+        self.faith_info.pack(anchor="w", pady=(0, 8), **pad)
+
+        self.label(f, "Gifts", DIM, self.small).pack(anchor="w", **pad)
+        gifts = self.data.gifts.get("gifts", [])
+        self.gift_names = [""] + [g["name"] for g in gifts]
+        self.gift_vars = []
+        for i in range(3):
+            v = tk.StringVar()
+            g = ttk.Combobox(f, textvariable=v, values=self.gift_names, state="readonly", height=20)
+            g.pack(fill="x", pady=1, **pad)
+            g.bind("<<ComboboxSelected>>", lambda e: self.set_gifts())
+            self.gift_vars.append(v)
+        self.gift_info = self.label(f, "", DIM, self.small, justify="left", wraplength=250)
+        self.gift_info.pack(anchor="w", pady=(2, 8), **pad)
+
+        top = tk.Frame(f, bg=PANEL)
+        top.pack(fill="x", **pad)
+        self.label(top, "Abilities", DIM, self.small).pack(side="left")
+        self.points_lbl = self.label(top, "", font=self.bold)
+        self.points_lbl.pack(side="right")
+        grid = tk.Frame(f, bg=PANEL)
+        grid.pack(fill="x", pady=(2, 8), **pad)
+        for c, h in enumerate(("", "Buy", "Cost", "Start", "Lvl 30")):
+            self.label(grid, h, DIM, self.small).grid(row=0, column=c, sticky="e" if c else "w", padx=3)
+        self.ab_rows = {}
+        for r, a in enumerate(SHOWN_ABILITIES, start=1):
+            self.label(grid, a, font=self.bold).grid(row=r, column=0, sticky="w", padx=3)
+            cell = tk.Frame(grid, bg=PANEL)
+            cell.grid(row=r, column=1, padx=3)
+            minus = self.button(cell, "−", lambda a=a: self.bump(a, -1), width=2)
+            minus.configure(padx=0, pady=0)
+            minus.pack(side="left")
+            val = self.label(cell, "8", width=3)
+            val.pack(side="left")
+            plus = self.button(cell, "+", lambda a=a: self.bump(a, 1), width=2)
+            plus.configure(padx=0, pady=0)
+            plus.pack(side="left")
+            cost = self.label(grid, "0", DIM)
+            cost.grid(row=r, column=2, sticky="e", padx=3)
+            start = self.label(grid, "8")
+            start.grid(row=r, column=3, sticky="e", padx=3)
+            end = self.label(grid, "8", ACCENT, self.bold)
+            end.grid(row=r, column=4, sticky="e", padx=3)
+            self.ab_rows[a] = (val, cost, start, end)
+        self.label(f, "Start = point buy + race + Gifts. Lvl 30 = start + ability increases\n"
+                      "+ Great/Legendary Ability (hard scores; gear and buffs come later).",
+                   DIM, self.small, justify="left").pack(anchor="w", **pad)
+
+        self.label(f, "Notes", DIM, self.small).pack(anchor="w", pady=(10, 0), **pad)
+        self.notes = tk.Text(f, height=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
+                             font=self.small)
+        self.notes.pack(fill="both", expand=True, pady=(2, 12), **pad)
+        self.notes.bind("<<Modified>>", self._notes_changed)
+
+    def _notes_changed(self, e=None):
+        if self.notes.edit_modified():
+            self.build.notes = self.notes.get("1.0", "end-1c")
+            self.notes.edit_modified(False)
+            self.mark_dirty(refresh=False)
+
+    def set_race(self):
+        r = self.data.race_by_name.get(self.race_var.get())
+        self.build.race = r["id"] if r else None
+        self.mark_dirty()
+
+    def set_alignment(self):
+        names = {v: k for k, v in R.ALIGNMENT_NAMES.items()}
+        self.build.alignment = names.get(self.align_var.get())
+        self.mark_dirty()
+
+    def set_domains(self):
+        self.build.domains = [v.get() for v in self.domain_vars if v.get()]
+        self.mark_dirty()
+
+    def set_status(self):
+        self.build.status = self.status_var.get() or "Free"
+        self.mark_dirty()
+
+    def set_school(self):
+        self.build.school = self.school_var.get() or None
+        self.mark_dirty()
+
+    def set_gifts(self):
+        self.build.gifts = [v.get() for v in self.gift_vars if v.get()]
+        self.mark_dirty()
+
+    def bump(self, a, d):
+        v = self.build.base[a] + d
+        if 8 <= v <= 18:
+            self.build.base[a] = v
+            self.mark_dirty()
+
+    # ------------------------------------------------------------ middle: levels
+    def _levels_panel(self):
+        f = self.mid
+        head = tk.Frame(f, bg=BG)
+        head.pack(fill="x")
+        self.label(head, "Levels", font=self.big).pack(side="left")
+        self.split_lbl = self.label(head, "", ACCENT, self.bold)
+        self.split_lbl.pack(side="left", padx=12)
+        cols = ("lvl", "class", "bab", "inc", "feats", "ok")
+        frame = tk.Frame(f, bg=BG)
+        frame.pack(fill="both", expand=True, pady=(4, 6))
+        self.tree = ttk.Treeview(frame, columns=cols, show="headings", selectmode="browse", height=18)
+        for c, h, w, anchor in (("lvl", "Lvl", 40, "center"), ("class", "Class", 150, "w"),
+                                ("bab", "BAB", 44, "center"), ("inc", "+1", 44, "center"),
+                                ("feats", "Feats (picked; granted in grey below)", 320, "w"),
+                                ("ok", "", 30, "center")):
+            self.tree.heading(c, text=h)
+            self.tree.column(c, width=w, anchor=anchor, stretch=(c == "feats"))
+        sb = ttk.Scrollbar(frame, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        self.tree.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        for k, c in KIND_COLOR.items():
+            self.tree.tag_configure(k, foreground=c)
+        self.tree.tag_configure("empty", foreground=DIM)
+        self.tree.bind("<<TreeviewSelect>>", self._row_selected)
+        for lv in range(1, R.MAX_LEVEL + 1):
+            self.tree.insert("", "end", iid=str(lv), values=(lv, "", "", "", "", ""))
+
+        self.editor = tk.Frame(f, bg=PANEL)
+        self.editor.pack(fill="x")
+
+    def _row_selected(self, e=None):
+        sel = self.tree.selection()
+        if sel:
+            self.sel_level = int(sel[0])
+            self.draw_editor()
+            self.draw_numbers()
+
+    def draw_editor(self):
+        for w in self.editor.winfo_children():
+            w.destroy()
+        lv = self.sel_level
+        p = R.Planner(self.data, self.build)
+        f = self.editor
+        pad = {"padx": 12}
+        top = tk.Frame(f, bg=PANEL)
+        top.pack(fill="x", pady=(8, 4), **pad)
+        self.label(top, f"Level {lv}", font=self.big).pack(side="left")
+        cid, n = p.class_level_at(lv)
+        if cid is not None:
+            self.label(top, f"{self.data.classes[cid]['name']} {n}", ACCENT, self.bold).pack(side="left", padx=10)
+
+        row = tk.Frame(f, bg=PANEL)
+        row.pack(fill="x", pady=2, **pad)
+        self.label(row, "Class", DIM, width=9, anchor="w").pack(side="left")
+        names = [""] + [k["name"] for k in self.data.class_list()]
+        cv = tk.StringVar(value=self.data.classes[cid]["name"] if cid is not None else "")
+        cb = ttk.Combobox(row, textvariable=cv, values=names, state="readonly", width=24, height=24)
+        cb.pack(side="left")
+        self.label(row, "for", DIM).pack(side="left", padx=(10, 4))
+        count = tk.Spinbox(row, from_=1, to=R.MAX_LEVEL, width=4, bg=BG, fg=TEXT, buttonbackground=HOVER_BG,
+                           relief="flat", insertbackground=TEXT)
+        count.delete(0, "end")
+        count.insert(0, "1")
+        count.pack(side="left")
+        self.label(row, "level(s)", DIM).pack(side="left", padx=4)
+        self.button(row, "Set", lambda: self.set_class(lv, cv.get(), count.get())).pack(side="left", padx=6)
+
+        if lv in R.ABILITY_INCREASE_LEVELS:
+            row = tk.Frame(f, bg=PANEL)
+            row.pack(fill="x", pady=2, **pad)
+            self.label(row, "+1 ability", DIM, width=9, anchor="w").pack(side="left")
+            iv = tk.StringVar(value=self.build.levels[lv - 1].get("increase") or "")
+            ib = ttk.Combobox(row, textvariable=iv, values=("",) + SHOWN_ABILITIES, state="readonly", width=8)
+            ib.pack(side="left")
+            ib.bind("<<ComboboxSelected>>", lambda e: self.set_increase(lv, iv.get()))
+
+        slots = p.slots_at(lv)
+        picks = self.build.levels[lv - 1]["feats"]
+        if cid is None:
+            self.label(f, "Pick a class for this level first.", DIM).pack(anchor="w", pady=6, **pad)
+        elif not slots:
+            self.label(f, "No feat to pick at this level.", DIM).pack(anchor="w", pady=4, **pad)
+        for key, kind, scid in slots:
+            row = tk.Frame(f, bg=PANEL)
+            row.pack(fill="x", pady=2, **pad)
+            what = "General" if kind == "general" and not key.startswith("race") else \
+                ("Race bonus" if key.startswith("race") else f"{self.data.classes[scid]['name']} bonus")
+            self.label(row, what + " feat", DIM, width=16, anchor="w").pack(side="left")
+            fid = picks.get(key)
+            txt = self.data.feat_name(fid) if fid is not None else "Choose…"
+            why = p.check_feat(fid, lv, p.owned_for_pick(lv, key)) if fid is not None else []
+            ok_slot = p.slot_allows(kind, scid, fid, lv)[0] if fid is not None else True
+            bad = (not ok_slot) or any(not w.startswith("~") for w in why)
+            b = self.button(row, txt, lambda k=key, kd=kind, c=scid: self.pick_feat(lv, k, kd, c), anchor="w")
+            b.configure(fg=ERROR if bad else (TEXT if fid is not None else DIM), width=34)
+            b.pack(side="left")
+            if fid is not None:
+                self.button(row, "✕", lambda k=key: self.clear_feat(lv, k)).pack(side="left", padx=4)
+        granted = p.granted_at(lv)
+        if granted:
+            self.label(f, "Granted: " + ", ".join(self.data.feat_name(x) for x in granted), DIM, self.small,
+                       justify="left", wraplength=600).pack(anchor="w", pady=(4, 0), **pad)
+        also = []
+        for fid in picks.values():
+            for n in p.pick_grants(fid):
+                if n not in also:
+                    also.append(n)
+        if also:
+            self.label(f, "Your picks here also give (once the level-up is done): " + ", ".join(also), DIM,
+                       self.small, justify="left", wraplength=600).pack(anchor="w", **pad)
+        probs = [x for x in p.problems() if x.level == lv]
+        for x in probs[:6]:
+            self.label(f, f"{KIND_MARK[x.kind]} {x.text}", KIND_COLOR[x.kind], self.small, justify="left",
+                       wraplength=600).pack(anchor="w", **pad)
+        tk.Frame(f, bg=PANEL, height=8).pack()
+
+    def set_class(self, lv, name, count):
+        k = self.data.class_by_name.get(name)
+        try:
+            n = max(1, int(count))
+        except ValueError:
+            n = 1
+        before = [x["class"] for x in self.build.levels]
+        for i in range(lv, min(R.MAX_LEVEL, lv + n - 1) + 1):
+            self.build.levels[i - 1]["class"] = k["id"] if k else None
+        breaks = R.Planner(self.data, self.build).run_breaks()
+        if breaks:
+            for i, c in enumerate(before):               # undo, and say why
+                self.build.levels[i]["class"] = c
+            first, cid, run = breaks[0]
+            cn = self.data.classes[cid]["name"]
+            messagebox.showwarning(APP_NAME, f"{cn} was first taken at level {first}, so it must be taken for "
+                                             f"{R.MIN_CLASS_RUN} levels in a row.\n\nTake {R.MIN_CLASS_RUN - run} more "
+                                             f"{cn} level(s) before picking another class.", parent=self.root)
+            self.refresh()
+            return
+        self.mark_dirty()
+
+    def set_increase(self, lv, a):
+        self.build.levels[lv - 1]["increase"] = a or None
+        self.mark_dirty()
+
+    def clear_feat(self, lv, key):
+        self.build.levels[lv - 1]["feats"].pop(key, None)
+        self.mark_dirty()
+
+    def pick_feat(self, lv, key, kind, cid):
+        FeatPicker(self, lv, key, kind, cid)
+
+    # ------------------------------------------------------------ right: problems, skills, search
+    def _right_panel(self):
+        nb = ttk.Notebook(self.right)
+        nb.pack(fill="both", expand=True, padx=6, pady=6)
+        self.nb = nb
+        # problems
+        pf = tk.Frame(nb, bg=PANEL)
+        nb.add(pf, text="Problems")
+        self.prob_tree = ttk.Treeview(pf, columns=("lvl", "text"), show="headings", selectmode="browse")
+        self.prob_tree.heading("lvl", text="Lvl")
+        self.prob_tree.heading("text", text="What")
+        self.prob_tree.column("lvl", width=40, anchor="center", stretch=False)
+        self.prob_tree.column("text", width=360)
+        for k, c in KIND_COLOR.items():
+            self.prob_tree.tag_configure(k, foreground=c)
+        self.prob_tree.pack(fill="both", expand=True, padx=6, pady=6)
+        self.prob_tree.bind("<<TreeviewSelect>>", self._problem_selected)
+        self.label(pf, "Click a problem to jump to its level.", DIM, self.small).pack(anchor="w", padx=8, pady=(0, 6))
+        # skills
+        sf = tk.Frame(nb, bg=PANEL)
+        nb.add(sf, text="Skills")
+        self.skill_head = self.label(sf, "", font=self.bold)
+        self.skill_head.pack(anchor="w", padx=8, pady=(8, 2))
+        self.label(sf, "Ranks at level 30. A skill costs 1 point a rank if any of your classes has it\n"
+                       "(save points for a later class), 2 if none do. Max 33 ranks, 16 cross-class.\n"
+                       "Double-click a skill (or select it and type a number) to set its ranks.",
+                   DIM, self.small, justify="left").pack(anchor="w", padx=8)
+        self.skill_tree = ttk.Treeview(sf, columns=("skill", "ab", "cls", "ranks", "cost", "max", "total"),
+                                       show="headings", selectmode="browse")
+        for c, h, w in (("skill", "Skill", 130), ("ab", "Ab", 36), ("cls", "Class?", 50), ("ranks", "Ranks", 48),
+                        ("cost", "Points", 48), ("max", "Max", 40), ("total", "Total", 48)):
+            self.skill_tree.heading(c, text=h)
+            self.skill_tree.column(c, width=w, anchor="w" if c == "skill" else "center", stretch=(c == "skill"))
+        self.skill_tree.tag_configure("cross", foreground=DIM)
+        self.skill_tree.tag_configure("error", foreground=ERROR)
+        self.skill_tree.pack(fill="both", expand=True, padx=6, pady=6)
+        self.skill_tree.bind("<Double-1>", self._edit_skill)
+        self.skill_tree.bind("<Key>", self._skill_key)
+        self.skill_tree.bind("<<TreeviewSelect>>", self._skill_selected)
+        self.skill_why = self.label(sf, "", DIM, self.small, justify="left", wraplength=420)
+        self.skill_why.pack(anchor="w", padx=8, pady=(0, 8))
+        # numbers (unbuffed)
+        nf = tk.Frame(nb, bg=PANEL)
+        nb.insert(1, nf, text="Numbers")
+        self.num_head = self.label(nf, "", font=self.bold)
+        self.num_head.pack(anchor="w", padx=8, pady=(8, 0))
+        self.label(nf, "Naked and unbuffed, at the level selected in the Levels table. Gear and buffs come next.",
+                   DIM, self.small, justify="left", wraplength=420).pack(anchor="w", padx=8)
+        self.num_text = tk.Text(nf, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6)
+        self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
+        self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
+        self.num_text.tag_configure("dim", foreground=DIM)
+        # gear
+        gf = tk.Frame(nb, bg=PANEL)
+        nb.insert(2, gf, text="Gear")
+        self._gear_panel(gf)
+        # buffs
+        bf = tk.Frame(nb, bg=PANEL)
+        nb.insert(3, bf, text="Buffs")
+        self._buffs_panel(bf)
+        # feat search
+        ff = tk.Frame(nb, bg=PANEL)
+        nb.add(ff, text="Feat search")
+        self.search_var = tk.StringVar()
+        e = tk.Entry(ff, textvariable=self.search_var, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+                     font=self.font)
+        e.pack(fill="x", padx=8, pady=8, ipady=3)
+        self.search_var.trace_add("write", lambda *a: self.do_search())
+        self.search_list = tk.Listbox(ff, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, relief="flat",
+                                      highlightthickness=0, font=self.font, height=10, activestyle="none")
+        self.search_list.pack(fill="both", expand=True, padx=8)
+        self.search_list.bind("<<ListboxSelect>>", self._search_pick)
+        self.search_detail = tk.Text(ff, height=14, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small)
+        self.search_detail.pack(fill="both", expand=True, padx=8, pady=8)
+        self.search_hits = []
+
+    def buffs_on(self):
+        st = self.build.buffs or {}
+        return bool(st.get("active") or any((st.get("potions") or {}).values()))
+
+    def _buffs_panel(self, f):
+        top = tk.Frame(f, bg=PANEL)
+        top.pack(fill="x", padx=8, pady=(8, 2))
+        self.label(top, "Caster level", DIM).pack(side="left")
+        self.buff_cl = tk.StringVar()
+        e = tk.Spinbox(top, from_=1, to=40, width=4, textvariable=self.buff_cl, bg=BG, fg=TEXT, relief="flat",
+                       buttonbackground=HOVER_BG, insertbackground=TEXT, command=self._buffs_changed)
+        e.pack(side="left", padx=6)
+        e.bind("<KeyRelease>", lambda ev: self._buffs_changed())
+        self.label(top, "(blank: your level)", DIM, self.small).pack(side="left")
+        self.button(top, "Clear all", self._buffs_clear).pack(side="right")
+        pot = tk.Frame(f, bg=PANEL)
+        pot.pack(fill="x", padx=8, pady=(4, 2))
+        self.label(pot, "Potions etc. (soft)", DIM, self.small).pack(side="left")
+        self.pot_vars = {}
+        for a in SHOWN_ABILITIES:
+            self.label(pot, a, DIM, self.small).pack(side="left", padx=(6, 1))
+            v = tk.StringVar()
+            sp = tk.Spinbox(pot, from_=0, to=12, width=3, textvariable=v, bg=BG, fg=TEXT, relief="flat",
+                            buttonbackground=HOVER_BG, insertbackground=TEXT, command=self._buffs_changed)
+            sp.pack(side="left")
+            sp.bind("<KeyRelease>", lambda ev: self._buffs_changed())
+            self.pot_vars[a] = v
+        self.label(f, "Tick what's on. Two of a kind (War Cry and Battletide, Mage Armor and Greater Mage Armor, two\n"
+                      "weapon enchantments) don't stack: the one ticked last counts, like the last one cast.",
+                   DIM, self.small, justify="left").pack(anchor="w", padx=8, pady=(4, 2))
+        outer = tk.Frame(f, bg=PANEL)
+        outer.pack(fill="both", expand=True, padx=6, pady=4)
+        cv = tk.Canvas(outer, bg=PANEL, highlightthickness=0)
+        sb = ttk.Scrollbar(outer, orient="vertical", command=cv.yview)
+        cv.configure(yscrollcommand=sb.set)
+        self.buff_box = tk.Frame(cv, bg=PANEL)
+        win = cv.create_window(0, 0, window=self.buff_box, anchor="nw")
+        self.buff_box.bind("<Configure>", lambda e: cv.configure(scrollregion=cv.bbox("all")))
+        cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+        cv.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        cv.bind("<Enter>", lambda e: cv.bind_all("<MouseWheel>", lambda ev: cv.yview_scroll(int(-ev.delta / 120), "units")))
+        cv.bind("<Leave>", lambda e: cv.unbind_all("<MouseWheel>"))
+        self.buff_vars, self.buff_desc = {}, {}
+        cus = tk.Frame(self.buff_box, bg=PANEL)
+        cus.pack(fill="x", pady=(6, 0))
+        self.label(cus, "Custom buffs", ACCENT, self.bold).pack(side="left")
+        self.button(cus, "Add…", lambda: CustomBuff(self, None)).pack(side="left", padx=8)
+        self.label(self.buff_box, "Anything not listed, or a buff whose numbers differ for you: write its effects like\n"
+                                  "item properties (\"+2 Attack Bonus\", \"+4 dodge AC\", \"Str +4\", \"Saving Throw Bonus: +2 Will\").",
+                   DIM, self.small, justify="left").pack(anchor="w")
+        self.custom_box = tk.Frame(self.buff_box, bg=PANEL)
+        self.custom_box.pack(fill="x")
+        for grp in BF.GROUPS:
+            self.label(self.buff_box, grp, ACCENT, self.bold).pack(anchor="w", pady=(6, 0))
+            for name, (g, excl, needs) in BF.BUFFS.items():
+                if g != grp:
+                    continue
+                row = tk.Frame(self.buff_box, bg=PANEL)
+                row.pack(fill="x")
+                v = tk.BooleanVar()
+                cb = tk.Checkbutton(row, text=name, variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
+                                    activeforeground=TEXT, font=self.font, anchor="w", width=24,
+                                    command=lambda n=name, v=v: self._buff_ticked(n, v))
+                cb.pack(side="left")
+                d = self.label(row, "", DIM, self.small, anchor="w")
+                d.pack(side="left", fill="x")
+                self.buff_vars[name] = (v, cb, needs)
+                self.buff_desc[name] = d
+        self._buffs_fill()
+
+    def _buffs_fill(self):
+        """Show the build's buffs (after opening a build, or a change)."""
+        st = self.build.buffs or {}
+        self._buff_filling = True
+        self.buff_cl.set(str(st.get("cl") or ""))
+        for a, v in self.pot_vars.items():
+            v.set(str((st.get("potions") or {}).get(a, "") or ""))
+        p = R.Planner(self.data, self.build)
+        feats = {self.data.feat_name(x) for x in p.owned_all()}
+        classes = {self.data.classes[c]["name"] for c in p.classes_up_to(R.MAX_LEVEL)}
+        lv = p.last_level() or 1
+        cl = st.get("cl") or lv
+        act = BF.active(st)
+        ticked = [BF.RENAMED.get(x, x) for x in (st.get("active") or [])]
+        for name, (v, cb, needs) in self.buff_vars.items():
+            v.set(name in ticked)
+            ok = not needs or needs in feats
+            cb.configure(state="normal" if ok else "disabled")
+            txt = BF.describe(name, cl, lv, feats | classes)
+            if name in ticked and name not in act:
+                txt += "   (replaced by a later one)"
+            elif not ok:
+                txt = f"needs {needs}"
+            self.buff_desc[name].configure(text=txt, fg=WARN if "replaced" in txt else DIM)
+        for w in self.custom_box.winfo_children():
+            w.destroy()
+        for i, entry in enumerate(st.get("custom") or []):
+            row = tk.Frame(self.custom_box, bg=PANEL)
+            row.pack(fill="x")
+            v = tk.BooleanVar(value=entry.get("on", True))
+            tk.Checkbutton(row, text=entry.get("name") or "Custom buff", variable=v, bg=PANEL, fg=TEXT, selectcolor=BG,
+                           activebackground=PANEL, activeforeground=TEXT, font=self.font, anchor="w", width=24,
+                           command=lambda i=i, v=v: self._custom_toggle(i, v)).pack(side="left")
+            it = BF.custom_item(entry)
+            self.label(row, self._custom_summary(it), DIM, self.small, anchor="w").pack(side="left")
+            self.button(row, "Edit", lambda i=i: CustomBuff(self, i)).pack(side="right")
+        self._buff_filling = False
+
+    def _buff_ticked(self, name, var):
+        st = self.build.buffs
+        act = [BF.RENAMED.get(x, x) for x in st.get("active", [])]
+        act = [x for x in act if x != name]
+        if var.get():
+            act.append(name)                  # ticked last = cast last
+        st["active"] = act
+        self.mark_dirty()
+
+    def _custom_toggle(self, i, v):
+        self.build.buffs.setdefault("custom", [])[i]["on"] = bool(v.get())
+        self.mark_dirty()
+
+    @staticmethod
+    def _custom_summary(it):
+        bits = []
+        if it.ab_bonus:
+            bits.append(f"{it.ab_bonus:+d} AB")
+        bits += [f"{v:+d} {t} AC" for t, v in it.ac]
+        bits += [f"{a} {v:+d}" for a, v in it.abilities.items()]
+        bits += [f"{k} {v:+d}" for k, v in it.saves.items() if v]
+        if it.weapon_enh:
+            bits.append(f"weapon +{it.weapon_enh}")
+        bits += it.dmg_bonus
+        if it.skills:
+            bits.append(f"{len(it.skills)} skill(s)")
+        bits += [f"'{x}' (no numbers)" for x in it.properties]
+        return ", ".join(bits) + ("   (some lines not understood)" if it.unread else "")
+
+    def _buffs_changed(self):
+        if getattr(self, "_buff_filling", False):
+            return
+        st = self.build.buffs
+        try:
+            st["cl"] = int(self.buff_cl.get()) if self.buff_cl.get().strip() else None
+        except ValueError:
+            return
+        pots = {}
+        for a, v in self.pot_vars.items():
+            try:
+                n = int(v.get() or 0)
+            except ValueError:
+                n = 0
+            if n:
+                pots[a] = n
+        st["potions"] = pots
+        self.mark_dirty()
+
+    def _buffs_clear(self):
+        self.build.buffs = {}
+        self.mark_dirty()
+
+    def _gear_panel(self, f):
+        self.label(f, "Paste each item's properties from its item window (or type shorthand like\n"
+                      "\"+1 Str, Con, Wis\" or \"+1 AC\"). Gear is planned for level 30.", DIM, self.small,
+                   justify="left").pack(anchor="w", padx=8, pady=(8, 4))
+        body = tk.Frame(f, bg=PANEL)
+        body.pack(fill="both", expand=True, padx=6)
+        self.gear_list = tk.Listbox(body, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, relief="flat", width=14,
+                                    highlightthickness=0, font=self.font, activestyle="none", exportselection=False)
+        self.gear_list.pack(side="left", fill="y")
+        for sl in G.SLOTS:
+            self.gear_list.insert("end", sl)
+        self.gear_list.bind("<<ListboxSelect>>", lambda e: self._gear_show())
+        ed = tk.Frame(body, bg=PANEL)
+        ed.pack(side="left", fill="both", expand=True, padx=(8, 0))
+        row = tk.Frame(ed, bg=PANEL)
+        row.pack(fill="x")
+        self.label(row, "Name", DIM, self.small, width=6, anchor="w").pack(side="left")
+        self.gear_name = tk.StringVar()
+        tk.Entry(row, textvariable=self.gear_name, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+                 font=self.font).pack(side="left", fill="x", expand=True, ipady=2)
+        row = tk.Frame(ed, bg=PANEL)
+        row.pack(fill="x", pady=4)
+        self.gear_base_row = row
+        self.gear_name_row = ed.winfo_children()[0]
+        self.gear_base_lbl = self.label(row, "Type", DIM, self.small, width=6, anchor="w")
+        self.gear_base_lbl.pack(side="left")
+        self.gear_base = tk.StringVar()
+        self.gear_base_cb = ttk.Combobox(row, textvariable=self.gear_base, state="readonly", height=24)
+        self.gear_base_cb.pack(side="left", fill="x", expand=True)
+        self.gear_text = tk.Text(ed, height=12, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
+                                 font=self.small, undo=True)
+        self.gear_text.pack(fill="both", expand=True)
+        self.gear_read = self.label(ed, "", DIM, self.small, justify="left", wraplength=300)
+        self.gear_read.pack(anchor="w", pady=(4, 0))
+        bot = tk.Frame(ed, bg=PANEL)
+        bot.pack(fill="x", pady=6)
+        self.button(bot, "Save item", self._gear_save).pack(side="right")
+        self.button(bot, "Clear slot", self._gear_clear).pack(side="right", padx=6)
+        self.button(bot, "Pick from recipes…", lambda: RecipePicker(self, self.gear_slot)).pack(side="left")
+        self.gear_slot = None
+        self.gear_list.selection_set(0)
+        self._gear_show()
+
+    def _gear_show(self):
+        sel = self.gear_list.curselection()
+        if not sel:
+            return
+        self.gear_slot = G.SLOTS[sel[0]]
+        it = self.build.gear.get(self.gear_slot, {})
+        self.gear_name.set(it.get("name", ""))
+        if self.gear_slot == "Main hand":
+            vals, lbl = [""] + sorted(G.weapons()), "Weapon"
+        elif self.gear_slot == "Off hand":
+            vals, lbl = [""] + list(G.SHIELDS) + sorted(G.weapons()), "Item"
+        elif self.gear_slot == "Armour":
+            vals, lbl = [""] + [str(i) for i in range(9)], "Base AC"
+        else:
+            vals, lbl = [""], "Type"
+        self.gear_base_cb.configure(values=vals, state="readonly")
+        self.gear_base_lbl.configure(text=lbl)
+        # only weapons, shields and armour need a type
+        if len(vals) > 1:
+            self.gear_base_row.pack(fill="x", pady=4, after=self.gear_name_row)
+        else:
+            self.gear_base_row.pack_forget()
+        self.gear_base.set(str(it.get("base") or ""))
+        self.gear_text.delete("1.0", "end")
+        self.gear_text.insert("1.0", it.get("text", ""))
+        self._gear_preview(G.Item(self.gear_slot, it.get("text", ""), it.get("name", ""), it.get("base")))
+
+    def _gear_preview(self, item):
+        bits = []
+        if item.ac:
+            bits.append("AC: " + ", ".join(f"+{v} {t}" for t, v in item.ac))
+        for against, t, v in item.ac_vs:
+            bits.append(f"AC vs {against}: +{v} {t}")
+        if item.abilities:
+            bits.append("Abilities: " + ", ".join(f"{a} {v:+d}" for a, v in item.abilities.items()))
+        if item.skills:
+            bits.append("Skills: " + ", ".join(f"{a} {v:+d}" for a, v in item.skills.items()))
+        sv = {k: v for k, v in item.saves.items() if v}
+        if sv:
+            bits.append("Saves: " + ", ".join(f"{k} {v:+d}" for k, v in sv.items()))
+        bits += item.saves_vs
+        if item.sr:
+            bits.append(f"Spell resistance {item.sr}")
+        if item.concealment:
+            bits.append(f"Concealment {item.concealment}%")
+        if item.acp:
+            bits.append(f"Armour check {item.acp}")
+        if item.asf_base is not None:
+            bits.append(f"Spell failure {item.asf_base}%")
+        if item.asf:
+            bits.append(f"Spell failure {item.asf:+d}%")
+        if item.immunities:
+            bits.append("Immunity: " + ", ".join(item.immunities))
+        if item.slot == "Armour":
+            base = item.base_ac if item.base_ac is not None else (int(item.base) if str(item.base).isdigit() else None)
+            if base is not None:
+                md = item.max_dex if item.max_dex is not None else G.MAX_DEX.get(base, 99)
+                bits.append(f"Base AC {base}, max Dex {('+' + str(md)) if md < 99 else 'no limit'}"
+                            + ("" if item.max_dex is not None else " (from base AC)"))
+        if item.enhancement or item.attack:
+            bits.append(f"Weapon +{max(item.enhancement, item.attack)}")
+        if item.damage:
+            bits.append("Damage: " + ", ".join(item.damage))
+        if item.keen:
+            bits.append("Keen")
+        if item.runes:
+            bits.append("Rune: " + ", ".join(item.runes))
+        if item.runic is not None:
+            bits.append(f"Runic properties {item.runic:+d}")
+        if item.feats:
+            bits.append("Bonus feat: " + ", ".join(item.feats))
+        if item.needs:
+            bits.append("Needs: " + ", ".join((f"level {v}" if k == "level" else f"base {k} {v}") for k, v in item.needs.items()))
+        if item.only_by:
+            bits.append("Only usable by: " + " or ".join(item.only_by))
+        bits += item.vs
+        if item.regen:
+            bits.append(f"Regeneration +{item.regen}")
+        if item.vampiric:
+            bits.append(f"Vampiric regeneration +{item.vampiric}")
+        if item.resist:
+            bits.append("Damage resistance: " + ", ".join(item.resist))
+        if item.dr:
+            bits.append("Damage reduction: " + ", ".join(item.dr))
+        if item.vulnerable:
+            bits.append("Vulnerable: " + ", ".join(item.vulnerable))
+        if item.mighty:
+            bits.append(f"Mighty +{item.mighty}")
+        if item.massive:
+            bits.append(f"Massive criticals {item.massive}")
+        if item.spell_slots:
+            bits.append("Bonus spell slots: " + ", ".join(item.spell_slots))
+        if item.properties:
+            bits.append("Properties: " + ", ".join(item.properties))
+        for x in item.notes:
+            bits.append("Note: " + x)
+        if item.umd:
+            bits.append(f"UMD {item.umd} to get round that")
+        text = ("Read: " + "; ".join(bits)) if bits else ""
+        if item.unread:
+            text += ("\n" if text else "") + "Not understood (ignored): " + "; ".join(item.unread[:6])
+        self.gear_read.configure(text=text, fg=WARN if item.unread else DIM)
+
+    def _gear_save(self):
+        if not self.gear_slot:
+            return
+        d = {"name": self.gear_name.get().strip(), "base": self.gear_base.get() or None,
+             "text": self.gear_text.get("1.0", "end-1c").strip()}
+        if self.gear_slot == "Armour" and d["base"] and d["base"].isdigit():
+            d["base"] = int(d["base"])
+        if any(d.values()):
+            self.build.gear[self.gear_slot] = {k: v for k, v in d.items() if v not in (None, "")}
+        else:
+            self.build.gear.pop(self.gear_slot, None)
+        self._gear_preview(G.Item(self.gear_slot, d["text"], d["name"], d["base"]))
+        self.mark_dirty()
+
+    def _gear_clear(self):
+        if self.gear_slot:
+            self.build.gear.pop(self.gear_slot, None)
+            self._gear_show()
+            self.mark_dirty()
+
+    def _skill_selected(self, e=None):
+        sel = self.skill_tree.selection()
+        if not sel or sel[0] not in getattr(self, "skill_totals", {}):
+            self.skill_why.configure(text="")
+            return
+        tot, parts = self.skill_totals[sel[0]]
+        self.skill_why.configure(text=f"{sel[0]} {tot} = " + " + ".join(f"{w} {v}" for w, v in parts).replace("+ -", "- "))
+
+    def draw_numbers(self, p=None):
+        p = p or R.Planner(self.data, self.build)
+        t = self.num_text
+        t.configure(state="normal")
+        t.delete("1.0", "end")
+        lv = min(self.sel_level, p.last_level())
+        if not lv:
+            self.num_head.configure(text="Numbers")
+            t.insert("end", "Pick classes first.", "dim")
+            t.configure(state="disabled")
+            return
+        n0 = N.Numbers(p, lv)
+        buffed = self.buffs_on()
+        geared = buffed or any(G.Gear(self.data, self.build.gear).worn(sl) for sl in G.SLOTS)
+        n = N.Buffed(p, lv) if buffed else N.Geared(p, lv) if geared else n0
+        self.num_head.configure(text=f"At level {lv}" + (", with your gear and buffs" if buffed else
+                                                         ", with your gear" if geared else ", naked"))
+
+        def block(title, total, parts, notes=()):
+            t.insert("end", f"{title}  ", "big")
+            t.insert("end", f"{total}\n", "big")
+            for w, v in parts:
+                t.insert("end", f"   {v:+d}  {w}\n" if not isinstance(v, str) else f"   {w}: {v}\n")
+            for x in notes:
+                t.insert("end", f"   {x}\n", "dim")
+            t.insert("end", "\n")
+        hp, hp_parts = n.hp()
+        block("Hit points", f"{hp}" + (f"   (naked {n0.hp()[0]})" if geared else ""), hp_parts,
+              (["Temporary: " + ", ".join(n.temp_hp())] if buffed and n.temp_hp() else []))
+        if geared:
+            calls = [("Main hand", False), ("Off hand", False)]
+            mw = n.gear.weapon("Main hand")
+            if mw and mw["double"]:
+                calls = [("Main hand", False), ("Main hand", True)]
+            for slot, dbl in calls:
+                wa = n.weapon_attack(slot, double_offhand=dbl)
+                if wa:
+                    label = "other end" if dbl else slot.lower()
+                    block(f"Attack: {wa['weapon']} ({label})", wa["seq"], wa["parts"])
+                    item = n.gear.items[slot]
+                    block("   Damage", wa["damage"], wa["dparts"],
+                          [f"+ {x}" for x in wa["extra"]] + [f"Critical {wa['crit']}"] +
+                          [f"Only {x}" for x in item.vs] + wa["notes"])
+        ab, ab_parts, seq = n.attack_unarmed()
+        block("Attack (unarmed)", seq, ab_parts)
+        ac, ac_parts, ac_notes = n.ac()
+        block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes)
+        for name, total, parts in n.saves():
+            block(name, total, parts)
+        if geared:
+            sr = n.spell_resistance()
+            cc = n.concealment()
+            asf, asf_parts = n.spell_failure()
+            if asf_parts:
+                block("Arcane spell failure", f"{asf}%", [(w, f"{v:+d}%") for w, v in asf_parts])
+            regen = [f"Regeneration +{it.regen} ({it.name or it.slot})" for it in n.gear.all_items() if it.regen] + \
+                [f"Vampiric regeneration +{it.vampiric} ({it.name or it.slot})" for it in n.gear.all_items() if it.vampiric]
+            resist = [f"Damage resistance {x} ({it.name or it.slot})" for it in n.gear.all_items() for x in it.resist]
+            extra = ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
+                ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + n.saves_vs() + \
+                ["Immunity: " + x for x in n.immunities()]
+            if extra:
+                block("Other", "", [], extra)
+        t.configure(state="disabled")
+
+    def _problem_selected(self, e=None):
+        sel = self.prob_tree.selection()
+        if sel:
+            lv = int(self.prob_tree.item(sel[0], "values")[0])
+            self.tree.selection_set(str(lv))
+            self.tree.see(str(lv))
+
+    def _edit_skill(self, e=None, first=""):
+        sel = self.skill_tree.selection()
+        if not sel:
+            return
+        name = sel[0]
+        bbox = self.skill_tree.bbox(name, "ranks")
+        if not bbox:
+            return
+        x, y, w, h = bbox
+        ent = tk.Entry(self.skill_tree, bg=SELECTED_BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+                       justify="center", font=self.font)
+        ent.place(x=x, y=y, width=w, height=h)
+        ent.insert(0, first or str(self.build.skills.get(name, 0)))
+        ent.select_range(0, "end") if not first else ent.icursor("end")
+        ent.focus_set()
+
+        def done(e=None, keep=True):
+            if keep:
+                try:
+                    v = max(0, min(99, int(ent.get() or 0)))
+                except ValueError:
+                    v = self.build.skills.get(name, 0)
+                if v:
+                    self.build.skills[name] = v
+                else:
+                    self.build.skills.pop(name, None)
+                self.mark_dirty()
+            ent.destroy()
+        ent.bind("<Return>", done)
+        ent.bind("<FocusOut>", done)
+        ent.bind("<Escape>", lambda e: done(keep=False))
+
+    def _skill_key(self, e):
+        if e.char.isdigit():
+            self._edit_skill(first=e.char)
+
+    def do_search(self):
+        p = R.Planner(self.data, self.build)
+        self.search_hits = p.search_feats(self.search_var.get())[:300]
+        self.search_list.delete(0, "end")
+        for f, where in self.search_hits:
+            self.search_list.insert("end", f["name"])
+        self.search_detail.delete("1.0", "end")
+        if self.search_var.get().strip() and not self.search_hits:
+            self.search_detail.insert("end", "No feat by that name.")
+
+    def _search_pick(self, e=None):
+        sel = self.search_list.curselection()
+        if not sel:
+            return
+        f, where = self.search_hits[sel[0]]
+        p = R.Planner(self.data, self.build)
+        t = self.search_detail
+        t.delete("1.0", "end")
+        t.insert("end", f["name"] + "\n\n")
+        t.insert("end", "Where from:\n" + ("\n".join("  " + w for w in where) if where else "  no class lists it") + "\n\n")
+        req = p.describe_requirements(f["id"])
+        t.insert("end", "Requires:\n" + ("\n".join("  " + r for r in req) if req else "  nothing") + "\n\n")
+        t.insert("end", f["description"])
+
+    # ------------------------------------------------------------ refresh
+    def mark_dirty(self, refresh=True):
+        self.dirty = True
+        self._title()
+        if refresh:
+            self.refresh()
+
+    def _title(self):
+        name = os.path.basename(self.path) if self.path else "unsaved"
+        self.root.title(f"{APP_NAME} {VERSION} — {self.build.name} ({name}){' *' if self.dirty else ''}")
+
+    def refresh(self):
+        p = R.Planner(self.data, self.build)
+        b = self.build
+        # character
+        r = p.race()
+        self.race_var.set(r["name"] if r else "")
+        if r:
+            adj = ", ".join(f"{a} {v:+d}" for a, v in r["abilities"].items() if v)
+            allow = p.gift_allowance()
+            self.race_info.configure(text=(adj or "No ability changes") + (f"   ECL {r['ecl']}" if r.get("ecl") else "")
+                                     + (f"\nGifts: {allow[0]} Major + {allow[1]} Minor" if allow else ""))
+        else:
+            self.race_info.configure(text="")
+        self.align_var.set(R.ALIGNMENT_NAMES.get(b.alignment, ""))
+        dei = self.data.deities.get(b.deity) if b.deity else None
+        self.deity_btn.configure(text=b.deity or "Choose…", fg=TEXT if b.deity else DIM)
+        for i, v in enumerate(self.domain_vars):
+            v.set(b.domains[i] if i < len(b.domains) else "")
+        self.school_var.set(b.school or "")
+        self.status_var.set(b.status or "Free")
+        lines = []
+        if dei:
+            lines.append(f"{dei.get('Alignment', '?')} · {dei.get('Aspect1', '')} / {dei.get('Aspect2', '')}"
+                         f" · {dei.get('Race', '')}")
+            if dei.get("BannedDomains"):
+                lines.append("Bans: " + ", ".join(dei["BannedDomains"]))
+        for dn in b.domains:
+            dd = self.data.domains.get(dn)
+            if dd:
+                bits = [x for x in dd["abilities"] if x not in ("Skill Bonus", "None")][:2] + dd["power"][:1]
+                bits = [b if len(b) <= 60 else b[:57].rstrip() + "…" for b in bits]
+                if bits:
+                    lines.append(f"{dn}: " + "; ".join(bits))
+        self.faith_info.configure(text="\n".join(lines))
+        for i, v in enumerate(self.gift_vars):
+            v.set(b.gifts[i] if i < len(b.gifts) else "")
+        info = {g["name"]: g for g in self.data.gifts.get("gifts", [])}
+        self.gift_info.configure(text="\n".join(f"{g}: {info[g]['effect']}" for g in b.gifts if g in info))
+        used = p.point_buy_used()
+        self.points_lbl.configure(text=f"{used} / {R.POINT_BUY}",
+                                  fg=OK if used == R.POINT_BUY else (ERROR if used > R.POINT_BUY else WARN))
+        start, end = p.start_abilities(), p.abilities(R.MAX_LEVEL)
+        for a, (val, cost, st, en) in self.ab_rows.items():
+            val.configure(text=str(b.base[a]))
+            cost.configure(text=str(R.POINT_COST.get(b.base[a], "?")))
+            st.configure(text=str(start[a]))
+            en.configure(text=f"{end[a]} ({R.mod(end[a]):+d})")
+        if self.notes.get("1.0", "end-1c") != b.notes:
+            self.notes.delete("1.0", "end")
+            self.notes.insert("1.0", b.notes)
+            self.notes.edit_modified(False)
+        if self.name_var.get() != b.name:
+            self.name_var.set(b.name)
+        # levels
+        probs = p.problems()
+        worst = {}
+        rank = {"error": 3, "warning": 2, "info": 1}
+        for x in probs:
+            if rank[x.kind] > rank.get(worst.get(x.level), 0):
+                worst[x.level] = x.kind
+        for lv in range(1, R.MAX_LEVEL + 1):
+            cid, n = p.class_level_at(lv)
+            lvd = b.levels[lv - 1]
+            picks = [self.data.feat_name(fid) for fid in lvd["feats"].values()]
+            nslots = len(p.slots_at(lv)) if cid is not None else 0
+            feats = ", ".join(picks) + ("  " if picks else "") + ("· " * max(0, nslots - len(picks))).strip()
+            mark = KIND_MARK.get(worst.get(lv), "✓" if cid is not None else "")
+            tag = worst.get(lv, "empty" if cid is None else "")
+            self.tree.item(str(lv), values=(lv, f"{self.data.classes[cid]['name']} {n}" if cid is not None else "—",
+                                            p.bab(lv) if cid is not None else "",
+                                            lvd.get("increase") or ("?" if lv in R.ABILITY_INCREASE_LEVELS and cid is not None else ""),
+                                            feats, mark), tags=(tag,) if tag else ())
+        split = p.classes_up_to(R.MAX_LEVEL)
+        self.split_lbl.configure(text=" / ".join(f"{self.data.classes[c]['name']} {n}" for c, n in split.items()))
+        # problems
+        self.prob_tree.delete(*self.prob_tree.get_children())
+        order = sorted(probs, key=lambda x: (-rank[x.kind], x.level))
+        for i, x in enumerate(order):
+            self.prob_tree.insert("", "end", iid=f"p{i}", values=(x.level, f"{KIND_MARK[x.kind]} {x.text}"), tags=(x.kind,))
+        ne = sum(1 for x in probs if x.kind == "error")
+        nw = sum(1 for x in probs if x.kind == "warning")
+        self.nb.tab(0, text=f"Problems ({ne} ✗, {nw} !)" if probs else "Problems ✓")
+        # skills
+        total, spent = p.skill_points_total(), p.skill_cost()
+        self.skill_head.configure(text=f"Skill points: {spent} spent of {total}  ({total - spent} left)",
+                                  fg=ERROR if spent > total else TEXT)
+        sel = self.skill_tree.selection()
+        self.skill_tree.delete(*self.skill_tree.get_children())
+        last = p.last_level()
+        self.skill_totals = (N.Buffed(p, R.MAX_LEVEL) if self.buffs_on() else N.Geared(p, R.MAX_LEVEL)).all_skills() \
+            if last else {}
+        for s in sorted(self.data.skills.values(), key=lambda s: s["name"]):
+            cls = p.is_class_skill(s["id"])
+            ranks = b.skills.get(s["name"], 0)
+            cap = R.SKILL_CAP_CLASS if cls else R.SKILL_CAP_CROSS
+            reach = p.reachable_ranks(s["id"], last) if last else 0
+            tag = "error" if ranks > min(cap, reach) else ("" if cls else "cross")
+            self.skill_tree.insert("", "end", iid=s["name"], values=(
+                s["name"], s["ability"] or "", "yes" if cls else "cross", ranks or "",
+                ranks * (1 if cls else 2) or "", min(cap, reach) if last else cap,
+                self.skill_totals[s["name"]][0] if last else ""), tags=(tag,) if tag else ())
+        if sel and self.skill_tree.exists(sel[0]):
+            self.skill_tree.selection_set(sel[0])
+        self.draw_numbers(p)
+        if hasattr(self, "buff_vars"):
+            self._buffs_fill()
+        if not self.tree.selection():
+            self.tree.selection_set(str(self.sel_level))
+        else:
+            self.draw_editor()
+        self._title()
+
+    # ------------------------------------------------------------ files
+    def confirm_discard(self):
+        if not self.dirty:
+            return True
+        r = messagebox.askyesnocancel(APP_NAME, "Save the changes to this build first?")
+        if r is None:
+            return False
+        if r:
+            return self.save()
+        return True
+
+    def new(self):
+        if self.confirm_discard():
+            self.build, self.path, self.dirty = R.Build(), None, False
+            self.sel_level = 1
+            self.refresh()
+
+    def builds_dir(self):
+        d = self.settings.get("builds_dir") or os.path.join(HERE, "Builds")
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    def open(self):
+        if not self.confirm_discard():
+            return
+        path = filedialog.askopenfilename(parent=self.root, initialdir=self.builds_dir(), title="Open a build",
+                                          filetypes=[("Build Buddy builds", "*.json"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            with open(path, encoding="utf-8") as f:
+                self.build = R.Build.from_json(json.load(f))
+        except (OSError, ValueError, KeyError) as e:
+            messagebox.showerror(APP_NAME, f"Couldn't open that build:\n{e}")
+            return
+        self.path, self.dirty = path, False
+        self.settings["builds_dir"] = os.path.dirname(path)
+        self.refresh()
+
+    def save(self):
+        if not self.path:
+            return self.save_as()
+        try:
+            with open(self.path, "w", encoding="utf-8") as f:
+                json.dump(self.build.to_json(), f, ensure_ascii=False, indent=1)
+        except OSError as e:
+            messagebox.showerror(APP_NAME, f"Couldn't save:\n{e}")
+            return False
+        self.dirty = False
+        self._title()
+        return True
+
+    def save_as(self):
+        safe = "".join(c for c in self.build.name if c not in '\\/:*?"<>|').strip() or "build"
+        path = filedialog.asksaveasfilename(parent=self.root, initialdir=self.builds_dir(), initialfile=safe + ".json",
+                                            defaultextension=".json", filetypes=[("Build Buddy builds", "*.json")])
+        if not path:
+            return False
+        self.path = path
+        self.settings["builds_dir"] = os.path.dirname(path)
+        return self.save()
+
+    def import_compendium(self):
+        if not self.confirm_discard():
+            return
+        CompendiumPicker(self)
+
+    def quit(self):
+        if not self.confirm_discard():
+            return
+        self.settings["geometry"] = self.root.geometry()
+        save_settings(self.settings)
+        self.root.destroy()
+
+
+class Dialog(tk.Toplevel):
+    def __init__(self, app, title, size):
+        super().__init__(app.root)
+        self.app = app
+        self.title(title)
+        self.configure(bg=PANEL)
+        self.geometry(size)
+        self.transient(app.root)
+        self.grab_set()
+        self.bind("<Escape>", lambda e: self.destroy())
+
+
+class FeatPicker(Dialog):
+    """Choose a feat for one slot: legal ones first, the rest with the reason they don't fit."""
+
+    def __init__(self, app, level, key, kind, cid):
+        what = "general" if kind == "general" else f"{app.data.classes[cid]['name']} bonus"
+        super().__init__(app, f"Level {level}: {what} feat", "820x600")
+        self.level, self.key, self.kind, self.cid = level, key, kind, cid
+        self.p = R.Planner(app.data, app.build)
+        self.owned = self.p.owned_for_pick(level, key)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=10, pady=10)
+        app.label(top, "Search", DIM).pack(side="left")
+        self.q = tk.StringVar()
+        e = tk.Entry(top, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
+        e.pack(side="left", fill="x", expand=True, padx=8, ipady=3)
+        e.focus_set()
+        self.show_all = tk.BooleanVar(value=False)
+        ttk.Checkbutton(top, text="Show feats I can't take here", variable=self.show_all,
+                        command=self.fill).pack(side="left")
+        body = tk.PanedWindow(self, orient="horizontal", bg=PANEL, sashwidth=5, bd=0)
+        body.pack(fill="both", expand=True, padx=10)
+        lf = tk.Frame(body, bg=PANEL)
+        self.lst = ttk.Treeview(lf, columns=("name",), show="headings", selectmode="browse")
+        self.lst.heading("name", text="Feat")
+        self.lst.tag_configure("bad", foreground=DIM)
+        self.lst.tag_configure("warn", foreground=WARN)
+        sb = ttk.Scrollbar(lf, orient="vertical", command=self.lst.yview)
+        self.lst.configure(yscrollcommand=sb.set)
+        self.lst.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
+        self.detail.tag_configure("bad", foreground=ERROR)
+        self.detail.tag_configure("head", font=app.bold)
+        body.add(lf, width=330)
+        body.add(self.detail)
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=10, pady=10)
+        app.button(bot, "Take this feat", self.take).pack(side="right")
+        app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        self.lst.bind("<<TreeviewSelect>>", self.show)
+        self.lst.bind("<Double-1>", lambda e: self.take())
+        self.q.trace_add("write", lambda *a: self.fill())
+        # what fits the slot (before requirements), once
+        self.candidates = []
+        for f in app.data.feats.values():
+            if (f["requires"].get("spell_level") or 0) >= 100:
+                continue
+            ok, why = self.p.slot_allows(kind, cid, f["id"], level)
+            if not ok and kind == "general" and not f["all_classes"] and f["id"] not in app.data.feat_classes:
+                continue        # never takeable by anyone (DM tools and the like)
+            self.candidates.append((f, ok, why))
+        self.fill()
+
+    def reasons(self, f, ok, why):
+        r = [] if ok else [why]
+        r += self.p.check_feat(f["id"], self.level, self.owned)
+        return r
+
+    def fill(self):
+        q = self.q.get().lower().strip()
+        self.lst.delete(*self.lst.get_children())
+        rows = []
+        for f, ok, why in self.candidates:
+            if q and q not in f["name"].lower():
+                continue
+            rs = self.reasons(f, ok, why)
+            hard = [x for x in rs if not x.startswith("~")]
+            if hard and not self.show_all.get():
+                continue
+            rows.append((bool(hard), f["name"], f, rs))
+        for hard, name, f, rs in sorted(rows, key=lambda r: (r[0], r[1])):
+            tag = "bad" if hard else ("warn" if rs else "")
+            self.lst.insert("", "end", iid=str(f["id"]), values=(name,), tags=(tag,) if tag else ())
+        cur = self.app.build.levels[self.level - 1]["feats"].get(self.key)
+        if cur is not None and self.lst.exists(str(cur)):
+            self.lst.selection_set(str(cur))
+            self.lst.see(str(cur))
+
+    def show(self, e=None):
+        sel = self.lst.selection()
+        if not sel:
+            return
+        f = self.app.data.feats[int(sel[0])]
+        ok, why = self.p.slot_allows(self.kind, self.cid, f["id"], self.level)
+        rs = self.reasons(f, ok, why)
+        t = self.detail
+        t.delete("1.0", "end")
+        t.insert("end", f["name"] + "\n", "head")
+        for r in rs:
+            t.insert("end", ("! " + r[1:] if r.startswith("~") else "✗ " + r) + "\n", "bad")
+        req = self.p.describe_requirements(f["id"])
+        t.insert("end", "\nRequires: " + ("; ".join(req) if req else "nothing") + "\n\n")
+        t.insert("end", f["description"])
+
+    def take(self):
+        sel = self.lst.selection()
+        if not sel:
+            return
+        self.app.build.levels[self.level - 1]["feats"][self.key] = int(sel[0])
+        self.destroy()
+        self.app.mark_dirty()
+
+
+class DeityPicker(Dialog):
+    """Choose a deity: searchable, with the ones your build can follow first."""
+
+    def __init__(self, app):
+        super().__init__(app, "Choose a deity", "860x600")
+        self.p = R.Planner(app.data, app.build)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=10, pady=10)
+        app.label(top, "Search", DIM).pack(side="left")
+        self.q = tk.StringVar()
+        e = tk.Entry(top, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
+        e.pack(side="left", fill="x", expand=True, padx=8, ipady=3)
+        e.focus_set()
+        self.only = tk.BooleanVar(value=True)
+        ttk.Checkbutton(top, text="Only ones this build can follow", variable=self.only,
+                        command=self.fill).pack(side="left")
+        body = tk.PanedWindow(self, orient="horizontal", bg=PANEL, sashwidth=5, bd=0)
+        body.pack(fill="both", expand=True, padx=10)
+        lf = tk.Frame(body, bg=PANEL)
+        self.lst = ttk.Treeview(lf, columns=("name", "al", "race"), show="headings", selectmode="browse")
+        for c, h, w in (("name", "Deity", 190), ("al", "Alignment", 70), ("race", "Race", 110)):
+            self.lst.heading(c, text=h)
+            self.lst.column(c, width=w, anchor="w")
+        self.lst.tag_configure("bad", foreground=DIM)
+        sb = ttk.Scrollbar(lf, orient="vertical", command=self.lst.yview)
+        self.lst.configure(yscrollcommand=sb.set)
+        self.lst.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
+        self.detail.tag_configure("bad", foreground=ERROR)
+        self.detail.tag_configure("head", font=app.bold)
+        body.add(lf, width=400)
+        body.add(self.detail)
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=10, pady=10)
+        app.button(bot, "Choose this deity", self.take).pack(side="right")
+        app.button(bot, "No deity", self.clear).pack(side="right", padx=8)
+        app.button(bot, "Cancel", self.destroy).pack(side="right")
+        self.lst.bind("<<TreeviewSelect>>", self.show)
+        self.lst.bind("<Double-1>", lambda e: self.take())
+        self.q.trace_add("write", lambda *a: self.fill())
+        self.fill()
+
+    def reasons(self, name):
+        """What the faith checks would say with this deity."""
+        old = self.app.build.deity
+        self.app.build.deity = name
+        try:
+            return [x.text for x in self.p.faith_problems() if x.kind == "error" and x.where in ("deity", "domains")]
+        finally:
+            self.app.build.deity = old
+
+    def fill(self):
+        q = self.q.get().lower().strip()
+        self.lst.delete(*self.lst.get_children())
+        rows = []
+        for name, dd in self.app.data.deities.items():
+            if q and q not in name.lower() and q not in (dd.get("Aspect1", "") + dd.get("Aspect2", "")).lower():
+                continue
+            bad = bool(self.reasons(name))
+            if bad and self.only.get():
+                continue
+            rows.append((bad, name, dd))
+        for bad, name, dd in sorted(rows, key=lambda r: (r[0], r[1].lower())):
+            self.lst.insert("", "end", iid=name, values=(name, dd.get("Alignment", ""), dd.get("Race", "")),
+                            tags=("bad",) if bad else ())
+        cur = self.app.build.deity
+        if cur and self.lst.exists(cur):
+            self.lst.selection_set(cur)
+            self.lst.see(cur)
+
+    def show(self, e=None):
+        sel = self.lst.selection()
+        if not sel:
+            return
+        dd = self.app.data.deities[sel[0]]
+        t = self.detail
+        t.delete("1.0", "end")
+        t.insert("end", dd["Name"] + "\n", "head")
+        for r in self.reasons(dd["Name"]):
+            t.insert("end", "✗ " + r + "\n", "bad")
+        t.insert("end", f"\nAlignment: {dd.get('Alignment', '?')}\nClerics may be: {dd.get('ClericAlign', '?')}\n"
+                        f"Aspects: {dd.get('Aspect1', '')}, {dd.get('Aspect2', '')}\nRace: {dd.get('Race', '')}\n"
+                        f"Banned domains: {', '.join(dd.get('BannedDomains') or []) or 'none'}\n"
+                        f"Shadow Weave: {'yes' if dd.get('ShadowMagic') else 'no'}\n\n")
+        t.insert("end", "\n".join(dd.get("Portfolio") or []))
+
+    def take(self):
+        sel = self.lst.selection()
+        if not sel:
+            return
+        self.app.build.deity = sel[0]
+        self.destroy()
+        self.app.mark_dirty()
+
+    def clear(self):
+        self.app.build.deity = None
+        self.destroy()
+        self.app.mark_dirty()
+
+
+_RECIPES = []
+
+
+def gear_recipes():
+    """The gear recipes copied from Arelith Buddy (tools\\recipe_data.py), loaded once."""
+    if not _RECIPES:
+        try:
+            with open(os.path.join(R.DATA, "recipes.json"), encoding="utf-8") as f:
+                _RECIPES.extend(json.load(f)["recipes"])
+        except (OSError, ValueError):
+            pass
+    return _RECIPES
+
+
+class RecipePicker(Dialog):
+    """Pick an item for a gear slot from the Arelith wiki's recipes (as Arelith Buddy has them): its name, type and
+    properties fill the slot, ready to tweak (add Dweomercraft properties, a custom enchantment...)."""
+
+    def __init__(self, app, slot):
+        super().__init__(app, f"Recipes for {slot}", "900x600")
+        self.slot = slot
+        self.all = [r for r in gear_recipes() if slot in r.get("slots", [])]
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=10, pady=10)
+        app.label(top, "Search", DIM).pack(side="left")
+        self.q = tk.StringVar()
+        e = tk.Entry(top, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
+        e.pack(side="left", fill="x", expand=True, padx=8, ipady=3)
+        e.focus_set()
+        app.label(top, "Type", DIM).pack(side="left")
+        self.type = tk.StringVar(value="All")
+        types = ["All"] + sorted({r["type"] for r in self.all})
+        cb = ttk.Combobox(top, textvariable=self.type, values=types, state="readonly", width=22, height=25)
+        cb.pack(side="left", padx=6)
+        cb.bind("<<ComboboxSelected>>", lambda ev: self.fill())
+        self.magic = tk.BooleanVar(value=True)
+        ttk.Checkbutton(top, text="Only with properties", variable=self.magic, command=self.fill).pack(side="left")
+        body = tk.PanedWindow(self, orient="horizontal", bg=PANEL, sashwidth=5, bd=0)
+        body.pack(fill="both", expand=True, padx=10)
+        lf = tk.Frame(body, bg=PANEL)
+        self.lst = ttk.Treeview(lf, columns=("name", "type", "lv"), show="headings", selectmode="browse")
+        for c, h, w in (("name", "Item", 250), ("type", "Type", 130), ("lv", "Level", 50)):
+            self.lst.heading(c, text=h)
+            self.lst.column(c, width=w, anchor="w" if c != "lv" else "center")
+        sb = ttk.Scrollbar(lf, orient="vertical", command=self.lst.yview)
+        self.lst.configure(yscrollcommand=sb.set)
+        self.lst.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
+        self.detail.tag_configure("head", font=app.bold)
+        body.add(lf, width=470)
+        body.add(self.detail)
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=10, pady=10)
+        app.label(bot, f"{len(self.all)} recipes fit this slot (Arelith wiki, via Arelith Buddy's crafting data).",
+                  DIM, app.small).pack(side="left")
+        app.button(bot, "Use this item", self.take).pack(side="right")
+        app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        self.lst.bind("<<TreeviewSelect>>", self.show)
+        self.lst.bind("<Double-1>", lambda ev: self.take())
+        self.q.trace_add("write", lambda *a: self.fill())
+        self.fill()
+
+    def fill(self):
+        q = self.q.get().lower().strip()
+        t = self.type.get()
+        self.lst.delete(*self.lst.get_children())
+        self.shown = {}
+        for i, r in enumerate(self.all):
+            if t != "All" and r["type"] != t:
+                continue
+            if self.magic.get() and not r.get("pr"):
+                continue
+            if q and q not in (r["n"] + " " + r.get("pr", "")).lower():
+                continue
+            iid = str(i)
+            self.shown[iid] = r
+            self.lst.insert("", "end", iid=iid, values=(r["n"], r["type"], r.get("lv") or ""))
+
+    def show(self, e=None):
+        sel = self.lst.selection()
+        if not sel:
+            return
+        r = self.shown[sel[0]]
+        t = self.detail
+        t.delete("1.0", "end")
+        t.insert("end", r["n"] + "\n", "head")
+        base = r.get("base")
+        t.insert("end", f"{r['type']}" + (f"  (base AC {base})" if r.get("group") == "Armour" and base is not None else "")
+                 + (f"  ·  {r['craft']}" if r.get("craft") else "") + (f"  ·  level {r['lv']}" if r.get("lv") else "") + "\n\n")
+        t.insert("end", "\n".join(x.strip() for x in (r.get("pr") or "No properties (a mundane item).").split(";")))
+        it = G.Item(self.slot, (r.get("pr") or "").replace(";", "\n"), r["n"], base)
+        if it.unread:
+            t.insert("end", "\n\nBuild Buddy doesn't understand: " + "; ".join(it.unread))
+
+    def take(self):
+        sel = self.lst.selection()
+        if not sel:
+            return
+        r = self.shown[sel[0]]
+        d = {"name": r["n"], "text": "\n".join(x.strip() for x in (r.get("pr") or "").split(";") if x.strip())}
+        if r.get("base") is not None:
+            d["base"] = r["base"]
+        self.app.build.gear[self.slot] = d
+        self.destroy()
+        self.app._gear_show()
+        self.app.mark_dirty()
+
+
+class CustomBuff(Dialog):
+    """Add or edit a custom buff: a name and its effects, written like item properties."""
+
+    def __init__(self, app, index):
+        super().__init__(app, "Custom buff", "560x420")
+        self.index = index
+        entry = (app.build.buffs.get("custom") or [])[index] if index is not None else {"name": "", "text": "", "on": True}
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=10, pady=(10, 4))
+        app.label(row, "Name", DIM).pack(side="left")
+        self.name = tk.StringVar(value=entry.get("name", ""))
+        tk.Entry(row, textvariable=self.name, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+                 font=app.font).pack(side="left", fill="x", expand=True, padx=8, ipady=2)
+        app.label(self, "Effects, one per line (e.g. +2 Attack Bonus / +4 dodge AC / Str +4 / Damage Bonus: +2 Fire)",
+                  DIM, app.small).pack(anchor="w", padx=10)
+        self.text = tk.Text(self, height=10, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
+                            font=app.small)
+        self.text.pack(fill="both", expand=True, padx=10, pady=4)
+        self.text.insert("1.0", entry.get("text", ""))
+        self.read = app.label(self, "", DIM, app.small, justify="left", wraplength=520)
+        self.read.pack(anchor="w", padx=10)
+        self.text.bind("<KeyRelease>", lambda e: self.preview())
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=10, pady=10)
+        app.button(bot, "Save", self.save).pack(side="right")
+        app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        if index is not None:
+            app.button(bot, "Remove", self.remove).pack(side="left")
+        self.preview()
+
+    def preview(self):
+        it = BF.custom_item({"name": self.name.get(), "text": self.text.get("1.0", "end-1c")})
+        txt = "Reads as: " + (self.app._custom_summary(it) or "nothing yet")
+        if it.unread:
+            txt += "\nNot understood: " + "; ".join(it.unread[:5])
+        self.read.configure(text=txt, fg=WARN if it.unread else DIM)
+
+    def save(self):
+        cl = self.app.build.buffs.setdefault("custom", [])
+        entry = {"name": self.name.get().strip() or "Custom buff", "text": self.text.get("1.0", "end-1c").strip(), "on": True}
+        if self.index is None:
+            cl.append(entry)
+        else:
+            entry["on"] = cl[self.index].get("on", True)
+            cl[self.index] = entry
+        self.destroy()
+        self.app.mark_dirty()
+
+    def remove(self):
+        del self.app.build.buffs.setdefault("custom", [])[self.index]
+        self.destroy()
+        self.app.mark_dirty()
+
+
+class CompendiumPicker(Dialog):
+    """Load one of the Build Compendium's sheets (saved in data\\builds) as a new build."""
+
+    def __init__(self, app):
+        super().__init__(app, "Import from the Build Compendium", "760x520")
+        try:
+            with open(os.path.join(R.DATA, "builds", "arelith_build_compendium.json"), encoding="utf-8") as f:
+                comp = json.load(f)
+        except (OSError, ValueError):
+            app.label(self, "The compendium file (data\\builds\\arelith_build_compendium.json) is missing.", ERROR
+                      ).pack(padx=12, pady=12)
+            return
+        self.items = []
+        for s in comp.get("sheets", {}).values():
+            for t in s.get("tabs", []):
+                if t.get("rows"):
+                    self.items.append((f"{s['title']}  ·  {t['name']}", t["rows"]))
+        self.items.sort(key=lambda x: x[0].lower())
+        app.label(self, "Pick a build. Its levels, classes, feats and ability increases come in; set race, point buy,\n"
+                        "Gifts and skills yourself (sheets write those many different ways). Anything the importer\n"
+                        "couldn't match goes in the build's notes. Builders' sheets can be out of date: check the Problems.",
+                  DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(10, 4))
+        self.q = tk.StringVar()
+        e = tk.Entry(self, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
+        e.pack(fill="x", padx=12, pady=4, ipady=3)
+        e.focus_set()
+        self.lst = tk.Listbox(self, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, relief="flat", highlightthickness=0,
+                              font=app.font, activestyle="none")
+        self.lst.pack(fill="both", expand=True, padx=12, pady=4)
+        self.lst.bind("<Double-1>", lambda e: self.take())
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=12, pady=10)
+        app.button(bot, "Import", self.take).pack(side="right")
+        app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        self.q.trace_add("write", lambda *a: self.fill())
+        self.fill()
+
+    def fill(self):
+        q = self.q.get().lower()
+        self.shown = [it for it in self.items if q in it[0].lower()]
+        self.lst.delete(0, "end")
+        for name, rows in self.shown:
+            self.lst.insert("end", name)
+
+    def take(self):
+        sel = self.lst.curselection()
+        if not sel:
+            return
+        name, rows = self.shown[sel[0]]
+        b, notes = I.from_rows(self.app.data, rows, name.split("  ·  ")[0])
+        self.app.build, self.app.path, self.app.dirty = b, None, True
+        self.app.sel_level = 1
+        self.destroy()
+        self.app.refresh()
+
+
+def main():
+    try:
+        from ctypes import windll
+        windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
+    root = tk.Tk()
+    App(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

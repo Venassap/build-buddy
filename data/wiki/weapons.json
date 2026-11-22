@@ -1,0 +1,1296 @@
+{
+ "source": "wiki.nwnarelith.com/Weapons (read 2026-11-21)",
+ "weapons": [
+  {
+   "name": "Cavalry Hammer",
+   "finesse": [],
+   "size": 3,
+   "damage": "2d4",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Cavalier"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "Light Flail",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Martial",
+    "Cavalier"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "Warhammer",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "Mace (Light Mace)",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Simple",
+    "Rogue",
+    "Cavalier"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "War Mace",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d10",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Cavalier"
+   ],
+   "groups": [
+    "Concussion",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Club",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Druid",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "Light Hammer",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "Morningstar",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Simple",
+    "Rogue",
+    "Cavalier"
+   ],
+   "groups": [
+    "Concussion"
+   ],
+   "double": false
+  },
+  {
+   "name": "Magic Staff",
+   "finesse": [],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Druid",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "Concussion",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Dire Maca",
+   "finesse": [],
+   "size": 4,
+   "damage": "2d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Primitive"
+   ],
+   "groups": [
+    "Concussion",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Maca",
+   "finesse": [],
+   "size": 3,
+   "damage": "2d4",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Primitive"
+   ],
+   "groups": [
+    "Concussion",
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Whip",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d2",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Rogue",
+    "Drow"
+   ],
+   "groups": [
+    "Concussion",
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Cavalry Axe",
+   "finesse": [],
+   "size": 3,
+   "damage": "2d4",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Cavalier"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Cavalry Sword",
+   "finesse": [],
+   "size": 3,
+   "damage": "2d3",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Cavalier"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Light Pick",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial",
+    "Rogue"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Heavy Pick",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Short Sword",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Martial",
+    "Rogue"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Longsword",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 3,
+   "damage": "1d8",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Martial",
+    "Elf",
+    "Rogue"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Battleaxe",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Dagger",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d4",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Druid",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Handaxe",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial",
+    "Monk",
+    "Rogue"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Kama",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d6",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Assassin",
+    "Monk"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Kukri",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d4",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Exotic"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Rapier",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 3,
+   "damage": "1d6",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Martial",
+    "Elf",
+    "Rogue"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Scimitar",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 3,
+   "damage": "1d6",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Martial",
+    "Druid",
+    "Rogue"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Sickle",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Simple",
+    "Druid"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Dwarven Waraxe",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d10",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Dwarf"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Sai",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "1d4",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Assassin",
+    "Monk"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Wakizashi",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d8",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Monk",
+    "Cavalier"
+   ],
+   "groups": [
+    "One-Handed Edged"
+   ],
+   "double": false
+  },
+  {
+   "name": "Katar",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 1,
+   "damage": "2d2",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Assassin",
+    "Monk"
+   ],
+   "groups": [
+    "One-Handed Edged",
+    "Unarmed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Katana",
+   "finesse": [
+    2,
+    3
+   ],
+   "size": 3,
+   "damage": "1d10",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Monk",
+    "Cavalier"
+   ],
+   "groups": [
+    "One-Handed Edged",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Bastard Sword",
+   "finesse": [
+    3
+   ],
+   "size": 3,
+   "damage": "1d10",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Cavalier"
+   ],
+   "groups": [
+    "One-Handed Edged",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Nodachi",
+   "finesse": [
+    3,
+    4
+   ],
+   "size": 4,
+   "damage": "3d4",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Cavalier",
+    "Monk"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Greatsword",
+   "finesse": [],
+   "size": 4,
+   "damage": "2d6",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Greataxe",
+   "finesse": [],
+   "size": 4,
+   "damage": "3d4",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Falchion",
+   "finesse": [
+    4
+   ],
+   "size": 4,
+   "damage": "2d4",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Exotic"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Heavy Flail",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d12",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Martial",
+    "Cavalier"
+   ],
+   "groups": [
+    "Concussion",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Maul",
+   "finesse": [],
+   "size": 4,
+   "damage": "2d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Concussion",
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Great Club",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d10",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Druid"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Colossal Axe",
+   "finesse": [],
+   "size": 5,
+   "damage": "2d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Colossal Hammer",
+   "finesse": [],
+   "size": 5,
+   "damage": "2d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Colossal Sword",
+   "finesse": [],
+   "size": 5,
+   "damage": "2d8",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  },
+  {
+   "name": "Colossal Spear",
+   "finesse": [],
+   "size": 5,
+   "damage": "2d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Dire Mace",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d12/1d12",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic"
+   ],
+   "groups": [
+    "Two-Handed",
+    "Polearm"
+   ],
+   "double": true
+  },
+  {
+   "name": "Double Axe",
+   "finesse": [],
+   "size": 4,
+   "damage": "3d4/3d4",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic"
+   ],
+   "groups": [
+    "Two-Handed",
+    "Polearm"
+   ],
+   "double": true
+  },
+  {
+   "name": "Quarterstaff",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 4,
+   "damage": "1d6/1d6",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Druid",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "Two-Handed",
+    "Polearm"
+   ],
+   "double": true
+  },
+  {
+   "name": "Two-Bladed Sword",
+   "finesse": [
+    3,
+    4
+   ],
+   "size": 4,
+   "damage": "1d6/1d6",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Exotic"
+   ],
+   "groups": [
+    "Two-Handed",
+    "Polearm"
+   ],
+   "double": true
+  },
+  {
+   "name": "Cane",
+   "finesse": [
+    2,
+    3
+   ],
+   "size": 3,
+   "damage": "1d4/1d4",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Druid",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": true
+  },
+  {
+   "name": "Hookhammer",
+   "finesse": [
+    2,
+    3
+   ],
+   "size": 3,
+   "damage": "1d8/1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Gnome"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": true
+  },
+  {
+   "name": "Halberd",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d12",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Scythe",
+   "finesse": [],
+   "size": 4,
+   "damage": "2d4",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Simple",
+    "Druid",
+    "Cavalier"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Spear",
+   "finesse": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Druid",
+    "Aquatic Elf",
+    "Cavalier"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Lance",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial",
+    "Cavalier"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Lance (Small)",
+   "finesse": [],
+   "size": 2,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Trident",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d10",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial",
+    "Aquatic Elf"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Pike",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Sea Elf"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Naginata",
+   "finesse": [
+    3,
+    4
+   ],
+   "size": 4,
+   "damage": "1d10",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Monk",
+    "Cavalier"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Billhook",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Yari",
+   "finesse": [
+    2,
+    3
+   ],
+   "size": 3,
+   "damage": "1d10",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Exotic",
+    "Monk",
+    "Cavalier"
+   ],
+   "groups": [
+    "Polearm"
+   ],
+   "double": false
+  },
+  {
+   "name": "Light Crossbow",
+   "finesse": [],
+   "size": 2,
+   "damage": "1d8",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "Missile"
+   ],
+   "double": false
+  },
+  {
+   "name": "Heavy Crossbow",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d10",
+   "threat": 19,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Monk",
+    "Rogue",
+    "Wizard"
+   ],
+   "groups": [
+    "Missile"
+   ],
+   "double": false
+  },
+  {
+   "name": "Shortbow",
+   "finesse": [],
+   "size": 3,
+   "damage": "1d6",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial",
+    "Primitive",
+    "Elf",
+    "Rogue",
+    "Aquatic Elf"
+   ],
+   "groups": [
+    "Missile"
+   ],
+   "double": false
+  },
+  {
+   "name": "Longbow",
+   "finesse": [],
+   "size": 4,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 3,
+   "proficiency": [
+    "Martial",
+    "Elf",
+    "Aquatic Elf"
+   ],
+   "groups": [
+    "Missile"
+   ],
+   "double": false
+  },
+  {
+   "name": "Sling",
+   "finesse": [],
+   "size": 1,
+   "damage": "1d4",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Druid",
+    "Monk",
+    "Rogue"
+   ],
+   "groups": [
+    "Missile",
+    "Thrown"
+   ],
+   "double": false
+  },
+  {
+   "name": "Dart",
+   "finesse": [],
+   "size": 1,
+   "damage": "1d4",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Druid",
+    "Rogue"
+   ],
+   "groups": [
+    "Thrown"
+   ],
+   "double": false
+  },
+  {
+   "name": "Shuriken",
+   "finesse": [],
+   "size": 1,
+   "damage": "1d3",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Exotic",
+    "Monk"
+   ],
+   "groups": [
+    "Thrown"
+   ],
+   "double": false
+  },
+  {
+   "name": "Throwing Axe",
+   "finesse": [],
+   "size": 2,
+   "damage": "1d8",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Martial"
+   ],
+   "groups": [
+    "Thrown"
+   ],
+   "double": false
+  },
+  {
+   "name": "Throwing Dagger",
+   "finesse": [],
+   "size": 2,
+   "damage": "1d4",
+   "threat": 20,
+   "mult": 2,
+   "proficiency": [
+    "Simple",
+    "Primitive",
+    "Druid",
+    "Rogue"
+   ],
+   "groups": [
+    "Thrown"
+   ],
+   "double": false
+  },
+  {
+   "name": "Estoc",
+   "finesse": [
+    4
+   ],
+   "size": 4,
+   "damage": "2d4",
+   "threat": 18,
+   "mult": 2,
+   "proficiency": [
+    "Exotic"
+   ],
+   "groups": [
+    "Two-Handed"
+   ],
+   "double": false
+  }
+ ]
+}

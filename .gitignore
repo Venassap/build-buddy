@@ -1,0 +1,13 @@
+# Python's cache
+__pycache__/
+*.pyc
+
+# Your own data: settings and saved builds are personal and change all the time
+build_buddy_settings.json
+Builds/
+
+# Release zips are made by tools\make_release.py from what's committed
+*.zip
+
+# PGCC test screenshots (large; the numbers they show are in data\tests)
+PGCC screenshots/

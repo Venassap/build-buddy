@@ -1,0 +1,2983 @@
+{
+ "items": [
+  {
+   "id": 0,
+   "name": "Short Sword",
+   "label": "shortsword",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 103,
+    "EpicWeaponFocusFeat": 633,
+    "WeaponSpecializationFeat": 141,
+    "EpicWeaponSpecializationFeat": 671,
+    "WeaponImprovedCriticalFeat": 65,
+    "EpicWeaponOverwhelmingCriticalFeat": 723,
+    "EpicWeaponDevastatingCriticalFeat": 509,
+    "WeaponOfChoiceFeat": 925
+   }
+  },
+  {
+   "id": 1,
+   "name": "Longsword",
+   "label": "longsword",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 3,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 106,
+    "EpicWeaponFocusFeat": 636,
+    "WeaponSpecializationFeat": 144,
+    "EpicWeaponSpecializationFeat": 674,
+    "WeaponImprovedCriticalFeat": 68,
+    "EpicWeaponOverwhelmingCriticalFeat": 726,
+    "EpicWeaponDevastatingCriticalFeat": 512,
+    "WeaponOfChoiceFeat": 928
+   }
+  },
+  {
+   "id": 2,
+   "name": "Battleaxe",
+   "label": "battleaxe",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 110,
+    "EpicWeaponFocusFeat": 640,
+    "WeaponSpecializationFeat": 148,
+    "EpicWeaponSpecializationFeat": 678,
+    "WeaponImprovedCriticalFeat": 72,
+    "EpicWeaponOverwhelmingCriticalFeat": 730,
+    "EpicWeaponDevastatingCriticalFeat": 516,
+    "WeaponOfChoiceFeat": 931
+   }
+  },
+  {
+   "id": 3,
+   "name": "Bastard Sword",
+   "label": "bastardsword",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 3,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 123,
+    "EpicWeaponFocusFeat": 652,
+    "WeaponSpecializationFeat": 161,
+    "EpicWeaponSpecializationFeat": 690,
+    "WeaponImprovedCriticalFeat": 85,
+    "EpicWeaponOverwhelmingCriticalFeat": 742,
+    "EpicWeaponDevastatingCriticalFeat": 528,
+    "WeaponOfChoiceFeat": 940
+   }
+  },
+  {
+   "id": 4,
+   "name": "Light Flail",
+   "label": "lightflail",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 114,
+    "EpicWeaponFocusFeat": 644,
+    "WeaponSpecializationFeat": 152,
+    "EpicWeaponSpecializationFeat": 682,
+    "WeaponImprovedCriticalFeat": 76,
+    "EpicWeaponOverwhelmingCriticalFeat": 734,
+    "EpicWeaponDevastatingCriticalFeat": 520,
+    "WeaponOfChoiceFeat": 935
+   }
+  },
+  {
+   "id": 5,
+   "name": "Warhammer",
+   "label": "warhammer",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 115,
+    "EpicWeaponFocusFeat": 645,
+    "WeaponSpecializationFeat": 153,
+    "EpicWeaponSpecializationFeat": 683,
+    "WeaponImprovedCriticalFeat": 77,
+    "EpicWeaponOverwhelmingCriticalFeat": 735,
+    "EpicWeaponDevastatingCriticalFeat": 521,
+    "WeaponOfChoiceFeat": 936
+   }
+  },
+  {
+   "id": 6,
+   "name": "Heavy Crossbow",
+   "label": "heavycrossbow",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 6,
+   "size": 3,
+   "ranged": true,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 92,
+    "EpicWeaponFocusFeat": 622,
+    "WeaponSpecializationFeat": 130,
+    "EpicWeaponSpecializationFeat": 660,
+    "WeaponImprovedCriticalFeat": 54,
+    "EpicWeaponOverwhelmingCriticalFeat": 712,
+    "EpicWeaponDevastatingCriticalFeat": 498
+   }
+  },
+  {
+   "id": 7,
+   "name": "Light Crossbow",
+   "label": "lightcrossbow",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 6,
+   "size": 2,
+   "ranged": true,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 93,
+    "EpicWeaponFocusFeat": 623,
+    "WeaponSpecializationFeat": 131,
+    "EpicWeaponSpecializationFeat": 661,
+    "WeaponImprovedCriticalFeat": 55,
+    "EpicWeaponOverwhelmingCriticalFeat": 713,
+    "EpicWeaponDevastatingCriticalFeat": 499
+   }
+  },
+  {
+   "id": 8,
+   "name": "Longbow",
+   "label": "longbow",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 5,
+   "size": 4,
+   "ranged": true,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 101,
+    "EpicWeaponFocusFeat": 631,
+    "WeaponSpecializationFeat": 139,
+    "EpicWeaponSpecializationFeat": 669,
+    "WeaponImprovedCriticalFeat": 63,
+    "EpicWeaponOverwhelmingCriticalFeat": 721,
+    "EpicWeaponDevastatingCriticalFeat": 507
+   }
+  },
+  {
+   "id": 9,
+   "name": "Light Mace",
+   "label": "lightmace",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 94,
+    "EpicWeaponFocusFeat": 624,
+    "WeaponSpecializationFeat": 132,
+    "EpicWeaponSpecializationFeat": 662,
+    "WeaponImprovedCriticalFeat": 56,
+    "EpicWeaponOverwhelmingCriticalFeat": 714,
+    "EpicWeaponDevastatingCriticalFeat": 500,
+    "WeaponOfChoiceFeat": 921
+   }
+  },
+  {
+   "id": 10,
+   "name": "Halberd",
+   "label": "halberd",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    12
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 4,
+   "feats": {
+    "WeaponFocusFeat": 112,
+    "EpicWeaponFocusFeat": 642,
+    "WeaponSpecializationFeat": 150,
+    "EpicWeaponSpecializationFeat": 680,
+    "WeaponImprovedCriticalFeat": 74,
+    "EpicWeaponOverwhelmingCriticalFeat": 732,
+    "EpicWeaponDevastatingCriticalFeat": 518,
+    "WeaponOfChoiceFeat": 933
+   }
+  },
+  {
+   "id": 11,
+   "name": "Shortbow",
+   "label": "shortbow",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 5,
+   "size": 3,
+   "ranged": true,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 102,
+    "EpicWeaponFocusFeat": 632,
+    "WeaponSpecializationFeat": 140,
+    "EpicWeaponSpecializationFeat": 670,
+    "WeaponImprovedCriticalFeat": 64,
+    "EpicWeaponOverwhelmingCriticalFeat": 722,
+    "EpicWeaponDevastatingCriticalFeat": 508
+   }
+  },
+  {
+   "id": 12,
+   "name": "Two-Bladed Sword",
+   "label": "twobladedsword",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 8,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 3,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 127,
+    "EpicWeaponFocusFeat": 655,
+    "WeaponSpecializationFeat": 165,
+    "EpicWeaponSpecializationFeat": 693,
+    "WeaponImprovedCriticalFeat": 89,
+    "EpicWeaponOverwhelmingCriticalFeat": 745,
+    "EpicWeaponDevastatingCriticalFeat": 531,
+    "WeaponOfChoiceFeat": 943
+   }
+  },
+  {
+   "id": 13,
+   "name": "Greatsword",
+   "label": "greatsword",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    6
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 107,
+    "EpicWeaponFocusFeat": 637,
+    "WeaponSpecializationFeat": 145,
+    "EpicWeaponSpecializationFeat": 675,
+    "WeaponImprovedCriticalFeat": 69,
+    "EpicWeaponOverwhelmingCriticalFeat": 727,
+    "EpicWeaponDevastatingCriticalFeat": 513,
+    "WeaponOfChoiceFeat": 929
+   }
+  },
+  {
+   "id": 14,
+   "name": "Small Shield",
+   "label": "smallshield",
+   "slots": [
+    "Off hand"
+   ],
+   "wield": 7,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 1,
+   "ac_type": 3,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 15,
+   "name": "Torch",
+   "label": "torch",
+   "slots": [
+    "Off hand"
+   ],
+   "wield": 1,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 3,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 16,
+   "name": "Armor",
+   "label": "armor",
+   "slots": [
+    "Armour"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 2,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 17,
+   "name": "Helmet",
+   "label": "helmet",
+   "slots": [
+    "Helmet"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 18,
+   "name": "Greataxe",
+   "label": "greataxe",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    3,
+    4
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 111,
+    "EpicWeaponFocusFeat": 641,
+    "WeaponSpecializationFeat": 149,
+    "EpicWeaponSpecializationFeat": 679,
+    "WeaponImprovedCriticalFeat": 73,
+    "EpicWeaponOverwhelmingCriticalFeat": 731,
+    "EpicWeaponDevastatingCriticalFeat": 517,
+    "WeaponOfChoiceFeat": 932
+   }
+  },
+  {
+   "id": 19,
+   "name": "Amulet",
+   "label": "amulet",
+   "slots": [
+    "Amulet"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 1,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 21,
+   "name": "Belt",
+   "label": "belt",
+   "slots": [
+    "Belt"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 22,
+   "name": "Dagger",
+   "label": "dagger",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    4
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 1,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 90,
+    "EpicWeaponFocusFeat": 620,
+    "WeaponSpecializationFeat": 128,
+    "EpicWeaponSpecializationFeat": 658,
+    "WeaponImprovedCriticalFeat": 52,
+    "EpicWeaponOverwhelmingCriticalFeat": 710,
+    "EpicWeaponDevastatingCriticalFeat": 496,
+    "WeaponOfChoiceFeat": 920
+   }
+  },
+  {
+   "id": 26,
+   "name": "Boots",
+   "label": "boots",
+   "slots": [
+    "Boots"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 0,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 28,
+   "name": "Club",
+   "label": "club",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 43,
+    "EpicWeaponFocusFeat": 619,
+    "WeaponSpecializationFeat": 47,
+    "EpicWeaponSpecializationFeat": 657,
+    "WeaponImprovedCriticalFeat": 15,
+    "EpicWeaponOverwhelmingCriticalFeat": 709,
+    "EpicWeaponDevastatingCriticalFeat": 495,
+    "WeaponOfChoiceFeat": 919
+   }
+  },
+  {
+   "id": 30,
+   "name": "Bad Strref",
+   "label": "DELETED",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 6,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {}
+  },
+  {
+   "id": 31,
+   "name": "Dart",
+   "label": "dart",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 11,
+   "size": 1,
+   "ranged": true,
+   "dice": [
+    1,
+    4
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": null,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 91,
+    "EpicWeaponFocusFeat": 621,
+    "WeaponSpecializationFeat": 129,
+    "EpicWeaponSpecializationFeat": 659,
+    "WeaponImprovedCriticalFeat": 53,
+    "EpicWeaponOverwhelmingCriticalFeat": 711,
+    "EpicWeaponDevastatingCriticalFeat": 497
+   }
+  },
+  {
+   "id": 32,
+   "name": "Dire Mace",
+   "label": "diremace",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 8,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    12
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 125,
+    "EpicWeaponFocusFeat": 653,
+    "WeaponSpecializationFeat": 163,
+    "EpicWeaponSpecializationFeat": 691,
+    "WeaponImprovedCriticalFeat": 87,
+    "EpicWeaponOverwhelmingCriticalFeat": 743,
+    "EpicWeaponDevastatingCriticalFeat": 529,
+    "WeaponOfChoiceFeat": 941
+   }
+  },
+  {
+   "id": 33,
+   "name": "Double Axe",
+   "label": "doubleaxe",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 8,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    3,
+    4
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 126,
+    "EpicWeaponFocusFeat": 654,
+    "WeaponSpecializationFeat": 164,
+    "EpicWeaponSpecializationFeat": 692,
+    "WeaponImprovedCriticalFeat": 88,
+    "EpicWeaponOverwhelmingCriticalFeat": 744,
+    "EpicWeaponDevastatingCriticalFeat": 530,
+    "WeaponOfChoiceFeat": 942
+   }
+  },
+  {
+   "id": 35,
+   "name": "Heavy Flail",
+   "label": "heavyflail",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": null,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    12
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 116,
+    "EpicWeaponFocusFeat": 646,
+    "WeaponSpecializationFeat": 154,
+    "EpicWeaponSpecializationFeat": 684,
+    "WeaponImprovedCriticalFeat": 78,
+    "EpicWeaponOverwhelmingCriticalFeat": 736,
+    "EpicWeaponDevastatingCriticalFeat": 522,
+    "WeaponOfChoiceFeat": 937
+   }
+  },
+  {
+   "id": 36,
+   "name": "Gauntlet",
+   "label": "gloves",
+   "slots": [
+    "Gloves"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 1,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 100,
+    "EpicWeaponFocusFeat": 630,
+    "WeaponSpecializationFeat": 138,
+    "EpicWeaponSpecializationFeat": 668,
+    "WeaponImprovedCriticalFeat": 62,
+    "EpicWeaponOverwhelmingCriticalFeat": 720,
+    "EpicWeaponDevastatingCriticalFeat": 506
+   }
+  },
+  {
+   "id": 37,
+   "name": "Light Hammer",
+   "label": "lighthammer",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 113,
+    "EpicWeaponFocusFeat": 643,
+    "WeaponSpecializationFeat": 151,
+    "EpicWeaponSpecializationFeat": 681,
+    "WeaponImprovedCriticalFeat": 75,
+    "EpicWeaponOverwhelmingCriticalFeat": 733,
+    "EpicWeaponDevastatingCriticalFeat": 519,
+    "WeaponOfChoiceFeat": 934
+   }
+  },
+  {
+   "id": 38,
+   "name": "Handaxe",
+   "label": "handaxe",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 2,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 108,
+    "EpicWeaponFocusFeat": 638,
+    "WeaponSpecializationFeat": 146,
+    "EpicWeaponSpecializationFeat": 676,
+    "WeaponImprovedCriticalFeat": 70,
+    "EpicWeaponOverwhelmingCriticalFeat": 728,
+    "EpicWeaponDevastatingCriticalFeat": 514,
+    "WeaponOfChoiceFeat": 930
+   }
+  },
+  {
+   "id": 40,
+   "name": "Kama",
+   "label": "kama",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 1,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 117,
+    "EpicWeaponFocusFeat": 647,
+    "WeaponSpecializationFeat": 155,
+    "EpicWeaponSpecializationFeat": 685,
+    "WeaponImprovedCriticalFeat": 79,
+    "EpicWeaponOverwhelmingCriticalFeat": 737,
+    "EpicWeaponDevastatingCriticalFeat": 523,
+    "WeaponOfChoiceFeat": 880
+   }
+  },
+  {
+   "id": 41,
+   "name": "Katana",
+   "label": "katana",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 2,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 122,
+    "EpicWeaponFocusFeat": 651,
+    "WeaponSpecializationFeat": 160,
+    "EpicWeaponSpecializationFeat": 689,
+    "WeaponImprovedCriticalFeat": 84,
+    "EpicWeaponOverwhelmingCriticalFeat": 741,
+    "EpicWeaponDevastatingCriticalFeat": 527,
+    "WeaponOfChoiceFeat": 939
+   }
+  },
+  {
+   "id": 42,
+   "name": "Kukri",
+   "label": "kukri",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    4
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 1,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 118,
+    "EpicWeaponFocusFeat": 648,
+    "WeaponSpecializationFeat": 156,
+    "EpicWeaponSpecializationFeat": 686,
+    "WeaponImprovedCriticalFeat": 80,
+    "EpicWeaponOverwhelmingCriticalFeat": 738,
+    "EpicWeaponDevastatingCriticalFeat": 524,
+    "WeaponOfChoiceFeat": 881
+   }
+  },
+  {
+   "id": 45,
+   "name": "Magic Staff",
+   "label": "magicstaff",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 46,
+   "name": "Spellbound Wand",
+   "label": "magicwand",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    2
+   ],
+   "crit": [
+    1,
+    1
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 47,
+   "name": "Morningstar",
+   "label": "morningstar",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 5,
+   "feats": {
+    "WeaponFocusFeat": 95,
+    "EpicWeaponFocusFeat": 625,
+    "WeaponSpecializationFeat": 133,
+    "EpicWeaponSpecializationFeat": 663,
+    "WeaponImprovedCriticalFeat": 57,
+    "EpicWeaponOverwhelmingCriticalFeat": 715,
+    "EpicWeaponDevastatingCriticalFeat": 501,
+    "WeaponOfChoiceFeat": 922
+   }
+  },
+  {
+   "id": 48,
+   "name": "Bad Strref",
+   "label": "DELETED",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 50,
+   "name": "Quarterstaff",
+   "label": "quarterstaff",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 8,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 3,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 96,
+    "EpicWeaponFocusFeat": 626,
+    "WeaponSpecializationFeat": 134,
+    "EpicWeaponSpecializationFeat": 664,
+    "WeaponImprovedCriticalFeat": 58,
+    "EpicWeaponOverwhelmingCriticalFeat": 716,
+    "EpicWeaponDevastatingCriticalFeat": 502,
+    "WeaponOfChoiceFeat": 923
+   }
+  },
+  {
+   "id": 51,
+   "name": "Rapier",
+   "label": "rapier",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 3,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 104,
+    "EpicWeaponFocusFeat": 634,
+    "WeaponSpecializationFeat": 142,
+    "EpicWeaponSpecializationFeat": 672,
+    "WeaponImprovedCriticalFeat": 66,
+    "EpicWeaponOverwhelmingCriticalFeat": 724,
+    "EpicWeaponDevastatingCriticalFeat": 510,
+    "WeaponOfChoiceFeat": 926
+   }
+  },
+  {
+   "id": 52,
+   "name": "Ring",
+   "label": "ring",
+   "slots": [
+    "Ring"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 53,
+   "name": "Scimitar",
+   "label": "scimitar",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 3,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 105,
+    "EpicWeaponFocusFeat": 635,
+    "WeaponSpecializationFeat": 143,
+    "EpicWeaponSpecializationFeat": 673,
+    "WeaponImprovedCriticalFeat": 67,
+    "EpicWeaponOverwhelmingCriticalFeat": 725,
+    "EpicWeaponDevastatingCriticalFeat": 511,
+    "WeaponOfChoiceFeat": 927
+   }
+  },
+  {
+   "id": 55,
+   "name": "Scythe",
+   "label": "scythe",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    4
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 4,
+   "feats": {
+    "WeaponFocusFeat": 121,
+    "EpicWeaponFocusFeat": 650,
+    "WeaponSpecializationFeat": 159,
+    "EpicWeaponSpecializationFeat": 688,
+    "WeaponImprovedCriticalFeat": 83,
+    "EpicWeaponOverwhelmingCriticalFeat": 740,
+    "EpicWeaponDevastatingCriticalFeat": 526,
+    "WeaponOfChoiceFeat": 938
+   }
+  },
+  {
+   "id": 56,
+   "name": "Large Shield",
+   "label": "largeshield",
+   "slots": [
+    "Off hand"
+   ],
+   "wield": 7,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 2,
+   "ac_type": 3,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 57,
+   "name": "Tower Shield",
+   "label": "towershield",
+   "slots": [
+    "Off hand"
+   ],
+   "wield": 7,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 3,
+   "ac_type": 3,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 58,
+   "name": "Spear",
+   "label": "shortspear",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 2,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 97,
+    "EpicWeaponFocusFeat": 627,
+    "WeaponSpecializationFeat": 135,
+    "EpicWeaponSpecializationFeat": 665,
+    "WeaponImprovedCriticalFeat": 59,
+    "EpicWeaponOverwhelmingCriticalFeat": 717,
+    "EpicWeaponDevastatingCriticalFeat": 503,
+    "WeaponOfChoiceFeat": 924
+   }
+  },
+  {
+   "id": 59,
+   "name": "Shuriken",
+   "label": "shuriken",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 11,
+   "size": 1,
+   "ranged": true,
+   "dice": [
+    1,
+    3
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": null,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 120,
+    "EpicWeaponFocusFeat": 649,
+    "WeaponSpecializationFeat": 158,
+    "EpicWeaponSpecializationFeat": 687,
+    "WeaponImprovedCriticalFeat": 82,
+    "EpicWeaponOverwhelmingCriticalFeat": 739,
+    "EpicWeaponDevastatingCriticalFeat": 525
+   }
+  },
+  {
+   "id": 60,
+   "name": "Sickle",
+   "label": "sickle",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 98,
+    "EpicWeaponFocusFeat": 628,
+    "WeaponSpecializationFeat": 136,
+    "EpicWeaponSpecializationFeat": 666,
+    "WeaponImprovedCriticalFeat": 60,
+    "EpicWeaponOverwhelmingCriticalFeat": 718,
+    "EpicWeaponDevastatingCriticalFeat": 504,
+    "WeaponOfChoiceFeat": 879
+   }
+  },
+  {
+   "id": 61,
+   "name": "Sling",
+   "label": "sling",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 10,
+   "size": 1,
+   "ranged": true,
+   "dice": [
+    1,
+    4
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 99,
+    "EpicWeaponFocusFeat": 629,
+    "WeaponSpecializationFeat": 137,
+    "EpicWeaponSpecializationFeat": 667,
+    "WeaponImprovedCriticalFeat": 61,
+    "EpicWeaponOverwhelmingCriticalFeat": 719,
+    "EpicWeaponDevastatingCriticalFeat": 505
+   }
+  },
+  {
+   "id": 63,
+   "name": "Throwing Axe",
+   "label": "throwingaxe",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 11,
+   "size": 2,
+   "ranged": true,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": null,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 109,
+    "EpicWeaponFocusFeat": 639,
+    "WeaponSpecializationFeat": 147,
+    "EpicWeaponSpecializationFeat": 677,
+    "WeaponImprovedCriticalFeat": 71,
+    "EpicWeaponOverwhelmingCriticalFeat": 729,
+    "EpicWeaponDevastatingCriticalFeat": 515
+   }
+  },
+  {
+   "id": 78,
+   "name": "Bracer",
+   "label": "bracer",
+   "slots": [
+    "Gloves"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 2,
+   "monk": false,
+   "finesse_size": 1,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 100,
+    "EpicWeaponFocusFeat": 630,
+    "WeaponSpecializationFeat": 138,
+    "EpicWeaponSpecializationFeat": 668,
+    "WeaponImprovedCriticalFeat": 62,
+    "EpicWeaponOverwhelmingCriticalFeat": 720,
+    "EpicWeaponDevastatingCriticalFeat": 506
+   }
+  },
+  {
+   "id": 80,
+   "name": "Cloak",
+   "label": "cloak",
+   "slots": [
+    "Cloak"
+   ],
+   "wield": null,
+   "size": null,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  },
+  {
+   "id": 92,
+   "name": "Lance",
+   "label": "Lance_Medium",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2056,
+    "EpicWeaponFocusFeat": 2060,
+    "WeaponSpecializationFeat": 2058,
+    "EpicWeaponSpecializationFeat": 2061,
+    "WeaponImprovedCriticalFeat": 2057,
+    "EpicWeaponOverwhelmingCriticalFeat": 2059,
+    "WeaponOfChoiceFeat": 2062
+   }
+  },
+  {
+   "id": 93,
+   "name": "Trumpet",
+   "label": "Trumpet",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    2
+   ],
+   "crit": [
+    1,
+    1
+   ],
+   "base_ac": 0,
+   "ac_type": null,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 94,
+   "name": "Moon-on-a-Stick",
+   "label": "MoonOnAStick",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": null,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 95,
+   "name": "Trident",
+   "label": "trident",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 1072,
+    "EpicWeaponFocusFeat": 1076,
+    "WeaponSpecializationFeat": 1073,
+    "EpicWeaponSpecializationFeat": 1077,
+    "WeaponImprovedCriticalFeat": 1074,
+    "EpicWeaponOverwhelmingCriticalFeat": 1078,
+    "EpicWeaponDevastatingCriticalFeat": 1075,
+    "WeaponOfChoiceFeat": 1079
+   }
+  },
+  {
+   "id": 108,
+   "name": "Dwarven Waraxe",
+   "label": "dwarvenwaraxe",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 952,
+    "EpicWeaponFocusFeat": 956,
+    "WeaponSpecializationFeat": 953,
+    "EpicWeaponSpecializationFeat": 957,
+    "WeaponImprovedCriticalFeat": 954,
+    "EpicWeaponOverwhelmingCriticalFeat": 958,
+    "EpicWeaponDevastatingCriticalFeat": 955,
+    "WeaponOfChoiceFeat": 959
+   }
+  },
+  {
+   "id": 111,
+   "name": "Whip",
+   "label": "Whip",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    2
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 993,
+    "EpicWeaponFocusFeat": 997,
+    "WeaponSpecializationFeat": 994,
+    "EpicWeaponSpecializationFeat": 998,
+    "WeaponImprovedCriticalFeat": 995,
+    "EpicWeaponOverwhelmingCriticalFeat": 999,
+    "EpicWeaponDevastatingCriticalFeat": 996,
+    "WeaponOfChoiceFeat": 1000
+   }
+  },
+  {
+   "id": 113,
+   "name": "*Billhook",
+   "label": "billhook",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2073,
+    "EpicWeaponFocusFeat": 2091,
+    "WeaponSpecializationFeat": 2085,
+    "EpicWeaponSpecializationFeat": 2103,
+    "WeaponImprovedCriticalFeat": 2079,
+    "EpicWeaponOverwhelmingCriticalFeat": 2097,
+    "EpicWeaponDevastatingCriticalFeat": 518,
+    "WeaponOfChoiceFeat": 1900
+   }
+  },
+  {
+   "id": 114,
+   "name": "*Cane",
+   "label": "cane",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 8,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    4
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 2,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2073,
+    "EpicWeaponFocusFeat": 2091,
+    "WeaponSpecializationFeat": 2085,
+    "EpicWeaponSpecializationFeat": 2103,
+    "WeaponImprovedCriticalFeat": 2079,
+    "EpicWeaponOverwhelmingCriticalFeat": 2097,
+    "EpicWeaponDevastatingCriticalFeat": 518,
+    "WeaponOfChoiceFeat": 1901
+   }
+  },
+  {
+   "id": 115,
+   "name": "*Hookhammer",
+   "label": "hookhammer",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 8,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 2,
+   "weapon_type": 5,
+   "feats": {
+    "WeaponFocusFeat": 2073,
+    "EpicWeaponFocusFeat": 2091,
+    "WeaponSpecializationFeat": 2085,
+    "EpicWeaponSpecializationFeat": 2103,
+    "WeaponImprovedCriticalFeat": 2079,
+    "EpicWeaponOverwhelmingCriticalFeat": 2097,
+    "EpicWeaponDevastatingCriticalFeat": 518,
+    "WeaponOfChoiceFeat": 1903
+   }
+  },
+  {
+   "id": 116,
+   "name": "*Yari",
+   "label": "yari",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 2,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2073,
+    "EpicWeaponFocusFeat": 2091,
+    "WeaponSpecializationFeat": 2085,
+    "EpicWeaponSpecializationFeat": 2103,
+    "WeaponImprovedCriticalFeat": 2079,
+    "EpicWeaponOverwhelmingCriticalFeat": 2097,
+    "EpicWeaponDevastatingCriticalFeat": 518,
+    "WeaponOfChoiceFeat": 1902
+   }
+  },
+  {
+   "id": 117,
+   "name": "*Estoc",
+   "label": "estoc",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    4
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 4,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2390
+   }
+  },
+  {
+   "id": 118,
+   "name": "*Musical Instrument",
+   "label": "music_instrument",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 6,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    2
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 200,
+   "name": "Short Lance",
+   "label": "Lance_Small",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2056,
+    "EpicWeaponFocusFeat": 2060,
+    "WeaponSpecializationFeat": 2058,
+    "EpicWeaponSpecializationFeat": 2061,
+    "WeaponImprovedCriticalFeat": 2057,
+    "EpicWeaponOverwhelmingCriticalFeat": 2059,
+    "WeaponOfChoiceFeat": 2062
+   }
+  },
+  {
+   "id": 201,
+   "name": "*Sai",
+   "label": "Sai",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 0,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    4
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 1,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2106
+   }
+  },
+  {
+   "id": 202,
+   "name": "*Wakizashi",
+   "label": "Wakizashi",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 1,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2107
+   }
+  },
+  {
+   "id": 203,
+   "name": "*Naginata",
+   "label": "Naginata",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 3,
+   "weapon_type": 5,
+   "feats": {
+    "WeaponFocusFeat": 2073,
+    "EpicWeaponFocusFeat": 2091,
+    "WeaponSpecializationFeat": 2085,
+    "EpicWeaponSpecializationFeat": 2103,
+    "WeaponImprovedCriticalFeat": 2079,
+    "EpicWeaponOverwhelmingCriticalFeat": 2097,
+    "WeaponOfChoiceFeat": 2108
+   }
+  },
+  {
+   "id": 204,
+   "name": "*Heavy Pick",
+   "label": "HeavyPick",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 0,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2116
+   }
+  },
+  {
+   "id": 205,
+   "name": "*Light Pick",
+   "label": "LightPick",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 0,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 1,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2121
+   }
+  },
+  {
+   "id": 206,
+   "name": "*Greatclub",
+   "label": "GreatClub",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2120
+   }
+  },
+  {
+   "id": 207,
+   "name": "*Maul",
+   "label": "Maul",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2119
+   }
+  },
+  {
+   "id": 208,
+   "name": "*Falchion",
+   "label": "Falchion",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    4
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 4,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2117
+   }
+  },
+  {
+   "id": 209,
+   "name": "*Falchion",
+   "label": "Falchion2",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    4
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": 4,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2117
+   }
+  },
+  {
+   "id": 210,
+   "name": "*Warmace",
+   "label": "WarMace",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 0,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    10
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2070,
+    "EpicWeaponFocusFeat": 2088,
+    "WeaponSpecializationFeat": 2082,
+    "EpicWeaponSpecializationFeat": 2100,
+    "WeaponImprovedCriticalFeat": 2076,
+    "EpicWeaponOverwhelmingCriticalFeat": 2094,
+    "WeaponOfChoiceFeat": 2118
+   }
+  },
+  {
+   "id": 230,
+   "name": "*Cavalry Axe",
+   "label": "CavalryAxe",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    2,
+    4
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 4,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2241
+   }
+  },
+  {
+   "id": 231,
+   "name": "*Cavalry Sword",
+   "label": "CavalrySword",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    2,
+    3
+   ],
+   "crit": [
+    3,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 4,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2242
+   }
+  },
+  {
+   "id": 232,
+   "name": "*Cavalry Hammer",
+   "label": "CavalryHammer",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    2,
+    4
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 5,
+   "feats": {
+    "WeaponFocusFeat": 2070,
+    "EpicWeaponFocusFeat": 2088,
+    "WeaponSpecializationFeat": 2082,
+    "EpicWeaponSpecializationFeat": 2100,
+    "WeaponImprovedCriticalFeat": 2076,
+    "EpicWeaponOverwhelmingCriticalFeat": 2094,
+    "WeaponOfChoiceFeat": 2243
+   }
+  },
+  {
+   "id": 233,
+   "name": "*Claw - DO NOT USE",
+   "label": "Claw",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    2,
+    2
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 1,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 100,
+    "EpicWeaponFocusFeat": 620,
+    "WeaponSpecializationFeat": 138,
+    "EpicWeaponSpecializationFeat": 668,
+    "WeaponImprovedCriticalFeat": 62,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2238
+   }
+  },
+  {
+   "id": 234,
+   "name": "*Katar",
+   "label": "Katar",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 1,
+   "ranged": false,
+   "dice": [
+    2,
+    2
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 1,
+   "weapon_type": 4,
+   "feats": {
+    "WeaponFocusFeat": 100,
+    "EpicWeaponFocusFeat": 620,
+    "WeaponSpecializationFeat": 138,
+    "EpicWeaponSpecializationFeat": 668,
+    "WeaponImprovedCriticalFeat": 62,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2239
+   }
+  },
+  {
+   "id": 235,
+   "name": "*Maca",
+   "label": "Macuahuitl",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": null,
+   "size": 3,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2071,
+    "EpicWeaponFocusFeat": 2089,
+    "WeaponSpecializationFeat": 2083,
+    "EpicWeaponSpecializationFeat": 2101,
+    "WeaponImprovedCriticalFeat": 2077,
+    "EpicWeaponOverwhelmingCriticalFeat": 2095,
+    "WeaponOfChoiceFeat": 2259
+   }
+  },
+  {
+   "id": 236,
+   "name": "*Dire Maca",
+   "label": "DireMacuahuitl",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": null,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    2,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2260
+   }
+  },
+  {
+   "id": 237,
+   "name": "*Pike",
+   "label": "Longspear",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    1,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 97,
+    "EpicWeaponFocusFeat": 627,
+    "WeaponSpecializationFeat": 135,
+    "EpicWeaponSpecializationFeat": 665,
+    "WeaponImprovedCriticalFeat": 59,
+    "EpicWeaponOverwhelmingCriticalFeat": 717,
+    "WeaponOfChoiceFeat": 2261
+   }
+  },
+  {
+   "id": 238,
+   "name": "*Nodachi",
+   "label": "Nodachi",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 4,
+   "ranged": false,
+   "dice": [
+    3,
+    4
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": 3,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2262
+   }
+  },
+  {
+   "id": 239,
+   "name": "*Colossal Sword",
+   "label": "ColossalSword",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 5,
+   "ranged": false,
+   "dice": [
+    2,
+    8
+   ],
+   "crit": [
+    2,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2263
+   }
+  },
+  {
+   "id": 240,
+   "name": "*Colossal Axe",
+   "label": "ColossalAxe",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 5,
+   "ranged": false,
+   "dice": [
+    2,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 3,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2264
+   }
+  },
+  {
+   "id": 241,
+   "name": "*Colossal Hammer",
+   "label": "ColossalHammer",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 5,
+   "ranged": false,
+   "dice": [
+    2,
+    8
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2265
+   }
+  },
+  {
+   "id": 242,
+   "name": "*Giant Spear",
+   "label": "GiantSpear",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 5,
+   "ranged": false,
+   "dice": [
+    2,
+    6
+   ],
+   "crit": [
+    1,
+    3
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 1,
+   "feats": {
+    "WeaponFocusFeat": 2073,
+    "EpicWeaponFocusFeat": 2091,
+    "WeaponSpecializationFeat": 2085,
+    "EpicWeaponSpecializationFeat": 2103,
+    "WeaponImprovedCriticalFeat": 2079,
+    "EpicWeaponOverwhelmingCriticalFeat": 2097,
+    "WeaponOfChoiceFeat": 2266
+   }
+  },
+  {
+   "id": 243,
+   "name": "*Giant Armament",
+   "label": "GiantClub",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 5,
+   "ranged": false,
+   "dice": [
+    3,
+    6
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {
+    "WeaponFocusFeat": 2072,
+    "EpicWeaponFocusFeat": 2090,
+    "WeaponSpecializationFeat": 2084,
+    "EpicWeaponSpecializationFeat": 2102,
+    "WeaponImprovedCriticalFeat": 2078,
+    "EpicWeaponOverwhelmingCriticalFeat": 2096,
+    "WeaponOfChoiceFeat": 2267
+   }
+  },
+  {
+   "id": 244,
+   "name": "*Fishing Rod",
+   "label": "FishingRod",
+   "slots": [
+    "Main hand"
+   ],
+   "wield": 4,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    6
+   ],
+   "crit": [
+    1,
+    2
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 2,
+   "feats": {}
+  },
+  {
+   "id": 245,
+   "name": "*Misc Holdable",
+   "label": "MiscHoldable",
+   "slots": [
+    "Main hand",
+    "Off hand"
+   ],
+   "wield": 0,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    1,
+    2
+   ],
+   "crit": [
+    1,
+    1
+   ],
+   "base_ac": 0,
+   "ac_type": 4,
+   "monk": false,
+   "finesse_size": null,
+   "weapon_type": 5,
+   "feats": {}
+  },
+  {
+   "id": 251,
+   "name": "*Lantern",
+   "label": "Lantern",
+   "slots": [
+    "Off hand"
+   ],
+   "wield": 1,
+   "size": 2,
+   "ranged": false,
+   "dice": [
+    0,
+    0
+   ],
+   "crit": [
+    0,
+    0
+   ],
+   "base_ac": 0,
+   "ac_type": null,
+   "monk": true,
+   "finesse_size": null,
+   "weapon_type": 0,
+   "feats": {}
+  }
+ ]
+}

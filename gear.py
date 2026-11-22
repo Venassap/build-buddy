@@ -1,0 +1,893 @@
+"""Build Buddy stage 3, part 2: gear. Each slot holds an item's properties as Arelith's item window
+writes them (paste them in), or shorthand like "+1 Str, +1 AC". This file reads them and adds them up
+with Arelith's stacking rules (checked against the user's PGCC test builds):
+
+- AC by type: armour = base + the best armour enhancement; shield = shield base + enhancement, or Parry
+  (hard Parry ranks / 5) when the hands allow it, whichever is higher; natural, deflection: the best
+  one counts (Armor Skin's natural +2 stacks); dodge adds up, capped at +20.
+- An "AC Bonus" with no type takes the slot's type: armour, shield, boots = dodge, amulet = natural,
+  anything else = deflection (a weapon's AC bonus, e.g. the Arcane Focus's, is deflection).
+- Ability bonuses are soft: at most +12 over the hard score (Fighter's soft +1s count too).
+- Skill bonuses are soft (cap +50); save bonuses soft (cap +20).
+"""
+import json
+import os
+import re
+import rules as R
+
+SLOTS = ("Helmet", "Armour", "Cloak", "Amulet", "Ring 1", "Ring 2", "Gloves", "Belt", "Boots", "Main hand", "Off hand")
+SHIELDS = {"Small Shield": 1, "Large Shield": 2, "Tower Shield": 3}
+SPECIAL_OFFHAND = ("Swordbreaker", "Main Gauche")       # Parry still works (half) with these in the off-hand
+ABILITY_CAP, SKILL_CAP, SAVE_CAP, DODGE_CAP = 12, 50, 20, 20
+# NWN max Dex by armour base AC (Arelith's studded leather 3 -> 4 and padded 1 -> 8 matched the PGCC)
+MAX_DEX = {0: 99, 1: 8, 2: 6, 3: 4, 4: 4, 5: 2, 6: 1, 7: 1, 8: 1}
+# NWN arcane spell failure by armour base AC, and by shield (Arelith's studded leather 3 -> 20% matched)
+ARMOUR_ASF = {0: 0, 1: 5, 2: 10, 3: 20, 4: 20, 5: 30, 6: 40, 7: 40, 8: 45}
+SHIELD_ASF = {"Small Shield": 5, "Large Shield": 15, "Tower Shield": 50}
+# NWN armour check penalty (PGCC: studded -1, large shield -2, tower shield -10)
+ARMOUR_ACP = {0: 0, 1: 0, 2: 0, 3: -1, 4: -2, 5: -5, 6: -7, 7: -7, 8: -8}
+SHIELD_ACP = {"Small Shield": -1, "Large Shield": -2, "Tower Shield": -10}
+# Arelith (wiki Feat changes): Automatic Still Spell I -5%, II -10% of the total; not cumulative
+AUTO_STILL = {"Automatic Still Spell I": 5, "Automatic Still Spell II": 10, "Automatic Still Spell III": 10}
+ABIL_WORDS = {"strenght": "Str", "strength": "Str", "dexterity": "Dex", "constitution": "Con", "intelligence": "Int", "wisdom": "Wis",
+              "charisma": "Cha", "str": "Str", "dex": "Dex", "con": "Con", "int": "Int", "wis": "Wis", "cha": "Cha"}
+AC_TYPES = {"armor": "armour", "armour": "armour", "deflection": "deflection", "dodge": "dodge",
+            "natural": "natural", "shield": "shield"}
+SLOT_AC = {"Armour": "armour", "Off hand": "shield", "Boots": "dodge", "Amulet": "natural"}
+SAVE_WORDS = {"fortitude": "Fort", "fort": "Fort", "reflex": "Ref", "will": "Will", "universal": "all", "all": "all"}
+IGNORE = re.compile(r"^(material|quality|use:|charges|weight|gold value|mundane$|"
+                    r"base item|feats required|on hit|visual effect|cast spell|light|"
+                    r"special properties|properties|identified)", re.I)
+
+_WEAPONS = None
+
+
+def weapons():
+    global _WEAPONS
+    if _WEAPONS is None:
+        try:
+            with open(os.path.join(R.DATA, "wiki", "weapons.json"), encoding="utf-8") as f:
+                _WEAPONS = {w["name"]: w for w in json.load(f)["weapons"]}
+        except OSError:
+            _WEAPONS = {}
+    return _WEAPONS
+
+
+class Item:
+    """One slot's item, read from its text."""
+
+    def __init__(self, slot, text="", name="", base=None):
+        self.slot, self.text, self.name, self.base = slot, text or "", name or "", base
+        self.ac = []                 # [(type, value)]
+        self.abilities, self.skills = {}, {}
+        self.saves = {"Fort": 0, "Ref": 0, "Will": 0}
+        self.saves_vs = []           # "+3 vs Fear"
+        self.sr = 0
+        self.immunities = []
+        self.base_ac = None
+        self.max_dex = None
+        self.enhancement = 0         # weapon enhancement (AB and damage)
+        self.attack = 0              # weapon attack bonus (AB only)
+        self.damage = []             # extra damage lines, e.g. "1d6 Fire"
+        self.keen = False
+        self.massive = ""
+        self.runes = []              # "Tier 3 Rune (Thorass)": room for Dweomercraft
+        self.only_by = []            # "Only Usable By: Cavalier" / "Good" / "Half-Orc" (sorted out by Gear)
+        self.umd = None              # UMD needed when the restrictions aren't met
+        self.feats = []              # "Bonus Feat: Alertness"
+        self.runic = None            # "Runic Properties -1" (Dweomercraft)
+        self.needs = {}              # {"level": 21, "Str": 16}
+        self.concealment = 0         # "Passive Concealment 30%"
+        self.notes = []              # "Divine Shield is ineffective while wearing this armour."
+        self.ac_vs = []              # [(against, type, value)]: "Armor Bonus vs.: Evil +5 (AC Armor Modifier)"
+        self.spell_slots = []        # "Bonus Spell Slot: Paladin Level 1"
+        self.properties = []         # one-word properties: "Darkvision", "Haste", "True Seeing"
+        self.asf_base = None         # the item's own spell failure ("Arcane Spell Failure: 20%" in its header)
+        self.asf = 0                 # increases / reductions ("Arcane Spell Failure: -15%", "20% reduced")
+        self.acp = None              # "Armor Check Penalty: -1"
+        self.vs = []                 # conditional bonuses as text: "Attack +5 vs Dwarf", "1d6 Piercing vs Aberration"
+        self.regen, self.vampiric = 0, 0
+        self.resist = []             # "Fire 10/-"
+        self.dr = []                 # "5/+1"
+        self.vulnerable = []         # "Cold 25%"
+        self.mighty = 0              # ranged: Str bonus to damage allowed
+        self.race_no_umd = False     # "The racial restriction cannot be bypassed with UMD"
+        # buffs only (buffs.py): bonuses to every attack, damage lines, weapon enhancement, keen, fighter BAB...
+        self.ab_bonus, self.dmg_bonus, self.weapon_enh, self.weapon_keen = 0, [], 0, False
+        self.bab_fighter, self.str_to, self.temp_hp = False, 0, None
+        self.raise_abil = None       # Divine Power: (("Str", "Dex"), "18or2") etc.
+        self.weapon_massive = ""     # Keen Edge's massive criticals
+        self.weapon_attack = 0       # an AB put on the weapon (Keen Edge, Elemental Weapon, Darkfire): like Attack Bonus
+        self.custom = False
+        self.unread = []
+        self._read()
+
+    def is_magical(self):
+        """Has the item any property at all? ("Restricted" weapon enchantments need a non-magical weapon.)"""
+        return bool(self.enhancement or self.attack or self.damage or self.keen or self.massive or self.ac or
+                    self.abilities or self.skills or any(self.saves.values()) or self.vs or self.immunities or
+                    self.feats or self.regen or self.vampiric)
+
+    def _read(self):
+        for raw in re.split(r"[\n;]+", self.text):
+            for line in self._split_shorthand(raw.strip()):
+                if line:
+                    self._line(line)
+
+    @staticmethod
+    def _split_shorthand(line):
+        """"+1 AC, Str, Con" -> ["+1 AC", "+1 Str", "+1 Con"]; ordinary lines pass through."""
+        m = re.match(r"^\+(\d+)\s+(.+)$", line)
+        if m and "," in m.group(2):
+            return [f"+{m.group(1)} {x.strip()}" for x in m.group(2).split(",")]
+        if "," in line and re.match(r"^[+-]\d", line):
+            return [x.strip() for x in line.split(",")]
+        return [line]
+
+    def _line(self, line):
+        line = re.sub(r"\s+:", ":", line).replace("::", ":").strip()      # "Skill Bonus : Hide +2", "Slot::"
+        low = line.lower()
+        if IGNORE.match(low) or LATER_IGNORE.match(low):
+            return
+        if self._more2(line, low) or self._more(line, low):
+            return
+        m = re.match(r"base armou?r class:\s*(\d+)", low)
+        if m:
+            self.base_ac = int(m.group(1))
+            return
+        m = re.match(r"maximum dexterity bonus:\s*(\d+)", low)
+        if m:
+            self.max_dex = int(m.group(1))
+            return
+        m = re.match(r"armou?r check penalty\s*:?\s*(-?\d+)", low)
+        if m:
+            self.acp = -abs(int(m.group(1)))
+            return
+        # spell failure, every wording seen: "Arcane Spell Failure 20% increased", "[-20%]", "+15%", ": -05%",
+        # ": 25% increased", ": 20% reduced". With no sign or word it's the item's own (base) value.
+        m = re.match(r"arcane spell failure\s*:?\s*\[?\s*([+-]?)\s*(\d+)\s*%\s*\]?\s*(increased|reduced|decreased)?", low)
+        if m:
+            v = int(m.group(2))
+            if m.group(1) == "-" or m.group(3) in ("reduced", "decreased"):
+                self.asf -= v
+            elif m.group(1) == "+" or m.group(3) == "increased":
+                self.asf += v
+            else:
+                self.asf_base = v
+            return
+        # conditional AC: "Armor Bonus vs.: Evil +5 (AC Armor Modifier)", "AC Bonus vs. Alignment Group: Evil +2"
+        m = re.match(r"(?:armou?r bonus|ac bonus)\s*vs\.?\s*:?\s*(?:[a-z ]+group\s*:\s*)?([a-z' ,-]+?)\s*\+(\d+)"
+                     r"(?:\s*\((?:ac\s*)?(\w+)\s*modifier\)?)?", low)
+        if m:
+            t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            self.ac_vs.append((m.group(1).strip().title(), t, int(m.group(2))))
+            return
+        # AC: "Armor Bonus: +6 (AC Armor Modifier)", "AC Bonus +3", "+1 AC"
+        m = re.match(r"(?:armou?r bonus|ac bonus)\s*:?\s*\+?(\d+)(?:\s*\((?:ac\s*)?(\w+)\s*modifier\))?", low) or \
+            re.match(r"\+(\d+)\s+ac(?:\s+\((\w+)\))?$", low)
+        if m:
+            t = AC_TYPES.get((m.group(2) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            self.ac.append((t, int(m.group(1))))
+            return
+        # restrictions: "Only Usable By: Cavalier", "Only Useable By: Chaotic Neutral"
+        m = re.match(r"only us(?:e)?able by\s*:\s*(.+)$", low)
+        if m:     # "Blackguard OR Divine Champion OR Fighter" on one line, or one per line
+            self.only_by += [x.strip() for x in re.split(r"\s+or\s+|,", line.split(":", 1)[1], flags=re.I) if x.strip()]
+            return
+        m = re.match(r"bonus feat\s*:\s*(.+)$", line, re.I)
+        if m:
+            self.feats.append(m.group(1).strip())
+            return
+        m = re.match(r"runic properties\s*([+-]?\d+)", low)
+        if m:
+            self.runic = int(m.group(1))
+            return
+        m = re.match(r"(?:item )?level requirement\s*[:(]?\s*(\d+)", low)
+        if m:
+            self.needs["level"] = int(m.group(1))
+            return
+        m = re.match(r"base (strength|dexterity|constitution|intelligence|wisdom|charisma)\s*(\d+)\+?\s*requirement", low)
+        if m:
+            self.needs[ABIL_WORDS[m.group(1)]] = int(m.group(2))
+            return
+        # "18+ Hard Dexterity Requirement"
+        m = re.match(r"(\d+)\+?\s*(?:hard|base)\s+(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+requirement", low)
+        if m:
+            self.needs[ABIL_WORDS[m.group(2)]] = int(m.group(1))
+            return
+        m = re.match(r"(?:passive )?concealment\s*:?\s*(\d+)%", low)
+        if m:
+            self.concealment = max(self.concealment, int(m.group(1)))
+            return
+        if low.startswith(("weight increase", "weight reduction")):
+            return
+        # "Special: Counts as Light Armor for ...", "DEV Note: ...": a rule worth keeping
+        m = re.match(r"(special|dev note|note)\s*:\s*(.+)$", line, re.I)
+        if m:
+            self.notes.append(m.group(2).strip().rstrip("."))
+            return
+        # UMD to get past them: "Increased UMD Requirement (45)", "Additional Property: Use Magic Device - 55"
+        m = re.search(r"umd requirement\s*:?\s*\(?\s*(\d+)|additional property\s*:\s*use magic device\s*-?\s*\+?(\d+)"
+                      r"|^use magic device\s*-\s*\+?(\d+)", low)
+        if m:
+            self.umd = max(self.umd or 0, int(m.group(1) or m.group(2) or m.group(3)))
+            return
+        if low.startswith("additional property"):
+            return
+        # ability penalties: "Ability Score Penalty: Charisma -3", "Decreased Ability Score: Str -2"
+        m = re.match(r"(?:ability score penalty|decreased ability score|ability penalty)\s*:\s*(\w+)\s*-\s*(\d+)", low)
+        if m and m.group(1) in ABIL_WORDS:
+            k = ABIL_WORDS[m.group(1)]
+            self.abilities[k] = self.abilities.get(k, 0) - int(m.group(2))
+            return
+        # runes: "Tier 3 Rune (Thorass)"
+        m = re.match(r"tier\s*(\d+)\s*rune\s*(?:\((.+)\))?", low)
+        if m:
+            self.runes.append(f"Tier {m.group(1)}" + (f" ({line[line.find('(') + 1:line.rfind(')')]})" if m.group(2) else ""))
+            return
+        # abilities: "Enhancement Bonus: Dexterity +2", "Ability Bonus: Intelligence +2", "+1 Str", "Str +1"
+        m = re.match(r"(?:enhancement bonus|ability bonus)\s*:\s*(\w+)\s*\+(\d+)", low) or \
+            re.match(r"\+(\d+)\s+(strength|dexterity|constitution|intelligence|wisdom|charisma|str|dex|con|int|wis|cha)$", low) or \
+            re.match(r"(strength|dexterity|constitution|intelligence|wisdom|charisma|str|dex|con|int|wis|cha)\s*\+(\d+)$", low)
+        if m:
+            a, v = (m.group(1), m.group(2)) if not m.group(1).isdigit() else (m.group(2), m.group(1))
+            if a.lower() in ABIL_WORDS:
+                k = ABIL_WORDS[a.lower()]
+                self.abilities[k] = self.abilities.get(k, 0) + int(v)
+                return
+        # weapon enhancement / attack bonus
+        m = re.match(r"enhancement bonus\s*:?\s*\+(\d+)$", low)
+        if m:
+            self.enhancement = max(self.enhancement, int(m.group(1)))
+            return
+        m = re.match(r"attack bonus\s*:?\s*\+(\d+)$", low)
+        if m:
+            self.attack = max(self.attack, int(m.group(1)))
+            return
+        m = re.match(r"damage bonus\s*:?\s*(\w+)\s+(\S+)\s*damage", low)
+        if m:
+            self.damage.append(f"{m.group(2)} {m.group(1).title()}")
+            return
+        if low == "keen":
+            self.keen = True
+            return
+        m = re.match(r"massive criticals?\s*:?\s*(\S+)", low)
+        if m:
+            self.massive = m.group(1)
+            return
+        # skills: "Skill Bonus: Discipline +3", "+3 Discipline", "Discipline +3"
+        line2 = re.sub(r"^(?:bonus skill|skill bonus)\s*:\s*", "", line, flags=re.I)   # "Bonus Skill: +5 Hide"
+        m = re.match(r"skill bonus\s*:\s*(.+?)\s*\+(\d+)$", line, re.I) or re.match(r"\+(\d+)\s+(.+)$", line2) or \
+            re.match(r"(.+?)\s*\+(\d+)$", line2)
+        if m:
+            a, v = (m.group(1), m.group(2)) if not m.group(1).isdigit() else (m.group(2), m.group(1))
+            sk = self._skill(a)
+            if sk:
+                self.skills[sk] = self.skills.get(sk, 0) + int(v)
+                return
+        # saves: "Improved Saving Throws: Fear +3", "Saving Throw Bonus: Will +2", "Reduced Saving Throws: Reflex -1"
+        m = re.match(r"(improved|reduced|decreased)?\s*saving throws?(?: bonus)?\s*:\s*(.+?)\s*([+-]\d+)$", low)
+        if m:
+            v = int(m.group(3))
+            if m.group(1) in ("reduced", "decreased") and v > 0:
+                v = -v
+            what = m.group(2).strip()
+            k = SAVE_WORDS.get(what)
+            if k == "all":
+                for s in self.saves:
+                    self.saves[s] += v
+            elif k:
+                self.saves[k] += v
+            else:
+                self.saves_vs.append(f"{v:+d} vs {what.title()}")
+            return
+        m = re.match(r"spell resistance\s*:?\s*(\d+)", low)
+        if m:
+            self.sr = max(self.sr, int(m.group(1)))
+            return
+        m = re.match(r"(?:damage immunity|immunity\s*:?\s*damage type)\s*:\s*([a-z][a-z ]*?)\s*\[?\s*(\d+)\s*%\s*\]?", low)
+        if m:
+            self.immunities.append(f"{m.group(1).title()} {m.group(2)}%")
+            return
+        # "Damage Immunity: 5% Bludgeoning" (the percentage first)
+        m = re.match(r"(?:damage immunity|immunity\s*:?\s*damage type)\s*:\s*\[?\s*(\d+)\s*%\s*\]?\s*([a-z][a-z ]*[a-z])", low)
+        if m:
+            self.immunities.append(f"{re.sub(r'(immunity|bonus)', '', m.group(2)).strip().title()} {m.group(1)}%")
+            return
+        m = re.match(r"bonus spell slot\s*:\s*(.+)$", line, re.I)
+        if m:
+            self.spell_slots.append(m.group(1).strip())
+            return
+        # a line that's just a name: a feat ("Darkvision") or a property ("Haste", "True Seeing")
+        if re.fullmatch(r"[A-Za-z][A-Za-z' -]{2,40}", line.strip()) and not re.search(r"\d", line):
+            name = line.strip()
+            # item properties that are effects, not feats (Haste on an item is the haste effect)
+            if name.lower() in ("haste", "true seeing", "freedom of movement", "see invisibility", "improved evasion",
+                                "regeneration", "holy avenger", "light"):
+                self.properties.append(name)
+            elif any(name.lower() == f.lower() for f in FEAT_NAMES()):
+                self.feats.append(next(f for f in FEAT_NAMES() if f.lower() == name.lower()))
+            else:
+                self.properties.append(name)
+            return
+        # a sentence with a special rule ("X is ineffective while wearing this armour")
+        if re.search(r"\b(ineffective|while wearing|while equipped|does not stack|cannot be used)\b", low):
+            self.notes.append(line.rstrip("."))
+            return
+        self.unread.append(line)
+
+    def _more2(self, line, low):
+        """Wordings seen on the wiki's Ranged_Weapons and Armor pages (2026-11-22). True if handled."""
+        # spell uses and charges: "Charm Person (10) 3 uses/day", "Cure Light Wound (2) 1 Charge/use", "50 Charges"
+        if re.search(r"\buses?\s*/\s*day|\buses? per|charges?\s*/\s*use|^\d+\s+charges?$", low):
+            return True
+        if re.match(r"\d+ charge item", low):
+            self.notes.append(line.rstrip("."))
+            return True
+        # "The racial restriction cannot be bypassed with UMD"
+        if re.search(r"restriction cannot be bypassed", low):
+            self.race_no_umd = True
+            self.notes.append(line.rstrip("."))
+            return True
+        # "Alignment Restriction: Evil", "Race Restriction: Elf, Half-Elf", "Usable by Chaotic and Barbarian"
+        m = re.match(r"(?:alignment|race|class) restriction\s*:\s*(.+)$", line, re.I) or \
+            re.match(r"usable by\s*:?\s*(.+)$", line, re.I)
+        if m:
+            parts = [x.strip() for x in re.split(r"\s+or\s+|\s+and\s+|,", m.group(1), flags=re.I) if x.strip()]
+            self.only_by += [restriction_name(x) for x in parts]
+            return True
+        if re.match(r"only craftable by", low):
+            self.notes.append(line)
+            return True
+        # attack: "+1 Attack Bonus", "+3 AB", "Enhancement Bonus: Sure Strike +4"
+        m = re.match(r"\+(\d+)\s*(?:attack bonus|ab)$", low) or re.match(r"enhancement bonus\s*:\s*sure strike\s*\+(\d+)$", low)
+        if m:
+            self.attack = max(self.attack, int(m.group(1)))
+            return True
+        # damage: "+4 Bludgeoning Damage", "+2 Negative Energy Damage", "Bludgeoning Damage +3"
+        m = re.match(r"\+?(\d+(?:d\d+)?)\s+([a-z ]+?)\s+damage$", low) or re.match(r"([a-z ]+?)\s+damage\s*\+(\d+(?:d\d+)?)$", low)
+        if m:
+            d = parse_damage(line)
+            if d:
+                self.damage.append(d)
+                return True
+        # saves: "+1 Fortitude Saves vs Disease", "Increased Saving Throw: Fortitude +1", "Saving Throw Bonus: Specific: Fortitude +3",
+        # "Improved Saving Throw: Death +1" (singular), "Decreased Saving Throw: Cold -1"
+        m = re.match(r"([+-]\d+)\s+(fortitude|reflex|will)\s+saves?\s+vs\.?\s+(.+)$", low)
+        if m:
+            self.saves_vs.append(f"{int(m.group(1)):+d} {m.group(2).title()} vs {m.group(3).title()}")
+            return True
+        m = re.match(r"(improved|increased|reduced|decreased)?\s*saving throws?(?: bonus)?\s*:\s*(?:specific\s*:\s*)?(.+?)\s*([+-]\d+)$", low)
+        if m:
+            v = int(m.group(3))
+            if m.group(1) in ("reduced", "decreased") and v > 0:
+                v = -v
+            what = m.group(2).strip()
+            k = SAVE_WORDS.get(what)
+            if k == "all":
+                for x in self.saves:
+                    self.saves[x] += v
+            elif k:
+                self.saves[k] += v
+            else:
+                self.saves_vs.append(f"{v:+d} vs {what.title()}")
+            return True
+        # "+4 dodge AC", "+2 Deflection AC"
+        m = re.match(r"\+(\d+)\s+(armou?r|deflection|dodge|natural|shield)\s+ac$", low)
+        if m:
+            self.ac.append((AC_TYPES[m.group(2)], int(m.group(1))))
+            return True
+        # negative AC: "Decreased AC: AC Armor -1", "-3 Dodge AC"
+        m = re.match(r"decreased ac\s*:\s*(?:ac\s*)?(\w+)\s*-(\d+)", low) or re.match(r"-(\d+)\s+(\w+)\s+ac$", low)
+        if m:
+            t, v = (m.group(1), m.group(2)) if not m.group(1).isdigit() else (m.group(2), m.group(1))
+            self.ac.append((AC_TYPES.get(t, SLOT_AC.get(self.slot, "deflection")), -int(v)))
+            return True
+        # "Armor Bonus: +3 vs. Undead (AC Armor Modifier)", "Armor Bonus: +5 AC vs Outsiders (AC Deflection Modifier)"
+        m = re.match(r"(?:armou?r bonus|ac bonus)\s*:\s*\+(\d+)\s*(?:ac\s*)?vs\.?\s*([a-z' ,-]+?)\s*(?:\((?:ac\s*)?(\w+)\s*modifier\)?)?$", low)
+        if m:
+            t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            self.ac_vs.append((m.group(2).strip().title(), t, int(m.group(1))))
+            return True
+        # 1, 2: a missing ")" and "+1 AC (Shield Modifier)"
+        m = re.match(r"(?:armou?r bonus|ac bonus)\s*:?\s*\+(\d+)\s*(?:ac\s*)?\((?:ac\s*)?(\w+)\s*modifier\)?$", low)
+        if m:
+            self.ac.append((AC_TYPES.get(m.group(2), SLOT_AC.get(self.slot, "deflection")), int(m.group(1))))
+            return True
+        # "Armor Bonus: AC Natural Modifier +3 (AC Natural Modifier)"; "Armor Bonus vs.: Aberration: +4 (AC Deflection Modifier)"
+        m = re.match(r"armou?r bonus\s*:\s*ac (\w+) modifier\s*\+(\d+)", low)
+        if m:
+            self.ac.append((AC_TYPES.get(m.group(1), "deflection"), int(m.group(2))))
+            return True
+        m = re.match(r"(?:armou?r bonus|ac bonus)\s*vs\.?\s*:?\s*([a-z' ,-]+?)\s*:\s*\+(\d+)(?:\s*\((?:ac\s*)?(\w+)\s*modifier)?", low)
+        if m:
+            t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            self.ac_vs.append((m.group(1).strip().title(), t, int(m.group(2))))
+            return True
+        # skills: "Concentration: +3", "Decreased Skill Modif(i)er: Hide -2"
+        m = re.match(r"(?:decreased skill modifi?er|skill penalty)\s*:\s*(.+?)\s*-(\d+)$", line, re.I)
+        if m and self._skill(m.group(1)):
+            sk = self._skill(m.group(1))
+            self.skills[sk] = self.skills.get(sk, 0) - int(m.group(2))
+            return True
+        m = re.match(r"(.+?)\s*:\s*\+(\d+)$", line)
+        if m and self._skill(m.group(1)):
+            sk = self._skill(m.group(1))
+            self.skills[sk] = self.skills.get(sk, 0) + int(m.group(2))
+            return True
+        # abilities: "Enchantment Bonus: Constitution +2" (sic)
+        m = re.match(r"enchantment bonus\s*:\s*(\w+)\s*\+(\d+)$", low)
+        if m and m.group(1) in ABIL_WORDS:
+            k = ABIL_WORDS[m.group(1)]
+            self.abilities[k] = self.abilities.get(k, 0) + int(m.group(2))
+            return True
+        # "Base (Hard) Strength 20+ Requirement"
+        m = re.match(r"base\s*\(hard\)\s*(strength|dexterity|constitution|intelligence|wisdom|charisma)\s*(\d+)\+?\s*requirement", low)
+        if m:
+            self.needs[ABIL_WORDS[m.group(1)]] = int(m.group(2))
+            return True
+        m = re.match(r"increased umd requirements?\s*\(?\s*(\d+)", low)
+        if m:
+            self.umd = max(self.umd or 0, int(m.group(1)))
+            return True
+        # immunities: several types on one line, "(25% Immunity Bonus)", "Immunity: Slashing 10%", "Piercing: 5%"
+        m = re.match(r"(?:damage immunity|immunity(?:\s*:?\s*damage type)?)\s*:\s*([a-z][a-z ,]*?)\s*:?\s*[\[(]?\s*(\d+)\s*%", low)
+        if m:
+            for t in [x.strip() for x in m.group(1).split(",") if x.strip()]:
+                t = re.sub(r"\s*(immunity|bonus)\b", "", t).strip()
+                self.immunities.append(f"{t.title()} {m.group(2)}%")
+            return True
+        m = re.match(r"damage vulnerability\s*:\s*(\d+)\s*%\s*([a-z ]+)$", low) or \
+            re.match(r"damage vulnerability\s*:\s*([a-z ]+?)\s*(\d+)\s*%", low)
+        if m:
+            pct, t = (m.group(1), m.group(2)) if m.group(1).isdigit() else (m.group(2), m.group(1))
+            self.vulnerable.append(f"{t.strip().title()} {pct}%")
+            return True
+        # resistance and reduction: "Damage Resist: Acid 10/-", "Damage Resistance: Cold (Resist 10/-)", "Damage Reduction: 5/+1"
+        m = re.match(r"damage resist(?:ance)?\s*:\s*([a-z][a-z ]*?)\s*\(?\s*(?:resist(?:ance)?)?\s*(\d+)\s*/\s*-", low)
+        if m:
+            self.resist.append(f"{m.group(1).title()} {m.group(2)}/-")
+            return True
+        m = re.match(r"damage reduction\s*:\s*(\d+)\s*/\s*\+?(\d+)", low)
+        if m:
+            self.dr.append(f"{m.group(1)}/+{m.group(2)}")
+            return True
+        # ranged: "Mighty +6", "Mighty: +2", "Unlimited Ammo: ...", "Sneak Attack 3d6"
+        m = re.match(r"mighty\s*:?\s*\+(\d+)", low)
+        if m:
+            self.mighty = max(self.mighty, int(m.group(1)))
+            return True
+        if re.match(r"(unlimited ammo|sneak attack|damage shield|cooldown reduction|cannot be repaired|runic$|mundane item$)", low):
+            if not re.match(r"(runic$|mundane item$)", low):
+                self.properties.append(line)
+            return True
+        # "-1 Dex Bonus": unclear (ability or max Dex?), so a note rather than a guess
+        if re.match(r"[+-]\d+ dex bonus$", low):
+            self.notes.append(line + " (unclear: Dexterity or maximum Dex bonus? not counted)")
+            return True
+        # sentences: rules, "Cannot use ... whilst wearing", firearm notes, APR remarks
+        if re.search(r"\b(whilst|cannot use|gains? \+\d+ apr|firearm)\b", low) or (
+                len(low) > 60 and ":" not in low[:28] and " " in low and not re.search(r"[+-]\d+\s*$", low)
+                and not re.search(r"\bvs\b", low)):
+            self.notes.append(line.rstrip("."))
+            return True
+        return False
+
+    def _more(self, line, low):
+        """Wordings seen on the wiki's Melee Weapons page (2026-11-22). True if handled."""
+        # restrictions, every layout: "Class Requirement: A, B", "Race Requirement: Elf (any)", "Requirement: X",
+        # "Alignment Requirement: Non-Evil", "Use Limitation (Class): A", "Use Limitation: Alignment Group: Evil",
+        # "Only Usable by Evil" (no colon), "Only Usable While Mounted" (a rule, kept as a note)
+        if re.match(r"only us(?:e)?able while", low):
+            self.notes.append(line)
+            return True
+        m = re.match(r"(?:(?:class|race|alignment)\s+)?requirement\s*:\s*(.+)$", line, re.I) or \
+            re.match(r"use limitation\s*(?:\([a-z ]+\))?\s*:\s*(?:(?:alignment group|alignment|class|race|racial type)\s*:\s*)?(.+)$",
+                     line, re.I) or re.match(r"only us(?:e)?able by\s*:?\s*(.+)$", line, re.I)
+        if m and not re.match(r"(level|umd|item level)", low):
+            parts = [x.strip() for x in re.split(r"\s+or\s+|,|\band\b", m.group(1), flags=re.I) if x.strip()]
+            self.only_by += [restriction_name(x) for x in parts]
+            return True
+        # a bare list under "Restricted:": "Cleric, Druid, Favored Soul", "Evil, CN, TN, LN", "Warlock OR Harbinger"
+        parts = [x.strip() for x in re.split(r"\s+or\s+|,", line, flags=re.I) if x.strip()]
+        if parts and all(is_restriction_word(x) for x in parts) and not any(
+                x.lower() in ("haste", "darkvision") for x in parts):
+            self.only_by += [restriction_name(x) for x in parts]
+            return True
+        # ability requirements: "Base Strength of 22 Required", "CHARISMA REQUIREMENT 18+"
+        m = re.match(r"base (strength|dexterity|constitution|intelligence|wisdom|charisma) of (\d+)\+?\s*required", low) or \
+            re.match(r"(strength|dexterity|constitution|intelligence|wisdom|charisma) requirement\s*:?\s*(\d+)\+?", low)
+        if m:
+            self.needs[ABIL_WORDS[m.group(1)]] = int(m.group(2))
+            return True
+        m = re.match(r"ilr\s*:?\s*(\d+)", low)
+        if m:
+            self.needs["level"] = int(m.group(1))
+            return True
+        # abilities written number-first or with a colon: "Ability Bonus: +1 Charisma", "Strength: +1"
+        m = re.match(r"(?:ability bonus|enhancement bonus)\s*:\s*\+(\d+)\s+(\w+)$", low) or \
+            re.match(r"(strength|dexterity|constitution|intelligence|wisdom|charisma)\s*:\s*\+(\d+)$", low)
+        if m:
+            a, v = (m.group(2), m.group(1)) if m.group(1).isdigit() else (m.group(1), m.group(2))
+            if a in ABIL_WORDS:
+                self.abilities[ABIL_WORDS[a]] = self.abilities.get(ABIL_WORDS[a], 0) + int(v)
+                return True
+        # skills: "Concentration Skill: +2", "Skill Penalty: -2 Concentration", "All except Craft Mastery +1"
+        m = re.match(r"(.+?) skill\s*:\s*\+(\d+)$", line, re.I)
+        if m and self._skill(m.group(1)):
+            sk = self._skill(m.group(1))
+            self.skills[sk] = self.skills.get(sk, 0) + int(m.group(2))
+            return True
+        m = re.match(r"skill penalty\s*:\s*-(\d+)\s+(.+)$", line, re.I)
+        if m and self._skill(m.group(2)):
+            sk = self._skill(m.group(2))
+            self.skills[sk] = self.skills.get(sk, 0) - int(m.group(1))
+            return True
+        m = re.match(r"all(?: skills)? except (.+?)\s*\+(\d+)$", line, re.I)
+        if m:
+            skip = self._skill(m.group(1))
+            self._skill("Lore")
+            for sk in SKILLS:
+                if sk != skip:
+                    self.skills[sk] = self.skills.get(sk, 0) + int(m.group(2))
+            return True
+        # saves: "Saving Throw Bonus: +1 Will", "+1 vs Fear", "Saving Throw: Universal +1", "Improved Saving Throws: +5 vs Fear"
+        m = re.match(r"(improved |reduced |decreased )?saving throws?(?: bonus)?\s*:\s*([+-]\d+)\s*(?:vs\.?\s*)?(.+)$", low)
+        if m:
+            v = int(m.group(2))
+            if m.group(1) and m.group(1).strip() in ("reduced", "decreased") and v > 0:
+                v = -v
+            what = m.group(3).strip()
+            k = SAVE_WORDS.get(what)
+            if k == "all":
+                for x in self.saves:
+                    self.saves[x] += v
+            elif k:
+                self.saves[k] += v
+            else:
+                self.saves_vs.append(f"{v:+d} vs {what.title()}")
+            return True
+        # weapon: "Enhancement: +4", "Enchantment Bonus: +1" (sic), "Sure Striking +5" / "+5 Sure Striking"
+        m = re.match(r"(?:enhancement|enchantment bonus)\s*:?\s*\+(\d+)$", low)
+        if m:
+            self.enhancement = max(self.enhancement, int(m.group(1)))
+            return True
+        m = re.match(r"(?:sure striking\s*\+(\d+)|\+(\d+)\s*sure striking)$", low)
+        if m:
+            self.attack = max(self.attack, int(m.group(1) or m.group(2)))
+            return True
+        # anything "vs.": attack, enhancement, damage. Kept as conditional (not in the normal totals)
+        m = re.match(r"(attack bonus|enhancement bonus|damage bonus|damage)\s*:?\s*(\+\d+)?\s*vs\.?\s*:?\s*"
+                     r"(?:(?:racial|alignment) group\s*:\s*)?(.+)$", low)
+        if m:
+            kind, pre, rest = m.group(1), m.group(2), m.group(3).strip()
+            if ":" in rest:                       # "vs Dwarf: +5", "vs Abberation: Force 1d6"
+                against, value = [x.strip() for x in rest.split(":", 1)]
+            elif pre:                             # "Attack Bonus: +5 vs Dragon"
+                against, value = rest, pre
+            else:                                 # "vs Aberration +5", "vs.: Aberration 1d6 Damage Piercing"
+                mm = re.match(r"(.+?)\s+([+-]?\d.*|(?:%s).*)$" % "|".join(DAMAGE_TYPES), rest)
+                against, value = (mm.group(1), mm.group(2)) if mm else (rest, "")
+            against = against.strip(" ,").title()
+            if kind in ("attack bonus", "enhancement bonus"):
+                n = re.search(r"(\d+)", value)
+                self.vs.append(f"{'Attack' if kind == 'attack bonus' else 'Enhancement'} +{n.group(1) if n else '?'} vs {against}")
+            else:
+                self.vs.append(f"{parse_damage(value) or value} vs {against}")
+            return True
+        # damage, every layout: "Damage Bonus: +2 Piercing", "1d10 Acid", "Divine 1d4 Damage", "Bleeding Damage: 1d6",
+        # "Unique Power: +2d6 (Random Elemental Damage)", "Extra Melee Damage Type: Bludgeoning"
+        m = re.match(r"(?:damage bonus|bleeding damage|unique power)\s*:?\s*(.+)$", low)
+        if m:
+            rest = ("bleeding " + m.group(1)) if low.startswith("bleeding") else m.group(1)
+            d = parse_damage(rest)
+            if d:
+                self.damage.append(d)
+                return True
+        if re.match(r"(skill bonus|ability bonus)\s*:?\s*$", low):        # an empty line left on the wiki
+            return True
+        m = re.match(r"extra (?:melee )?damage(?: type)?\s*:\s*(\w+)", low)
+        if m:
+            self.notes.append(f"Also deals {m.group(1)} damage")
+            return True
+        if low == "no damage":
+            self.notes.append("No damage")
+            return True
+        # "Mass Critical: 2d8", "Massive Critical 1d12", "Massive Criticals: 2 Damage"
+        m = re.match(r"mass(?:ive)? criticals?\s*:?\s*\+?(\d+(?:d\d+)?)", low)
+        if m:
+            self.massive = m.group(1)
+            return True
+        # regeneration: "Regeneration +1", "Vampiric Regeneration: 3", "+3 Vampiric Regeneration", "Vampiric Regen: +5"
+        m = re.match(r"(?:\+(\d+)\s*)?(vampiric )?regen(?:eration)?\s*:?\s*\+?(\d+)?$", low)
+        if m and (m.group(1) or m.group(3)):
+            v = int(m.group(1) or m.group(3))
+            if m.group(2):
+                self.vampiric = max(self.vampiric, v)
+            else:
+                self.regen = max(self.regen, v)
+            return True
+        # "Damage Resistance: Fire Resist 10 / -", "Psychic 10/-"
+        m = re.match(r"damage resistance\s*:\s*([a-z][a-z ]*?)\s*(?:resist(?:ance)?)?\s*(\d+)\s*/\s*-", low)
+        if m:
+            self.resist.append(f"{m.group(1).title()} {m.group(2)}/-")
+            return True
+        # spell slots, many layouts: "Cleric Spell Slot: 3 x2, 4", "Spell Slot: Cleric 5, Druid 7", "...of Level: ..."
+        if re.search(r"spell slot", low):
+            self.spell_slots.append(re.sub(r"^bonus spell slot(?: of level)?\s*:\s*", "", line, flags=re.I))
+            return True
+        # "Fiendish Rune, Tier 3"
+        m = re.match(r"(\w+) rune,?\s*tier\s*(\d+)", low)
+        if m:
+            self.runes.append(f"Tier {m.group(2)} ({m.group(1).title()})")
+            return True
+        # "Bonus Feat: Spell Focus Necromancy", "Feat: Spell Focus Divination"
+        m = re.match(r"(?:bonus )?feat\s*:\s*(.+)$", line, re.I)
+        if m:
+            self.feats.append(feat_name(m.group(1).strip()))
+            return True
+        # sentences about stacking etc., and the wiki's own comments
+        if re.search(r"\b(stacks?|confirmed|bug|feature)\b", low) and len(low) > 25:
+            self.notes.append(line.rstrip("."))
+            return True
+        return False
+
+    @staticmethod
+    def _skill(text):
+        if not SKILLS:
+            try:
+                with open(os.path.join(R.DATA, "skills.json"), encoding="utf-8") as f:
+                    SKILLS.extend(x["name"] for x in json.load(f)["skills"] if not x.get("hidden"))
+            except OSError:
+                pass
+        t = text.strip().lower()
+        alias = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap", "open locks": "Open Lock",
+                 "set trap": "Use Traps", "persuade": "Leadership",
+                 "pick pocket": "Sleight-of-hand", "sleight of hand": "Sleight-of-hand", "umd": "Use Magic Device"}
+        if t in alias:
+            return alias[t]
+        for s in SKILLS:
+            if s.lower() == t:
+                return s
+        return None
+
+
+SKILLS = []
+_FEATS = []
+LATER_IGNORE = re.compile(r"^(light\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
+                          r"base item weight|base weight|restoration \(|this has not been)", re.I)
+ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", "ln": "Lawful Neutral",
+               "tn": "True Neutral", "n": "True Neutral", "cn": "Chaotic Neutral", "le": "Lawful Evil",
+               "ne": "Neutral Evil", "ce": "Chaotic Evil"}
+CLASS_ABBR = {"fvs": "Favored Soul", "favoured soul": "Favored Soul", "rdd": "Red Dragon Disciple", "pm": "Pale Master"}
+DAMAGE_TYPES = ("negative energy", "positive energy", "bludgeoning", "piercing", "slashing", "physical", "electrical",
+                "electricity", "magical", "magic", "divine", "sonic", "fire", "cold", "acid", "force", "psychic",
+                "bleeding", "bleed", "random elemental", "negative", "electric", "lightning")
+_NAMES = {}
+
+
+def _names():
+    """Class and race names (loaded once), to read restriction lists."""
+    if not _NAMES:
+        try:
+            with open(os.path.join(R.DATA, "classes.json"), encoding="utf-8") as f:
+                _NAMES["class"] = {k["name"].lower(): k["name"] for k in json.load(f)["classes"]}
+            with open(os.path.join(R.DATA, "race_feats.json"), encoding="utf-8") as f:
+                _NAMES["race"] = {r["name"].lower(): r["name"] for r in json.load(f)["races"]}
+        except OSError:
+            _NAMES.update({"class": {}, "race": {}})
+    return _NAMES
+
+
+def restriction_name(word):
+    """Tidy one restriction word: "FvS" -> "Favored Soul", "CN" -> "Chaotic Neutral", "Non-Evil" -> "not Evil",
+    "Elf (any)" -> "Elf", "Half-elf" -> "Half-Elf"."""
+    w = re.sub(r"\s*\(any\)", "", word.strip()).strip()
+    lw = w.lower()
+    m = re.match(r"non-?\s*(\w+)", lw)
+    if m:
+        return "not " + m.group(1).title()
+    if lw in ALIGN_CODES:
+        return ALIGN_CODES[lw]
+    if lw in CLASS_ABBR:
+        return CLASS_ABBR[lw]
+    n = _names()
+    for kind in ("class", "race"):
+        if lw in n[kind]:
+            return n[kind][lw]
+    if lw.endswith("s") and lw[:-1] in n["race"]:      # "Half-Orcs"
+        return n["race"][lw[:-1]]
+    return " ".join(x.capitalize() if x.islower() else x for x in w.split())
+
+
+def is_restriction_word(word):
+    w = re.sub(r"\s*\(any\)", "", word.strip()).lower()
+    n = _names()
+    return bool(w) and (w in n["class"] or w in n["race"] or w in ALIGN_CODES or w in CLASS_ABBR or
+                        w in ("good", "evil", "lawful", "chaotic", "neutral") or
+                        w in {v.lower() for v in ALIGN_CODES.values()} or bool(re.match(r"non-?\s*(good|evil|lawful|chaotic)$", w)))
+
+
+def parse_damage(text):
+    """"+2 Piercing", "1d10 Acid", "Divine 1d4 Damage", "Force 1d6", "Aberration 1d6 Damage Piercing",
+    "Cold 2 Damage", "+2d6 (Random Elemental Damage)" -> "1d10 Acid" style, or None."""
+    t = text.lower()
+    amt = re.search(r"(\d+d\d+|\d+)", t)
+    typ = next((d for d in DAMAGE_TYPES if d in t), None)
+    if not amt or not typ:
+        return None
+    nice = {"magic": "Magical", "electricity": "Electrical", "bleed": "Bleeding", "negative": "Negative Energy",
+            "electric": "Electrical", "lightning": "Electrical"}.get(typ, typ.title())
+    return f"{amt.group(1)} {nice}"
+
+
+def feat_name(text):
+    """A feat named loosely ("Spell Focus Necromancy") -> the game's name ("Spell Focus (Necromancy)") if one fits."""
+    names = FEAT_NAMES()
+    text = re.sub(r":\s*(\w+)$", r" \1", text)            # "Spell Focus: Necromancy"
+    for f in names:
+        if f.lower() == text.lower():
+            return f
+    m = re.match(r"(.+?)\s+(\w+)$", text)
+    if m:
+        cand = f"{m.group(1)} ({m.group(2)})"
+        for f in names:
+            if f.lower() == cand.lower():
+                return f
+    return text
+
+
+def FEAT_NAMES():
+    """Every feat name (loaded once), to spot item lines that are just a feat ("Darkvision")."""
+    if not _FEATS:
+        try:
+            with open(os.path.join(R.DATA, "feats.json"), encoding="utf-8") as f:
+                _FEATS.extend(x["name"] for x in json.load(f)["feats"])
+        except OSError:
+            pass
+    return _FEATS
+
+
+class Gear:
+    """The build's gear: {slot: {"name", "text", "base"}} as saved in the build file."""
+
+    def __init__(self, data, saved):
+        global SKILLS
+        if not SKILLS:
+            SKILLS.extend(data.skill_by_name)
+        self.d = data
+        self.items = {s: Item(s, **{k: v for k, v in (saved or {}).get(s, {}).items() if k in ("text", "name", "base")})
+                      for s in SLOTS}
+
+    def worn(self, slot):
+        it = self.items[slot]
+        return bool(it.text.strip() or it.name.strip() or it.base)
+
+    def weapon(self, slot="Main hand"):
+        it = self.items[slot]
+        return weapons().get(it.base) if it.base else None
+
+    def shield(self):
+        it = self.items["Off hand"]
+        return it.base if it.base in SHIELDS else None
+
+    def armour_base(self):
+        it = self.items["Armour"]
+        return it.base_ac if it.base_ac is not None else (int(it.base) if str(it.base).isdigit() else None)
+
+    def max_dex(self):
+        it = self.items["Armour"]
+        if not self.worn("Armour"):
+            return 99
+        if it.max_dex is not None:
+            return it.max_dex
+        b = self.armour_base()
+        return MAX_DEX.get(b, 99) if b is not None else 99
+
+    def all_items(self):
+        return [self.items[s] for s in SLOTS if self.worn(s)]
+
+    def armour_check(self):
+        """(total, [(what, value)]): the armour's and shield's check penalty (from their text, or the game's table)."""
+        parts = []
+        if self.worn("Armour"):
+            a = self.items["Armour"]
+            v = a.acp if a.acp is not None else ARMOUR_ACP.get(self.armour_base() or 0, 0)
+            if v:
+                parts.append((a.name or "Armour", v))
+        sh = self.shield()
+        if sh:
+            o = self.items["Off hand"]
+            v = o.acp if o.acp is not None else SHIELD_ACP.get(sh, 0)
+            if v:
+                parts.append((o.name or sh, v))
+        return sum(v for _, v in parts), parts
+
+    def spell_failure(self, feats=()):
+        """(total %, [(what, %)]): armour and shield base, every item's increase/reduction, and the best
+        Automatic Still Spell. Never below 0."""
+        parts = []
+        if self.worn("Armour"):
+            a = self.items["Armour"]
+            base = a.asf_base if a.asf_base is not None else ARMOUR_ASF.get(self.armour_base() or 0, 0)
+            if base:
+                parts.append((f"Armour ({a.name or 'base AC ' + str(self.armour_base() or 0)})", base))
+        sh = self.shield()
+        if sh:
+            o = self.items["Off hand"]
+            base = o.asf_base if o.asf_base is not None else SHIELD_ASF.get(sh, 0)
+            if base:
+                parts.append((f"Shield ({o.name or sh})", base))
+        for it in self.all_items():
+            if it.asf:
+                parts.append((f"{it.name or it.slot} property", it.asf))
+        still = max([v for f, v in AUTO_STILL.items() if f in feats] + [0])
+        if still:
+            parts.append(("Automatic Still Spell", -still))
+        return max(0, sum(v for _, v in parts)), parts
+
+    # ------------------------------------------------------------ use restrictions
+    def sort_restrictions(self, item):
+        """{"class": [...], "race": [...], "alignment": [...], "unknown": [...]} from its 'Only Usable By' lines."""
+        out = {"class": [], "race": [], "alignment": [], "unknown": []}
+        for x in item.only_by:
+            lx = x.lower()
+            if lx.startswith("not ") or lx in ("good", "evil", "lawful", "chaotic", "neutral") or lx in {
+                    v.lower() for v in R.ALIGNMENT_NAMES.values()}:
+                out["alignment"].append(x)
+            elif any(k["name"].lower() == lx for k in self.d.classes.values()):
+                out["class"].append(x)
+            elif any(r.lower() == lx for r in self.d.race_by_name) or R.race_family(x) or lx.rstrip("s") in R.RACE_FAMILY:
+                out["race"].append(x)
+            else:
+                out["unknown"].append(x)
+        return out
+
+    def requirements_met(self, item, planner):
+        """[why not] for an item's level and base ability requirements (UMD doesn't help with these)."""
+        out = []
+        lv = planner.last_level()
+        if item.needs.get("level") and lv < item.needs["level"]:
+            out.append(f"needs level {item.needs['level']}")
+        hard = planner.abilities(lv or 1)
+        for a in R.ABILITIES:
+            if item.needs.get(a) and hard[a] < item.needs[a]:
+                out.append(f"needs base {a} {item.needs[a]} (you'd have {hard[a]})")
+        return out
+
+    def race_blocked(self, item, planner):
+        """True when the item's race restriction fails and UMD can't get round it."""
+        if not item.race_no_umd:
+            return False
+        rs = self.sort_restrictions(item)
+        return bool(rs["race"]) and not self.can_use(item, planner)[0] and any("only " + ", ".join(rs["race"]) in w
+                                                                               for w in [self.can_use(item, planner)[1]])
+
+    def can_use(self, item, planner):
+        """(True, "") or (False, why) for this build, before Use Magic Device."""
+        rs = self.sort_restrictions(item)
+        why = []
+        if rs["class"]:
+            mine = {self.d.classes[c]["name"].lower() for c in planner.classes_up_to(R.MAX_LEVEL)}
+            if not any(c.lower() in mine for c in rs["class"]):
+                why.append("only " + ", ".join(rs["class"]))
+        if rs["race"]:
+            r = (planner.race() or {}).get("name", "")
+            fam = R.race_family(r)
+            if not any(x.lower() == r.lower() or (fam and (R.race_family(x) == fam or x.lower().rstrip("s") == fam))
+                       for x in rs["race"]):
+                why.append("only " + ", ".join(rs["race"]))
+        if rs["alignment"]:
+            al = planner.b.alignment
+            if not al:
+                why.append("only " + ", ".join(rs["alignment"]) + " (no alignment picked)")
+            else:
+                full = R.ALIGNMENT_NAMES[al].lower()
+                lc = {"L": "lawful", "C": "chaotic"}.get(al[0], "neutral")
+                ge = {"G": "good", "E": "evil"}.get(al[1], "neutral")
+                mine = (full, lc, ge)
+                nots = [x[4:].lower() for x in rs["alignment"] if x.lower().startswith("not ")]
+                oks = [x.lower() for x in rs["alignment"] if not x.lower().startswith("not ")]
+                if any(x in mine for x in nots) or (oks and not any(x in mine for x in oks)):
+                    why.append("only " + ", ".join(rs["alignment"]))
+        return (not why), "; ".join(why)

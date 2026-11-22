@@ -1,0 +1,139 @@
+# Property wordings on wiki.nwnarelith.com/Ranged_Weapons and /Armor (read 2026-11-22) that weren't on Melee_Weapons.
+# test_rules.py reads each line and fails if the item reader doesn't understand it.
++1 Attack Bonus
++1 Fortitude Saves vs Disease
++2 Negative Energy Damage
++3 AB
++4 Bludgeoning Damage
++4 Heal
+10 charge item: Gives a chance to avoid fishing enemies, when it activates it uses a charge
+18+ Hard Dexterity Requirement
+50 Charges
+AC Bonus vs. Racial Group: Dragon +6
+AC Bonus: +4
+Ability Bonus: Dexterity +1
+Ability Bonus: Strenght +1
+Ability Score Penalty: Charisma -3
+Additional Property: Mundane Item
+Arcane Spell Failure +15%
+Armor Bonus +2 (AC Armor Modifier)
+Armor Bonus +3 (AC Deflection Modifier)
+Armor Bonus Vs: Slashing +5 (AC Shield Modifier)
+Armor Bonus vs.: Aberration: +4 (AC Deflection Modifier)
+Armor Bonus vs.: Good +2 (AC Deflection Modifier
+Armor Bonus: +1 (AC Deflection Modifier
+Armor Bonus: +1 (AC Dodge Modifier)
+Armor Bonus: +1 (AC Shield Modifier)
+Armor Bonus: +1 AC (Shield Modifier)
+Armor Bonus: +2 (AC Natural Modifier)
+Armor Bonus: +3 vs. Undead (AC Armor Modifier)
+Armor Bonus: +4
+Armor Bonus: +5 AC vs Outsiders (AC Deflection Modifier)
+Armor Bonus: AC Natural Modifier +3 (AC Natural Modifier)
+Base (Hard) Strength 20+ Requirement
+Base strength 16+ Requirement
+Bludgeoning Damage +3
+Bonus Feat: Dodge
+Bonus Feat: Spell Focus: Necromancy
+Bonus Feat: Spell focus (Divination)
+Bonus Skill: +4 Concentration
+Bonus Skill: Heal +6
+Bonus Spell Slot: Bard Level 4
+Cannot be Repaired
+Cannot use Divine Shield whilst wearing this Armour
+Charisma +2
+Charm Person (10) 3 uses/day
+Class Requirement: Barbarian, Dragon Disciple, Druid, Ranger, Shaman
+Concentration: +3
+Cooldown Reduction : Knight Ability [Oath of Wrath] -1 Turn
+Cure Light Wound (2) 1 Charge/use
+Cure Serious Wounds (5) 4 Charges/use
+Damage Bonus vs Chaotic: 1d4 Slashing
+Damage Bonus: 1d8 Bleed Damage
+Damage Immunity: 10% Slashing Immunity Bonus
+Damage Immunity: 5% Bludgeoning Immunity Bonus
+Damage Immunity: 50% Acid Immunity
+Damage Immunity: Acid 50% Immunity
+Damage Immunity: Piercing: 5%
+Damage Immunity: Positive 5% Immunity Bonus
+Damage Immunity: Sonic 10% Bonus
+Damage Reduction: 5/+1
+Damage Resist: Acid 10/-
+Damage Resistance: Cold (Resist 10/-)
+Damage Shield: Piercing 1 Damage
+Damage Vulnerability: 25% Cold
+Decreased AC: AC Armor -1
+Decreased AC: AC Dodge -1
+Decreased Saving Throw: Cold -1
+Decreased Skill Modifer: Animal Empathy -5
+Decreased Skill Modifer: Disable Traps -2
+Decreased Skill Modifer: Open Locks -2
+Decreased Skill Modifer: Sleight of Hand -2
+Decreased Skill Modifier: Listen -4
+Dismissal (18) 2 uses/day
+Enchantment Bonus: Constitution +2
+Enhancement Bonus: +1 Charisma
+Enhancement Bonus: Wisdom+1
+Enhancement Bonus:Constitution +1
+Expeditious Retreat (5) 1 use/day
+Identify (3) 2 uses/day
+Immunity Damage Type: Entropy 10%
+Immunity Damage Type: Fire, Cold, Acid, Electricity [5%]
+Immunity Damage Type: Physical 10%
+Immunity: Damage Type: Cold (25% Immunity Bonus)
+Immunity: Slashing 10% Immunity Bonus
+Improved Saving Throw: Death +1
+Improved Saving Throw: Universal +1
+Improved Saving Throw: Will +3
+Improved Saving Throws: Poison +5
+Increased Saving Throw: Fortitude +1
+Increased Saving Throw: Reflex +4
+Increased UMD Requirement 40
+Increased UMD Requirements (35)
+Intelligence +2
+Lesser Restoration (3) 2 uses/day
+Level Requirement: 21
+Mundane
+Mundane Item
+NOTE: Item is Repaired via Carpentry Kits
+Neutralize Poison (5) 5 Charges/use
+Note: Dweomercrafting +1 Charisma will not remove the -1 Penalty.
+Only craftable by : Aquatic Elf
+Passive Concealment: 30%
+Perform: +3
+Reduced Saving Throws: Mind Affecting -2
+Reduced Saving Throws: Will -1
+Regeneration: +1
+Remove Fear (2) 1 use/day
+Runic
+Saving Throw Bonus: Cold +5
+Saving Throw Bonus: Mind-Affecting +2
+Saving Throw Bonus: Specific: Fortitude +3
+Shadow Shield (13) 2 uses/day
+Shield (5)1 use per/day
+Skill Bonus: Disable trap +2
+Skill Bonus: Sleight of Hand +3
+Skill Bonus : Open Lock +2
+Special: Can only be worn by Orogs
+The racial restriction cannot be bypassed with UMD
+Tier 3 Rune (Dethrek)
+Usable by Chaotic and Barbarian
+Wisdom +2
+-1 Dex Bonus
+-3 Dodge AC
+Alignment Restriction: Evil
+Bonus Feat: Mounted Archer
+Bonus Feat: Sneak Attack (+1d6)
+Dexterity +1
+Enhancement Bonus: Sure Strike +4
+Gains +1 APR if wielder has Rapid Shot and Rapid Reload feats.
+Massive Critical: 2d8 Damage
+Massive Criticals +2d12
+Mighty +6
+Mighty: +2
+Note: Reportedly does not provide +1 AB, unknown if bug or not
+Race Restriction: Elf, Half-Elf
+Sneak Attack 3d6
+The Gonne is a firearm. It uses touch attack rules to hit and requires mildly-expensive slugs made through Alchemy or occasionally found as loot to function.
+Unlimited Ammo: Bolt Ammo: +1 Enhancement to Damage
+Web (3) 3 uses/day

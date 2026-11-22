@@ -1,0 +1,115 @@
+{
+ "source": "wiki.nwnarelith.com/Category:Automatically_Granted_Feats (20 pages, read 2026-11-21); Monk disciplines from the Monk rework doc (data\\wiki\\monk_rework_notes.md), which is newer than the wiki",
+ "by_class": [
+  [
+   "Possess Creature",
+   "Druid",
+   1
+  ],
+  [
+   "Possess Creature",
+   "Ranger",
+   4
+  ],
+  [
+   "Possess Creature",
+   "Shadowdancer",
+   3
+  ]
+ ],
+ "not_feats": {
+  "Bonus Language Points": "Bard 10, 20, 30; Monk 10, 20, 30; Harper 5; Loremaster 2, 4",
+  "Piety Gain Per Tick": "Cleric, Paladin, Favored Soul, Shaman, Blackguard, Liberator, Divine Champion, Druid 1; Gift of Devotion"
+ },
+ "by_feat": {
+  "Epic Spell Focus (Illusion)": [
+   "Possess Creature"
+  ],
+  "Epic Spell Focus (Abjuration)": [
+   "Ward"
+  ],
+  "Secret Knowledge of Warding": [
+   "Ward"
+  ],
+  "Dark Invocation: Glyph of Forestallment": [
+   "Ward"
+  ],
+  "Weapon Focus (Missile)": [
+   "Create Ammunition"
+  ],
+  "Weapon Focus (Thrown)": [
+   "Create Ammunition"
+  ]
+ },
+ "disciplines": {
+  "Body": {
+   "Novice": [
+    "Ki Barrier",
+    "Ki Sprint"
+   ],
+   "Practitioner": [
+    "Ki Strike",
+    "Wholeness of Body",
+    "Empty Body",
+    "Evasion"
+   ],
+   "Adept": [
+    "Improved Evasion",
+    "Diamond Body",
+    "Purity of Body"
+   ]
+  },
+  "Mind": {
+   "Novice": [
+    "Skilled Rhetorician",
+    "Innovation",
+    "Still Mind"
+   ],
+   "Practitioner": [
+    "Brilliance",
+    "Slippery Mind",
+    "Mental Fortress"
+   ],
+   "Adept": [
+    "Perfect Self"
+   ]
+  },
+  "Spiritual": {
+   "Novice": [
+    "Exemplary Orator",
+    "Meditation",
+    "Spiritual Mantra"
+   ],
+   "Practitioner": [
+    "Worship",
+    "Prayer"
+   ],
+   "Adept": [
+    "Spiritual Serendipity"
+   ]
+  },
+  "Martial": {
+   "Novice": [
+    "Improved Unarmed Strike",
+    "Brawler",
+    "Two-Weapon Fighting"
+   ],
+   "Practitioner": [
+    "Pugilist",
+    "Deflect Arrows",
+    "Martial Katas",
+    "Circle Kick"
+   ],
+   "Adept": [
+    "Defensive Roll",
+    "Improved Two-Weapon Fighting",
+    "Advanced Katas",
+    "Uncanny Dodge I"
+   ]
+  }
+ },
+ "conflicts": [
+  "Wiki: Martial Katas and Advanced Katas both at Martial (Adept); the rework doc puts Martial Katas at Practitioner. Using the doc.",
+  "Wiki: Worship at Spiritual (Practitioner), Spiritual Serendipity at Spiritual (Adept), Brilliance and Mental Fortress at Mind (Practitioner), Perfect Self at Mind (Adept): agree with the doc."
+ ]
+}

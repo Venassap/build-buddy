@@ -1,0 +1,197 @@
+{
+ "name": "Ranger 30 Beastmaster (Half-Orc), Highlander path",
+ "source": "PGCC screenshots by the user, 2026-11-21; build from the Build Compendium sheet '30 Ranger Beastmaster' (Ranger (30) HOrc by AstralUniverse)",
+ "build": {
+  "race": "Half-Orc",
+  "order": "Ranger 1-30",
+  "start_abilities": {
+   "Str": 21,
+   "Dex": 8,
+   "Con": 16,
+   "Int": 13,
+   "Wis": 14,
+   "Cha": 6
+  },
+  "start_note": "Str and Con marked 'gift' on the sheet.",
+  "ability_increases": "+1 Str at 4, 8, 12, 16, 20, 24, 28; Great Strength at 21 and 24 (shows as Legendary Strength in game)",
+  "path": "Ranger Path: Highlander (gives Power Attack, Improved Power Attack)",
+  "spec": "Ranger Spec: Beast-Master",
+  "skills_note": "Skills matched the guide perfectly (user)."
+ },
+ "unbuffed": {
+  "note": "Naked, unbuffed, unarmed",
+  "abilities": {
+   "Str": [
+    30,
+    10
+   ],
+   "Dex": [
+    8,
+    -1
+   ],
+   "Con": [
+    16,
+    3
+   ],
+   "Int": [
+    13,
+    1
+   ],
+   "Wis": [
+    14,
+    2
+   ],
+   "Cha": [
+    6,
+    -2
+   ]
+  },
+  "ac": 12,
+  "hp": 410,
+  "bab": 25,
+  "attack": "+36/+31/+26/+21 unarmed, damage 1-3 + 10",
+  "saves": {
+   "Fort": 20,
+   "Ref": 10,
+   "Will": 13
+  }
+ },
+ "worked_out": {
+  "strength": "21 + 7 increases + Great Strength x2 = 30, all hard (no Ranger soft bonus).",
+  "bab": "Ranger 20 = +20, + 5 epic = 25. Matches.",
+  "attack_unbuffed": "25 + Str 10 + Epic Prowess 1 = 36. Matches.",
+  "saves": "Arelith Ranger 20 = 12/6/6 (Reflex is a poor save on Arelith's Ranger), + 5 epic = 17/11/11; + Con 3 / Dex -1 / Wis 2 = 20/10/13. Matches the PGCC and the guide.",
+  "hp": "Max d10 x 30 = 300; + Con 3 x 30 = 90; + Epic Toughness I 20 = 410. Matches the PGCC and the guide.",
+  "ac_unbuffed": "10 + Dex -1 + Tumble 3 (15 hard ranks cross-class / 5) = 12. Matches.",
+  "feats": "General slots (1, 3, 6 ... 30) hold the guide's 11 general feats; Ranger bonus feats hold Blood Lust, Call of the Wild, Bane of Enemies, Epic Weapon Focus, Epic Prowess, Epic Toughness I.",
+  "buffed_hp_saves": "HP 300 + Con 9 x 30 + 20 = 590 (the 1 extra is temporary HP). Saves 17/11/11 + Con 9 / Dex 4 / Wis 7 = 26/15/18: matches, so no buff adds to all saves.",
+  "companion": "Base game bear at level 30 (nw_ac_bear30): Str 35, Dex 13, Con 17, natural AC 5, Toughness, creature weapons +3 enhancement (2d8 claws, 2d12 bite). HP 360 = Animal d8 max x 30 = 240 + Con 3 x 30 = 90 + Toughness 30 (Arelith gives max HP; the base file has 286). BAB 20 = Animal (3/4) 15 + 5 epic. Saves: Animal 12/12/6 + 5 epic = 17/17/11 + Con 3 / Dex 1 / Wis 1 = 20/18/12: no save trainings. No Companion Training taken yet (user), so Str 39 (base file 35) and unbuffed AC 27 (base file 10 + Dex 1 + natural 5 = 16) are Arelith's own bear: Arelith changes the stats, as the wiki says. AB 39 = 20 + Str 14 + Greater Magic Fang +5 (beats the claws' +3); damage +14 Str and +5 physical (GMF). No Epic Prowess, so no Apex Predator. Beast-Master vs favoured enemies: half of Bane's +2 AB = +1, half of FE +7 damage = +3, half of Bane's 2d6 = 1d6. All match the sheet.",
+  "companion_attack": "Unbuffed sheet 34 = BAB 20 + Str 14; buffed 39 = + Greater Magic Fang 5 (applied to the bear as an attack effect, since it stacks). The log is +2 over the sheet both times (36 vs 34, 41 vs 39), favoured or not. Best explanation: the sheet shows the bear as 'Unarmed' and leaves out its creature weapons' own enhancement, which looks like +2 on Arelith's bear (the base game's bear claws are +3). If so its damage is also +2 more than the sheet shows. The unbuffed 'Attack Increased' and 'Damage Increased' effects are the Beast-Master favoured enemy bonuses (they only show against those races).",
+  "buffed_abilities": "Str 30 + 12 (boots 1, jewellery 5, cloak 1, potion 5) = 42. Con 16 + 12 (boots 1, jewellery 5, cloak 1, potion 5). Wis 14 + 11 (armour 1, jewellery 5, potion 5) = 25. Dex 8 + armour 2 + Skleen 2 + Headband of Protection 1 (custom enchantment) + Cat's Grace potion 5 = 18. Matches (user, 2026-11-21).",
+  "buffed_spells_wiki": "Arelith wiki: Blade Thirst = weapon enhancement 2 + 1 per 5 levels beyond 11th (+5 at 26), heals the Ranger on hit; Blood Frenzy (no Transmutation focus) = +2 AB, +2 damage, +2 Will, -3 Reflex, -2 AC, 1 round/level; Aid = +1 AB, +1 saves vs fear, +1d8 HP; Barkskin = +5 natural at CL 13+; Greater Magic Fang is for the companion. The buffed saves (26/15/18) are abilities only, with no Blood Frenzy +2 Will / -3 Reflex and no 'AC Decreased' effect, so Blood Frenzy seems to have run out before the screenshot. CORRECTION: Blood Frenzy WAS active (its Ranger bleed line shows). The game's text: +2 Str and Con, +1 Will, -1 AC; the wiki: +2 AB, +2 damage, +2 Will, -3 Reflex, -2 AC. On this Ranger none of that shows: Will, Reflex, AC and AB all match without it, and Str/Con are at the +12 cap anyway. So the Ranger's Blood Frenzy looks like the bleed only.",
+  "buffed_attack": "Heavenly Fire is two-handed, so the build's Weapon Focus, Epic Weapon Focus and Improved Critical (one-handed edged) don't apply. AB 48 = 25 + Str 16 + Epic Prowess 1 + Aid 1 + Blade Thirst +5 (beats the axe's +4) = 48. Matches.",
+  "buffed_damage": "+24 = Str 16 x 1.5 (two-handed); +5 slashing = Blade Thirst enhancement; +1d4 divine and +1d6 fire from the axe. Critical 19-20/x3: the axe's 20/x3 doubled by Keen (no Improved Critical, wrong group). +1d4 bleeding: Blood Frenzy cast by a Ranger adds 1d4 bleeding to the Ranger's weapons or ammunition (Arelith, via the user).",
+  "buffed_ac": "10 + Dex 4 (armour max Dex 4) + armour 3 base + 6 Armor Bonus + Headband of Protection 2 deflection + boots 1 dodge + Haste 4 + Barkskin 5 + Tumble 3 = 38. Matches. No Blood Frenzy -2 AC, so it had run out, as the saves also show.",
+  "buffed_sr": "SR 26 from the Headband of Protection. Matches."
+ },
+ "open_questions": [
+  "SOLVED (Arelith wiki, via the user): taking Epic Skill Focus in Hide or Move Silently grants the other for free. The user took Move Silently at 27; Hide came with it. Every unbuffed number and feat on this build is explained.",
+  "Companion log vs sheet: SOLVED probably: always +2 over the sheet (36/34 unbuffed, 41/39 buffed, +1 more vs favoured enemies in both); the sheet leaves out the creature weapons' enhancement (+2 on Arelith's bear?). Confirm with damage in the log: each hit should show +2 more than the sheet.",
+  "Companion: NO trainings taken yet (user, 2026-11-21). So the untrained Arelith bear at Ranger 30 is Str 39, Dex 13, Con 17, AC 27, HP 360, BAB 20, saves 20/18/12: Str +4 and AC +11 over the base game's level-30 bear, cause unknown (Arelith scaling; the wiki's 'Ranger Animal (24) Snapshot' may show it). Buffs add 10 AC (37) and Damage Reduction. Next: take trainings and compare; Rampaging Beast settles +2 vs +4 Str, Apex Predator settles Versatility.",
+  "SOLVED (user's test, 2026-11-21): Blood Frenzy cast by a Ranger gives ONLY the 1d4 bleeding damage, and only to the weapon held when cast (unarmed: nothing). No Str, Con, Will, Reflex, AC or AB change. Every number on this build is explained.",
+  "SOLVED (Arelith wiki Ranger page, via the user): Half-Orc is its own race for favoured enemies. Favoured Enemy: Human doesn't cover it; having both Human and Orc grants Half-Orc free, as Human + Elf grants Half-Elf (this Ranger got Half-Elves that way)."
+ ],
+ "buffed": {
+  "note": "Screenshot 'Ranger beastmaster buffed 1.png'; gear and buff list not yet given",
+  "abilities": {
+   "Str": [
+    42,
+    16
+   ],
+   "Dex": [
+    18,
+    4
+   ],
+   "Con": [
+    28,
+    9
+   ],
+   "Int": [
+    13,
+    1
+   ],
+   "Wis": [
+    25,
+    7
+   ],
+   "Cha": [
+    6,
+    -2
+   ]
+  },
+  "ac": 38,
+  "hp": "591/590",
+  "bab": 25,
+  "attack": "+48/+43/+38/+33 with Heavenly Fire, damage 3-12 + 24 (+1d4 divine, +1d6 fire, +5 slashing, +1d4 bleeding), critical 19-20/x3",
+  "saves": {
+   "Fort": 26,
+   "Ref": 15,
+   "Will": 18
+  },
+  "spell_resistance": 26,
+  "gear_and_buffs": "Weapon Heavenly Fire; Ranger's Runic Studded Leather (+1 Wis); Headband of Protection (+1 Con); Sergeant's Cloak; custom boots +1 AC, Str, Con; belt, gloves, amulet, 2 rings +1 Str, Con, Wis each; Skleen +2 Dex; potions +5 Str, Dex, Con, Wis; Haste; cast at CL 30: Aid, Blade Thirst, Blood Frenzy, Greater Magic Fang (companion), Barkskin (user)",
+  "items": {
+   "Heavenly Fire": "two-handed (Large) axe: Divine 1d4, Fire 1d6, Enhancement +4, Keen, Massive Criticals 1d10, On Hit Unique Power (temporary: Blade Thirst?), UMD 30 to use",
+   "Ranger's Runic Studded Leather": "base AC 3, max Dex 4, ASF 20% +20%, Armor Bonus +6, Slashing immunity 10%, Dex +2, Wis +1",
+   "Sargeant's Cloak": "Con +1, Str +1, saves vs fear +3, Discipline +3, Remove Fear 1/day",
+   "Skleen (Deep Red)": "+2 Dex potion",
+   "Headband of Protection": "helmet: +2 deflection AC, Force immunity 5%, Dex +1, Spell Resistance 26 (no Con)"
+  }
+ },
+ "companion_buffed": {
+  "note": "Bear 'Zilfria', no Companion Training taken. Screenshots 'Animal companion buffed 1-3.png'. Buffs cast not yet given.",
+  "abilities": {
+   "Str": [
+    39,
+    14
+   ],
+   "Dex": [
+    13,
+    1
+   ],
+   "Con": [
+    17,
+    3
+   ],
+   "Int": [
+    3,
+    -4
+   ],
+   "Wis": [
+    12,
+    1
+   ],
+   "Cha": [
+    6,
+    -2
+   ]
+  },
+  "class": "Animal 30",
+  "ac": 37,
+  "hp": 360,
+  "bab": 20,
+  "attack": "+39/+34/+29; +40/+35/+30 vs favoured enemies (sheet). Combat log: +41 vs a goblin, +42 vs a human bard, +41 vs a Barbarian.",
+  "damage": "claw 2-16 + 14, claw 2-16 + 14, bite 2-24 + 14; +5 physical; vs favoured enemies +3 physical and +1d6 bludgeoning",
+  "saves": {
+   "Fort": 20,
+   "Ref": 18,
+   "Will": 12
+  },
+  "effects": [
+   "Attack Increased",
+   "Damage Increased",
+   "Spell Immunity",
+   "Damage Reduction",
+   "AC Increased"
+  ]
+ },
+ "companion_unbuffed": {
+  "note": "Bear with no buffs (user, 2026-11-21)",
+  "abilities": "same as buffed: Str 39, Dex 13, Con 17, Int 3, Wis 12, Cha 6",
+  "ac": 27,
+  "hp": 360,
+  "bab": 20,
+  "attack": "sheet +34/+29/+24, +35 vs favoured enemies; combat log +36 vs a non-favoured target, +37 vs a human (favoured)",
+  "damage": "claw 2-16 + 14, claw 2-16 + 14, bite 2-24 + 14; vs favoured +3 physical, +1d6 bludgeoning",
+  "saves": {
+   "Fort": 20,
+   "Ref": 18,
+   "Will": 12
+  },
+  "effects": [
+   "Attack Increased",
+   "Damage Increased",
+   "Spell Immunity"
+  ]
+ }
+}

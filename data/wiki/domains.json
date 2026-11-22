@@ -1,0 +1,876 @@
+{
+ "source": "Arelith wiki domain pages (saved 2026-11-21); granted feat and domain spells from Arelith's domains.2da (nwsync, 2026-11-21)",
+ "domains": [
+  {
+   "name": "Air",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Sail",
+    "Gains Elemental: Air Stream"
+   ],
+   "power": [
+    "Cast Horizikaul's Boom once per round."
+   ],
+   "turn": [
+    "Turn, rebuke or command Elementals."
+   ],
+   "spells": {
+    "1": "Deafening Clang",
+    "2": "Gust of Wind",
+    "3": "Stinking Cloud",
+    "4": "Wounding Whispers",
+    "5": "Energy Buffer",
+    "6": "Sound Burst",
+    "7": "Great Thunderclap",
+    "8": "Lightning Shield",
+    "9": "Elemental Swarm"
+   },
+   "granted_feat": 311
+  },
+  {
+   "name": "Animal",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Animal Empathy"
+   ],
+   "power": [
+    "Cast Mass Bear's Endurance once per minute."
+   ],
+   "turn": [
+    "Turn, rebuke or command Animals, Beasts, Magical Beasts, Vermin",
+    "Turn or rebuke Aberrations."
+   ],
+   "spells": {
+    "1": "Camouflage",
+    "2": "One with the Land",
+    "3": "Hold Animal",
+    "4": "Eagle Sight",
+    "5": "Hold Monster",
+    "6": "Baleful Polymorph",
+    "7": "Aura of Vitality",
+    "8": "Dominate Animal",
+    "9": "Nature's Balance"
+   },
+   "granted_feat": 312
+  },
+  {
+   "name": "Chaos",
+   "abilities": [
+    "Divine Smite: Cleric levels count towards maximum Divine Smite damage."
+   ],
+   "power": [
+    "A Spell is chosen randomly from the Domain list once every 3 Minutes."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Color Spray",
+    "2": "Chromatic Orb",
+    "3": "Displacement",
+    "4": "Confusion",
+    "5": "Bigby's Disrupting Hand",
+    "6": "Cloud of Bewilderment",
+    "7": "Greater Chromatic Orb",
+    "8": "Prismatic Spray",
+    "9": "Tasha's Hideous Laughter"
+   },
+   "granted_feat": 2430
+  },
+  {
+   "name": "Cold",
+   "abilities": [
+    "Gains Elemental: Water Stream"
+   ],
+   "power": [
+    "Cast Burst of Glacial Wrath once per 3 minutes."
+   ],
+   "turn": [
+    "Able to Turn, rebuke or command Elementals."
+   ],
+   "spells": {
+    "1": "Ice Dagger",
+    "2": "Frostbite",
+    "3": "Frost Nova",
+    "4": "Wall of Ice",
+    "5": "Frost Shield",
+    "6": "Cone of Cold",
+    "7": "Ice Storm",
+    "8": "Freeze",
+    "9": "Iceberg"
+   },
+   "granted_feat": 2247
+  },
+  {
+   "name": "Darkness",
+   "abilities": [
+    "Immunity to Darkness and similar effects. (This immunity does not remove the darkness visual effect for a character. Instead, it should allow a character to \"see\" creatures when within the same darkness with them. Normally creatures within magical darkness are effectively invisible to others and are themselves blinded.)"
+   ],
+   "power": [
+    "Darkness once per 3 Minutes."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Darkness",
+    "2": "Blindness/Deafness",
+    "3": "Death Armor",
+    "4": "Silence",
+    "5": "Shadow Evocation",
+    "6": "Darkbolt",
+    "7": "Greater Shadow Evocation",
+    "8": "Mass Blindness/Deafness",
+    "9": "Shadow Plague"
+   },
+   "granted_feat": 2253
+  },
+  {
+   "name": "Death",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Palemaster's Deathless Master Touch once every five minutes. Requires 20 cleric levels.",
+    "Targets, both living and undead, must make a Fortitude save or die."
+   ],
+   "turn": [
+    "Damage undead"
+   ],
+   "spells": {
+    "1": "Inflict Moderate Wounds",
+    "2": "Death Armor",
+    "3": "Inflict Critical Wounds",
+    "4": "Finger of Agony",
+    "5": "Undeath to Death",
+    "6": "Circle of Death",
+    "7": "Halt Undead",
+    "8": "Undeath's Eternal Foe",
+    "9": "Wail of the Banshee"
+   },
+   "granted_feat": 310
+  },
+  {
+   "name": "Destruction",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Destruction once per minute."
+   ],
+   "turn": [
+    "Turn, Rebuke and Damage Constructs Deals Magic damage to target"
+   ],
+   "spells": {
+    "1": "Deafening Clang",
+    "2": "Combust",
+    "3": "Sound Lance",
+    "4": "Crumble",
+    "5": "Wounding Whispers",
+    "6": "Destruction",
+    "7": "Disintegrate",
+    "8": "Implosion",
+    "9": "Meteor Swarm"
+   },
+   "granted_feat": 313
+  },
+  {
+   "name": "Earth",
+   "abilities": [
+    "Gains Elemental: Earth Stream"
+   ],
+   "power": [
+    "Cast Earthquake once per minute."
+   ],
+   "turn": [
+    "Turn, rebuke and control Elementals."
+   ],
+   "spells": {
+    "1": "Resist Elements",
+    "2": "Glyph of Warding",
+    "3": "Spike Growth",
+    "4": "Stoneskin",
+    "5": "Stonehold",
+    "6": "Greater Stoneskin",
+    "7": "Earthquake",
+    "8": "Bombardment",
+    "9": "Elemental Swarm"
+   },
+   "granted_feat": 314
+  },
+  {
+   "name": "Evil",
+   "abilities": [
+    "Automatically gains (Evil Only): Lawful: Outsider: Devil Stream Neutral: Outsider: Yugoloth Stream Chaotic: Outsider: Demon Stream",
+    "Class levels count towards maximum Divine Smite damage."
+   ],
+   "power": [
+    "Divine_Smite",
+    "The Domain Power of Divine Smite is a limited/weaker version of the actual Divine Smite feat:",
+    "It acts as a single charge of Divine Smite. It does not supply the pre-req for the Extra Smite or Great Smite Has a 1 minute cooldown specific to the Domain. However, Evil Domain Cleric levels will count towards the Divine Smite calculations, meaning it will stack with other Divine Smite capable classes should they be taken. In addition, the use of other class Divine Smite feats is not restricted and they will have their own Divine Smite cooldown timer.",
+    "It acts as a single charge of Divine Smite.",
+    "It does not supply the pre-req for the Extra Smite or Great Smite",
+    "Has a 1 minute cooldown specific to the Domain."
+   ],
+   "turn": [
+    "Turn, rebuke or command Outsiders."
+   ],
+   "spells": {
+    "2": "Magic Circle against Alignment",
+    "3": "Crushing Despair",
+    "4": "Lesser Planar Binding",
+    "5": "Planar Binding",
+    "6": "Blasphemy",
+    "7": "Aura versus Alignment",
+    "8": "Gate"
+   },
+   "granted_feat": 315
+  },
+  {
+   "name": "Fire",
+   "abilities": [
+    "Gains Elemental: Fire Stream."
+   ],
+   "power": [
+    "Cast Meteor Swarm once per 3 minutes."
+   ],
+   "turn": [
+    "Turn, rebuke or command Elementals."
+   ],
+   "spells": {
+    "1": "Burning Hands",
+    "2": "Scorching Ray",
+    "3": "Flame Lash",
+    "4": "Wall of Fire",
+    "5": "Flame Shield",
+    "6": "Daltims Fiery Tentacles",
+    "7": "Inferno",
+    "8": "Incendiary Cloud",
+    "9": "Elemental Swarm"
+   },
+   "granted_feat": 316
+  },
+  {
+   "name": "Forge",
+   "abilities": [
+    "Hammer Proficiency: Proficient with all varieties of hammers, though not for the purposes of Weapon of Choice feat prerequisites.",
+    "Increases Magic Dweomercraft Tier by 1 (still follows Dweomercraft level gates).",
+    "Enhanced Crafting: Receive 10 additional maximum crafting points."
+   ],
+   "power": [
+    "Cast Deafening Clang without any limits. (Requires: Level 2 Cleric)."
+   ],
+   "turn": [
+    "Turn, Rebuke or Command Constructs."
+   ],
+   "spells": {
+    "1": "Mage Armor",
+    "2": "Magic Vestment",
+    "3": "Hammer of the Gods",
+    "4": "Stoneskin",
+    "5": "Flame Shield",
+    "6": "Mordenkainen's Sword",
+    "7": "Great Thunderclap",
+    "8": "Inferno",
+    "9": "Black Blade of Disaster"
+   },
+   "granted_feat": 2252
+  },
+  {
+   "name": "Good",
+   "abilities": [
+    "Gains Outsider: Celestial Stream.",
+    "Class levels count towards maximum Divine Smite damage."
+   ],
+   "power": [
+    "Divine_Smite",
+    "The Domain Power of Divine Smite is a limited/weaker version of the actual Divine Smite feat:",
+    "It acts as a single charge of Divine Smite. It does not supply the pre-req for the Extra Smite or Great Smite Has a 1 minute cooldown specific to the Domain. However, Good Domain Cleric levels will count towards the Divine Smite calculations, meaning it will stack with other Divine Smite capable classes should they be taken. In addition, the use of other class Divine Smite feats is not restricted and they will have their own Divine Smite cooldown timer.",
+    "It acts as a single charge of Divine Smite.",
+    "It does not supply the pre-req for the Extra Smite or Great Smite",
+    "Has a 1 minute cooldown specific to the Domain."
+   ],
+   "turn": [
+    "Turn, rebuke or command Outsiders."
+   ],
+   "spells": {
+    "1": "Lionheart",
+    "2": "Magic Circle against Alignment",
+    "3": "Good Hope",
+    "4": "Lesser Planar Binding",
+    "5": "Planar Binding",
+    "6": "Word of Faith",
+    "7": "Aura versus Alignment",
+    "8": "Gate"
+   },
+   "granted_feat": 317
+  },
+  {
+   "name": "Healing",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Heal"
+   ],
+   "power": [
+    "Restoration once per 3 Minutes."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Cure Moderate Wounds",
+    "2": "Cure Serious Wounds",
+    "3": "Healing Circle",
+    "4": "Monstrous Regeneration",
+    "5": "Heal",
+    "6": "Regenerate",
+    "7": "Mass Heal",
+    "8": "Regenerate"
+   },
+   "granted_feat": 318
+  },
+  {
+   "name": "Illusion",
+   "abilities": [
+    "Can identify illusions more easily.",
+    "Guise cheating bonuses."
+   ],
+   "power": [
+    "Invisibility Sphere once per every 5 Minutes."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Color Spray",
+    "2": "Invisibility",
+    "3": "Displacement",
+    "4": "Phantasmal Killer",
+    "5": "Shadow Conjuration",
+    "6": "Improved Invisibility",
+    "7": "Phantom Wound",
+    "8": "Scintillating Pattern",
+    "9": "Weird"
+   },
+   "granted_feat": 2256
+  },
+  {
+   "name": "Knowledge",
+   "abilities": [
+    "Scribe Scroll: Gains the ability to scribe scrolls without the feat (does not count towards Dweomercraft tier)",
+    "Skill Bonus",
+    "+3 Lore",
+    "Enhanced Knowledge: +5 max crafting points."
+   ],
+   "power": [
+    "Find Traps once per Minute."
+   ],
+   "turn": [
+    "Able to Turn, Rebuke or Command Constructs. Deals Magic damage to target if it cannot be Commanded."
+   ],
+   "spells": {
+    "1": "Identify",
+    "2": "See Invisibility",
+    "3": "Clairaudience/Clairvoyance",
+    "4": "True Seeing",
+    "5": "Legend Lore",
+    "6": "Feeblemind",
+    "7": "Power Word, Stun",
+    "8": "Premonition",
+    "9": "Power Word, Kill"
+   },
+   "granted_feat": 319
+  },
+  {
+   "name": "Law",
+   "abilities": [
+    "Divine Smite: Cleric levels count towards maximum Divine Smite damage."
+   ],
+   "power": [
+    "The Domain Power of Divine Smite is a limited/weaker version of the actual Divine Smite feat:",
+    "It acts as a single charge of Divine Smite. It does not supply the pre-req for the Extra Smite or Great Smite Has a 1 minute cooldown specific to the Domain.",
+    "It acts as a single charge of Divine Smite.",
+    "It does not supply the pre-req for the Extra Smite or Great Smite",
+    "Has a 1 minute cooldown specific to the Domain."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Hold Person",
+    "2": "Clarity",
+    "3": "Pacifying Bonds",
+    "4": "Lesser Planar Binding",
+    "5": "Lesser Mind Blank",
+    "6": "Dominate Person",
+    "7": "Hold Monster",
+    "8": "Greater Planar Binding",
+    "9": "Dominate Monster"
+   },
+   "granted_feat": 2431
+  },
+  {
+   "name": "Luck",
+   "abilities": [
+    "Gets 5% more resources from resource nodes.",
+    "Portent cheating bonuses."
+   ],
+   "power": [
+    "* Self Cast Restoration once per 3 minutes."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Remove Paralysis",
+    "2": "Lionheart",
+    "3": "Keen Edge",
+    "4": "Spell Resistance",
+    "5": "Wounding Whispers",
+    "6": "Stone to Flesh",
+    "7": "Ethereal Visage",
+    "8": "Premonition",
+    "9": "Shadow Shield"
+   },
+   "granted_feat": 309
+  },
+  {
+   "name": "Magic",
+   "abilities": [
+    "Scribe Scroll: Gains the ability to scribe scrolls without the feat (does not count towards Dweomercraft tier)",
+    "Skill Bonus",
+    "+3 Spellcraft",
+    "Enhanced Knowledge: +5 max crafting points.",
+    "Allows to purchase quarters in the Arcane Tower."
+   ],
+   "power": [
+    "Cast Greater Dispelling once per minute."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Mage Armor",
+    "2": "Magic Missile",
+    "3": "Spell Resistance",
+    "4": "Lesser Spell Breach",
+    "5": "Isaac's Lesser Missile Storm",
+    "6": "Lesser Mind Blank",
+    "7": "Lesser Spell Mantle",
+    "8": "Silence",
+    "9": "Banishment"
+   },
+   "granted_feat": 320
+  },
+  {
+   "name": "Mind",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Crushing Despair once per Minute."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Charm Person",
+    "2": "Tasha's Hideous Laughter",
+    "3": "Crushing Despair",
+    "4": "Confusion",
+    "5": "Mind Fog",
+    "6": "Lesser Mind Blank",
+    "7": "Mass Charm",
+    "8": "Dominate Monster",
+    "9": "Mass Hold Monster"
+   },
+   "granted_feat": 2257
+  },
+  {
+   "name": "Moon",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Cast Moonbeam once per 30s."
+   ],
+   "turn": [
+    "Turn or rebuke Shapechangers."
+   ],
+   "spells": {
+    "1": "Bless Weapon",
+    "2": "Ghostly Visage",
+    "3": "Moonbeam",
+    "4": "Displacement",
+    "5": "Confusion",
+    "6": "Lesser Mind Blank",
+    "7": "Ethereal Visage",
+    "8": "Premonition",
+    "9": "Undeath to Death"
+   },
+   "granted_feat": 2251
+  },
+  {
+   "name": "Ooze",
+   "abilities": [
+    "Gains Elemental: Ooze Stream"
+   ],
+   "power": [
+    "Cast Vitriolic Sphere once per minute."
+   ],
+   "turn": [
+    "Turn, Rebuke or Command Ooze."
+   ],
+   "spells": {
+    "1": "Grease",
+    "2": "Melf's Acid Arrow",
+    "3": "Poison",
+    "4": "Mestil's Acid Breath",
+    "5": "Evard's Black Tentacles",
+    "6": "Vitriolic Sphere",
+    "7": "Acid Fog",
+    "8": "Mestil's Acid Sheath",
+    "9": "Elemental Swarm"
+   },
+   "granted_feat": 2249
+  },
+  {
+   "name": "Pestilence",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Evil Blight once per 3 Minute."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Poison",
+    "2": "Contagion",
+    "3": "Infestation of Maggots",
+    "4": "Dehydrate",
+    "5": "Hemorrhage",
+    "6": "Blood Locust",
+    "7": "Creeping Doom",
+    "8": "Avascular Mass",
+    "9": "Abi-Dalzim's Horrid Wilting"
+   },
+   "granted_feat": 2432
+  },
+  {
+   "name": "Plant",
+   "abilities": [
+    "Green Fingers: Can tend to plants"
+   ],
+   "power": [
+    "Vine Mine once per 3 Minutes."
+   ],
+   "turn": [
+    "Able to Turn or rebuke Aberrations, Animals, Beasts, Magical Beasts, Vermin."
+   ],
+   "spells": {
+    "1": "Entangle",
+    "2": "One with the Land",
+    "3": "Barkskin",
+    "4": "Monstrous Regeneration",
+    "5": "Vine Mine",
+    "6": "Regenerate",
+    "7": "Creeping Doom",
+    "8": "Nature's Balance"
+   },
+   "granted_feat": 321
+  },
+  {
+   "name": "Protection",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Applies Heroic Shield; Only the ward (guard) portion of the ability, none of the bonuses requiring Knight levels, to the target.",
+    "Defensive Mastery: Gives both ward and self 50% phys DI for 1 round"
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Shield",
+    "2": "Magic Vestment",
+    "3": "Minor Globe of Invulnerability",
+    "4": "Energy Buffer",
+    "5": "Lesser Mind Blank",
+    "6": "Globe of Invulnerability",
+    "7": "Greater Stoneskin",
+    "8": "Lesser Spell Mantle",
+    "9": "Protection from Spells"
+   },
+   "granted_feat": 308
+  },
+  {
+   "name": "Storm",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Sail",
+    "Gains Elemental: Air Stream"
+   ],
+   "power": [
+    "Chain Lightning once per minute."
+   ],
+   "turn": [
+    "Able to Turn, rebuke or command Elementals."
+   ],
+   "spells": {
+    "1": "Gedlee's Electric Loop",
+    "2": "Call Lightning",
+    "3": "Lightning Bolt",
+    "4": "Scintillating Sphere",
+    "5": "Ball Lightning",
+    "6": "Chain Lightning",
+    "7": "Lightning Shield",
+    "8": "Storm of Vengeance",
+    "9": "Great Thunderclap"
+   },
+   "granted_feat": 2248
+  },
+  {
+   "name": "Strength",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Climb +3 Sail",
+    "+3 Climb",
+    "+3 Sail"
+   ],
+   "power": [
+    "Mass Bull's Strength once per minute."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Bull's Strength",
+    "2": "Balagarn's Iron Horn",
+    "3": "Divine Power",
+    "4": "Bigby's Disrupting Hand",
+    "5": "Bigby's Interposing Hand",
+    "6": "Greater Bull's Strength",
+    "7": "Bigby's Forceful Hand",
+    "8": "Bigby's Grasping Hand",
+    "9": "Aura of Vitality"
+   },
+   "granted_feat": 307
+  },
+  {
+   "name": "Suffering",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Finger of Agony once per Minute."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Ray of Enfeeblement",
+    "2": "Bestow Curse",
+    "3": "Circle of Doom",
+    "4": "Finger of Agony",
+    "5": "Harm",
+    "6": "Enervation",
+    "7": "Eyebite",
+    "8": "Evil Blight",
+    "9": "Abi-Dalzim's Horrid Wilting"
+   },
+   "granted_feat": 2254
+  },
+  {
+   "name": "Sun",
+   "abilities": [
+    "None"
+   ],
+   "power": [
+    "Domain Power: Cast Sunfire once per minute."
+   ],
+   "turn": [
+    "Turn, rebuke or damage Aberrations.",
+    "Deals Positive and Fire damage to target if it cannot be Commanded"
+   ],
+   "spells": {
+    "1": "Bless Weapon",
+    "2": "Searing Light",
+    "3": "Good Hope",
+    "4": "Undeath to Death",
+    "5": "Sunfire",
+    "6": "Flame Shield",
+    "7": "Sunbeam",
+    "8": "Undeath to Death",
+    "9": "Sunburst"
+   },
+   "granted_feat": 322
+  },
+  {
+   "name": "Travel",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Climb +3 Sail",
+    "+3 Climb",
+    "+3 Sail",
+    "Wilderness Map gained at level 12.",
+    "Wilderness Movement Speed at level 18."
+   ],
+   "power": [
+    "Cast Slow once per 30s."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Expeditious Retreat",
+    "2": "Slow",
+    "3": "Freedom of Movement",
+    "4": "Haste",
+    "5": "Freedom of Movement",
+    "6": "Haste",
+    "7": "Slow",
+    "8": "Maze",
+    "9": "Slow"
+   },
+   "granted_feat": 323
+  },
+  {
+   "name": "Trickery",
+   "abilities": [
+    "Skill Bonus",
+    "+2 Bluff +2 Disarm Trap +2 Hide +2 Move Silently +2 Open Lock +2 Perform +2 Set Trap +2 Sleight of Hand",
+    "+2 Bluff",
+    "+2 Disarm Trap",
+    "+2 Hide",
+    "+2 Move Silently",
+    "+2 Open Lock",
+    "+2 Perform",
+    "+2 Set Trap",
+    "+2 Sleight of Hand",
+    "Guise cheating bonuses."
+   ],
+   "power": [
+    "Blur once per 30 Seconds."
+   ],
+   "turn": [
+    "(none)"
+   ],
+   "spells": {
+    "1": "Camouflage",
+    "2": "Serene Visage",
+    "3": "Invisibility",
+    "4": "Displacement",
+    "5": "Improved Invisibility",
+    "6": "Confusion",
+    "7": "Rogue's Cunning",
+    "8": "Mass Blindness/Deafness",
+    "9": "Otto's Irresistible Dance"
+   },
+   "granted_feat": 324
+  },
+  {
+   "name": "Undeath",
+   "abilities": [
+    "Gains Undead: Ghoul Stream at Class Level 9th.",
+    "Gains Dragon: Dracolich Stream at Class Level at 17th."
+   ],
+   "power": [
+    "Halt Undead once per Minute."
+   ],
+   "turn": [
+    "Rebuke and command Undead."
+   ],
+   "spells": {
+    "1": "Chill Touch",
+    "2": "Death Armor",
+    "3": "Negative Energy Burst",
+    "4": "Vampiric Touch",
+    "5": "Create Undead",
+    "6": "Kyristans Malevolent Tentacles",
+    "7": "Create Greater Undead",
+    "8": "Avascular Mass",
+    "9": "Wail of the Banshee"
+   },
+   "granted_feat": 2250
+  },
+  {
+   "name": "Vermin",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Animal Empathy"
+   ],
+   "power": [
+    "Cast Vampiric Touch once per 30s."
+   ],
+   "turn": [
+    "Turn, rebuke or command Vermin.",
+    "Turn or rebuke Aberrations, Animals, Beasts, Magical Beasts."
+   ],
+   "spells": {
+    "1": "Poison",
+    "2": "Quillfire",
+    "3": "Spider Skin",
+    "4": "Infestation of Maggots",
+    "5": "Healing Sting",
+    "6": "Vampiric Touch",
+    "7": "Eyebite",
+    "8": "Creeping Doom",
+    "9": "Web"
+   },
+   "granted_feat": 2255
+  },
+  {
+   "name": "War",
+   "abilities": [
+    "Martial Proficiency: Proficient with all weapons in the Martial category, though not for the purposes of Weapon of Choice feat prerequisites."
+   ],
+   "power": [
+    "Balagarn's Iron Horn once per Minute."
+   ],
+   "turn": [
+    "None"
+   ],
+   "spells": {
+    "1": "Deafening Clang",
+    "2": "Mage Armor",
+    "3": "Divine Power",
+    "4": "Battletide",
+    "5": "Blade Barrier",
+    "6": "Slow",
+    "7": "Aura of Vitality",
+    "8": "War Cry",
+    "9": "Disintegrate"
+   },
+   "granted_feat": 306
+  },
+  {
+   "name": "Water",
+   "abilities": [
+    "Skill Bonus",
+    "+3 Sail",
+    "Gains Elemental: Water Stream"
+   ],
+   "power": [
+    "Domain Power: Drown once per minute."
+   ],
+   "turn": [
+    "Turn, Rebuke or Command Elementals and Ooze"
+   ],
+   "spells": {
+    "1": "Grease",
+    "2": "Stinking Cloud",
+    "3": "Water Breathing",
+    "4": "Energy Buffer",
+    "5": "Frost Shield",
+    "6": "Drown",
+    "7": "Acid Fog",
+    "8": "Abi-Dalzim's Horrid Wilting",
+    "9": "Elemental Swarm"
+   },
+   "granted_feat": 325
+  }
+ ]
+}

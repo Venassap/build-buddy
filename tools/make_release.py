@@ -1,0 +1,36 @@
+"""Build the release zip: py tools\\make_release.py
+Only what Build Buddy needs to run (no tests, tools, screenshots or the user's own settings and builds)."""
+import os
+import re
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "importer.py", "build_buddy_logo.png",
+         "Build Buddy - How to use.txt",
+         "data/classes.json", "data/feats.json", "data/skills.json", "data/race_feats.json", "data/recipes.json",
+         "data/wiki/gifts.json", "data/wiki/auto_granted.json", "data/wiki/arelith_deities.json",
+         "data/wiki/deity_rules.json", "data/wiki/domains.json", "data/wiki/weapons.json",
+         "data/builds/arelith_build_compendium.json"]
+
+
+def main():
+    src = open(os.path.join(ROOT, "build_buddy.py"), encoding="utf-8").read()
+    version = re.search(r'^VERSION = "(.+?)"', src, re.M).group(1)
+    out = os.path.join(ROOT, f"Build Buddy {version}.zip")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in FILES:
+            path = os.path.join(ROOT, f)
+            if not os.path.exists(path):
+                sys.exit(f"missing: {f}")
+            arc = "Build Buddy/" + f
+            if f.endswith(".txt"):                  # Windows line endings for Notepad
+                text = open(path, encoding="utf-8").read().replace("\r\n", "\n").replace("\n", "\r\n")
+                z.writestr(arc, text.encode("utf-8"))
+            else:
+                z.write(path, arc)
+    print(out, os.path.getsize(out) // 1024, "KB,", len(FILES), "files")
+
+
+if __name__ == "__main__":
+    main()

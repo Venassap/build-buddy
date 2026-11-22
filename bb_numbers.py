@@ -1,0 +1,670 @@
+"""Build Buddy stage 3, part 1: a build's unbuffed numbers (naked, no buffs), each with its breakdown.
+
+Every rule here was checked against the user's five PGCC test builds (data\\tests\\); see test_rules.py.
+Gear and buffs come on top of these later.
+"""
+import re
+import rules as R
+
+SAVE_FEATS = {  # feat: (Fort, Ref, Will)
+    "Great Fortitude": (2, 0, 0), "Lightning Reflexes": (0, 2, 0), "Iron Will": (0, 0, 2),
+    "Epic Fortitude": (4, 0, 0), "Epic Reflexes": (0, 4, 0), "Epic Will": (0, 0, 4),
+    "Luck of Heroes": (1, 1, 1), "Lucky": (1, 1, 1), "Strong Soul": (1, 0, 1), "Bullheaded": (0, 0, 1),
+    "Snake Blood": (0, 1, 0),
+}
+STATUS_SAVES = {"Slave": (1, 0, -1)}     # Andunor slave status (user's PGCC test)
+SKILL_ALIASES = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap", "set trap": "Use Traps",
+                 "set traps": "Use Traps", "persuade": "Leadership", "pick pocket": "Sleight-of-hand",
+                 "sleight of hand": "Sleight-of-hand"}
+# feats whose skill bonus isn't (fully) written as "+N bonus to X checks" in their description
+SKILL_FEATS = {
+    "Method: Skirmish Maneuver": {"Hide": 2, "Move Silently": 2},
+    "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
+    "Courteous Magocracy": {"Lore": 2, "Spellcraft": 2},
+    # every Enchantment Spell Focus feat: +2 soft Bluff, Leadership, Perform (wiki Feat changes)
+    "Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
+    "Greater Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
+    "Epic Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
+}
+# a feat whose skill bonus replaces another's rather than adding to it (user's PGCC check)
+REPLACES = {"Improved Method: Guerilla Warfare": "Method: Skirmish Maneuver"}
+SYNERGY = (("Disable Trap", "Use Traps"), ("Use Traps", "Disable Trap"))   # +2 with 5 ranks in the other
+TUMBLE_AC_MAX = 6
+UNARMED_AB_FEATS = {"Epic Prowess": 1, "Secret Knowledge of Weapon Trick": 1, "Weapon Focus (Unarmed)": 1,
+                    "Epic Weapon Focus (Unarmed)": 2}
+
+
+class Numbers:
+    """Unbuffed totals at a given character level. Each method returns (total, [(what, amount)])."""
+
+    def __init__(self, planner, level=None):
+        self.p, self.d = planner, planner.d
+        self.level = level or planner.last_level() or 1
+        self.hard = planner.abilities(self.level)
+        self.feats = {self.d.feat_name(f) for f in planner.owned_before(self.level + 1)}
+        self.classes = {self.d.classes[c]["name"]: n for c, n in planner.classes_up_to(self.level).items()}
+        self.soft = self.class_soft_abilities()
+        self.ab = {a: v + self.soft.get(a, 0) for a, v in self.hard.items()}
+        self.mods = {a: R.mod(v) for a, v in self.ab.items()}
+        self._skill_parse = {}
+
+    def class_soft_abilities(self):
+        """Soft ability bonuses from class levels (count toward the +12 cap). Fighter (wiki table):
+        +1 at 10 and 20, to Str unless base Dex is higher."""
+        out = {}
+        f = self.classes.get("Fighter", 0)
+        n = (f >= 10) + (f >= 20)
+        if n:
+            a = "Dex" if self.hard["Dex"] > self.hard["Str"] else "Str"
+            out[a] = out.get(a, 0) + n
+        return out
+
+    def has(self, name):
+        return name in self.feats
+
+    # ------------------------------------------------------------ hit points
+    def hp(self):
+        parts = []
+        dice = 0
+        for lv in range(1, self.level + 1):
+            cid, _ = self.p.class_level_at(lv)
+            if cid is not None:
+                dice += self.d.classes[cid]["hit_die"]
+        parts.append(("Hit dice (maximum every level)", dice))
+        parts.append((f"Con {self.mods['Con']:+d} x {self.level}", self.mods["Con"] * self.level))
+        if self.has("Toughness"):
+            parts.append(("Toughness (+1 a level)", self.level))
+        et = sum(1 for f in self.feats if re.fullmatch(r"Epic Toughness [IVX]+", f))
+        if et:
+            parts.append((f"Epic Toughness x{et}", 20 * et))
+        if self.has("Secret Knowledge of Health"):
+            parts.append(("Secret Knowledge of Health", 30))
+        return sum(v for _, v in parts), parts
+
+    # ------------------------------------------------------------ saves
+    def saves(self):
+        base = self.p.base_saves(self.level)
+        out = []
+        for i, (name, abil) in enumerate((("Fortitude", "Con"), ("Reflex", "Dex"), ("Will", "Wis"))):
+            parts = [("Classes (first 20 levels) + epic", base[i]), (abil, self.mods[abil])]
+            for f, bonus in SAVE_FEATS.items():
+                if bonus[i] and self.has(f):
+                    parts.append((f, bonus[i]))
+            if self.has("Divine Grace") and self.mods["Cha"] > 0:
+                parts.append(("Divine Grace (Cha)", self.mods["Cha"]))
+            if "Gift of Fortune" in self.p.b.gifts:
+                parts.append(("Gift of Fortune", 2))
+            st = STATUS_SAVES.get(getattr(self.p.b, "status", None) or "")
+            if st and st[i]:
+                parts.append((f"{self.p.b.status} status", st[i]))
+            out.append((name, sum(v for _, v in parts), parts))
+        return out
+
+    # ------------------------------------------------------------ armour class (naked)
+    def tumble_ranks(self):
+        return self.p.b.skills.get("Tumble", 0) if self.level >= self.p.last_level() else \
+            min(self.p.b.skills.get("Tumble", 0), self.p.reachable_ranks(self.d.skill_by_name["Tumble"]["id"], self.level))
+
+    def ac(self):
+        parts = [("Base", 10), ("Dex", self.mods["Dex"])]
+        if self.has("Armor Skin"):
+            parts.append(("Armor Skin (natural)", 2))
+        if self.has("Secret Knowledge of Dodge Trick"):
+            parts.append(("Dodge Trick (dodge)", 1))
+        t = min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
+        if t:
+            parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))
+        notes = []
+        if self.has("Dodge"):
+            notes.append("Dodge: +1 against your current target only (not on the character sheet).")
+        if "Monk" in self.classes:
+            notes.append("Monk AC (Ki Barrier, disciplines) isn't added yet.")
+        return sum(v for _, v in parts), parts, notes
+
+    # ------------------------------------------------------------ attack (unarmed, unbuffed)
+    def attacks(self):
+        """The attack sequence: +5 steps from the non-epic BAB, at most 4 (PGCC: Wizard BAB 16
+        with non-epic 11 shows 3 attacks)."""
+        non_epic = self.p.bab(min(self.level, 20))
+        return max(1, min(4, -(-non_epic // 5)))
+
+    def fighter_bab(self):
+        """A fighter's BAB at this level (Divine Power, Tenser's)."""
+        return min(self.level, 20) + (max(0, self.level - 19) // 2)
+
+    def attack_unarmed(self):
+        bab = self.p.bab(self.level)
+        items = self.gear.all_items() if hasattr(self, "gear") else []
+        if any(getattr(x, "bab_fighter", False) for x in items):
+            bab = max(bab, self.fighter_bab())
+        parts = [("Base attack bonus", bab)]
+        for x in items:
+            if getattr(x, "ab_bonus", 0):
+                parts.append((x.name, x.ab_bonus))
+        if self.has("Weapon Finesse") and self.mods["Dex"] > self.mods["Str"]:
+            parts.append(("Dex (Weapon Finesse)", self.mods["Dex"]))
+        else:
+            parts.append(("Str", self.mods["Str"]))
+        for f, v in UNARMED_AB_FEATS.items():
+            if self.has(f):
+                parts.append((f, v))
+        total = sum(v for _, v in parts)
+        seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
+        return total, parts, seq
+
+    # ------------------------------------------------------------ skills
+    def _parse_skill_bonus(self, feat):
+        if feat in self._skill_parse:
+            return self._skill_parse[feat]
+        out = dict(SKILL_FEATS.get(feat, {}))
+        m = re.fullmatch(r"(Epic )?Skill Focus \((.+)\)", feat)
+        if m:
+            s = SKILL_ALIASES.get(m.group(2).lower(), m.group(2))
+            if s in self.d.skill_by_name:
+                out[s] = 10 if m.group(1) else 5        # Arelith: Skill Focus +5, Epic +10
+        elif feat not in SKILL_FEATS:
+            f = self.d.feat_by_name.get(feat)
+            desc = (f or {}).get("description", "")
+            for mm in re.finditer(r"\+(\d+)\s*(?:\w+\s)?bonus (?:on|to|in) (?:all )?([^.:;]*?)(?: skill)? checks",
+                                  desc, re.I):
+                txt = mm.group(2).lower()
+                for a, real in SKILL_ALIASES.items():
+                    txt = txt.replace(a, real.lower())
+                for s in sorted(self.d.skill_by_name, key=len, reverse=True):
+                    if s.lower() in txt:
+                        out[s] = int(mm.group(1))
+                        txt = txt.replace(s.lower(), "")
+            # "gains bonus +5 to Hide and Move Silently" (Improved Method: Guerilla Warfare)
+            for mm in re.finditer(r"(?:gains?|grants?|receives?|gets?)\s+(?:a\s+)?(?:\w+\s)?bonus(?:es)?\s+"
+                                  r"(?:of\s+)?\+(\d+)\s+(?:on|to|in)\s+(?:all\s+)?([^.:;]*?)(?=[.:;]|\s+checks|\s*$)",
+                                  desc, re.I):
+                txt = mm.group(2).lower()
+                for a, real in SKILL_ALIASES.items():
+                    txt = txt.replace(a, real.lower())
+                for s in sorted(self.d.skill_by_name, key=len, reverse=True):
+                    if s.lower() in txt and s not in out:
+                        out[s] = int(mm.group(1))
+                        txt = txt.replace(s.lower(), "")
+        self._skill_parse[feat] = out
+        return out
+
+    def skill(self, name):
+        s = self.d.skill_by_name[name]
+        ranks = self.p.b.skills.get(name, 0)
+        parts = [("Ranks", ranks)]
+        if s["ability"]:
+            parts.append((s["ability"], self.mods[s["ability"]]))
+        replaced = {REPLACES[f] for f in self.feats if f in REPLACES}
+        for f in sorted(self.feats):
+            if f in replaced:
+                continue
+            b = self._parse_skill_bonus(f).get(name)
+            if b:
+                parts.append((f, b))
+        if name == "Lore":
+            lm = self.classes.get("Loremaster", 0)
+            if lm:
+                parts.append((f"Loremaster's Knowledge (2 x {lm})", 2 * lm))
+            bk = self.classes.get("Bard", 0) + self.classes.get("Harper Scout", 0)
+            if bk and self.has("Bardic Knowledge"):
+                parts.append((f"Bardic Knowledge ({bk})", bk))
+        for g in self.p.b.gifts:
+            for gg in self.d.gifts.get("gifts", []):
+                if gg["name"] == g and name in (gg.get("skills") or {}):
+                    parts.append((g, gg["skills"][name]))
+        if "Cleric" in self.classes:
+            for dn in self.p.b.domains:
+                for line in self.d.domains.get(dn, {}).get("abilities", []):
+                    for mm in re.finditer(r"\+(\d+) ([A-Z][A-Za-z' -]+?)(?=\s*\+|$)", line):
+                        sk = SKILL_ALIASES.get(mm.group(2).strip().lower(), mm.group(2).strip())
+                        if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
+                            parts.append((f"{dn} domain", int(mm.group(1))))
+        if name == "Discipline" and self.classes.get("Fighter", 0) >= 28:
+            parts.append(("Fighter 28", 10))
+        for a, b in SYNERGY:
+            if name == a and self.p.b.skills.get(b, 0) >= 5:
+                parts.append((f"Synergy ({b} 5+ ranks)", 2))
+        return sum(v for _, v in parts), parts
+
+    def all_skills(self):
+        return {n: self.skill(n) for n in sorted(self.d.skill_by_name)}
+
+
+# ====================================================================== with gear
+SMALL_RACES = ("Halfling", "Gnome", "Goblin", "Kobold", "Svirfneblin", "Imp", "Fey")
+
+
+def creature_size(planner):
+    r = planner.race() or {}
+    return 2 if any(x in r.get("name", "") for x in SMALL_RACES) else 3
+
+
+class Geared(Numbers):
+    """The same numbers with the build's gear worn (still no buffs)."""
+
+    def __init__(self, planner, level=None, gear=None):
+        import gear as G
+        self.G = G
+        self.gear = gear or G.Gear(planner.d, planner.b.gear)
+        super().__init__(planner, level)
+        # feats the gear gives ("Bonus Feat: Alertness") count for the numbers
+        for it in self.gear.all_items():
+            for f in it.feats:
+                if f in self.d.feat_by_name:
+                    self.feats.add(f)
+        # soft ability bonuses: class (Fighter) + gear, at most +12 over the hard score
+        self.soft_parts = {a: [] for a in R.ABILITIES}
+        for a, v in self.soft.items():
+            self.soft_parts[a].append(("Fighter levels", v))
+        for it in self.gear.all_items():
+            for a, v in it.abilities.items():
+                self.soft_parts[a].append((it.name or it.slot, v))
+        self.soft = {a: min(G.ABILITY_CAP, sum(v for _, v in self.soft_parts[a])) for a in R.ABILITIES}
+        self.ab = {a: v + self.soft.get(a, 0) for a, v in self.hard.items()}
+        self.mods = {a: R.mod(v) for a, v in self.ab.items()}
+        self.size = creature_size(planner)
+
+    def saves(self):
+        out = []
+        for name, total, parts in super().saves():
+            key = {"Fortitude": "Fort", "Reflex": "Ref", "Will": "Will"}[name]
+            soft = 0
+            for it in self.gear.all_items():
+                if it.saves[key]:
+                    parts.append((it.name or it.slot, it.saves[key]))
+                    soft += it.saves[key]
+            out.append((name, total + soft, parts))
+        return out
+
+    def saves_vs(self):
+        return [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.saves_vs]
+
+    def skill(self, name):
+        total, parts = super().skill(name)
+        extra = 0
+        for it in self.gear.all_items():
+            v = it.skills.get(name)
+            if v:
+                parts.append((it.name or it.slot, v))
+                extra += v
+        total += min(extra, self.G.SKILL_CAP)
+        if self.d.skill_by_name[name].get("armor_check"):
+            for what, v in self.gear.armour_check()[1]:
+                parts.append((f"Armour check ({what})", v))
+                total += v
+        return total, parts
+
+    def spell_resistance(self):
+        return max([(it.sr, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
+
+    def gear_problems(self):
+        """[(kind, text)] for items this build can't use, and the UMD it would need."""
+        out = []
+        umd = None
+        asf, _ = self.spell_failure()
+        arcane = [n for n in self.classes if any(k["name"] == n and k["arcane"] and k["caster"] for k in self.d.classes.values())]
+        if asf and arcane:
+            out.append(("warning", f"Arcane spell failure {asf}%: {', '.join(sorted(arcane))} spells can fail."))
+        for it in self.gear.all_items():
+            for x in self.gear.requirements_met(it, self.p):
+                out.append(("error", f"{it.name or it.slot}: {x}."))
+            for note in it.notes:       # "Divine Shield is ineffective while wearing this armour"
+                hit = [f for f in self.feats if f.lower() in note.lower() and len(f) > 4]
+                if hit:
+                    out.append(("warning", f"{it.name or it.slot}: {note} (you have {', '.join(sorted(hit))})."))
+            for f in it.feats:
+                if f not in self.d.feat_by_name:
+                    out.append(("warning", f"{it.name or it.slot}: bonus feat '{f}' isn't a feat I know."))
+            ok, why = self.gear.can_use(it, self.p)
+            if ok:
+                continue
+            if self.gear.race_blocked(it, self.p):
+                out.append(("error", f"{it.name or it.slot}: {why}; its race restriction can't be bypassed with UMD."))
+                continue
+            if umd is None:
+                umd = self.skill("Use Magic Device")[0]
+            name = it.name or it.slot
+            if it.umd:
+                if umd >= it.umd:
+                    out.append(("info", f"{name}: {why}; your Use Magic Device {umd} covers its {it.umd}."))
+                else:
+                    out.append(("error", f"{name}: {why}; needs Use Magic Device {it.umd}, you'd have {umd}."))
+            else:
+                out.append(("warning", f"{name}: {why}. Its UMD requirement isn't in the text: paste it to check."))
+        return out
+
+    def spell_failure(self):
+        return self.gear.spell_failure(self.feats)
+
+    def concealment(self):
+        return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
+
+    def immunities(self):
+        return [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.immunities]
+
+    # ------------------------------------------------------------ AC with gear
+    def fighter_item_bonus(self, kind):
+        """Fighter's temporary AC on worn items (wiki table): armour 5/26/28, shield 10/24/28, helmet 15/25/28."""
+        f = self.classes.get("Fighter", 0)
+        steps = {"armour": (5, 26, 28), "shield": (10, 24, 28), "helmet": (15, 25, 28)}[kind]
+        return sum(1 for s in steps if f >= s)
+
+    def parry_ac(self):
+        """Parry: hard ranks / 5 as shield AC, with a one-handed melee weapon and an empty off-hand
+        (Swordbreaker / Main Gauche in the off-hand: half). Returns (value, why)."""
+        ranks = self.p.b.skills.get("Parry", 0)
+        if ranks < 5:
+            return 0, ""
+        w = self.gear.weapon("Main hand")
+        if not w or set(w["groups"]) <= {"Missile", "Thrown"}:
+            return 0, "Parry needs a melee weapon in the main hand"
+        if w["size"] > self.size or w["double"]:
+            return 0, "Parry needs a one-handed weapon"
+        off = self.gear.items["Off hand"]
+        if self.gear.worn("Off hand"):
+            if any(x.lower() in (off.name + " " + str(off.base)).lower() for x in self.G.SPECIAL_OFFHAND):
+                return ranks // 10, "Parry (half, special off-hand)"
+            return 0, "Parry needs an empty off-hand"
+        return ranks // 5, f"Parry ({ranks} ranks / 5)"
+
+    def ac(self):
+        g, items = self.gear, self.gear.all_items()
+        parts, notes = [("Base", 10)], []
+        dex = self.mods["Dex"]
+        md = g.max_dex()
+        parts.append((f"Dex (armour max {md})", md) if dex > md else ("Dex", dex))
+        by_type = {"armour": [], "shield": [], "deflection": [], "natural": [], "dodge": []}
+        for it in items:
+            for t, v in it.ac:
+                by_type[t].append((v, it.name or it.slot))
+        if g.worn("Armour"):
+            base = g.armour_base() or 0
+            enh = max(by_type["armour"] + [(0, "")])
+            fb = self.fighter_item_bonus("armour")
+            if base:
+                parts.append(("Armour base", base))
+            if enh[0]:
+                parts.append((f"Armour bonus ({enh[1]})", enh[0]))
+            if fb:
+                parts.append(("Fighter armour bonus", fb))
+            rogue = self.classes.get("Rogue", 0)
+            # light armour: base AC 3 or less, or an item that says it counts as light (Elven chain)
+            light = base <= 3 or any("counts as light armor" in n.lower() for n in g.items["Armour"].notes)
+            if rogue and light and dex > md:      # Lightly Armored (Rogue PGCC test)
+                parts.append(("Lightly Armored (Rogue)", min(dex - md, max(1, rogue // 4))))
+        elif by_type["armour"]:
+            best = max(by_type["armour"])
+            parts.append((f"Armour bonus ({best[1]})", best[0]))
+        sh = g.shield()
+        shield_total, shield_what = 0, ""
+        if sh:
+            enh = max(by_type["shield"] + [(0, "")])
+            fb = self.fighter_item_bonus("shield")
+            shield_total = self.G.SHIELDS[sh] + enh[0] + fb
+            shield_what = sh + (f" +{enh[0]}" if enh[0] else "") + (" + Fighter" if fb else "")
+        elif by_type["shield"]:
+            shield_total, shield_what = max(by_type["shield"])
+        pv, pwhy = self.parry_ac()
+        if pv > shield_total:
+            parts.append((pwhy, pv))
+        elif shield_total:
+            parts.append((f"Shield ({shield_what})", shield_total))
+        if pwhy and not pv:
+            notes.append(pwhy + ".")
+        defl = []
+        helm = g.items["Helmet"]
+        hb = self.fighter_item_bonus("helmet") if g.worn("Helmet") else 0
+        for v, what in by_type["deflection"]:
+            defl.append((v + (hb if what == (helm.name or helm.slot) else 0), what))
+        if hb and not any(w == (helm.name or helm.slot) for _, w in defl):
+            defl.append((hb, "Fighter helmet bonus"))
+        if defl:
+            best = max(defl)
+            parts.append((f"Deflection ({best[1]})", best[0]))
+        if by_type["natural"]:
+            best = max(by_type["natural"])
+            parts.append((f"Natural ({best[1]})", best[0]))
+        if self.has("Armor Skin"):
+            parts.append(("Armor Skin (natural)", 2))
+        dodge = list(by_type["dodge"])
+        if self.has("Secret Knowledge of Dodge Trick"):
+            dodge.append((1, "Dodge Trick"))
+        for v, w in dodge:
+            parts.append((f"Dodge ({w})", v))
+        total_dodge = sum(v for v, _ in dodge)
+        if total_dodge > self.G.DODGE_CAP:
+            parts.append((f"Dodge cap (+{self.G.DODGE_CAP})", self.G.DODGE_CAP - total_dodge))
+        t = min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
+        if t:
+            parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))
+        # conditional AC ("vs. Evil"): how much higher against them, given the best of that type
+        for it in items:
+            for against, t, v in it.ac_vs:
+                if t == "dodge":
+                    gain = v
+                else:
+                    best = max([x for x, _ in by_type.get(t, [])] + [0])
+                    gain = max(0, v - best)
+                notes.append(f"Against {against}: AC +{gain} ({it.name or it.slot}: {t} +{v}"
+                             + (f" instead of +{max([x for x, _ in by_type.get(t, [])] + [0])})" if t != "dodge" else ")"))
+        if self.has("Dodge"):
+            notes.append("Dodge: +1 against your current target only (not on the character sheet).")
+        if "Monk" in self.classes:
+            notes.append("Monk AC (Ki Barrier, disciplines) isn't added yet.")
+        return sum(v for _, v in parts), parts, notes
+
+    # ------------------------------------------------------------ weapon attack and damage
+    def has_group_feat(self, stem, w):
+        return any(self.has(f"{stem} ({g})") for g in w["groups"])
+
+    def proficient(self, w):
+        """Is the character proficient with this weapon? The wiki lists Simple / Martial / Exotic and the classes
+        and races that are (e.g. "Exotic, Monk, Cavalier"); the build's proficiency feats, classes and race decide."""
+        prof = [x.lower() for x in w.get("proficiency", [])]
+        owned = {f.lower() for f in self.feats}
+        for kind in ("simple", "martial", "exotic"):
+            if kind in prof and f"weapon proficiency ({kind})" in owned:
+                return True
+        if any(c.lower() in prof for c in self.classes):
+            return True
+        if any(f"weapon proficiency ({c.lower()})" in owned for c in self.classes):
+            if any(c.lower() in prof for c in ("druid", "monk", "rogue", "wizard") if f"weapon proficiency ({c})" in owned):
+                return True
+        race = (self.p.race() or {}).get("name", "").lower()
+        fam = R.race_family((self.p.race() or {}).get("name", "")) or ""
+        return bool(race and (race in prof or fam in prof or (fam == "elf" and "elf" in prof)))
+
+    def two_weapon_feats(self):
+        """(Two-Weapon Fighting, Ambidexterity) as they apply now. A Ranger's Dual-Wield counts as both only on
+        the Skirmisher path, in light or no armour (Arelith Ranger rework)."""
+        twf, amb = self.has("Two-Weapon Fighting"), self.has("Ambidexterity")
+        if self.has("Dual-Wield") and self.has("Ranger Path: Skirmisher"):
+            base = self.gear.armour_base() if self.gear.worn("Armour") else 0
+            if (base or 0) <= 3:
+                twf = amb = True
+        return twf, amb
+
+    def weapon_attack(self, slot="Main hand", double_offhand=False):
+        """A dict with the attack sequence, AB and damage breakdowns, critical and notes, or None.
+        double_offhand: the off-hand end of a double weapon held in the main hand."""
+        w = self.gear.weapon(slot)
+        if not w:
+            return None
+        it = self.gear.items[slot]
+        notes = []
+        if double_offhand:
+            slot = "Off hand"
+        allit = self.gear.all_items()
+        bab = self.p.bab(self.level)
+        if any(x.bab_fighter for x in allit):           # Divine Power / Tenser's: a fighter's BAB
+            bab = max(bab, self.fighter_bab())
+        parts = [("Base attack bonus" + (" (fighter's)" if bab != self.p.bab(self.level) else ""), bab)]
+        ranged = set(w["groups"]) <= {"Missile", "Thrown"}
+        if ranged:                                     # ranged attacks use Dex
+            parts.append(("Dex (ranged)", self.mods["Dex"]))
+        else:
+            fin = self.has("Weapon Finesse") and self.size in w["finesse"] and self.mods["Dex"] > self.mods["Str"]
+            parts.append(("Dex (Weapon Finesse)" if fin else "Str", self.mods["Dex"] if fin else self.mods["Str"]))
+        # the weapon's own bonus to hit: the highest of its Enhancement and Attack Bonus, including what buffs put
+        # on the weapon (enhancement: Blade Thirst, GMW...; attack: Keen Edge, Elemental Weapon, Darkfire).
+        # Only the enhancement adds damage. They don't stack with each other.
+        buff_enh = max([x.weapon_enh for x in allit] + [0])
+        buff_att = max([x.weapon_attack for x in allit] + [0])
+        enh = max(it.enhancement, buff_enh)
+        att = max(it.attack, buff_att)
+        weapon_ab = max(enh, att)
+        if weapon_ab:
+            if enh >= att:
+                what = "Enhancement" + (" (buff)" if buff_enh > it.enhancement else "")
+            else:
+                src = next((x.name for x in allit if x.weapon_attack == buff_att and buff_att > it.attack), None)
+                what = "Attack bonus" + (f" ({src})" if src else "")
+            parts.append((what, weapon_ab))
+        spell_ab = 0
+        for x in allit:
+            if x.ab_bonus:
+                parts.append((x.name, x.ab_bonus))
+                if x.ab_bonus > 0:
+                    spell_ab += x.ab_bonus
+        # NWN: weapon and spell attack bonuses together are capped at +20 (feats and abilities are outside it)
+        if weapon_ab + spell_ab > 20:
+            parts.append(("Cap: weapon + spell bonuses +20", 20 - weapon_ab - spell_ab))
+        if weapon_ab:
+            notes.append(f"Gets through damage reduction up to +{weapon_ab} (enhancement or attack bonus).")
+        if self.has_group_feat("Weapon Focus", w):
+            parts.append(("Weapon Focus", 1))
+        if self.has_group_feat("Epic Weapon Focus", w):
+            parts.append(("Epic Weapon Focus", 2))
+        for f, v in (("Epic Prowess", 1), ("Secret Knowledge of Weapon Trick", 1)):
+            if self.has(f):
+                parts.append((f, v))
+        fi = self.classes.get("Fighter", 0)
+        fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
+        if fab:
+            parts.append(("Fighter levels", fab))
+        rogue = self.classes.get("Rogue", 0)
+        if rogue and w["finesse"]:
+            rs = (rogue >= 19) + (rogue >= 24)
+            if rs:
+                parts.append(("Rogue weapon specialty", rs))
+        if self.has("Method: Signature Weapon"):
+            parts.append(("Signature Weapon (if this is it)", 1))
+        # double weapons (Double Axe, Two-Bladed Sword, Quarterstaff, Hookhammer...) are dual-wielded, never
+        # two-handed for Str (user, 2026-11-22)
+        two_handed = w["size"] > self.size and not w["double"] and not set(w["groups"]) <= {"Missile", "Thrown"}
+        if w["double"]:
+            other, dual = w, True
+        else:
+            other = self.gear.weapon("Off hand") if slot == "Main hand" else w
+            dual = other is not None and self.gear.worn("Off hand") and not self.gear.shield()
+        if dual:
+            # a double weapon's other end isn't light (PGCC: Vrigdish's double axe, -6 with no feats)
+            light = other["size"] < self.size and not other["double"]
+            twf, amb = self.two_weapon_feats()
+            pen = -6 if slot == "Main hand" else -10
+            if light:
+                pen += 2
+            if twf:
+                pen += 2 if slot == "Main hand" else 6
+            if amb and slot != "Main hand":
+                pen += 4
+            parts.append(("Two-weapon fighting" + (" (double weapon)" if w["double"] else ""), pen))
+            if self.has("Dual Wield Mastery"):
+                parts.append(("Dual Wield Mastery", 1))
+            if not twf:
+                notes.append("Two-Weapon Fighting would cut the penalty" + (" (a Ranger's Dual-Wield needs the Skirmisher path)"
+                                                                            if self.has("Dual-Wield") else "") + ".")
+        if not self.proficient(w):
+            parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
+            notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")
+        ab = sum(v for _, v in parts)
+        n = self.attacks() if slot == "Main hand" else (2 if self.has("Improved Two-Weapon Fighting") else 1)
+        seq = "/".join(f"{ab - 5 * i:+d}" for i in range(n))
+        dparts = []
+        sm = self.mods["Str"]
+        if ranged:
+            # Mighty (wiki): thrown weapons add all of Str; bows and slings add negative Str, and positive Str
+            # only up to their Mighty value; crossbows ignore Str (unless they have Mighty)
+            if "Thrown" in w["groups"] and "Missile" not in w["groups"]:
+                dparts.append(("Str (thrown)", sm))
+            elif "crossbow" in w["name"].lower():
+                if it.mighty and sm > 0:
+                    dparts.append((f"Str (Mighty +{it.mighty})", min(sm, it.mighty)))
+            elif sm < 0:
+                dparts.append(("Str (negative, bow/sling)", sm))
+            elif it.mighty and sm > 0:
+                dparts.append((f"Str (Mighty +{it.mighty})", min(sm, it.mighty)))
+            elif sm > 0:
+                notes.append("No Mighty on this bow/sling: Str adds no damage.")
+        elif slot == "Off hand":
+            dparts.append(("Str (half, off-hand)", sm // 2))
+        elif two_handed and sm > 0:
+            dparts.append(("Str x 1.5 (two-handed)", int(sm * 1.5)))
+        else:
+            dparts.append(("Str", sm))
+        if self.has_group_feat("Weapon Specialization", w):
+            dparts.append(("Weapon Specialization", 2))
+        if self.has_group_feat("Epic Weapon Specialization", w):
+            dparts.append(("Epic Weapon Specialization", 4))
+        dmg = f"{w['damage'].split('/')[0]} {sum(v for _, v in dparts):+d}"
+        width = 21 - w["threat"]
+        keen = it.keen or any(x.weapon_keen for x in allit)
+        mult = 1 + (1 if keen else 0) + (1 if self.has_group_feat("Improved Critical", w) else 0)
+        lo = 21 - width * mult
+        massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
+        crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{w['mult']}" + (f" (+{massive} massive)" if massive else "")
+        if two_handed:
+            notes.append("Two-handed for your size.")
+        # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
+        extra = ([f"{enh} physical (enhancement)"] if enh else []) + ([f"{fab} physical (Fighter levels)"] if fab else []) \
+            + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
+            + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
+        return {"seq": seq, "ab": ab, "parts": parts, "damage": dmg, "dparts": dparts, "extra": extra,
+                "crit": crit, "notes": notes, "weapon": w["name"]}
+
+
+# ====================================================================== with gear and buffs
+class _GearAndBuffs:
+    """The gear, plus the buffs as extra pseudo-items (everything else is the gear's)."""
+
+    def __init__(self, gear, extra):
+        self._g, self._extra = gear, extra
+
+    def __getattr__(self, name):
+        return getattr(self._g, name)
+
+    def all_items(self):
+        return self._g.all_items() + self._extra
+
+
+class Buffed(Geared):
+    """The build's gear plus its ticked buffs (build.buffs: {"active": [...], "cl": n, "potions": {...}})."""
+
+    def __init__(self, planner, level=None, gear=None, state=None):
+        super().__init__(planner, level, gear)
+        import buffs as B
+        self.state = state if state is not None else (getattr(planner.b, "buffs", None) or {})
+        self.buff_items = B.items(self.state, self)
+        self.gear = _GearAndBuffs(self.gear, self.buff_items)
+        # soft abilities again, now with buffs and potions (cap +12 over hard)
+        for it in self.buff_items:
+            for a, v in it.abilities.items():
+                self.soft_parts[a].append((it.name, v))
+        self.soft = {a: min(self.G.ABILITY_CAP, sum(v for _, v in self.soft_parts[a])) for a in R.ABILITIES}
+        self.ab = {a: v + self.soft.get(a, 0) for a, v in self.hard.items()}
+        for it in self.buff_items:                    # Divine Power: an ability raised (by Cleric path)
+            if it.raise_abil:
+                cands, mode = it.raise_abil
+                a = max(cands, key=lambda x: (self.hard[x], -cands.index(x)))   # higher base; Str on a tie
+                cur = self.ab[a]
+                target = (14 if cur < 14 else cur + 2) if mode == "14or2" else max(18, cur + 2)
+                room = self.G.ABILITY_CAP - self.soft.get(a, 0)                 # soft: inside the +12 cap
+                gain = max(0, min(target - cur, room))
+                if gain:
+                    self.soft[a] = self.soft.get(a, 0) + gain
+                    self.soft_parts[a].append((it.name, gain))
+                    self.ab[a] = cur + gain
+        self.mods = {a: R.mod(v) for a, v in self.ab.items()}
+
+    def temp_hp(self):
+        return [f"{it.temp_hp} ({it.name})" for it in self.buff_items if it.temp_hp]

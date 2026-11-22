@@ -1,0 +1,536 @@
+"""Build Buddy's rules checked against the five builds tested in the PGCC (data\\tests\\).
+
+Run: python test_rules.py   (prints each check and ends with "N passed, M failed")
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rules as R
+import importer as I
+import bb_numbers as N
+
+D = R.GameData()
+COMP = json.load(open(os.path.join(HERE, "data", "builds", "arelith_build_compendium.json"), encoding="utf-8"))
+passed = failed = 0
+
+
+def check(what, got, want):
+    global passed, failed
+    ok = got == want
+    passed, failed = passed + ok, failed + (not ok)
+    print(("ok    " if ok else "FAIL  ") + what + ("" if ok else f": got {got!r}, want {want!r}"))
+
+
+def tab(title_part, name):
+    for s in COMP["sheets"].values():
+        if title_part in s["title"]:
+            for t in s["tabs"]:
+                if t["name"] == name:
+                    return t["rows"]
+    raise KeyError(title_part)
+
+
+def load(title, tab_name, race, base, gifts, skills_file=None):
+    b, notes = I.from_rows(D, tab(title, tab_name), title, D.race_by_name[race]["id"])
+    b.base, b.gifts = base, gifts
+    if skills_file:
+        js = json.load(open(os.path.join(HERE, "data", "tests", skills_file), encoding="utf-8"))
+        b.skills = js["build"].get("skill_ranks", {})
+    return R.Planner(D, b), notes
+
+
+def errors(p):
+    return sorted(x.text.split(":")[0] + f" @{x.level}" for x in p.problems() if x.kind == "error")
+
+
+# Wizard 22 / Loremaster 5 / Specialist 3 (Human)
+p, notes = load("Enchantment Wizard", "Enchanter", "Human",
+                {"Str": 9, "Dex": 16, "Con": 14, "Int": 17, "Wis": 8, "Cha": 8},
+                ["Gift of Endurance", "Gift of Learning"], "pgcc_wiz22_lm5_spec3.json")
+check("Wizard point buy", p.point_buy_used(), 30)
+check("Wizard BAB 30", p.bab(30), 16)
+check("Wizard base saves", p.base_saves(30), (11, 14, 19))
+check("Wizard Int 30 (hard)", p.abilities(30)["Int"], 26)
+check("Wizard skill points", p.skill_points_total(), 339)
+check("Wizard skill points spent", p.skill_cost(), 306)
+check("Wizard: no errors", errors(p), [])
+
+# Fighter 26 / Loremaster 4 (Human)
+p, notes = load("Fighter 26 Loremaster", "Page 1", "Human",
+                {"Str": 17, "Dex": 9, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+                ["Gift of Might", "Gift of Endurance"], "pgcc_fighter26_lm4.json")
+check("Fighter BAB 30", p.bab(30), 25)
+check("Fighter base saves", p.base_saves(30), (17, 11, 11))
+check("Fighter Str 30 (hard, Great + Legendary)", p.abilities(30)["Str"], 28)
+check("Fighter skill points", p.skill_points_total(), 280)
+check("Fighter skill points spent", p.skill_cost(), 280)
+check("Fighter: no errors", errors(p), [])
+
+# Cleric 27 / Bard 3 (Human): the guide's two errors the user found in the PGCC
+p, notes = load("Cleric(27), Bard(3) STR", "Standard B.Cleric", "Human",
+                {"Str": 15, "Dex": 8, "Con": 14, "Int": 14, "Wis": 16, "Cha": 8},
+                ["Gift of Might", "Gift of Insight"])
+check("Cleric BAB 30", p.bab(30), 20)
+check("Cleric skill points", p.skill_points_total(), 237)
+check("Cleric: guide errors (WF at 3 before the Path's proficiency; GSF in a bonus slot)", errors(p),
+      ["Greater Spell Focus (Abjuration) @26", "Weapon Focus (One-Handed Edged) @3"])
+
+# Rogue 25 / Invisible Blade 5 (Human): Epic Skill Focus (Discipline) at 27 is impossible
+p, notes = load("Rogue 25 IB 5", "Human", "Human",
+                {"Str": 9, "Dex": 17, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+                ["Gift of Grace", "Gift of Endurance"])
+check("Rogue BAB 30", p.bab(30), 21)
+check("Rogue: the guide's ESF Discipline at 27", errors(p), ["Epic Skill Focus (Discipline) @27"])
+check("Rogue: 'Weapon focus' with no weapon is left for the player", any("needs a choice" in n for n in notes), True)
+
+# Ranger 30 (Half-Orc)
+p, notes = load("Ranger (30) Horc", "Build", "Half-Orc",
+                {"Str": 17, "Dex": 8, "Con": 14, "Int": 13, "Wis": 14, "Cha": 8},
+                ["Gift of Might", "Gift of Endurance"])
+check("Ranger BAB 30", p.bab(30), 25)
+check("Ranger base saves", p.base_saves(30), (17, 11, 11))
+check("Ranger Str 30", p.abilities(30)["Str"], 30)
+check("Ranger skill points", p.skill_points_total(), 297)
+check("Ranger: no errors", errors(p), [])
+check("Ranger: ESF Move Silently gives ESF Hide", D.feat_by_name["Epic Skill Focus (Hide)"]["id"] in p.owned_all(), True)
+
+# Loremaster: base Intelligence 16 (server check), Lore 8 and Skill Focus (Lore) (class table)
+p, notes = load("Fighter 26 Loremaster", "Page 1", "Human",
+                {"Str": 17, "Dex": 9, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+                ["Gift of Might", "Gift of Endurance"])
+check("Loremaster: no server-check notes left", [x.text for x in p.problems() if x.kind == "info" and "server" in x.text], [])
+p.b.base["Int"] = 14
+check("Loremaster with Int 14 is refused", any("base Intelligence 16" in x.text for x in p.problems()), True)
+
+# feats Arelith's scripts hand out (class table level 99) are never picks
+pk = R.Planner(D, R.Build())
+pk.b.levels[0]["class"] = D.class_by_name["Druid"]["id"]
+check("Possess Creature isn't a general pick", pk.slot_allows("general", None, D.feat_by_name["Possess Creature"]["id"], 1)[0], False)
+
+# automatically granted feats (wiki category) and Monk discipline tiers (rework doc)
+pk = R.Planner(D, R.Build())
+for i in range(5):
+    pk.b.levels[i]["class"] = D.class_by_name["Ranger"]["id"]
+check("Ranger 4 is granted Possess Creature", D.feat_by_name["Possess Creature"]["id"] in pk.granted_at(4), True)
+check("Discipline: Martial (Novice) gives Improved Unarmed Strike",
+      "Improved Unarmed Strike" in pk.pick_grants(D.feat_by_name["Discipline: Martial (Novice)"]["id"]), True)
+check("Epic Spell Focus (Abjuration) gives Ward", pk.pick_grants(D.feat_by_name["Epic Spell Focus (Abjuration)"]["id"]), ["Ward"])
+
+# skill requirements against the planned level-30 skills
+p, notes = load("Rogue 25 IB 5", "Human", "Human",
+                {"Str": 9, "Dex": 17, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+                ["Gift of Grace", "Gift of Endurance"])
+p.b.skills = {"Discipline": 10}
+check("Plan with 10 Discipline but ESF Discipline is refused",
+      any("your skills plan has 10" in x.text for x in p.problems()), True)
+
+# alignment, deity, domains (wiki Deity Basics)
+def faith(classes, align=None, deity=None, domains=(), race="Human", gifts=()):
+    b = R.Build()
+    b.race = D.race_by_name[race]["id"]
+    b.alignment, b.deity, b.domains, b.gifts = align, deity, list(domains), list(gifts)
+    lv = 0
+    for name, n in classes:
+        for i in range(n):
+            b.levels[lv]["class"] = D.class_by_name[name]["id"]
+            lv += 1
+    return [x.text for x in R.Planner(D, b).faith_problems() if x.kind == "error"]
+check("Paladin must be Lawful Good", any("Paladin can't be" in t for t in faith([("Paladin", 5)], "NG", "Tyr")), True)
+check("Lawful Good Paladin of Tyr is fine", faith([("Paladin", 5)], "LG", "Tyr"), [])
+check("Paladin of a non-Paladin deity is refused", any("Paladin deity" in t for t in faith([("Paladin", 5)], "LG", "Akadi")), True)
+check("Monk can't be chaotic", any("Monk" in t for t in faith([("Monk", 5)], "CN")), True)
+check("Cleric of Akadi can't take the banned Earth domain",
+      any("bans the Earth" in t for t in faith([("Cleric", 5)], "TN", "Akadi", ["Earth", "Air"])), True)
+check("Akadi's clerics can't be Lawful Good", any("accepts" in t for t in faith([("Cleric", 5)], "LG", "Akadi", ["Air", "Luck"])), True)
+check("Heresy needs Gift of Devotion", any("heresy" in t for t in faith([("Cleric", 5)], "TN", "Dark Moon", ["Moon", "Luck"])), True)
+
+# unbuffed numbers against the PGCC screenshots (naked, unbuffed, unarmed)
+def numbers_case(title, tab_name, race, base, gifts, test_file, status="Free", domains=(), tumble=None, extra=None):
+    b, notes = I.from_rows(D, tab(title, tab_name), title, D.race_by_name[race]["id"])
+    b.base, b.gifts, b.status, b.domains = base, gifts, status, list(domains)
+    js = json.load(open(os.path.join(HERE, "data", "tests", test_file), encoding="utf-8"))
+    b.skills = dict(js["build"].get("skill_ranks", {})) or {"Tumble": tumble}
+    for lv, key, feat in (extra or []):
+        b.levels[lv - 1]["feats"][key] = D.feat_by_name[feat]["id"]
+    n = N.Numbers(R.Planner(D, b), 30)
+    u = js["unbuffed"]
+    short = title.split()[0].split("(")[0]
+    check(f"{short} HP", n.hp()[0], u["hp"])
+    check(f"{short} AC (naked)", n.ac()[0], u["ac"])
+    check(f"{short} attack (unarmed)", n.attack_unarmed()[2], u["attack"].split()[0])
+    check(f"{short} saves", tuple(x[1] for x in n.saves()), (u["saves"]["Fort"], u["saves"]["Ref"], u["saves"]["Will"]))
+    if js["build"].get("skill_ranks"):
+        got = {k: v[0] for k, v in n.all_skills().items() if k in u["skills"]}
+        check(f"{short} every skill total", {k: v for k, v in got.items() if v != u["skills"][k]}, {})
+
+
+numbers_case("Enchantment Wizard", "Enchanter", "Human", {"Str": 9, "Dex": 16, "Con": 14, "Int": 17, "Wis": 8, "Cha": 8},
+             ["Gift of Endurance", "Gift of Learning", "Gift of the Sneak"], "pgcc_wiz22_lm5_spec3.json")
+numbers_case("Fighter 26 Loremaster", "Page 1", "Human", {"Str": 17, "Dex": 9, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+             ["Gift of Might", "Gift of Endurance"], "pgcc_fighter26_lm4.json",
+             extra=[(29, "bonus", "Secret Knowledge of Health")])
+numbers_case("Cleric(27), Bard(3) STR", "Standard B.Cleric", "Human", {"Str": 15, "Dex": 8, "Con": 14, "Int": 14, "Wis": 16, "Cha": 8},
+             ["Gift of Might", "Gift of Insight"], "pgcc_cleric27_bard3.json", "Slave", ["Plant", "War"], tumble=30)
+numbers_case("Rogue 25 IB 5", "Human", "Human", {"Str": 9, "Dex": 17, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+             ["Gift of Grace", "Gift of Endurance", "Gift of the Sneak"], "pgcc_rogue25_ib5.json", tumble=32)
+numbers_case("Ranger (30) Horc", "Build", "Half-Orc", {"Str": 17, "Dex": 8, "Con": 14, "Int": 13, "Wis": 14, "Cha": 8},
+             ["Gift of Might", "Gift of Endurance"], "pgcc_ranger30_beastmaster.json", tumble=15)
+
+# a new class must be taken 3 levels in a row
+pk = R.Planner(D, R.Build())
+pk.b.levels[0]["class"] = D.class_by_name["Wizard"]["id"]
+pk.b.levels[1]["class"] = D.class_by_name["Fighter"]["id"]
+check("Wizard 1 then Fighter is refused", pk.run_breaks(), [(1, D.class_by_name["Wizard"]["id"], 1)])
+check("...and is an error on level 2", any(x.kind == "error" and x.level == 2 and "2 more Wizard" in x.text
+                                           for x in pk.problems()), True)
+pk.b.levels[1]["class"] = D.class_by_name["Wizard"]["id"]
+check("Wizard 2 (build unfinished) is only a warning", [x.kind for x in pk.problems() if "in a row" in x.text], ["warning"])
+
+# Improved Method: Guerilla Warfare's +5 Hide / Move Silently replaces Skirmish Maneuver's +2 (PGCC)
+nb = N.Numbers(R.Planner(D, R.Build()), 1)
+nb.feats = {"Method: Skirmish Maneuver", "Improved Method: Guerilla Warfare"}
+check("Guerilla Warfare: +5 Hide, not +7", sum(v for w, v in nb.skill("Hide")[1] if "Method" in w), 5)
+
+# gear: the Ranger's real items (user's screenshots), no buffs yet
+import gear as G
+RANGER_GEAR = {
+    "Main hand": {"name": "Heavenly Fire", "base": "Greataxe", "text": "Damage Bonus: Divine 1d4 Damage\nDamage Bonus: Fire 1d6 Damage\nEnhancement Bonus: +4\nKeen\nMassive Criticals: 1d10 Damage"},
+    "Armour": {"name": "Ranger's Runic Studded Leather", "text": "Base Armor Class: 3\nMaximum Dexterity Bonus: 4\nArmor Bonus: +6 (AC Armor Modifier)\nDamage Immunity: Slashing 10% Immunity Bonus\nEnhancement Bonus: Dexterity +2\nEnhancement Bonus: Wisdom +1"},
+    "Helmet": {"name": "Headband of Protection", "text": "Armor Bonus: +2 (AC Deflection Modifier)\nEnhancement Bonus: Dexterity +1\nSpell Resistance: 26"},
+    "Cloak": {"name": "Sargeant's Cloak", "text": "Enhancement Bonus: Constitution +1\nEnhancement Bonus: Strength +1\nImproved Saving Throws: Fear +3\nSkill Bonus: Discipline +3"},
+    "Boots": {"text": "+1 AC, Str, Con"}, "Belt": {"text": "+1 Str, Con, Wis"}, "Gloves": {"text": "+1 Str, Con, Wis"},
+    "Amulet": {"text": "+1 Str, Con, Wis"}, "Ring 1": {"text": "+1 Str, Con, Wis"}, "Ring 2": {"text": "+1 Str, Con, Wis"}}
+b, notes = I.from_rows(D, tab("Ranger (30) Horc", "Build"), "Ranger", D.race_by_name["Half-Orc"]["id"])
+b.base, b.gifts = {"Str": 17, "Dex": 8, "Con": 14, "Int": 13, "Wis": 14, "Cha": 8}, ["Gift of Might", "Gift of Endurance"]
+b.skills, b.gear = {"Tumble": 15}, RANGER_GEAR
+g = N.Geared(R.Planner(D, b), 30)
+check("Ranger geared abilities (soft +12 cap on Str and Con)", (g.ab["Str"], g.ab["Dex"], g.ab["Con"], g.ab["Wis"]), (37, 11, 23, 20))
+check("Ranger geared AC (studded 3 + 6, headband 2, boots 1, Tumble 3)", g.ac()[0], 25)
+check("Ranger geared HP", g.hp()[0], 500)
+check("Ranger geared saves", tuple(x[1] for x in g.saves()), (23, 11, 16))
+check("Ranger spell resistance", g.spell_resistance()[0], 26)
+wa = g.weapon_attack()
+check("Ranger greataxe attack (no WF: two-handed, not one-handed edged)", wa["seq"], "+43/+38/+33/+28")
+check("Ranger greataxe damage (Str x 1.5)", wa["damage"], "3d4 +19")
+check("Ranger greataxe critical (Keen, no Improved Critical)", wa["crit"].split(" (")[0], "19-20 / x3")
+check("Shorthand '+1 AC, Str, Con' on boots", (G.Item("Boots", "+1 AC, Str, Con").ac, G.Item("Boots", "+1 AC, Str, Con").abilities),
+      ([("dodge", 1)], {"Str": 1, "Con": 1}))
+
+# item restrictions and Use Magic Device
+rb = R.Build()
+rb.race, rb.alignment = D.race_by_name["Half-Orc"]["id"], "TN"
+for i in range(30):
+    rb.levels[i]["class"] = D.class_by_name["Ranger"]["id"]
+rb.skills = {"Use Magic Device": 30}
+rb.gear = {"Armour": {"name": "Jousting Plate", "text": "Armor Bonus +4 (AC Armor Modifier)\nOnly Usable By: Cavalier\nIncreased UMD Requirement (45)"},
+           "Main hand": {"name": "Heavenly Fire", "base": "Greataxe", "text": "Only Useable By: Good\nOnly Useable By: True Neutral\nAdditional Property: Use Magic Device - +30"}}
+gp = [x.text for x in R.Planner(D, rb).problems() if x.where == "gear"]
+check("Cavalier-only plate on a Ranger needs UMD 45", any("needs Use Magic Device 45" in t for t in gp), True)
+check("True Neutral can use a 'Good or True Neutral' weapon", any("Heavenly Fire" in t for t in gp), False)
+
+# item wordings seen on real Arelith items
+it = G.Item("Armour", "AC Bonus +3\nPassive Concealment 30%\nSkill Bonus: Hide +5\n18+ Hard Dexterity Requirement\nMundane")
+check("Displacer Beast Raiment reads fully", (it.ac, it.skills, it.concealment, it.needs, it.unread),
+      ([("armour", 3)], {"Hide": 5}, 30, {"Dex": 18}, []))
+it = G.Item("Off hand", "Only Useable By: Blackguard OR Fighter OR Paladin\nBonus Feat: Alertness\nRunic Properties -1\n"
+                        "Base strength 16+ Requirement\nLevel Requirement (21)\nAbility Score Penalty: Charisma -1")
+check("Serpent's Woe Aegis wordings", (it.only_by, it.feats, it.runic, it.needs, it.abilities, it.unread),
+      (["Blackguard", "Fighter", "Paladin"], ["Alertness"], -1, {"Str": 16, "level": 21}, {"Cha": -1}, []))
+
+it = G.Item("Armour", "Immunity Damage Type: Bleeding [10%]\nAdditional Property: Use Magic Device 40\n"
+                      "Divine Shield is ineffective while wearing this armour.\nArcane Spell Failure [-20%]")
+check("Ichoret wordings (bracket immunity, UMD without a dash, a rule note)", (it.immunities, it.umd, it.notes, it.unread),
+      (["Bleeding 10%"], 40, ["Divine Shield is ineffective while wearing this armour"], []))
+
+it = G.Item("Armour", "Damage Immunity: 10% Slashing\nBonus Skill: +5 Hide\nWeight Reduction: 40% (12 lbs)\n"
+                      "DEV Note: Elven chain counts as light armor for most interactions.")
+check("Elven Chainmail wordings (percent first, Bonus Skill, DEV note)", (it.immunities, it.skills, len(it.notes), it.unread),
+      (["Slashing 10%"], {"Hide": 5}, 1, []))
+
+it = G.Item("Armour", "Armor Bonus: +4 (AC Armor Modifier)\nArmor Bonus vs.: Evil +5 (AC Armor Modifier)")
+check("Mail of the Holy Knight: +5 armour vs Evil read apart", (it.ac, it.ac_vs, it.unread),
+      ([("armour", 4)], [("Evil", "armour", 5)], []))
+
+it = G.Item("Helmet", "Armor Bonus Vs: Evil +4 (AC Deflection Modifier)\nBonus Spell Slot: Paladin Level 1\nDarkvision\nHaste")
+check("Celestial Crown wordings (Vs, spell slots, a feat line, a property line)",
+      (it.ac_vs, it.spell_slots, it.feats, it.properties, it.unread),
+      ([("Evil", "deflection", 4)], ["Paladin Level 1"], ["Darkvision"], ["Haste"], []))
+
+# arcane spell failure: every wording the user has seen on items
+for text, want in (("Arcane Spell Failure 20% increased", 20), ("Arcane Spell Failure [-20%]", -20),
+                   ("Arcane Spell Failure +15%", 15), ("Arcane Spell Failure: -30%", -30), ("Arcane Spell Failure: +50%", 50),
+                   ("Arcane Spell Failure: 25% increased", 25), ("Arcane Spell Failure: -05%", -5),
+                   ("Arcane Spell Failure: 20% reduced", -20), ("Arcane Spell Failure: -15%", -15)):
+    check(f"ASF wording '{text}'", G.Item("Cloak", text).asf, want)
+check("Unsigned ASF in an armour header is its base", G.Item("Armour", "Arcane Spell Failure: 20%").asf_base, 20)
+gg = G.Gear(D, {"Armour": {"text": "Base Armor Class: 3\nArcane Spell Failure: 20%\nArcane Spell Failure: +20%"},
+                "Off hand": {"base": "Small Shield"}, "Cloak": {"text": "Arcane Spell Failure: -15%"}})
+check("ASF total: studded 20 + 20, small shield 5, cloak -15, Auto Still II -10", gg.spell_failure({"Automatic Still Spell II"})[0], 20)
+
+# spell failure and armour check penalty, from the user's PGCC equip messages (2026-11-22)
+for name, base, text, want_asf, want_acp in (
+        ("Ranger's Runic Studded Leather", None, "Base Armor Class: 3\nArmor Check Penalty: -1\nArcane Spell Failure: 20%\nArcane Spell Failure: +20%", 40, -1),
+        ("Tower Shield (Steel)", "Tower Shield", "Armor Check Penalty: -10\nArcane Spell Failure: 50%", 50, -10),
+        ("Large Shield (Greensteel)", "Large Shield", "Armor Check Penalty: -2\nArcane Spell Failure: 15%\nArcane Spell Failure: -10%", 5, -2),
+        ("Spellbane Shield", "Large Shield", "Armor Check Penalty: -2\nArcane Spell Failure: 15%\nArcane Spell Failure: +50%", 65, -2)):
+    slot = "Armour" if base is None else "Off hand"
+    gg = G.Gear(D, {slot: {"name": name, "base": base, "text": text}})
+    check(f"PGCC: {name} spell failure {want_asf}% (reductions count once)", gg.spell_failure()[0], want_asf)
+    check(f"PGCC: {name} armour check {want_acp}", gg.armour_check()[0], want_acp)
+
+# every property wording on the wiki's Melee Weapons page must be understood
+wl = [x for x in open(os.path.join(HERE, "data", "tests", "item_wordings_melee_wiki.txt"), encoding="utf-8").read().splitlines()
+      if x.strip() and not x.startswith("#")]
+check(f"Melee Weapons wiki: all {len(wl)} wordings understood", [x for x in wl if G.Item("Main hand", x).unread], [])
+check("'Use Magic Device +2' is a skill, not a UMD requirement", (G.Item("Ring 1", "Use Magic Device +2").skills,
+      G.Item("Ring 1", "Use Magic Device +2").umd), ({"Use Magic Device": 2}, None))
+check("'Alignment Requirement: Non-Evil' becomes 'not Evil'", G.Item("Main hand", "Alignment Requirement: Non-Evil").only_by, ["not Evil"])
+check("'Attack Bonus vs Dwarf: +5' is conditional", G.Item("Main hand", "Attack Bonus vs Dwarf: +5").vs, ["Attack +5 vs Dwarf"])
+check("'Damage Bonus: Divine 1d4 Damage'", G.Item("Main hand", "Damage Bonus: Divine 1d4 Damage").damage, ["1d4 Divine"])
+
+# every wording on the wiki's Ranged Weapons and Armor pages that wasn't on Melee Weapons
+wl = [x for x in open(os.path.join(HERE, "data", "tests", "item_wordings_armor_ranged_wiki.txt"), encoding="utf-8").read().splitlines()
+      if x.strip() and not x.startswith("#")]
+check(f"Ranged + Armor wiki: all {len(wl)} new wordings understood", [x for x in wl if G.Item("Armour", x).unread], [])
+check("'Decreased Skill Modifer: Hide -2' lowers Hide", G.Item("Armour", "Decreased Skill Modifer: Hide -2").skills, {"Hide": -2})
+check("'-3 Dodge AC' lowers dodge AC", G.Item("Armour", "-3 Dodge AC").ac, [("dodge", -3)])
+check("'Immunity Damage Type: Fire, Cold, Acid, Electricity [5%]' is four immunities",
+      len(G.Item("Armour", "Immunity Damage Type: Fire, Cold, Acid, Electricity [5%]").immunities), 4)
+
+for line, field, want in (
+        ("Armor Bonus vs.: Good +2 (AC Deflection Modifier", "ac_vs", [("Good", "deflection", 2)]),
+        ("Armor Bonus: +1 (AC Deflection Modifier", "ac", [("deflection", 1)]),
+        ("Armor Bonus: +1 AC (Shield Modifier)", "ac", [("shield", 1)]),
+        ("Armor Bonus: +3 vs. Undead (AC Armor Modifier)", "ac_vs", [("Undead", "armour", 3)]),
+        ("Armor Bonus: +5 AC vs Outsiders (AC Deflection Modifier)", "ac_vs", [("Outsiders", "deflection", 5)]),
+        ("Class Requirement: Barbarian, Dragon Disciple, Druid, Ranger, Shaman", "only_by",
+         ["Barbarian", "Dragon Disciple", "Druid", "Ranger", "Shaman"]),
+        ("Damage Bonus: 1d8 Bleed Damage", "damage", ["1d8 Bleeding"]),
+        ("Damage Immunity: 10% Slashing Immunity Bonus", "immunities", ["Slashing 10%"]),
+        ("Bonus Feat: Spell Focus: Necromancy", "feats", ["Spell Focus (Necromancy)"]),
+        ("Massive Criticals +2d12", "massive", "2d12"),
+        ("Attack Bonus vs. Aberration, Elemental, Fey, Outsider, Undead +3", "vs",
+         ["Attack +3 vs Aberration, Elemental, Fey, Outsider, Undead"])):
+    check(f"Read right: '{line}'", getattr(G.Item("Armour", line), field), want)
+
+# Mighty (wiki): ranged attacks use Dex; bows/slings: negative Str always, positive only up to Mighty;
+# crossbows ignore Str; thrown weapons add all of it
+mb = R.Build()
+mb.race, mb.alignment = D.race_by_name["Human"]["id"], "TN"
+for i in range(30):
+    mb.levels[i]["class"] = D.class_by_name["Fighter"]["id"]
+mb.base = {"Str": 18, "Dex": 14, "Con": 14, "Int": 10, "Wis": 10, "Cha": 8}
+for lv in R.ABILITY_INCREASE_LEVELS:
+    mb.levels[lv - 1]["increase"] = "Str"          # 18 + 7 = 25 hard, + Fighter soft 2 = 27: +8
+
+
+def str_dmg(weapon, text=""):
+    mb.gear = {"Main hand": {"base": weapon, "text": text}}
+    wa = N.Geared(R.Planner(D, mb), 30).weapon_attack()
+    return sum(v for w, v in wa["dparts"] if w.startswith("Str")), [w for w, v in wa["parts"]][1]
+
+
+check("Longbow without Mighty: no Str damage, Dex to hit", str_dmg("Longbow"), (0, "Dex (ranged)"))
+check("Longbow Mighty +6: Str damage capped at 6", str_dmg("Longbow", "Mighty +6")[0], 6)
+check("Light Crossbow: no Str damage", str_dmg("Light Crossbow")[0], 0)
+check("Throwing Axe: all of Str", str_dmg("Throwing Axe")[0], 8)
+mb.base["Str"] = 8
+for lv in R.ABILITY_INCREASE_LEVELS:
+    mb.levels[lv - 1]["increase"] = "Dex"          # Str 8, no increases: -1 (Fighter soft +2 goes to Dex now)
+check("Longbow with negative Str: the penalty applies", str_dmg("Longbow", "Mighty +6")[0] < 0, True)
+
+# UMD covers a race restriction unless the item says it can't (Axe of the Yuirwood on a Half-Orc, UMD 31)
+ab = R.Build()
+ab.race, ab.alignment = D.race_by_name["Half-Orc"]["id"], "TN"
+for i in range(30):
+    ab.levels[i]["class"] = D.class_by_name["Ranger"]["id"]
+ab.skills = {"Use Magic Device": 33}
+ab.gear = {"Main hand": {"name": "Axe of the Yuirwood", "base": "Greataxe",
+                         "text": "Additional Property: Use Magic Device - +30\nOnly Useable By: Half-Elf"}}
+gp = [x.kind for x in R.Planner(D, ab).problems() if x.where == "gear"]
+check("Half-Elf-only axe on a Half-Orc with UMD 31: covered (info, not error)", gp, ["info"])
+ab.gear["Main hand"]["text"] += "\nThe racial restriction cannot be bypassed with UMD"
+gp = [x.kind for x in R.Planner(D, ab).problems() if x.where == "gear"]
+check("...unless the item says UMD can't bypass it", gp, ["error"])
+
+# Vrigdish (Half-Orc Ranger 27 / Rogue 3, Str 30) with the Axe of the Yuirwood, a double axe: PGCC sheet
+# +29/+24/+19/+14, 3-12 +10, 19-20 / x3 (user, 2026-11-22). Double weapons are dual-wielded, never 1.5 x Str;
+# their other end isn't light; Exotic and not proficient: -4.
+vb = R.Build()
+vb.race, vb.alignment = D.race_by_name["Half-Orc"]["id"], "TN"
+vb.base = {"Str": 17, "Dex": 8, "Con": 14, "Int": 13, "Wis": 14, "Cha": 8}
+vb.gifts = ["Gift of Might", "Gift of Endurance"]
+for i in range(30):
+    vb.levels[i]["class"] = D.class_by_name["Ranger" if i < 27 else "Rogue"]["id"]
+for lv in R.ABILITY_INCREASE_LEVELS:
+    vb.levels[lv - 1]["increase"] = "Str"
+vb.levels[20]["feats"]["general"] = D.feat_by_name["Great Strength"]["id"]
+vb.levels[23]["feats"]["general"] = D.feat_by_name["Legendary Strength"]["id"]
+vb.gear = {"Main hand": {"name": "Axe of the Yuirwood", "base": "Double Axe",
+                         "text": "Attack Bonus: +4\nDamage Bonus: Piercing 2 Damage\nDamage Bonus: Slashing 2 Damage\nKeen\n"
+                                 "Massive Criticals: 2d8 Damage"}}
+vn = N.Geared(R.Planner(D, vb), 30)
+wa = vn.weapon_attack()
+check("Vrigdish double axe: attack like the PGCC sheet", wa["seq"], "+29/+24/+19/+14")
+check("Vrigdish double axe: damage 3d4 +10 (no 1.5 x Str)", wa["damage"], "3d4 +10")
+check("Vrigdish double axe: critical 19-20 / x3", wa["crit"].split(" (")[0], "19-20 / x3")
+check("Vrigdish double axe: the other end, half Str", vn.weapon_attack(double_offhand=True)["damage"], "3d4 +5")
+
+# buffed and geared, against the user's buffed PGCC sheets (2026-11-21/22)
+def bbuild(title, tabn, race, base, gifts, test_file, status="Free", domains=(), skills=None, extra=()):
+    b, _ = I.from_rows(D, tab(title, tabn), title, D.race_by_name[race]["id"])
+    b.base, b.gifts, b.status, b.domains = base, gifts, status, list(domains)
+    js = json.load(open(os.path.join(HERE, "data", "tests", test_file), encoding="utf-8"))
+    b.skills = dict(js["build"].get("skill_ranks", {})) or dict(skills or {})
+    for lv, key, feat in extra:
+        b.levels[lv - 1]["feats"][key] = D.feat_by_name[feat]["id"]
+    return b, js["buffed"]
+
+
+def show(label, b, want):
+    n = N.Buffed(R.Planner(D, b), 30)
+    check(f"{label} buffed AC", n.ac()[0], want["ac"])
+    check(f"{label} buffed saves", tuple(x[1] for x in n.saves()), tuple(want["saves"].values()))
+    hp = want["hp"] if isinstance(want["hp"], int) else int(str(want["hp"]).split("/")[1].split()[0])
+    check(f"{label} buffed HP (without temporary)", n.hp()[0], hp)
+    check(f"{label} buffed Str/Dex/Con/Int/Wis", tuple(n.ab[a] for a in ("Str", "Dex", "Con", "Int", "Wis")),
+          tuple(want["abilities"][a][0] for a in ("Str", "Dex", "Con", "Int", "Wis")))
+    wa = n.weapon_attack()
+    check(f"{label} buffed attack", wa["seq"], want["attack"].split()[0].rstrip(","))
+    return n, wa
+
+
+# Cleric 27 / Bard 3 (Human Slave), Plant/War, CL 27
+b, want = bbuild("Cleric(27), Bard(3) STR", "Standard B.Cleric", "Human",
+                {"Str": 15, "Dex": 8, "Con": 14, "Int": 14, "Wis": 16, "Cha": 8}, ["Gift of Might", "Gift of Insight"],
+                "pgcc_cleric27_bard3.json", "Slave", ["Plant", "War"], skills={"Tumble": 30})
+# the guide errors the user fixed in the PGCC: Extend Spell at 3, WF at 6; GSF at 24, EWF at 26
+b.levels[2]["feats"]["general"] = D.feat_by_name["Extend Spell"]["id"]
+b.levels[5]["feats"]["general"] = D.feat_by_name["Weapon Focus (One-Handed Edged)"]["id"]
+b.levels[23]["feats"]["general"] = D.feat_by_name["Greater Spell Focus (Abjuration)"]["id"]
+b.levels[25]["feats"]["bonus"] = D.feat_by_name["Epic Weapon Focus (One-Handed Edged)"]["id"]
+b.gear = {"Armour": {"name": "Dragonbone Plate", "text": "Base Armor Class: 8\nArmor Bonus: +4 (AC Armor Modifier)"},
+          "Off hand": {"name": "Serpent's Woe Aegis", "base": "Tower Shield",
+                       "text": "Armor Bonus: +3 (AC Shield Modifier)\nImproved Saving Throws: Will +2\nReduced Saving Throws: Reflex -1\nAbility Score Penalty: Charisma -1"},
+          "Main hand": {"name": "Masterly Scimitar (Damask)", "base": "Scimitar", "text": "Attack Bonus: +3\nDamage Bonus: Slashing 6 Damage"},
+          "Boots": {"text": "+1 AC"}}
+b.buffs = {"cl": 27, "potions": {"Str": 12, "Con": 12, "Wis": 12, "Dex": 5},
+           "active": ["Haste", "Bless", "Deafening Clang", "Divine Favor", "Shield of Faith", "Mage Armor", "Aid",
+                      "Barkskin", "Divine Power", "Magic Vestment (armour)", "Magic Vestment (shield)", "Prayer",
+                      "Battletide", "War Cry"]}
+show("Cleric 27 / Bard 3", b, want)
+
+# Wizard 22 / LM 5 / Spec 3: Haste, GMA, EMA, Arcane Focus, boots +1, Int/Con to cap, +5 others
+b, want = bbuild("Enchantment Wizard", "Enchanter", "Human", {"Str": 9, "Dex": 16, "Con": 14, "Int": 17, "Wis": 8, "Cha": 8},
+                ["Gift of Endurance", "Gift of Learning", "Gift of the Sneak"], "pgcc_wiz22_lm5_spec3.json")
+b.gear = {"Main hand": {"name": "Arcane Focus (Wizard)", "base": "Magic Staff", "text": "Ability Bonus: Intelligence +2\nAC Bonus +3"},
+          "Boots": {"text": "+1 AC"}}
+b.buffs = {"potions": {"Str": 5, "Dex": 5, "Con": 12, "Int": 12, "Wis": 5, "Cha": 5},
+           "active": ["Haste", "Greater Mage Armor", "Epic Mage Armor"]}
+show("Wizard 22 / LM 5 / Spec 3", b, want)
+
+# Fighter 26 / LM 4: Dragonbone Plate, tower shield +3, Adamantine Helmet +3 deflection, boots +1, Despoiler; Barkskin +3, Haste
+b, want = bbuild("Fighter 26 Loremaster", "Page 1", "Human", {"Str": 17, "Dex": 9, "Con": 14, "Int": 16, "Wis": 8, "Cha": 8},
+                ["Gift of Might", "Gift of Endurance"], "pgcc_fighter26_lm4.json", extra=[(29, "bonus", "Secret Knowledge of Health")])
+b.gear = {"Armour": {"name": "Dragonbone Plate", "text": "Base Armor Class: 8\nArmor Bonus: +4 (AC Armor Modifier)"},
+          "Off hand": {"name": "Tower shield", "base": "Tower Shield", "text": "Armor Bonus: +3 (AC Shield Modifier)"},
+          "Helmet": {"name": "Adamantine Helmet", "text": "Armor Bonus: +3 (AC Deflection Modifier)"},
+          "Main hand": {"name": "Despoiler", "base": "Battleaxe", "text": "Enhancement Bonus: +4\nKeen"},
+          "Boots": {"text": "+1 AC"}}
+b.buffs = {"potions": {"Str": 12, "Con": 12, "Dex": 5, "Wis": 5}, "active": ["Barkskin (potion, +3)", "Haste"]}
+n, wa = show("Fighter 26 / LM 4", b, want)
+check("Fighter buffed damage 1d8 +21 (Fighter's +2 shown apart, like the sheet)", wa["damage"], "1d8 +21")
+check("Fighter buffed critical 18-20 / x3 (Keen + Improved Critical)", wa["crit"].split(" (")[0], "18-20 / x3")
+
+# Ranger 30: his real items, potions, Haste, Aid, Blade Thirst, Blood Frenzy, Barkskin at CL 30
+b, want = bbuild("Ranger (30) Horc", "Build", "Half-Orc", {"Str": 17, "Dex": 8, "Con": 14, "Int": 13, "Wis": 14, "Cha": 8},
+                ["Gift of Might", "Gift of Endurance"], "pgcc_ranger30_beastmaster.json", skills={"Tumble": 15})
+b.gear = RANGER_GEAR
+b.buffs = {"cl": 30, "potions": {"Str": 5, "Dex": 7, "Con": 5, "Wis": 5},
+           "active": ["Haste", "Aid", "Blade Thirst", "Blood Frenzy", "Barkskin"]}
+n, wa = show("Ranger 30", b, want)
+check("Ranger buffed damage 3d4 +24", wa["damage"], "3d4 +24")
+check("Ranger Blood Frenzy: only the 1d4 bleed", [x for x in wa["extra"] if "Blood Frenzy" in x], ["1d4 Bleeding (Blood Frenzy)"])
+
+# buff rules from the wiki pages the user pasted (2026-11-22)
+import buffs as BF
+
+
+def cleric30(path=None, feats=(), base=None, gear=None):
+    cb = R.Build()
+    cb.race, cb.alignment = D.race_by_name["Human"]["id"], "TN"
+    cb.base = base or {"Str": 14, "Dex": 10, "Con": 14, "Int": 14, "Wis": 18, "Cha": 14}
+    for i in range(30):
+        cb.levels[i]["class"] = D.class_by_name["Cleric"]["id"]
+    if path:
+        cb.levels[2]["feats"]["bonus"] = D.feat_by_name[f"Path of the {path}"]["id"]
+    for k, f in feats:
+        cb.levels[k[0] - 1]["feats"][k[1]] = D.feat_by_name[f]["id"]
+    cb.gear = gear or {}
+    return cb
+
+
+def buffed(b, active, cl=30, potions=None, custom=None):
+    b.buffs = {"active": active, "cl": cl, "potions": potions or {}, "custom": custom or []}
+    return N.Buffed(R.Planner(D, b), 30)
+
+
+n = buffed(cleric30("Warpriest"), ["Divine Power"])
+check("Warpriest Divine Power: 5 temp HP per CL", n.temp_hp(), ["150 (Divine Power)"])
+check("Warpriest Divine Power: Str 14 raised to 18", n.ab["Str"], 18)
+check("Warpriest Divine Power: fighter BAB", n.attack_unarmed()[1][0][1], 25)
+n = buffed(cleric30("Cloistered"), ["Divine Power", "Divine Favor"])
+check("Cloistered Divine Power: Int 14 raised to 18, no BAB change but half the gap as AB",
+      (n.ab["Int"], n.attack_unarmed()[1][0][1], [v for w, v in n.attack_unarmed()[1] if w == "Divine Power"]), (18, 20, [2]))
+check("Cloistered Divine Favor: +1 Will, no AB", [w for w, v in n.attack_unarmed()[1]].count("Divine Favor"), 0)
+n = buffed(cleric30("Seeker", base={"Str": 14, "Dex": 16, "Con": 14, "Int": 14, "Wis": 16, "Cha": 8}), ["Divine Power"])
+check("Seeker Divine Power: Dex 16 (14+) gets +2", n.ab["Dex"], 18)
+n = buffed(cleric30("Healer"), ["Divine Power"])
+check("Healer Divine Power: Con to 18, no BAB, physical resistance 5/-",
+      (n.ab["Con"], n.attack_unarmed()[1][0][1], [x for it in n.buff_items for x in it.resist]), (18, 20, ["Physical 5/-"]))
+n = buffed(cleric30(), ["Barkskin (wand, +4)"])
+check("Barkskin from a wand: +4 natural", [v for w, v in n.ac()[1] if "Natural" in w], [4])
+n = buffed(cleric30(), ["Bull's Strength"])
+check("Bull's Strength: +5", n.ab["Str"], 19)
+n = buffed(cleric30(feats=[((6, "general"), "Spell Focus (Transmutation)"), ((9, "general"), "Greater Spell Focus (Transmutation)")]),
+           ["Bull's Strength"])
+check("Bull's Strength with Greater Spell Focus (Transmutation): +6", n.ab["Str"], 20)
+LONGSWORD = {"Main hand": {"base": "Longsword"}}
+MAGIC_SWORD = {"Main hand": {"base": "Longsword", "text": "Enhancement Bonus: +2"}}
+n = buffed(cleric30(gear=dict(LONGSWORD)), ["Greater Magic Weapon"])
+check("Greater Magic Weapon on a plain sword: +5 at CL 30", [w for w, v in n.weapon_attack()["parts"] if w.startswith("Enhancement")], ["Enhancement (buff)"])
+n = buffed(cleric30(gear=dict(MAGIC_SWORD)), ["Greater Magic Weapon"])
+check("Greater Magic Weapon is restricted: not on a magical sword", [v for w, v in n.weapon_attack()["parts"] if w.startswith("Enhancement")], [2])
+n = buffed(cleric30(gear=dict(MAGIC_SWORD)), ["Bless Weapon (scroll, +3)"])
+check("Bless Weapon scroll: +3 beats the sword's +2 (not restricted)", [v for w, v in n.weapon_attack()["parts"] if w.startswith("Enhancement")], [3])
+n = buffed(cleric30(gear=dict(LONGSWORD)), ["Keen Edge"])
+check("Keen Edge at level 30: keen, +4 AB (on the weapon), 2d8 massive",
+      (n.weapon_attack()["crit"], [v for w, v in n.weapon_attack()["parts"] if w == "Attack bonus (Keen Edge)"]),
+      ("17-20 / x2 (+2d8 massive)", [4]))
+
+# Attack Bonus vs Enhancement (user, 2026-11-22): only the higher counts to hit; only enhancement adds damage;
+# weapon + spell attack bonuses are capped at +20; both count for getting through damage reduction
+n = buffed(cleric30(gear={"Main hand": {"base": "Longsword", "text": "Attack Bonus: +5\nEnhancement Bonus: +3"}}), [])
+wa = n.weapon_attack()
+check("Attack +5 and Enhancement +3: +5 to hit (not +8)", [(w, v) for w, v in wa["parts"] if w.startswith(("Attack", "Enh"))],
+      [("Attack bonus", 5)])
+check("...but the +3 enhancement still adds damage", [x for x in wa["extra"] if "enhancement" in x], ["3 physical (enhancement)"])
+check("...and it gets through DR up to +5", any("up to +5" in x for x in wa["notes"]), True)
+n = buffed(cleric30(gear={"Main hand": {"base": "Longsword", "text": "Enhancement Bonus: +5"}}),
+           ["Divine Favor", "Bless", "Prayer", "Aid", "War Cry", "Elemental Weapon"],
+           custom=[{"name": "Big buff", "text": "+10 Attack Bonus"}])
+wa = n.weapon_attack()
+check("Weapon + spell attack bonuses capped at +20", sum(v for w, v in wa["parts"] if w not in ("Base attack bonus", "Str", "Weapon Focus")
+                                                        and not w.startswith(("Base", "Not proficient"))), 20)
+n = buffed(cleric30(), ["War Cry"], custom=[{"name": "Bard song", "text": "+2 Attack Bonus\n+4 dodge AC\nSaving Throw Bonus: +2 Will"}])
+check("Custom buff read like an item: +2 AB to every attack", [v for w, v in n.attack_unarmed()[1] if w == "Bard song"], [2])
+check("Custom buff: +4 dodge AC", [v for w, v in n.ac()[1] if "Bard song" in w], [4])
+
+# feat search
+hits = R.Planner(D, R.Build()).search_feats("epic dodge")
+check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
+
+print(f"\n{passed} passed, {failed} failed")

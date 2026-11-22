@@ -1,0 +1,48 @@
+{
+ "name": "Fighter 26 / Loremaster 4, Human",
+ "source": "PGCC screenshots by the user, 2026-11-21 (PGCC screenshots\\Fighter26 LM4 *.png); build from the Build Compendium sheet 'Fighter 26 Loremaster 4'",
+ "build": {
+  "race": "Human",
+  "order": "Fighter 1-20, Loremaster 1-3 (21-23), Fighter 21-25 (24-28), Loremaster 4 (29), Fighter 26 (30)",
+  "start_abilities": {"Str": 19, "Dex": 9, "Con": 16, "Int": 16, "Wis": 8, "Cha": 8},
+  "start_note": "Str and Con marked 'gift' on the sheet: Gift of Might and Gift of Endurance (Str 17 + 2, Con 14 + 2: 13 + 6 + 10 + 1 = 30 points).",
+  "ability_increases": "+1 Str at 4, 8, 12, 16, 20, 24, 28; Great Strength (27) and Legendary Strength (30), +1 hard each",
+  "user_changes": [
+   "The sheet's 'Great Strength' at 27 and 30: Arelith allows only Great Ability then Legendary Ability (Feat changes page); the sheet shows Legendary Strength, which replaces Great Strength on the sheet.",
+   "Level 29 'Greater Secret Knowledge': the user chose Secret Knowledge of Health.",
+   "Weapon: Despoiler (battleaxe, +4 enhancement, keen) instead of the sheet's +5 rapier, which the user couldn't find."
+  ],
+  "skill_ranks": {"Discipline": 33, "Heal": 33, "Lore": 33, "Spellcraft": 32, "Tumble": 15, "Use Magic Device": 32, "Open Lock": 1, "Disable Trap": 1, "Ride": 30, "Craft Mastery": 30, "Search": 25},
+  "skill_points_total": 280
+ },
+ "unbuffed": {
+  "note": "Naked, unbuffed, unarmed",
+  "abilities": {"Str": [30, 10], "Dex": [9, -1], "Con": [16, 3], "Int": [16, 3], "Wis": [8, -1], "Cha": [8, -1]},
+  "ac": 15, "ac_note": "The first unbuffed screenshot showed 17: the character was wearing the starting clothes, which count as body armour with 0 AC, so the Fighter's +2 armour bonus attached to them (user, 2026-11-21). Truly naked: 15.",
+  "hp": 434, "bab": 25, "attack": "+37/+32/+27/+22 unarmed, damage 1-3 + 10",
+  "saves": {"Fort": 24, "Ref": 13, "Will": 14},
+  "skills": {"Appraise": 3, "Bluff": -1, "Climb": 10, "Concentration": 3, "Craft Mastery": 33, "Disable Trap": 4, "Discipline": 48, "Heal": 32, "Hide": -1, "Intimidate": -1, "Leadership": -1, "Linguistics": 3, "Listen": -1, "Lore": 49, "Move Silently": -1, "Open Lock": 0, "Parry": -1, "Perform": -1, "Ride": 29, "Sail": -1, "Search": 28, "Spellcraft": 35, "Spot": -1, "Taunt": -1, "Tumble": 14, "Use Magic Device": 31},
+  "effects": ["AC Increased", "Strength Increased"]
+ },
+ "buffed": {
+  "note": "Geared and buffed like the sheet (Dragonbone Plate, shield, helmet, +1 AC boots, Barkskin +3 (the PGCC has no +5), Haste; no Mage Armor in the PGCC), Str and Con to the +12 cap, +5 Dex and Wis, Despoiler in hand",
+  "abilities": {"Str": [40, 15], "Dex": [14, 1], "Con": [28, 9], "Int": [16, 3], "Wis": [13, 1], "Cha": [10, 0]},
+  "ac": 52, "hp": 614, "bab": 25, "attack": "+51/+46/+41/+36 with Despoiler, damage 1d8 + 21, critical 18-20/x3",
+  "saves": {"Fort": 30, "Ref": 16, "Will": 16}
+ },
+ "worked_out": {
+  "strength": "Hard: 19 + 7 increases + Great Strength 1 + Legendary Strength 1 = 28. Fighter 20+ adds +2 soft Strength (Fighter page table): 30 unbuffed. Buffed: 28 hard + 12 soft cap (the Fighter +2 counts inside it) = 40.",
+  "bab": "Fighter 20 = +20, then +5 epic = 25. Matches.",
+  "saves": "Fighter 20 = 12/6/6, +5 epic = 17/11/11. Fort + Con 3 + Great Fortitude 2 + Luck of Heroes 1 + Strong Soul 1 = 24; Ref - 1 + Lightning Reflexes 2 + Luck 1 = 13; Will - 1 + Iron Will 2 + Luck 1 + Strong Soul 1 = 14. Buffed: Con +6, Dex +3 (-1 to +2), Wis +2 = 30/16/16. All match.",
+  "hp": "Max hit die: 26 x 10 + 4 x 6 = 284; + Con 3 x 30 = 90; + Toughness 30 + Secret Knowledge of Health 30 = 434. Buffed Con 9: 284 + 270 + 60 = 614. Both match.",
+  "attack_unbuffed": "25 + Str 10 + Epic Prowess 1 + Weapon Trick 1 = 37. The Fighter's +2 AB doesn't apply unarmed (and unarmed damage is just Str 10).",
+  "attack_buffed": "25 + Str 15 + Weapon Focus 1 + Epic Weapon Focus 2 + Epic Prowess 1 + Weapon Trick 1 + enhancement 4 + Fighter 26 AB 2 = 51. Matches. Damage + 21 = Str 15 + Weapon Specialization 2 + Epic Weapon Specialization 4. Critical: battleaxe 20/x3, Keen doubles to 19-20, Improved Critical makes it triple: 18-20/x3.",
+  "ac_unbuffed": "10 + Dex -1 + Armor Skin 2 + Dodge Trick 1 + Tumble 3 (15 ranks / 5) = 15. Matches the naked re-check. The Fighter AC bonuses apply only to worn items, as temporary +2s at Fighter 26: Dragonbone Plate +4 armour shows +6, a tower shield's +3 shows +5, an Adamantine Helmet's +3 deflection shows +5 (user's tooltips).",
+  "ac_buffed": "The sheet's breakdown (10, Dragonbone 13, shield 6, helmet 3, Barkskin 5, Mage Armor 1, boots 1, Armor Skin 2, Tumble 3, Haste 4, Dodge Trick 1, Fighter 6 = 55) minus Mage Armor 1 and Barkskin 2 (+3 instead of +5) = 52. Matches. Fighter 6 = +2 armour, +2 shield, +2 helmet deflection at Fighter 26.",
+  "skill_points": "Total 280 from the class data: Fighter 4 + Int 3 + Human 1 = 8 a level (x4 at level 1), Loremaster 8 + 3 + 1 = 12 a level: 32 + 19 x 8 + 3 x 12 + 5 x 8 + 12 + 8 = 280. The user spent exactly the guide's ranks with 0 left over.",
+  "skills": "All match ranks + ability + Skill Focus +5 (Discipline 33 + 10 + 5 = 48; Lore 33 + 3 + 5 + 8 Loremaster's Knowledge (2 x 4) = 49); Tumble cross-class 15 ranks from 30 points."
+ },
+ "open_questions": [
+  "SOLVED: the +2 was the Fighter armour bonus on the starting clothes (clothing counts as body armour); naked AC is 15. All three Fighter AC bonuses go onto worn armour, shield and helmet as temporary properties. Earlier question: Which of the Fighter 26 AC bonuses (armour, shield or helmet deflection) shows on the naked character as 'AC Increased' (+2)? Tested by the user (2026-11-21): NOT the helmet one. The Fighter's helmet bonus is applied to the worn helmet as a temporary property (an Adamantine Helmet's +3 deflection shows 'Armor Bonus: +5 (AC Deflection) (Temporary)', its +3 plus Fighter +2), and wearing it naked raised AC by the full 5, so the naked +2 stacks with deflection. It's the armour or shield bonus, applied to the character when no such item is worn. Next test if wanted: wear a shield or armour and see which gets a temporary Fighter bonus without AC rising by the full amount."
+ ]
+}

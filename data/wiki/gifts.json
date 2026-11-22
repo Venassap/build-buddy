@@ -1,0 +1,49 @@
+{
+ "source": "wiki.nwnarelith.com/Gifts, read 2026-11-21",
+ "rules": [
+  "Gifts are chosen once, at character creation, and can never be changed or added later.",
+  "How many depends on the subrace's base ECL (table below). A Minor Gift may be taken in place of a Major Gift. Lowering ECL with an award doesn't allow more Gifts. No Gift twice.",
+  "Most Gifts add ECL (slower levelling). ECL doesn't limit the maximum level: everyone can reach 30.",
+  "Ability Gifts are a hard bonus (not counted in the +12 ability bonus cap).",
+  "Skill Gifts are a soft bonus (counted in the +50 skill cap).",
+  "Save Gifts are a soft bonus (counted in the +20 save cap).",
+  "Racial properties are applied automatically as permanent effects (the old Gift of Subrace no longer exists)."
+ ],
+ "allowance": [
+  {"ecl": 0, "major": 2, "minor": 1, "races": ["Human", "Deep Imaskari", "Shield Dwarf", "Gold Dwarf", "Wild Dwarf", "Arctic Dwarf", "Moon Elf", "Avariel", "Fey'ri", "Sun Elf", "Wild Elf", "Wood Elf", "Rock Gnome", "Forest Gnome", "Lightfoot Halfling", "Ghostwise Halfling", "Strongheart Halfling", "Half-Elf", "Half-Orc", "Bugbear", "Kenku", "Goblin", "Kobold", "Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi", "Aasimar", "Tiefling"]},
+  {"ecl": 1, "major": 1, "minor": 1, "races": ["Aquatic Elf", "Green Hag", "Shadovar", "Duergar", "Derro", "Gnoll", "Troglodyte", "Hobgoblin", "Gith"]},
+  {"ecl": 2, "major": 1, "minor": 1, "races": ["Gloaming", "Drow", "Orog", "Svirfneblin", "Durzagon"]},
+  {"ecl": 3, "major": 0, "minor": 1, "races": ["Firbolg", "Fey", "Half-Giant", "Imp", "Ogre", "Yuan-ti Pureblood", "Vampire"]},
+  {"ecl": 4, "major": 0, "minor": 1, "races": ["Minotaur"]},
+  {"ecl": 5, "major": 0, "minor": 1, "races": ["Rakshasa"]}
+ ],
+ "gifts": [
+  {"name": "Gift of Might", "major": true, "ecl": 1, "effect": "STR +2 (hard)", "abilities": {"Str": 2}},
+  {"name": "Gift of Grace", "major": true, "ecl": 1, "effect": "DEX +2 (hard)", "abilities": {"Dex": 2}},
+  {"name": "Gift of Endurance", "major": true, "ecl": 1, "effect": "CON +2 (hard)", "abilities": {"Con": 2}},
+  {"name": "Gift of Learning", "major": true, "ecl": 1, "effect": "INT +2 (hard)", "abilities": {"Int": 2}},
+  {"name": "Gift of Insight", "major": true, "ecl": 1, "effect": "WIS +2 (hard)", "abilities": {"Wis": 2}},
+  {"name": "Gift of Confidence", "major": true, "ecl": 1, "effect": "CHA +2 (hard)", "abilities": {"Cha": 2}},
+  {"name": "Gift of Fortune", "major": true, "ecl": 1, "effect": "All saves +2 (soft; reported not to stack with other saves while shifted)", "saves": {"all": 2}},
+  {"name": "Gift of Wealth", "major": false, "ecl": 0.5, "effect": "Gold every 20 minutes while active (500 below level 21, 1000 from 21), cap level x 1000, plus a one-time 20,000"},
+  {"name": "Gift of Tongues", "major": false, "ecl": 1, "effect": "4000 language points; +5 to linguistic comprehension"},
+  {"name": "Gift of Hardiness", "major": false, "ecl": 0.5, "effect": "5% damage immunity to fire, cold, electrical, acid", "immunity": {"Fire": 5, "Cold": 5, "Electrical": 5, "Acid": 5}},
+  {"name": "Gift of Darkness", "major": false, "ecl": 0.5, "effect": "Darkness 1/day"},
+  {"name": "Gift of Hiding", "major": false, "ecl": 0.5, "effect": "Invisibility, 8-minute cooldown"},
+  {"name": "Gift of Light", "major": false, "ecl": 0, "effect": "Light 1/day"},
+  {"name": "Gift of the Gab", "major": false, "ecl": 0, "effect": "Bluff +6 (soft)", "skills": {"Bluff": 6}},
+  {"name": "Gift of Lightfingers", "major": false, "ecl": 0, "effect": "Sleight of Hand +6 (soft)", "skills": {"Sleight-of-hand": 6}},
+  {"name": "Gift of the Hunter", "major": false, "ecl": 0, "effect": "Spot +6 (soft)", "skills": {"Spot": 6}},
+  {"name": "Gift of the Sneak", "major": false, "ecl": 0, "effect": "Hide +4, Move Silently +4 (soft)", "skills": {"Hide": 4, "Move Silently": 4}},
+  {"name": "Gift of Stardom", "major": false, "ecl": 0, "effect": "Perform +6 (soft)", "skills": {"Perform": 6}},
+  {"name": "Gift of Sailing", "major": false, "ecl": 0, "effect": "Sail +6 (soft); starts with Sea Shanty song", "skills": {"Sail": 6}},
+  {"name": "Gift of Craftsmanship", "major": false, "ecl": 1, "effect": "Daily crafting points +10, tradeskills +10"},
+  {"name": "Gift of Devotion", "major": false, "ecl": 0, "effect": "Must fit a cleric alignment of the deity; ignore deity race restrictions; ceremonies and altars; heresies for divine classes; piety per tick like clerics"},
+  {"name": "Gift of Greenfingers", "major": false, "ecl": 0.5, "effect": "Non-nature characters can tend plants"},
+  {"name": "Bloodline of the Magi", "major": false, "ecl": 0, "effect": "STR -4, DEX -2, CHA +6. Ogre only", "abilities": {"Str": -4, "Dex": -2, "Cha": 6}, "race": "Ogre"},
+  {"name": "Bloodline of the Moon Seer", "major": false, "ecl": 0, "effect": "STR -2, WIS +2. Firbolg only", "abilities": {"Str": -2, "Wis": 2}, "race": "Firbolg"},
+  {"name": "Bloodline of the Priest", "major": false, "ecl": 0, "effect": "STR -2, WIS +2. Fire Half-Giant only", "abilities": {"Str": -2, "Wis": 2}, "race": "Fire Half-Giant"},
+  {"name": "Bloodline of the Sage", "major": false, "ecl": 0, "effect": "CHA -2, WIS +2. Storm Half-Giant only", "abilities": {"Cha": -2, "Wis": 2}, "race": "Storm Half-Giant"},
+  {"name": "Bloodline of the Shaman", "major": false, "ecl": 0, "effect": "CON -2, WIS +2. Frost Half-Giant only", "abilities": {"Con": -2, "Wis": 2}, "race": "Frost Half-Giant"}
+ ]
+}

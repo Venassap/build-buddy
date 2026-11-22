@@ -1,0 +1,294 @@
+{
+ "skills": [
+  {
+   "id": 0,
+   "name": "Animal Empathy",
+   "ability": "Cha",
+   "untrained": false,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: Yes.\nClasses: Druid and ranger.\n\nA successful check allows a character to charm or dominate certain creatures.\n\nCheck: Animals and dire animals have a DC of 15 + the creature's hit die. For beasts and magical beasts, the DC is 19 + the creature's hit die. If the check succeeds, the creature is dominated.\nSpecial: If the character fails their check by five or more, the creature will go hostile.\nUse: Select this skill and then select the target creature. Dominated creatures are commanded as if they were henchmen. The creature will remain dominated for one turn per level of the character using the skill."
+  },
+  {
+   "id": 1,
+   "name": "Concentration",
+   "ability": "Con",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Constitution.\nRequires Training: No.\nClasses: All.\n\nConcentration checks are made whenever your character is distracted during the act of casting a spell. It is also used to avoid the effects of the Taunt and Intimidate skills.\n\nCheck: The DC to avoid casting failure is equal to 10+ damage received + spell level. The caster receives a -4 penalty to his check if casting within three meters of an enemy.\nUse: Automatic."
+  },
+  {
+   "id": 2,
+   "name": "Disable Trap",
+   "ability": "Int",
+   "untrained": false,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability:Intelligence.\nRequires Training: Yes.\nClasses: All.\n\nThis skill allows the character to perform a variety of actions on simple traps.\n\nCheck: There are four progressively difficult actions that a character may perform on a trap; base DC is determined by the difficulty rating of the trap, modified by the action being performed.\n- Assessing a trap to determine its difficulty modifies the DC by -7.\n- Flagging the trap to make it visible to the rest of the party modifies the DC by -5.\n- Recovering a trap raises the trap DC by +10.\nDisarming a trap has no effect on the trap DC.\n\nSpecial: With 5 or more ranks in the Use Traps skill, a character gets a +2 synergy bonus on Disable Trap checks.\nSpectacular Failure: When disarming or recovering a trap, a spectacular failure results in the trap immediately going off.\nUse: Assess, Flag, Recover, and Disarm are radial options off of a detected trap."
+  },
+  {
+   "id": 3,
+   "name": "Discipline",
+   "ability": "Str",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Strength.\nRequires Training: No.\nClasses: All.\n\nA successful check allows the character to resist any combat feat (Disarm, Called Shot, or Knockdown).\n\nCheck: The DC is equal to the attacker's attack roll.\nUse: Automatic."
+  },
+  {
+   "id": 4,
+   "name": "Heal",
+   "ability": "Wis",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Wisdom.\nRequires Training: No.\nClasses: All.\n\nWith this skill a character can use a healing kit to cure wounds and heal poisons and diseases.\n\nCheck: To heal poisons and diseases, the healer must make a successful check against their DC. If he is successful, the target is healed and is cured a number of HP equal to the skill roll, plus all modifiers. If the target suffers from no poisons or diseases, it is still cured of damage.\nUse: Use healing kit on a wounded creature."
+  },
+  {
+   "id": 5,
+   "name": "Hide",
+   "ability": "Dex",
+   "untrained": true,
+   "armor_check": true,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: No.\nClasses: All.\n\nThis skill allows a character to hide from enemies.\n\nCheck: The character must succeed at an opposed test against a searching creature's Spot check. Success means that the character goes undetected.\nSpecial: The Hide and Move Silently skills combine into a single Stealth action. Movement in Stealth mode is slower than the normal rate. Wearing armor or using a torch inhibits this ability, but low light can provide a bonus. A character in Stealth mode is harder to spot if standing still, and if his stature is small.\nUse: Select the Stealth action from the Special Abilities radial. Invisible characters automatically enter Stealth mode. Opposed Spot and Listen rolls are made once per round, where applicable."
+  },
+  {
+   "id": 6,
+   "name": "Listen",
+   "ability": "Wis",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Wisdom.\nRequires Training: No.\nClasses: All.\n\nListen alerts a character to hidden creatures that may be nearby.\n\nCheck: Listen detects hidden creatures by opposing their Move Silently check. A successful check renders the hidden creature visible, and makes it a valid target for the listener.\nSpecial: Standing still provides a +5 bonus to a Listen check. A character with the Alertness feat gains a +2 bonus on Listen checks. Rangers gain a bonus when Listening against a favored enemy. Elves, gnomes, and halflings gain a +2 racial bonus to Listen checks. Half-elves receive a +1 racial bonus.\nUse: Listen is part of the Detect modal action. In Passive Detect mode, checks are made automatically every round. Active Detect mode is a modal action that reduces the normal movement rate and makes the character perform an Active Listen, as well as Spot and Search checks."
+  },
+  {
+   "id": 7,
+   "name": "Lore",
+   "ability": "Int",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Intelligence.\nRequires Training: No.\nClasses: All.\n\nLore allows a character to identify unknown magic items, and to use magic scrolls as if the character meets all the requirements.\n\nCheck: A roll against an unidentified item's value to determine magical properties that the item may possess. The DC to use magic scrolls is determined by the innate level of the spell scribed in the scroll.\nSpecial: Bards are able to identify items more easily than other classes. Various spells and items can also give a character a bonus to their lore skill. Bard bonuses and spells do not count for the purpose of magic scroll use.\nUse: Automatic every time the character examines an item or attempts to use a magic scroll they can't normally use."
+  },
+  {
+   "id": 8,
+   "name": "Move Silently",
+   "ability": "Dex",
+   "untrained": true,
+   "armor_check": true,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: No.\nClasses: All.\n\nA character may sneak quietly past an enemy.\n\nCheck: A Move Silently check is opposed by the listening creature's Listen check. If the character is successful, the opposing creature remains unaware as the character moves.\nSpecial: Hide and Move Silently are combined into a single Stealth action. Movement in Stealth mode is slower than the normal rate. Wearing armor inhibits this ability, but low light can provide a bonus.\nUse: Select the Stealth action from the Special Abilities radial. Invisible creatures automatically enter Stealth mode."
+  },
+  {
+   "id": 9,
+   "name": "Open Lock",
+   "ability": "Dex",
+   "untrained": false,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: Yes.\nClasses: All.\n\nThis skill allows the character to enter locked rooms and open locked containers.\n\nCheck: The DC is determined by the lock's difficulty rating. A successful check opens the lock.\nSpecial: Thieves tools can be used to provide bonuses to a character's Open Lock attempt, but are destroyed in the attempt whether succesful or not.\nUse: Select the skill and then target a locked object."
+  },
+  {
+   "id": 10,
+   "name": "Parry",
+   "ability": "Dex",
+   "untrained": true,
+   "armor_check": true,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: No.\nClasses: All.\n\nParry allows the character to block incoming attacks and make spectacular counterattacks. They may enter a special combat mode which allows them to parry attacks and made ripostes at increased damage and attack bonus.\n\nCharacters with Parry also gain a +1 Shield AC bonus per five hard parry skill points, scaled by the character's base attack bonus (increasing at 5 BAB, 10 BAB, 15 BAB, 20 BAB, and finally 21 BAB). The AC bonus is always applied while wielding a one-handed melee weapon in the main hand and nothing in the off-hand, as long as the weapon cannot be twohanded and the character is not a monk. Special parry items benefit from the parry AC bonus when dual-wielded, such as the Main Gauche, however the bonus is halved.\n\nCheck: While in Parry Mode, the difficulty class is the modified attack roll of the incoming blow. A successful parry means that the attack does not damage the parrying character. A character may only parry a number of attacks per round equal to the number of attacks per round available to the character. This is further capped at a maximum of one parry per attack flurry and there are 3 attack flurries per round. Riposte attacks made while in this mode have a +5 bonus to their attack rolls and a damage bonus equal to half the parry skill, up to 20 ranks, and 1/4 beyond 20 ranks. Skill bonuses from items and spells count.\nSpecial: Wearing armor may incur a penalty to the roll. If the parry is successful and the difference between the roll and the DC is ten points or greater, a counterattack occurs. A counterattack is a free attack made by the parrying character, at his full attack bonus, against the parried opponent.\nUse: To enter parry mode, select it in your radial menu. The character will remain in parry mode until the mode is exited."
+  },
+  {
+   "id": 11,
+   "name": "Perform",
+   "ability": "Cha",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: No.\nClasses: All.\n\nThe character with high Perform is skilled in a type of artistic expression, which may encompass a variety of specific methods, and they typically know how to put on a show. Perform enables a character to utilize the Bard Song ability, which improves their allies' abilities in various ways, and it is essential for any character who wants to have access to their bard song.\n\nSuch characters are also skilled at disguises. You may use the highest of either your Perform or your Bluff to fool others into believing you are someone else by using the \"-disguise\" chat command.\n\nCheck: Each Bard Song level requires a certain amount of Perform, with the highest possible bonuses locked behind 70 Perform (including gear bonuses, equipment, and spells). Additionally, some interactions allow you to use the highest of your Bluff or Perform to convince NPCs of something.\nUse: For Bard Song, select the skill to affect a radius of allies around the singer. For Disguises, the highest of your Perform or Bluff will be contested against the Spot of any character examining you. If they succeed in the roll attempt, they will be able to break your disguise."
+  },
+  {
+   "id": 12,
+   "name": "Leadership",
+   "ability": "Cha",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: No.\n\nWhereas the Intimidate skill represents a character's ability to use their presence to force their will upon those around them, Leadership represents one's ability to motivate, not through fear and domination, but by inspiration and courage.\n\nA character with high leadership will be able to use it to persuade others with sound arguments and oratory, to inspire their followers to acts of valour, to secure positions of leadership through popular support, and to convince those they encounter to adopt different behaviour, often supplanting fealty to their their pre-existing leaders with loyalty to themselves.\n\nIn game a party leader with high leadership will confer bonuses on nearby characters and henchmen, allow extra support in elections, increase the gold paid for bounties, and open up a number of new dialogue options. It is also the primary skill used to calculate whether one can recruit certain NPC henchmen."
+  },
+  {
+   "id": 13,
+   "name": "Sleight-of-hand",
+   "ability": "Dex",
+   "untrained": false,
+   "armor_check": true,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: Yes.\n\nSleight-of-hand (also known as prestidigitation) refers to fine motoric skills of the wrist, hand and fingers, when used by performing artists in different art forms to entertain or manipulate. It is closely associated with card magic, grifting, and stealing.\n\nA character developing ranks in this skill may use it to pick pockets, steal from NPC shops, cheat at card and dice games (using the \"-cheat\" chat command) and unlock certain conversation options."
+  },
+  {
+   "id": 14,
+   "name": "Search",
+   "ability": "Int",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Intelligence.\nRequires Training: No.\nClasses: All.\n\nThe Search skill allows a character to discern small details or irregularities through active effort. You can use it to find secret doors, detect simple traps, or locate other details not readily apparent.\n\nCheck: Detecting a trap is an opposed test, pitting the character's Search check against a DC equal to the Use Traps skill check, plus the strength of the trap.\n\nSearch adds an increased chance of discovering up to two extra items when looting a corpse, which improves by 1% for every point in Search (max 100% at 100 Search). In a party, the largest Search bonus is used when looting. For chests, each party member will roll to get extra treasure, up to six party members. Each successful roll is made with a higher, hidden DC than the previous. The order of roll is made on least to most skilled character.\n\nUse: Search is part of the Detect modal action. In Passive Detect mode, checks are made automatically every round. Active Detect mode is a modal action that reduces the character's normal movement rate to perform an Active Search, as well as Spot and Listen checks. Search is also used alongside Lore in investigating bloodstains, tracks, and other disturbances, such as quarter breach attempts or missing items from quarter chests."
+  },
+  {
+   "id": 15,
+   "name": "Use Traps",
+   "ability": "Dex",
+   "untrained": false,
+   "armor_check": true,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: Yes.\nClasses: All.\n\nThis skill allows a character to place trap kits.\n\nCheck: When a trap kit is used, the character makes a skill check. The DC of the task is determined by the power of the trap.\nSpecial: 5 or more ranks in Disable Traps grants a +2 synergy bonus on Set Trap checks. Any party members are able to see traps that one character has set.\nSpectacular Failure: If a skill check is failed by 10 or more, the trap goes off in the attempt to set it. This can only occur if you are in combat when trying to set the trap.\nUse: Use a trap kit from your inventory. An icon visible to you and your party will appear on the ground to represent the trap."
+  },
+  {
+   "id": 16,
+   "name": "Spellcraft",
+   "ability": "Int",
+   "untrained": false,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Intelligence.\nRequires Training: Yes.\nClasses: All.\n\nSpellcraft is used to identify spells and to perform counterspells.\n\nCheck: A successful check means that the character has identified a spell being cast by an opponent. The DC of this check is equal to 15 + spell level. The character also gains a +1 bonus for every 5 ranks in this skill to all saving throws against spells.\nSpecial: A specialist wizard gets a +2 bonus when dealing with a spell from his specialized school. As well, a successful Spellcraft check is required before your character can attempt to counterspell. The specialist wizard suffers a -5 penalty when dealing with a spell or effect from a prohibited school.\nUse: Spellcraft checks are automatic whenever a spell is cast nearby."
+  },
+  {
+   "id": 17,
+   "name": "Spot",
+   "ability": "Wis",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Wisdom.\nRequires Training: No.\nClasses: All.\n\nA successful Spot check reveals a hidden creature.\n\nCheck: The DC is determined by the Hide check of the hidden creature.\nSpecial: The Alertness feat grants a +2 bonus on Spot checks. Rangers receive a bonus on Spot checks against their favored enemy. Elves gain a +2 bonus on Spot checks, and half-elves gain a +1 bonus.\nUse: Spot is part of the Detect modal action. In Passive Detect mode, checks are made automatically every round. Active Detect mode is a modal action that reduces the normal movement rate and makes the character perform an Active Spot, as well as Search and Listen checks."
+  },
+  {
+   "id": 18,
+   "name": "Taunt",
+   "ability": "Cha",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: No.\nClasses: All.\n\nTaunt is used to provoke an enemy into dropping his guard for a short time.\n\nCheck: The DC is a concentration check made by the target against the character's Taunt skill roll. It is considered an attack. If the taunt is successful, the opponent suffers an Armor Class penalty equal to the difference between the taunt roll and the defender's roll (to a max of a -6 penalty) for 5 rounds. The target will also suffer a 30% chance of spell failure, if they don't resist the taunt.\nSpecial: Taunt penalties are not cumulative.\nUse: Select skill and then target creature."
+  },
+  {
+   "id": 19,
+   "name": "Use Magic Device",
+   "ability": "Cha",
+   "untrained": false,
+   "armor_check": false,
+   "all_classes": false,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: Yes.\nClasses: Bard, Rogue, and Loremaster.\n\nA successful Use Magic Device check allows the character to use a magic item (such as wands and equipment, but not scrolls) as if he had a required class, race, or alignment.\n\nCheck: The base DC is determined by the value of the item, and modified by the type of emulation the character is attempting. If the character attempts to emulate a specific race, the DC increases by 5; if he attempts to emulate a specific alignment, the DC increases by 10. Emulating a specific class does not modify the base DC.\nSpecial: Some items have a specific Use Magic Device requirement, which will be listed in their item properties and their description.\nUse: Automatically applied whenever a character attempts to use or equip an item normally unusable by his class, race, or alignment."
+  },
+  {
+   "id": 20,
+   "name": "Appraise",
+   "ability": "Int",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Intelligence.\nRequires Training: No.\nClasses: All.\n\nA character proficient in appraising is able to more accurately assess the value of goods and items. The higher the character's Appraise skill, the better the price received when selling goods. In a party, each member is considered individually and the one that would reach the highest values is selected as appraiser.\n\nCheck: Appraise determines how much a merchant will pay for an item, using a set formula. The base value is influenced by the character's skill, with higher ranks and feat bonuses increasing the price. Matching the merchant's race, nation, or trading within the same economic zone further boosts the value. The final price is also adjusted based on who has the higher Appraise skill between the character or the merchant and  can be affected by the merchant's general mood for the day.\n\nUse: Automatic in stores."
+  },
+  {
+   "id": 21,
+   "name": "Tumble",
+   "ability": "Dex",
+   "untrained": false,
+   "armor_check": true,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: Yes.\nClasses: All.\n\nThe character with high tumbling skill is able to roll away from attacks during combat, positioning themselves safely at all times. Anytime the character might receive an attack of opportunity for moving past enemies, they will automatically attempt a Tumble check against a difficulty class of 15. If successful the attack is avoided. For every 5 ranks in this skill (base ranks only, not including feat, dexterity, or item-bonuses) the character's armor class is also improved by +1. Tumble AC bonuses are disabled when riding.\nCheck: DC 15 to avoid attack of opportunity while moving.\nUse: Automatic."
+  },
+  {
+   "id": 22,
+   "name": "Sail",
+   "ability": "Wis",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Wisdom.\nRequires Training: No.\n\nThis skill covers a broad variety of tasks and training, ranging from routine jobs such as steering, setting sails, and using ship specific items to smart shiphandling, tactical maneuver, and handling a ship in a storm.\nUse: Automatic. While sailing, the average of the highest Sail skills of the characters is considered for all sailing checks (i.e. for a 3 crew ship, it will take the 3 highest skilled characters divided by 3 to give the Average Sail Skill). The average sail skill for a ship cannot exceed 100."
+  },
+  {
+   "id": 23,
+   "name": "Bluff",
+   "ability": "Cha",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: No.\nClasses: All.\n\nThe character with high bluffing skill can make the outrageous or the untrue seem plausible. This skill encompasses acting, conning, fast talking, misdirection and misleading body language.\n\nSuch characters are also skilled at disguises. You may use the highest of either your Perform or your Bluff to fool others into believing you are someone else by using the \"-disguise\" chat command.\n\nCheck: Some interactions allow you to use the highest of your Bluff or Perform to convince NPCs of something.\nUse: For Disguises, the highest of your Perform or Bluff will be contested against the Spot of any character examining you. If they succeed in the roll attempt, they will be able to break your disguise."
+  },
+  {
+   "id": 24,
+   "name": "Intimidate",
+   "ability": "Cha",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Charisma.\nRequires Training: No.\n\nWhereas Leadership represents one's ability to motivate by inspiration and courage, the Intimidate skill represents a character's ability to use their presence to force their will upon those around them through fear and domination.\n\nYou project an intimidating presence, causing all enemies to make a concentration roll against your intimidate roll. If they fail the check they lose 1 AC for 5 rounds. If they fail by more than 20, they lose 2 AC instead. Applications of this skill does not stack with itself.\n\nAdditionally, Intimidate can be used to suppress voters in elections. You can decrease the amount of votes all of your opponents receive by 1dX, where X is your hard Intimidate score divided by 10. This does not stack with the Leadership bonus to votes, and you will use the higher of the two. If they are the same value, it will default to using Leadership. (Mathematically, opponents losing votes is exactly the same as you gaining votes.)"
+  },
+  {
+   "id": 25,
+   "name": "Craft Mastery",
+   "ability": "Int",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: None.\nRequires Training: Yes.\nClasses: All.\n\nCraft Mastery allows the character to become more efficient at practicing their tradeskills, and with sufficient ranks grants them the ability to dweomercraft.\n\nCheck: None required. Every rank in this skill increases the character's crafting points max by one. Every ten ranks in this skill grants the character one mundane dweomercrafting tier.\nUse: Automatic."
+  },
+  {
+   "id": 26,
+   "name": "Climb",
+   "ability": "Str",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Strength and Dexterity.\nRequires Training: No.\n\nA successful Climb check allows the character to traverse difficult terrain that might otherwise be inaccessible.\nUse: Automatic."
+  },
+  {
+   "id": 27,
+   "name": "Ride",
+   "ability": "Dex",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Dexterity.\nRequires Training: No.\n\nThe character has spent time training to ride a mount. The better the rider, the less chance he will fall off a horse. Tumble AC bonuses are disabled when riding.\nUse: Target a mount and use the Mount and Dismount actions located in the class dial."
+  },
+  {
+   "id": 28,
+   "name": "Linguistics",
+   "ability": "Int",
+   "untrained": true,
+   "armor_check": false,
+   "all_classes": true,
+   "hidden": false,
+   "description": "Ability: Intelligence.\nRequires Training: No.\n\nThe study of languages, expression and communication. A character trained in this skill is able to learn more languages, and is better at discerning the meaning of sentences spoken in languages they don't speak.\nUse: Automatic."
+  }
+ ]
+}

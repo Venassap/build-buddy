@@ -1,0 +1,1478 @@
+{
+ "races": [
+  {
+   "id": 0,
+   "name": "Dwarf",
+   "label": "Dwarf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    227,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    2063
+   ],
+   "favored_class": 4,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 1,
+   "name": "Elf",
+   "label": "Elf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    256,
+    237,
+    238,
+    239,
+    240,
+    354,
+    2372
+   ],
+   "favored_class": 10,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 2,
+   "name": "Gnome",
+   "label": "Gnome",
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    170,
+    243,
+    242,
+    241,
+    232,
+    233,
+    237,
+    354,
+    375,
+    1904
+   ],
+   "favored_class": 10,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 3,
+   "name": "Halfling",
+   "label": "Halfling",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    247,
+    237,
+    248,
+    249,
+    250,
+    375
+   ],
+   "favored_class": 8,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 4,
+   "name": "Half-Elf",
+   "label": "HalfElf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    244,
+    245,
+    246,
+    354,
+    2064,
+    2372
+   ],
+   "favored_class": null,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 5,
+   "name": "Half-Orc",
+   "label": "HalfOrc",
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2067
+   ],
+   "favored_class": 0,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 6,
+   "name": "Human",
+   "label": "Human",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    258
+   ],
+   "favored_class": null,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 50,
+   "name": "Aquatic Elf",
+   "label": "AquaticElf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    2246,
+    237,
+    238,
+    239,
+    240,
+    228,
+    2073,
+    2031,
+    2372,
+    2299
+   ],
+   "favored_class": 4,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 51,
+   "name": "Sun Elf",
+   "label": "SunElf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": -2,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    256,
+    237,
+    238,
+    239,
+    240,
+    354,
+    2372
+   ],
+   "favored_class": 10,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 52,
+   "name": "Wild Elf",
+   "label": "WildElf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": 0,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    2227,
+    237,
+    238,
+    239,
+    240,
+    354,
+    40,
+    201,
+    2023,
+    2372
+   ],
+   "favored_class": 9,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 53,
+   "name": "Wood Elf",
+   "label": "WoodElf",
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    256,
+    237,
+    238,
+    239,
+    240,
+    354,
+    2074,
+    2023,
+    2372
+   ],
+   "favored_class": 7,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 54,
+   "name": "Gold Dwarf",
+   "label": "GoldDwarf",
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    227,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    2063
+   ],
+   "favored_class": 4,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 55,
+   "name": "Ghostwise Halfling",
+   "label": "GhostwiseHalfling",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    247,
+    237,
+    248,
+    249,
+    250,
+    375,
+    2227
+   ],
+   "favored_class": 0,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 56,
+   "name": "Strongheart Halfling",
+   "label": "StrongheartHalfling",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    247,
+    237,
+    388,
+    249,
+    250,
+    375,
+    0
+   ],
+   "favored_class": 8,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 57,
+   "name": "Duergar",
+   "label": "GrayDwarf",
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    227,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    203,
+    244,
+    246,
+    2029,
+    2063,
+    2533
+   ],
+   "favored_class": 4,
+   "player": true,
+   "ecl": 1
+  },
+  {
+   "id": 58,
+   "name": "Svirfneblin",
+   "label": "DeepGnome",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": -4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    170,
+    243,
+    242,
+    241,
+    232,
+    233,
+    237,
+    228,
+    375,
+    2030,
+    1904
+   ],
+   "favored_class": 10,
+   "player": true,
+   "ecl": 2
+  },
+  {
+   "id": 59,
+   "name": "Goblin",
+   "label": "Goblin",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    2029,
+    237,
+    228,
+    960,
+    375,
+    239,
+    2227
+   ],
+   "favored_class": 8,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 60,
+   "name": "Kobold",
+   "label": "Kobold",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    411,
+    237,
+    228,
+    375,
+    239,
+    2034
+   ],
+   "favored_class": 9,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 61,
+   "name": "Gnoll",
+   "label": "Gnoll",
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    28,
+    40,
+    237,
+    239,
+    240
+   ],
+   "favored_class": 7,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 62,
+   "name": "Orog",
+   "label": "Orog",
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": -4,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    28
+   ],
+   "favored_class": 4,
+   "player": true,
+   "ecl": 2
+  },
+  {
+   "id": 63,
+   "name": "Drow",
+   "label": "Drow",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    256,
+    237,
+    238,
+    239,
+    240,
+    228,
+    411,
+    2109
+   ],
+   "favored_class": 10,
+   "player": true,
+   "ecl": 2
+  },
+  {
+   "id": 64,
+   "name": "Shield Dwarf",
+   "label": "ShieldDwarf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    227,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    2063
+   ],
+   "favored_class": 4,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 65,
+   "name": "Moon Elf",
+   "label": "MoonElf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    256,
+    237,
+    238,
+    239,
+    240,
+    354,
+    2372
+   ],
+   "favored_class": 10,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 66,
+   "name": "Rock Gnome",
+   "label": "RockGnome",
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    170,
+    243,
+    242,
+    241,
+    232,
+    233,
+    237,
+    354,
+    375,
+    1904
+   ],
+   "favored_class": 10,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 67,
+   "name": "Lightfoot Halfling",
+   "label": "LightFootHalfling",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    247,
+    237,
+    248,
+    249,
+    250,
+    375
+   ],
+   "favored_class": 8,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 68,
+   "name": "Fey",
+   "label": "Fey_PC",
+   "abilities": {
+    "Str": -4,
+    "Dex": 4,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    2036,
+    2039,
+    250,
+    375,
+    2298
+   ],
+   "favored_class": 3,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 69,
+   "name": "Ogre",
+   "label": "Ogre",
+   "abilities": {
+    "Str": 6,
+    "Dex": -2,
+    "Con": 2,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228
+   ],
+   "favored_class": 0,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 70,
+   "name": "Hobgoblin",
+   "label": "Hobgoblin",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2029,
+    185
+   ],
+   "favored_class": 4,
+   "player": true,
+   "ecl": 1
+  },
+  {
+   "id": 71,
+   "name": "Imp",
+   "label": "Imp",
+   "abilities": {
+    "Str": -4,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    375,
+    203,
+    2298
+   ],
+   "favored_class": 8,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 72,
+   "name": "Wild Dwarf",
+   "label": "WildDwarf",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    375,
+    229,
+    230,
+    231,
+    232,
+    233,
+    960,
+    2227,
+    2023
+   ],
+   "favored_class": 4,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 73,
+   "name": "Troglodyte",
+   "label": "Troglodyte",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2036,
+    2227,
+    2055
+   ],
+   "favored_class": 2,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 74,
+   "name": "Forest Gnome",
+   "label": "ForestGnome",
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    170,
+    243,
+    242,
+    241,
+    232,
+    233,
+    237,
+    354,
+    375,
+    2227,
+    2023,
+    1904
+   ],
+   "favored_class": 1,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 75,
+   "name": "Derro",
+   "label": "Derro",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": -2,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    227,
+    229,
+    230,
+    234,
+    375,
+    2036,
+    2039,
+    960
+   ],
+   "favored_class": 8,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 76,
+   "name": "Minotaur",
+   "label": "Minotaur",
+   "abilities": {
+    "Str": 4,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": -2,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2072,
+    2114,
+    2023
+   ],
+   "favored_class": 0,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 77,
+   "name": "Firbolg",
+   "label": "Firbolg",
+   "abilities": {
+    "Str": 4,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2023,
+    8,
+    2115
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 78,
+   "name": "Deep Imaskari",
+   "label": "Deep_Imaskari",
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    354,
+    2006,
+    2036
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 79,
+   "name": "Yuan-ti Pureblood",
+   "label": "Yuanti",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2033,
+    2040,
+    386,
+    960,
+    2053,
+    203
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 80,
+   "name": "Avariel",
+   "label": "Avariel",
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    235,
+    236,
+    256,
+    237,
+    238,
+    239,
+    240,
+    354,
+    2031,
+    2032,
+    2372,
+    2298
+   ],
+   "favored_class": 4,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 81,
+   "name": "Gloaming",
+   "label": "Gloaming",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": -2,
+    "Cha": 2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    354,
+    375,
+    2029,
+    241,
+    240,
+    170,
+    2298
+   ],
+   "favored_class": 9,
+   "player": false,
+   "ecl": 2
+  },
+  {
+   "id": 82,
+   "name": "Green Hag",
+   "label": "Green_Hag",
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": 2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    944,
+    2018,
+    203,
+    960
+   ],
+   "favored_class": 83,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 83,
+   "name": "Kenku",
+   "label": "Kenku",
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    354,
+    238,
+    2040,
+    960,
+    387,
+    184
+   ],
+   "favored_class": 8,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 84,
+   "name": "Shadovar",
+   "label": "Shadovar",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    258
+   ],
+   "favored_class": 10,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 85,
+   "name": "Storm Half-Giant",
+   "label": "Half_Giant_Storm",
+   "abilities": {
+    "Str": 2,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2299
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 86,
+   "name": "Cloud Half-Giant",
+   "label": "Half_Giant_Cloud",
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": 2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 87,
+   "name": "Frost Half-Giant",
+   "label": "Half_Giant_Frost",
+   "abilities": {
+    "Str": 2,
+    "Dex": -2,
+    "Con": 4,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 88,
+   "name": "Fire Half-Giant",
+   "label": "Half_Giant_Fire",
+   "abilities": {
+    "Str": 4,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 89,
+   "name": "Stone Half-Giant",
+   "label": "Half_Giant_Stone",
+   "abilities": {
+    "Str": 2,
+    "Dex": -4,
+    "Con": 4,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 1,
+   "extra_skill_points": 1,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228
+   ],
+   "favored_class": null,
+   "player": false,
+   "ecl": 3
+  },
+  {
+   "id": 90,
+   "name": "Grodd Goblin",
+   "label": "Goblin_Grodd",
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    237,
+    239,
+    228,
+    375,
+    239,
+    46,
+    387
+   ],
+   "favored_class": 8,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 91,
+   "name": "Snow Goblin",
+   "label": "Goblin_Snow",
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    2017,
+    2016,
+    228,
+    387,
+    375,
+    2227
+   ],
+   "favored_class": 8,
+   "player": false,
+   "ecl": 0
+  },
+  {
+   "id": 92,
+   "name": "Bugbear",
+   "label": "Bugbear",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    2036,
+    960,
+    240
+   ],
+   "favored_class": 4,
+   "player": true,
+   "ecl": 0
+  },
+  {
+   "id": 93,
+   "name": "Gith",
+   "label": "Gith",
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228
+   ],
+   "favored_class": 4,
+   "player": false,
+   "ecl": 1
+  },
+  {
+   "id": 94,
+   "name": "Arctic Dwarf",
+   "label": "ArcticDwarf",
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "skill_point_mod": null,
+   "extra_feat_at_1": 0,
+   "extra_skill_points": 0,
+   "first_level_skill_mult": 4,
+   "feats": [
+    228,
+    375,
+    233,
+    2227,
+    2017,
+    229,
+    230
+   ],
+   "favored_class": 4,
+   "player": false,
+   "ecl": 0
+  }
+ ]
+}

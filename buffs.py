@@ -1,0 +1,374 @@
+"""Build Buddy stage 3, part 3: buffs. Each buff turns into a pseudo-item (gear.Item) carrying its effects,
+so the same stacking rules as gear apply: AC by type, soft ability cap +12, soft save cap +20...
+
+Numbers are Arelith's: the wiki's spell and Cleric Path pages (read 2026-11-22, many pasted by the user) and the
+user's PGCC tests.
+- Haste +4 dodge AC (and an extra attack). Shield: +4 deflection (Arelith).
+- Mage Armor +1 natural/dodge/deflection/armour; Greater +2 each (not with Mage Armor); Epic +5 each (stacks with GMA).
+- Barkskin natural: potion +3, wand +4, spell 3 / 4 / 5 at CL 1-6 / 7-12 / 13+.
+- Shield of Faith deflection 2 + CL/6 (max 5). Magic Vestment +1 per 3 CL (1-5) on the armour, again on the shield.
+- Divine Power and Divine Favor depend on the Cleric Path (wiki Paths page):
+    Divine Power   BAB      extra attacks  temp HP     ability (soft)
+    Pathless       full     yes            1 / CL      Str or Dex to 18 or +2 (the higher base; Str on a tie)
+    Cleric         full     yes            1 / CL      Str or Dex to 18 or +2
+    Warpriest      full     yes            5 / CL      Str or Dex to 18 or +2
+    Seeker         full     yes            -           Dex to 14, or +2 if 14+
+    Cloistered     half     no             -           Int to 18 or +2
+    Evangelist     half     no             -           Cha to 18 or +2
+    Defiler        half     no             -           Con to 18 or +2
+    Healer         none     no             -           Con to 18 or +2; 1/- physical resistance per 6 CL
+  Divine Favor: +1 AB and magic damage per 3 CL (1-5) for Pathless, Cleric, Warpriest, Seeker, Evangelist;
+  Cloistered +1 Will; Healer +1 Fortitude; Defiler +1 saves vs death magic.
+- Bless +1 AB. Prayer +1 AB, damage, saves, skills. Aid +1 AB, 1d8 HP. War Cry / Battletide +2 AB and damage
+  (Battletide +2 saves); casting one removes the other (user's PGCC test).
+- Bull's Strength etc.: stack to +5; +6 with Greater Spell Focus (Transmutation), +7 with Epic (user).
+- Blade Thirst +2, +1 per 5 CL beyond 11 (max 5). Greater Magic Weapon (CL+3)/4 (max 5). Magic Weapon +1.
+  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: vs outsiders,
+  dragons); scroll +3 (user); Sun domain 1d8 fire (+1d8 positive vs undead); Moon domain 2d6 magic vs undead,
+  shapechangers. Keen Edge by hit dice: +1/+2/+3/+4 AB, keen, massive criticals 1d4/1d8/2d6/2d8.
+  Elemental Weapon (was Flame Weapon) / Darkfire by hit dice: +1/+2/+2/+3 AB, 2/4/6/8 fire. Deafening Clang sonic
+  1d4/1d6/1d8/1d10 at CL 1/14/21/28. Elemental Weapon, Darkfire, Deafening Clang and Sun Bless Weapon share the
+  weapon's temporary essence. "Restricted" enchantments (Greater Magic Weapon, Magic Weapon, Keen Edge, Darkfire,
+  Elemental Weapon) don't work on a weapon that's already magical.
+- Blood Frenzy: a Ranger gets only 1d4 bleeding on the held weapon (PGCC). Others +2 AB, +2 damage, +2 Will,
+  -3 Reflex, -2 AC; Spell Focus (Transmutation) +3 Will; Greater +3 damage; Epic +3 AB.
+- Divine Shield: Cha bonus to AC (dodge). Divine Might: Cha bonus to weapon damage.
+- Power Attack -5 AB / +5 damage, Improved -10 / +10. Expertise +5 AC / -5 AB, Improved +10 / -10.
+- Custom buffs: anything else, written like item properties (the user's idea, 2026-11-22).
+"""
+import re
+import gear as G
+
+GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Class and feats", "Combat modes")
+PATHS = ("Warpriest", "Seeker", "Cloistered", "Evangelist", "Healer", "Defiler", "Cleric")
+# Divine Power by path: (BAB "full"/"half"/"none", temp HP per CL, abilities raised, mode)
+DP = {"Pathless": ("full", 1, ("Str", "Dex"), "18or2"), "Cleric": ("full", 1, ("Str", "Dex"), "18or2"),
+      "Warpriest": ("full", 5, ("Str", "Dex"), "18or2"), "Seeker": ("full", 0, ("Dex",), "14or2"),
+      "Cloistered": ("half", 0, ("Int",), "18or2"), "Evangelist": ("half", 0, ("Cha",), "18or2"),
+      "Defiler": ("half", 0, ("Con",), "18or2"), "Healer": ("none", 0, ("Con",), "18or2")}
+RESTRICTED = ("Greater Magic Weapon", "Magic Weapon", "Keen Edge", "Darkfire", "Elemental Weapon")
+
+
+def _cl_div(cl, n, lo=1, hi=5):
+    return max(lo, min(hi, cl // n))
+
+
+def _hd_table(level):
+    return (1, 2) if level <= 6 else (2, 4) if level <= 11 else (2, 6) if level <= 17 else (3, 8)
+
+
+def _keen_table(level):
+    return (1, "1d4") if level <= 6 else (2, "1d8") if level <= 11 else (3, "2d6") if level <= 17 else (4, "2d8")
+
+
+def _bless_paladin(cl):
+    return 1 if cl <= 10 else 2 if cl <= 15 else 3 if cl <= 20 else 4 if cl <= 25 else 5
+
+
+def _barkskin(cl):
+    return 3 if cl <= 6 else 4 if cl <= 12 else 5
+
+
+# name: (group, exclusive-with key or None, feat needed to show it (or None))
+BUFFS = {
+    "Haste": ("Arcane", None, None),
+    "Mage Armor": ("Arcane", "mage armor", None),
+    "Greater Mage Armor": ("Arcane", "mage armor", None),
+    "Epic Mage Armor": ("Arcane", None, None),
+    "Shield": ("Arcane", None, None),
+    "Stoneskin": ("Arcane", None, None),
+    "Improved Invisibility": ("Arcane", "concealment", None),
+    "Displacement": ("Arcane", "concealment", None),
+    "Tenser's Transformation": ("Arcane", None, None),
+    "Barkskin (spell)": ("Divine", "barkskin", None),
+    "Barkskin (wand, +4)": ("Divine", "barkskin", None),
+    "Barkskin (potion, +3)": ("Divine", "barkskin", None),
+    "Shield of Faith": ("Divine", None, None),
+    "Magic Vestment (armour)": ("Divine", None, None),
+    "Magic Vestment (shield)": ("Divine", None, None),
+    "Divine Favor": ("Divine", None, None),
+    "Divine Power": ("Divine", None, None),
+    "Bless": ("Divine", None, None),
+    "Prayer": ("Divine", None, None),
+    "Aid": ("Divine", None, None),
+    "War Cry": ("Divine", "war cry", None),
+    "Battletide": ("Divine", "war cry", None),
+    "Protection from Spells": ("Divine", None, None),
+    "Blood Frenzy": ("Divine", None, None),
+    "Blade Thirst": ("Weapon", "weapon enhancement", None),
+    "Greater Magic Weapon": ("Weapon", "weapon enhancement", None),
+    "Magic Weapon": ("Weapon", "weapon enhancement", None),
+    "Bless Weapon (Paladin)": ("Weapon", "weapon enhancement", None),
+    "Bless Weapon (scroll, +3)": ("Weapon", "weapon enhancement", None),
+    "Bless Weapon (Sun domain)": ("Weapon", "temporary essence", None),
+    "Bless Weapon (Moon domain)": ("Weapon", None, None),
+    "Keen Edge": ("Weapon", None, None),
+    "Elemental Weapon": ("Weapon", "temporary essence", None),
+    "Darkfire": ("Weapon", "temporary essence", None),
+    "Deafening Clang": ("Weapon", "temporary essence", None),
+    "Divine Shield": ("Class and feats", None, "Divine Shield"),
+    "Divine Might": ("Class and feats", None, "Divine Might"),
+    "Power Attack": ("Combat modes", "power attack", "Power Attack"),
+    "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
+    "Expertise": ("Combat modes", "expertise", "Expertise"),
+    "Improved Expertise": ("Combat modes", "expertise", "Improved Expertise"),
+}
+ABILITY_SPELLS = {"Bull's Strength": "Str", "Cat's Grace": "Dex", "Endurance": "Con", "Fox's Cunning": "Int",
+                  "Owl's Wisdom": "Wis", "Eagle's Splendor": "Cha"}
+for _n in ABILITY_SPELLS:
+    BUFFS[_n] = ("Abilities", None, None)
+RENAMED = {"Barkskin": "Barkskin (spell)", "Flame Weapon": "Elemental Weapon"}     # older saved builds
+
+
+def cleric_path(feats):
+    for p in PATHS:
+        if f"Path of the {p}" in feats:
+            return p
+    return "Pathless"
+
+
+def zoo_max(feats):
+    return 5 + ("Greater Spell Focus (Transmutation)" in feats) + ("Epic Spell Focus (Transmutation)" in feats)
+
+
+def describe(name, cl, level, feats=()):
+    """A short line saying what the buff gives at this caster level (and Cleric path)."""
+    path = cleric_path(feats)
+    if name == "Barkskin (spell)":
+        return f"+{_barkskin(cl)} natural AC"
+    if name == "Shield of Faith":
+        return f"+{min(5, 2 + cl // 6)} deflection AC"
+    if name.startswith("Magic Vestment"):
+        return f"+{_cl_div(cl, 3)} to the {'armour' if 'armour' in name else 'shield'}"
+    if name == "Divine Favor":
+        if path == "Cloistered":
+            return "Cloistered: +1 Will (no AB)"
+        if path == "Healer":
+            return "Healer: +1 Fortitude (no AB)"
+        if path == "Defiler":
+            return "Defiler: +1 vs death (no AB)"
+        return f"+{_cl_div(cl, 3)} AB and magic damage"
+    if name == "Divine Power":
+        bab, hp, abil, mode = DP[path]
+        bits = {"full": "fighter BAB", "half": "half the BAB gap", "none": "no BAB"}[bab]
+        return f"{path}: {bits}, {'/'.join(abil)} {'14' if mode == '14or2' else '18'} or +2" + \
+            (f", +{hp * cl} temp HP" if hp else "")
+    if name == "Blade Thirst":
+        return f"weapon +{min(5, 2 + max(0, cl - 11) // 5)}"
+    if name == "Greater Magic Weapon":
+        return f"weapon +{min(5, max(1, (cl + 3) // 4))} (non-magical weapon)"
+    if name == "Bless Weapon (Paladin)":
+        return f"weapon +{_bless_paladin(cl)}, 2d6 vs undead" + (", outsiders, dragons" if cl >= 13 else "")
+    if name == "Keen Edge":
+        ab, mc = _keen_table(level)
+        return f"keen, +{ab} AB, {mc} massive (non-magical)"
+    if name in ("Elemental Weapon", "Darkfire"):
+        ab, dmg = _hd_table(level)
+        return f"+{ab} AB, +{dmg} fire (non-magical)"
+    if name == "Deafening Clang":
+        return "+" + ("1d4" if cl < 14 else "1d6" if cl < 21 else "1d8" if cl < 28 else "1d10") + " sonic"
+    if name in ABILITY_SPELLS:
+        return f"+{zoo_max(feats)} (stacked casts)"
+    if name == "Blood Frenzy":
+        if "Ranger" in feats:
+            return "Ranger: 1d4 bleeding on the weapon"
+        return "+2 AB/dmg, +2 Will, -3 Ref, -2 AC (more with Transmutation focus)"
+    return {"Haste": "+4 dodge AC, +1 attack", "Mage Armor": "+1 natural, dodge, deflection, armour",
+            "Greater Mage Armor": "+2 deflection, armour, natural, dodge", "Epic Mage Armor": "+5 of each AC type",
+            "Shield": "+4 deflection AC", "Stoneskin": "DR 10/+5", "Improved Invisibility": "50% concealment",
+            "Displacement": "50% concealment", "Tenser's Transformation": "fighter BAB, +5 Fort",
+            "Barkskin (wand, +4)": "+4 natural AC", "Barkskin (potion, +3)": "+3 natural AC",
+            "Bless": "+1 AB", "Prayer": "+1 AB, damage, saves, skills", "Aid": "+1 AB, +1d8 HP",
+            "War Cry": "+2 AB and damage", "Battletide": "+2 AB, damage, saves",
+            "Protection from Spells": "+8 saves vs spells", "Magic Weapon": "weapon +1 (non-magical)",
+            "Bless Weapon (scroll, +3)": "weapon +3", "Bless Weapon (Sun domain)": "1d8 fire, 1d8 positive vs undead",
+            "Bless Weapon (Moon domain)": "2d6 magic vs undead, shapechangers", "Divine Shield": "Cha bonus to AC",
+            "Divine Might": "Cha bonus to damage", "Power Attack": "-5 AB, +5 damage",
+            "Improved Power Attack": "-10 AB, +10 damage", "Expertise": "+5 AC, -5 AB",
+            "Improved Expertise": "+10 AC, -10 AB"}.get(name, "")
+
+
+def active(state):
+    """The buffs that count: when two of a kind are ticked (War Cry and Battletide, two mage armours...),
+    the one ticked last counts (casting one removes the other)."""
+    seen, out = {}, []
+    for n in state.get("active", []):
+        n = RENAMED.get(n, n)
+        if n not in BUFFS or n in out:
+            continue
+        key = BUFFS[n][1]
+        if key:
+            if key in seen:
+                out.remove(seen[key])
+            seen[key] = n
+        out.append(n)
+    return out
+
+
+def custom_item(entry):
+    """A custom buff: its text read like item properties; weapon-ish lines become bonuses to every attack."""
+    it = G.Item("Buff", entry.get("text", ""), entry.get("name") or "Custom buff")
+    it.ab_bonus += it.attack
+    it.attack = 0
+    if it.enhancement:
+        it.weapon_enh, it.enhancement = it.enhancement, 0
+    it.dmg_bonus, it.damage = list(it.damage), []
+    it.custom = True
+    return it
+
+
+def items(state, nums):
+    """Pseudo-items for the active buffs. `nums` is the Geared numbers (class levels, feats, Cha, gear...)."""
+    cl = state.get("cl") or nums.level
+    out = []
+    names = active(state)
+    feats = nums.feats
+    path = cleric_path(feats)
+    weapon = nums.gear.items.get("Main hand") if hasattr(nums.gear, "items") else None
+    magical = bool(weapon and weapon.is_magical())
+
+    def make(name):
+        it = G.Item("Buff", "", name)
+        out.append(it)
+        return it
+
+    for n in names:
+        it = make(n)
+        if n in RESTRICTED and magical:
+            it.notes.append("restricted enchantment: your weapon is already magical, so it doesn't take")
+            continue
+        if n == "Haste":
+            it.ac.append(("dodge", 4))
+            it.notes.append("+1 attack per round")
+        elif n == "Mage Armor":
+            it.ac += [("natural", 1), ("dodge", 1), ("deflection", 1), ("armour", 1)]
+        elif n == "Greater Mage Armor":
+            it.ac += [("deflection", 2), ("armour", 2), ("natural", 2), ("dodge", 2)]
+        elif n == "Epic Mage Armor":
+            it.ac += [("deflection", 5), ("armour", 5), ("natural", 5), ("dodge", 5)]
+        elif n == "Shield":
+            it.ac.append(("deflection", 4))
+        elif n == "Stoneskin":
+            it.dr.append("10/+5")
+        elif n in ("Improved Invisibility", "Displacement"):
+            it.concealment = 50
+        elif n == "Tenser's Transformation":
+            it.bab_fighter = True
+            it.saves["Fort"] += 5
+        elif n == "Barkskin (spell)":
+            it.ac.append(("natural", _barkskin(cl)))
+        elif n == "Barkskin (wand, +4)":
+            it.ac.append(("natural", 4))
+        elif n == "Barkskin (potion, +3)":
+            it.ac.append(("natural", 3))
+        elif n == "Shield of Faith":
+            it.ac.append(("deflection", min(5, 2 + cl // 6)))
+        elif n == "Magic Vestment (armour)":
+            if nums.gear.worn("Armour"):
+                it.ac.append(("armour", _cl_div(cl, 3)))
+            else:
+                it.notes.append("no armour worn")
+        elif n == "Magic Vestment (shield)":
+            if nums.gear.shield():
+                it.ac.append(("shield", _cl_div(cl, 3)))
+            else:
+                it.notes.append("no shield worn")
+        elif n == "Divine Favor":
+            if path == "Cloistered":
+                it.saves["Will"] += 1
+            elif path == "Healer":
+                it.saves["Fort"] += 1
+            elif path == "Defiler":
+                it.saves_vs.append("+1 vs Death Magic")
+            else:
+                v = _cl_div(cl, 3)
+                it.ab_bonus, it.dmg_bonus = v, [f"{v} Magical"]
+        elif n == "Divine Power":
+            bab, hp, abil, mode = DP[path]
+            if bab == "full":
+                it.bab_fighter = True
+                it.notes.append("extra attacks (up to 4 a round) in combat")
+            elif bab == "half":
+                it.ab_bonus = max(0, (nums.fighter_bab() - nums.p.bab(nums.level)) // 2)
+            if hp:
+                it.temp_hp = f"{hp * cl}"
+            it.raise_abil = (abil, mode)
+            if path == "Healer":
+                it.resist.append(f"Physical {max(1, cl // 6)}/-")
+        elif n == "Bless":
+            it.ab_bonus = 1
+        elif n == "Prayer":
+            it.ab_bonus, it.dmg_bonus = 1, ["1 physical"]
+            for s in it.saves:
+                it.saves[s] += 1
+            G.Item._skill("Lore")
+            it.skills = {s: 1 for s in G.SKILLS}
+        elif n == "Aid":
+            it.ab_bonus, it.temp_hp = 1, "1d8"
+        elif n == "War Cry":
+            it.ab_bonus, it.dmg_bonus = 2, ["2 physical"]
+        elif n == "Battletide":
+            it.ab_bonus, it.dmg_bonus = 2, ["2 physical"]
+            for s in it.saves:
+                it.saves[s] += 2
+        elif n == "Protection from Spells":
+            it.saves_vs.append("+8 vs Spells")
+        elif n == "Blood Frenzy":
+            if "Ranger" in nums.classes:
+                it.dmg_bonus = ["1d4 Bleeding"]
+                it.notes.append("Ranger: only the bleed, on the weapon held when cast")
+            else:
+                sf, gsf, esf = (f"{x}Spell Focus (Transmutation)" in feats for x in ("", "Greater ", "Epic "))
+                it.ab_bonus = 3 if esf else 2
+                it.dmg_bonus = [f"{3 if gsf or esf else 2} physical"]
+                it.saves["Will"] += 3 if (sf or gsf or esf) else 2
+                it.saves["Ref"] -= 3
+                it.ac.append(("dodge", -2))
+        elif n == "Blade Thirst":
+            it.weapon_enh = min(5, 2 + max(0, cl - 11) // 5)
+        elif n == "Greater Magic Weapon":
+            it.weapon_enh = min(5, max(1, (cl + 3) // 4))
+        elif n == "Magic Weapon":
+            it.weapon_enh = 1
+        elif n == "Bless Weapon (Paladin)":
+            it.weapon_enh = _bless_paladin(cl)
+            it.vs = ["2d6 Divine vs Undead"] + (["2d6 vs Outsiders", "2d6 vs Dragons"] if cl >= 13 else [])
+        elif n == "Bless Weapon (scroll, +3)":
+            it.weapon_enh = 3
+        elif n == "Bless Weapon (Sun domain)":
+            it.dmg_bonus, it.vs = ["1d8 Fire"], ["1d8 Positive vs Undead"]
+        elif n == "Bless Weapon (Moon domain)":
+            it.vs = ["2d6 Magical vs Undead", "2d6 Magical vs Shapechangers"]
+        elif n == "Keen Edge":
+            ab, mc = _keen_table(nums.level)
+            it.weapon_keen, it.weapon_attack, it.weapon_massive = True, ab, mc
+        elif n in ("Elemental Weapon", "Darkfire"):
+            ab, dmg = _hd_table(nums.level)
+            it.weapon_attack, it.dmg_bonus = ab, [f"{dmg} Fire"]
+        elif n == "Deafening Clang":
+            it.dmg_bonus = ["1d4 Sonic" if cl < 14 else "1d6 Sonic" if cl < 21 else "1d8 Sonic" if cl < 28 else "1d10 Sonic"]
+        elif n == "Divine Shield":
+            it.ac.append(("dodge", max(0, nums.mods["Cha"])))
+        elif n == "Divine Might":
+            it.dmg_bonus = [f"{max(0, nums.mods['Cha'])} Divine (Cha)"]
+        elif n == "Power Attack":
+            it.ab_bonus, it.dmg_bonus = -5, ["5 physical"]
+        elif n == "Improved Power Attack":
+            it.ab_bonus, it.dmg_bonus = -10, ["10 physical"]
+        elif n == "Expertise":
+            it.ab_bonus = -5
+            it.ac.append(("dodge", 5))
+        elif n == "Improved Expertise":
+            it.ab_bonus = -10
+            it.ac.append(("dodge", 10))
+        elif n in ABILITY_SPELLS:
+            it.abilities[ABILITY_SPELLS[n]] = zoo_max(feats)
+    for entry in state.get("custom", []):
+        if entry.get("on", True) and (entry.get("text") or "").strip():
+            out.append(custom_item(entry))
+    # potions and other soft ability bonuses typed in ("zoo potions", Skleen...)
+    pots = {a: int(v) for a, v in (state.get("potions") or {}).items() if v}
+    if pots:
+        it = make("Potions")
+        it.abilities = pots
+    return out

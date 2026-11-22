@@ -1,0 +1,45 @@
+{
+ "name": "Wizard 22 / Loremaster 5 / Specialist 3 (Enchanter), Human",
+ "source": "PGCC screenshots by the user, 2026-11-21 (PGCC screenshots\\Wizard22 LM5 Spec3 *.png); build from the Build Compendium sheet 'Enchantment Wizard' (22 Wiz 5 LM 3 spec Ench Specialist)",
+ "build": {
+  "race": "Human",
+  "order": "Wizard 1-16, Loremaster 17-20, Wizard 17-22 (levels 21-26), Loremaster 5 (27), Specialist 1-3 (28-30)",
+  "start_abilities": {"Str": 9, "Dex": 16, "Con": 16, "Int": 19, "Wis": 8, "Cha": 8},
+  "start_note": "Fits 30-point buy only with two Major Gifts: Con 14 + Gift of Endurance, Int 17 + Gift of Learning (1 + 10 + 6 + 13 = 30). Minor Gift: Gift of the Sneak (Hide and Move Silently +4 match).",
+  "ability_increases": "+1 Int at 4, 8, 12, 16, 20, 24, 28",
+  "skill_ranks": {"Concentration": 33, "Disable Trap": 1, "Discipline": 33, "Hide": 33, "Leadership": 33, "Lore": 28, "Move Silently": 33, "Open Lock": 1, "Parry": 15, "Spellcraft": 33, "Tumble": 30, "Use Magic Device": 33},
+  "skill_points_unspent": 33,
+  "skill_points_total": 339
+ },
+ "unbuffed": {
+  "note": "Naked, unbuffed, unarmed",
+  "abilities": {"Str": [9, -1], "Dex": [16, 3], "Con": [16, 3], "Int": [26, 8], "Wis": [8, -1], "Cha": [8, -1]},
+  "ac": 22, "hp": 286, "bab": 16, "attack": "+19/+14/+9 unarmed",
+  "saves": {"Fort": 14, "Ref": 17, "Will": 18},
+  "skills": {"Appraise": 8, "Bluff": 5, "Climb": -1, "Concentration": 36, "Craft Mastery": 8, "Disable Trap": 9, "Discipline": 42, "Heal": -1, "Hide": 40, "Intimidate": -1, "Leadership": 38, "Linguistics": 8, "Listen": -1, "Lore": 51, "Move Silently": 40, "Open Lock": 4, "Parry": 18, "Perform": 5, "Ride": 3, "Sail": -1, "Search": 8, "Spellcraft": 41, "Spot": -1, "Taunt": -1, "Tumble": 33, "Use Magic Device": 32},
+  "effects": ["Skill Increased"]
+ },
+ "buffed": {
+  "note": "Int and Con to the +12 cap, +5 to the others (potions); Haste, Greater Mage Armor, Epic Mage Armor; Arcane Focus (Wizard) in hand; boots with +1 AC (every build has them); Protection from Spells (+8 saves vs spells, not shown)",
+  "abilities": {"Str": [14, 2], "Dex": [21, 5], "Con": [28, 9], "Int": [38, 14], "Wis": [13, 1], "Cha": [13, 1]},
+  "ac": 54, "hp": 466, "bab": 16, "attack": "+18/+13/+8 with Arcane Focus",
+  "saves": {"Fort": 20, "Ref": 19, "Will": 20}
+ },
+ "worked_out": {
+  "bab": "First 20 levels by class tables (Wizard 16 = +8, Loremaster 4 = +3) = 11, then +1 per 2 levels after 20 = +5: 16. Matches.",
+  "saves": "Wizard 16 (5/5/10) + Loremaster 4 (1/4/4) = 6/9/14, +5 epic (+1 per 2 levels after 20) = 11/14/19, + Con 3 / Dex 3 / Wis -1 = 14/17/18. Buffed: +9/+5/+1 = 20/19/20. Both match.",
+  "hp": "Maximum hit die every level: 22 x 4 + 5 x 6 + 3 x 6 = 136; + Con mod x 30; + Toughness 30; + Secret Knowledge of Health 30. Unbuffed 136 + 90 + 60 = 286, buffed 136 + 270 + 60 = 466. Both match.",
+  "attack": "BAB 16 + Dex 3 (Weapon Finesse, unarmed) = 19. With the Arcane Focus: 16 + Str 2 = 18 (it isn't finessable). Both match.",
+  "ac_unbuffed": "10 + Dex 3 + Armor Skin 2 (natural) + Dodge Trick 1 (dodge) + Tumble 6 = 22. No Parry AC: Arelith's Parry shield AC needs a one-handed weapon you're proficient with (Skill changes page).",
+  "ac_buffed_by_type": "Redone by AC type (2026-11-21): deflection max(Epic Mage Armor 5, Arcane Focus 3, Greater Mage Armor 2) = 5; armour max(EMA 5, GMA 2) = 5; natural max(EMA 5, GMA 2) + Armor Skin 2 (stacks) = 7; dodge (all stack, Arelith cap +20) EMA 5 + GMA 2 + Dodge Trick 1 + Haste 4 + boots 1 = 13, under the cap; shield Parry 3 (Arelith's Magic Staff is a medium one-handed weapon); + 10 + Dex 5 + Tumble 6 = 54. Greater Mage Armor = +2 deflection, armour, natural and dodge (Arelith's spell text); Epic Mage Armor = +5 of each (NWN's). The Arcane Focus's 'AC Bonus +3' is deflection and adds nothing under EMA.",
+  "ac_buffed": "10 + Dex 5 + Armor Skin 2 + Dodge Trick 1 + Tumble 6 + Parry 3 + Epic Mage Armor 20 + Greater Mage Armor 2 + Haste 4 + Boots 1 = 54. Matches. Tumble AC = hard ranks / 5, at most +6 (33 ranks max) (user, 2026-11-21). Parry AC 3 = 15 hard ranks / 5.",
+  "skills": "Most skills are ranks + ability modifier. Discipline 42 = 33 - 1 + 10 (Epic Skill Focus). Hide and Move Silently 40 = 33 + 3 + 4 (Gift of the Sneak). Lore 51 = 28 + 8 + 5 (Skill Focus: Arelith raised it from +3 to +5, per the game's feat description and the wiki's Feat changes) + 10 (Loremaster's Knowledge: 2 x Loremaster level; the user saw +2 at Loremaster 1). Bluff, Leadership and Perform each +6 = Spell Focus, Greater and Epic Spell Focus: Enchantment, +2 each (found by the user in the PGCC; documented on the wiki's Feat changes page: 'Every Spell Focus feat grants a +2 passive, soft bonus to Leadership, Perform and Bluff'; no other school has a passive skill bonus)."
+ },
+ "open_questions": [
+  "ALL SOLVED: +6 Bluff/Leadership/Perform are the three Enchantment Spell Focus feats (+2 each); the last +2 Lore is Skill Focus being +5 on Arelith (not +3). Every number on this build is now explained. Earlier question: Where do +6 Bluff, +6 Leadership, +6 Perform and the last +2 Lore come from (the 'Skill Increased' effect on the naked character; clicking it or the skills shows nothing)? Not a Human race feat (Human's only race feat in the files is Quick To Master) nor any feat of these classes. Isolating test: check those skills on a level 1 Human Wizard, then after the Loremaster and Specialist levels. Done at level 1 (user, 2026-11-21): Lore +4 (Int only), Bluff/Perform/Leadership -1 (Cha only), so not racial; they come in while levelling. Not the Enchantment school (its passive is about dominated creatures; the Illusion school's Bluff/Perform bonus is Wizard level / 3, and doesn't cover Leadership). Next checkpoints: level 27 (before Specialist) and 30."
+ ],
+ "compendium_sheet_differences": [
+  "Sheet Will 19; the PGCC shows 18 (the sheet leaves out Wisdom 8's -1).",
+  "Sheet AC 58 assumes Dex +9 and boots +1; the user's buffs gave Dex +5, no boots."
+ ]
+}

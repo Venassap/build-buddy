@@ -1,0 +1,3762 @@
+{
+ "races": [
+  {
+   "name": "Aasimar",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Aquatic Elf",
+   "wiki": {
+    "base_race": "Moon Elf",
+    "points": 40,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "ElvenAquan",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesDarkvisionWeapon Proficiency (Aquatic Elf)Hardiness vs. EnchantmentsRace (Surface Elf)Amphibious CharacterWeapon Focus (Polearm)",
+    "bonus_text": "Greater Skill Affinity SpotSkill Affinity ListenSkill Affinity Search",
+    "other_text": "Needs to drink more water to survive on dry landBonus Summon StreamWater"
+   },
+   "files": {
+    "id": 50,
+    "label": "AquaticElf",
+    "name": "Aquatic Elf",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 1,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_SEAELF",
+    "award_tier": "4",
+    "award_base": "65",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Arctic Dwarf",
+   "wiki": {
+    "base_race": "Shield Dwarf",
+    "points": 40,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Dwarven",
+    "feats_text": "Small StatureDarkvisionHardiness vs. PoisonsHardiness vs. SpellsBattle training vs. giantsWeapon Proficiency (Primitive)",
+    "bonus_text": "Greater Skill Affinity:ClimbDamage Immunity: Cold 25%Damage Resistance: Cold 10 /-Saving Throw Bonus: Cold +2",
+    "other_text": "Cannot worship the Mordinsamman if Divine Classes are presentAppearance90% Downscaled Dwarf"
+   },
+   "files": {
+    "id": 94,
+    "label": "ArcticDwarf",
+    "name": "Arctic Dwarf",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_ADWARF",
+    "award_tier": "4",
+    "award_base": "64",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Avariel",
+   "wiki": {
+    "base_race": "Moon Elf",
+    "points": 800,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 0
+    },
+    "alignment": "Non-LawfulExcept for Level 1 Paladins",
+    "languages": "ElvenAuran",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesLow-Light VisionWeapon Proficiency (Elf)Hardiness vs. EnchantmentsRace (Surface Elf)Winged Character",
+    "bonus_text": "Greater Skill Affinity ListenGreater Skill Affinity SearchSkill Affinity SpotHollow Bones",
+    "other_text": "Bonus Summon StreamAir"
+   },
+   "files": {
+    "id": 80,
+    "label": "Avariel",
+    "name": "Avariel",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_AVARIE",
+    "award_tier": "1",
+    "award_base": "65",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Bugbear",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonGoblin language",
+    "feats_text": "DarkvisionUse PoisonKeen Senses",
+    "bonus_text": "Greater Skill Affinity: Hide",
+    "other_text": "BloodlineSkirmisher+2 DEX, -2 CON"
+   },
+   "files": {
+    "id": 92,
+    "label": "Bugbear",
+    "name": "Bugbear",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_BUGBER",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Cambion",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Cloud Half-Giant",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 3,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 2
+    },
+    "alignment": "Any",
+    "languages": "GiantBonus Regional Language",
+    "feats_text": "Large StatureQuick To MasterSkilledDarkvision",
+    "bonus_text": "Damage Immunity: Slashing 5%, Bludgeoning 5%, Piercing 10%, Electrical 10%Damage Resistance: Electrical 5/-",
+    "other_text": "Bonus Summon StreamAirAppearance145% Upscaled Elf baseBloodlineFog+2 DEX, -2 CHA, +1 ECL"
+   },
+   "files": {
+    "id": 86,
+    "label": "Half_Giant_Cloud",
+    "name": "Cloud Half-Giant",
+    "player": false,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 2
+    },
+    "ecl": 3,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HGIANT",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Deep Imaskari",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 0,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "UndercommonRoushoum",
+    "feats_text": "Medium StatureQuick To MasterSkilledLow-Light VisionSpell Clutch",
+    "bonus_text": "Greater Skill Affinity: Hide",
+    "other_text": "Appearance102% Upscaled Human"
+   },
+   "files": {
+    "id": 78,
+    "label": "Deep_Imaskari",
+    "name": "Deep Imaskari",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 0,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": null,
+    "feats_table": "RACE_FEAT_IMASK",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Derro",
+   "wiki": {
+    "base_race": "Shield Dwarf",
+    "points": 40,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": -2,
+     "Cha": 0
+    },
+    "alignment": "Non-LawfulNon-Good",
+    "languages": "DwarvenUndercommon",
+    "feats_text": "Small StatureSunlight SensitivityStonecunningDarkvisionHardiness vs. PoisonsHardines vs. SpellsUse Poison",
+    "bonus_text": "Skill Affinity:LoreGreater Skill Affinity:HideExceptional Skill Affinity:Move SilentlySpell Resistance: 16",
+    "other_text": "Appareance80% Downscaled DwarfInnate AbilityLevel 1: DarknessCD: 5 Minutes"
+   },
+   "files": {
+    "id": 75,
+    "label": "Derro",
+    "name": "Derro",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": -2,
+     "Cha": 0
+    },
+    "ecl": 1,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_DERRO",
+    "award_tier": "4",
+    "award_base": "64",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Dragon",
+   "wiki": {},
+   "files": {
+    "id": 11,
+    "label": "Dragon",
+    "name": "Dragon",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": null,
+    "feats_table": null,
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Drow",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 2,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 2
+    },
+    "alignment": "Non-good",
+    "languages": "XanalressUndercommonSign language",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesDarkvisionWeapon Proficiency (Elf)Hardiness vs. EnchantmentsRapid Reload",
+    "bonus_text": "Skill Affinity ListenSkill Affinity SearchSkill Affinity SpotSpell resistance:11+level (Up to 26)",
+    "other_text": "Sunlight SensitivityDrow may wield whips without Weapon Proficiency (Exotic) without incurring an AB penaltyInnate AbilityLevel 1: DarknessCD: 5 Minutes"
+   },
+   "files": {
+    "id": 63,
+    "label": "Drow",
+    "name": "Drow",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 2
+    },
+    "ecl": 2,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_DROW",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Duergar",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 1,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "alignment": "Non-Good",
+    "languages": "DwarvenUndercommon",
+    "feats_text": "Medium StatureDarkvisionHardiness vs. PoisonsHardiness vs. SpellsWeapon Proficiency (Dwarven Waraxe)Venom Immunity",
+    "bonus_text": "StonecunningSkill Affinity: LorePartial Skill Affinity: ListenPartial Skill Affinity: SpotGreater Skill Affinity: AppraiseGreater Skill Affinity: Move SilentlyBattle training vs. orcsBattle training vs. goblinoidsBattle training vs. giantsImmunity: Paralysis",
+    "other_text": "Pirate Start: DM Approval and 100,000 PointsInnate AbilityLevel 1: Extended InvisibilityCD: 5 Minutes"
+   },
+   "files": {
+    "id": 57,
+    "label": "GrayDwarf",
+    "name": "Duergar",
+    "player": true,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "ecl": 1,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_GRDWA",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Durzagon",
+   "wiki": {
+    "base_race": "Duergar",
+    "points": 400,
+    "ecl": 2,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Lawful EvilNeutral Evil",
+    "languages": "DwarvenUndercommonInfernal",
+    "feats_text": "Medium StatureStonecunningDarkvisionHardiness vs. PoisonsHardines vs. SpellsBattle training vs. orcsBattle training vs. goblinoidsBattle training vs. giantsWeapon Proficiency (Dwarven Waraxe)Venom Immunity",
+    "bonus_text": "Partial Skill Affinity: ListenPartial Skill Affinity: SpotSkill Affinity:LeadershipSkill Affinity:LoreGreater Skill Affinity: AppraiseGreater Skill Affinity: Move SilentlyImmunity: ParalysisDamage Resistance: Acid, Cold, Electrical, Fire 10/-Spell Resistance: 16",
+    "other_text": "Permanent UltravisionBonus Summon StreamPlanar, DevilInnate AbilityLevel 1: DarknessLevel 1: PoisonLevel 1: InvisibilityShared CD: 5 Minutes"
+   },
+   "files": null
+  },
+  {
+   "name": "Dwarf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Any",
+    "languages": "Dwarven",
+    "feats_text": "Medium StatureDarkvisionHardiness vs. PoisonsHardiness vs. SpellsWeapon Proficiency (Dwarven Waraxe)",
+    "bonus_text": "StonecunningSkill Affinity: LoreBattle training vs. orcsBattle training vs. goblinoidsBattle training vs. giants",
+    "other_text": "Appearance105% Upscaled Dwarf"
+   },
+   "files": {
+    "id": 0,
+    "label": "Dwarf",
+    "name": "Dwarf",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_DWARF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Elf",
+   "wiki": {},
+   "files": {
+    "id": 1,
+    "label": "Elf",
+    "name": "Elf",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_ELF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Fey",
+   "wiki": {
+    "base_race": "Lightfoot Halfling",
+    "points": 400,
+    "ecl": 3,
+    "abilities": {
+     "Str": -4,
+     "Dex": 4,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 4
+    },
+    "alignment": "Non-Lawful",
+    "languages": "Animal languageElvenSylvan",
+    "feats_text": "Small StatureGood AimWinged Character",
+    "bonus_text": "Greater Skill Affinity: ListenExceptional Skill Affinity: Move SilentlySpell Resistance: 16+10 to Tracks DC and Rolls",
+    "other_text": "No need to drink or eatCan worship elf deities as patronsAppearanceDownscaled Elf 65%Innate AbilityLevel 1: InvisibilityLevel 1: Charm PersonShared CD: 5 Minutes"
+   },
+   "files": {
+    "id": 68,
+    "label": "Fey_PC",
+    "name": "Fey",
+    "player": false,
+    "abilities": {
+     "Str": -4,
+     "Dex": 4,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 4
+    },
+    "ecl": 3,
+    "favored": "3",
+    "feats_table": "RACE_FEAT_PIXIE",
+    "award_tier": "2",
+    "award_base": "67",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Fey'ri",
+   "wiki": {
+    "base_race": "Sun Elf",
+    "points": 800,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": -2,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 2
+    },
+    "alignment": "Non Good",
+    "languages": "ElvenAbyssal",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesLow-Light VisionWeapon Proficiency (Elf)Hardiness vs. EnchantmentsRace (Surface Elf)DarkvisionWinged Character",
+    "bonus_text": "Skill Affinity ListenSkill Affinity SearchSkill Affinity SpotGreater Skill Affinity BluffDamage Immunity: 15% FireDamage Immunity: 15% ColdDamage Immunity: 15% Acid",
+    "other_text": "Requires DM approvalWings can be hidden with the -feyri chat commandBonus Summon StreamDemon"
+   },
+   "files": null
+  },
+  {
+   "name": "Fey-Touched",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Firbolg",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 3,
+    "abilities": {
+     "Str": 4,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "alignment": "Any",
+    "languages": "GiantElven",
+    "feats_text": "Large StatureQuick To MasterSkilledDarkvisionTrackDeflect ArrowsFirbolg Fast Healing",
+    "bonus_text": "Damage Immunity: Cold 10%",
+    "other_text": "+10 to Tracks DC and RollsAppearance140% Upscaled HumanBloodlineMoon-Seer-2 STR, +2 WIS, +1 ECL"
+   },
+   "files": {
+    "id": 77,
+    "label": "Firbolg",
+    "name": "Firbolg",
+    "player": false,
+    "abilities": {
+     "Str": 4,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "ecl": 3,
+    "favored": null,
+    "feats_table": "RACE_FEAT_FIRBOL",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Fire Half-Giant",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 3,
+    "abilities": {
+     "Str": 4,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Any",
+    "languages": "GiantBonus Regional Language",
+    "feats_text": "Large StatureQuick To MasterSkilledDarkvision",
+    "bonus_text": "Damage Immunity: Slashing 5%, Bludgeoning 5%, Piercing 5%, Fire 50%Damage Resistance: Fire 20/-Damage Vulnerability:Cold 25%",
+    "other_text": "Bonus Summon StreamFireAppearance165% Upscaled Dwarf baseBloodlinePriest+2 WIS, -2 STR, +1 ECLFire Praetor+4 CHA, -2 STR, -2 DEX, +1 ECL"
+   },
+   "files": {
+    "id": 88,
+    "label": "Half_Giant_Fire",
+    "name": "Fire Half-Giant",
+    "player": false,
+    "abilities": {
+     "Str": 4,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 3,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HGIANT",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Forest Gnome",
+   "wiki": {
+    "base_race": "Rock Gnome",
+    "points": 40,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Gnome languageAnimal languageSylvan",
+    "feats_text": "Small StatureHardiness vs. IllusionsLow-Light VisionSpell Focus: IllusionWeapon Proficiency (Hookhammer)Weapon Proficiency (Primitive)Track",
+    "bonus_text": "Skill Affinity: ConcentrationSkill Affinity: ListenBattle training vs. giantsBattle training vs. goblinoidsBattle training vs. reptilians",
+    "other_text": "+10 to Tracks DC and RollsAppearance80% Downscaled Gnome"
+   },
+   "files": {
+    "id": 74,
+    "label": "ForestGnome",
+    "name": "Forest Gnome",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "1",
+    "feats_table": "RACE_FEAT_FGNOME",
+    "award_tier": "4",
+    "award_base": "66",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Frost Half-Giant",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 3,
+    "abilities": {
+     "Str": 2,
+     "Dex": -2,
+     "Con": 4,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Any",
+    "languages": "GiantBonus Regional Language",
+    "feats_text": "Large StatureQuick To MasterSkilledDarkvision",
+    "bonus_text": "Damage Immunity: Slashing 5%, Bludgeoning 5%, Piercing 5%, Cold 50%Damage Resistance: Cold 20/-Damage Vulnerability:Fire 25%",
+    "other_text": "Bonus Summon StreamWaterAppearance165% Upscaled Dwarf baseBloodlineShaman+2 WIS, -2 CON, +1 ECLFrost Skald+4 CHA, -2 DEX, -2 CON, +1 ECL"
+   },
+   "files": {
+    "id": 87,
+    "label": "Half_Giant_Frost",
+    "name": "Frost Half-Giant",
+    "player": false,
+    "abilities": {
+     "Str": 2,
+     "Dex": -2,
+     "Con": 4,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 3,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HGIANT",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Genasi, Air",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Genasi, Earth",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Genasi, Fire",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Genasi, Water",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Ghostwise Halfling",
+   "wiki": {
+    "base_race": "Lightfoot Halfling",
+    "points": 40,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Halfling language",
+    "feats_text": "Small StatureFearlessGood AimLuckyWeapon Proficiency (Primitive)",
+    "bonus_text": "Skill Affinity ListenSkill Affinity Move Silently",
+    "other_text": "+10 to Tracks DC and Rolls"
+   },
+   "files": {
+    "id": 55,
+    "label": "GhostwiseHalfling",
+    "name": "Ghostwise Halfling",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "0",
+    "feats_table": "RACE_FEAT_GWHALF",
+    "award_tier": "4",
+    "award_base": "67",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Gith",
+   "wiki": {
+    "base_race": "Half Elf",
+    "points": 400,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 0
+    },
+    "alignment": "Any Neutral",
+    "languages": "UndercommonGith language",
+    "feats_text": "Medium StatureDarkvisionStill Mind(Githzerai)Weapon Proficiency (Monk)",
+    "bonus_text": "Skill Affinity: ConcentrationSpell Resistance: 11+level(up to 26)",
+    "other_text": "Innate AbilityLevel 1: ShieldCD: 5 Minutes"
+   },
+   "files": {
+    "id": 93,
+    "label": "Gith",
+    "name": "Gith",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 1,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_GITH",
+    "award_tier": "2",
+    "award_base": "4",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": [
+    "Wis: wiki +2, files +0"
+   ]
+  },
+  {
+   "name": "Gloaming",
+   "wiki": {
+    "base_race": "Half-Elf",
+    "points": 400,
+    "ecl": 2,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": -2,
+     "Cha": 2
+    },
+    "alignment": "Any",
+    "languages": "Undercommon",
+    "feats_text": "Small StatureMinor Sunlight SensitivityShadow AffinityImmunity to SleepHardiness vs. IllusionsKeen SensesLow-Light VisionSpell Focus: IllusionWinged Character",
+    "bonus_text": "Partial Skill Affinity: Move SilentlyDamage Immunity: 20% PsychicDamage Resistance: 5/- Psychic",
+    "other_text": "Innate AbilityLevel 1: LightSelf Cast: The Gloaming starts to glow.CD: 5 MinutesAppearance80% Downscaled Human"
+   },
+   "files": {
+    "id": 81,
+    "label": "Gloaming",
+    "name": "Gloaming",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": -2,
+     "Cha": 2
+    },
+    "ecl": 2,
+    "favored": "9",
+    "feats_table": "RACE_FEAT_GLOAM",
+    "award_tier": "2",
+    "award_base": "4",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Gnoll",
+   "wiki": {
+    "base_race": "Half Orc",
+    "points": 40,
+    "ecl": 1,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Non-good",
+    "languages": "AbyssalUndercommonGnoll language",
+    "feats_text": "Medium StatureDarkvisionKeen SensesPower AttackToughness",
+    "bonus_text": "Skill Affinity: SpotSkill Affinity: ListenDamage Immunity: 5% Physical",
+    "other_text": "Innate AbilityLevel 7: War CryCD: 5 Minutes"
+   },
+   "files": {
+    "id": 61,
+    "label": "Gnoll",
+    "name": "Gnoll",
+    "player": false,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 1,
+    "favored": "7",
+    "feats_table": "RACE_FEAT_GNOLL",
+    "award_tier": "4",
+    "award_base": "5",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Gnome",
+   "wiki": {},
+   "files": {
+    "id": 2,
+    "label": "Gnome",
+    "name": "Gnome",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_GNOME",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Goblin",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonGoblin language",
+    "feats_text": "Small StatureUse PoisonDarkvisionWeapon Proficiency (Primitive)",
+    "bonus_text": "Skill Affinity: ListenSkill Affinity: SpotSkill Affinity: Move Silently",
+    "other_text": "Pirate Start: DM Approval and 100,000 PointsSpecial: For every friendly PC goblin (not hobgoblin) within 20 feet, the goblin receives a soft +1 Wisdom, +1 Discipline."
+   },
+   "files": {
+    "id": 59,
+    "label": "Goblin",
+    "name": "Goblin",
+    "player": true,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_GOBLIN",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Gold Dwarf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Dwarven",
+    "feats_text": "Medium StatureDarkvisionHardiness vs. PoisonsHardiness vs. SpellsWeapon Proficiency (Dwarven Waraxe)",
+    "bonus_text": "StonecunningSkill Affinity: LoreBattle training vs. orcsBattle training vs. goblinoidsBattle training vs. giants+1 AB vs. Aberrations",
+    "other_text": ""
+   },
+   "files": {
+    "id": 54,
+    "label": "GoldDwarf",
+    "name": "Gold Dwarf",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_DWARF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Green Hag",
+   "wiki": {
+    "base_race": "Half-Elf",
+    "points": 400,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 2
+    },
+    "alignment": "Any Evil",
+    "languages": "SylvanGiantBonus Regional Language",
+    "feats_text": "Medium StatureBrew PotionUse PoisonDarkvision",
+    "bonus_text": "Greater Skill Affinity: Bluff Greater Skill Affinity: LeadershipVenom ImmunityImmunity: DiseaseDamage Reduction: 5/+2Spell Resistance: 16",
+    "other_text": "Requires: Female characterCan Polymorph into either a static old woman appearance, or customisable human appearance.Innate AbilityLevel 1: InvisibiltyCD: 5 Minutes"
+   },
+   "files": {
+    "id": 82,
+    "label": "Green_Hag",
+    "name": "Green Hag",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": -2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": 2
+    },
+    "ecl": 1,
+    "favored": "83",
+    "feats_table": "RACE_FEAT_GHAG",
+    "award_tier": "2",
+    "award_base": "4",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Grodd Goblin",
+   "wiki": {
+    "base_race": "Goblin",
+    "points": 100,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-good AND Non-chaotic",
+    "languages": "UndercommonGoblin languageElven",
+    "feats_text": "Small StatureDarkvisionStealthyWeapon Proficiency (Simple)",
+    "bonus_text": "Skill Affinity: ListenSkill Affinity: Spot",
+    "other_text": "Shadow Affinity: Can innately detect Shadow Doors Automatically worships The Iron One, a Goblinoid deity.BloodlineAdept+2 WIS, -2 INT"
+   },
+   "files": {
+    "id": 90,
+    "label": "Goblin_Grodd",
+    "name": "Grodd Goblin",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_GRODDG",
+    "award_tier": "3",
+    "award_base": "59",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Half-Elf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "ElvenBonus Regional Language",
+    "feats_text": "Medium StatureImmunity to SleepHardiness vs. EnchantmentsLow-Light VisionDodgeRace (Surface Elf)",
+    "bonus_text": "Partial Skill Affinity: ListenPartial Skill Affinity: SearchPartial Skill Affinity: Spot",
+    "other_text": ""
+   },
+   "files": {
+    "id": 4,
+    "label": "HalfElf",
+    "name": "Half-Elf",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HFELF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Half-Giant",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Half-Orc",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Any",
+    "languages": "OrcishBonus Regional Language",
+    "feats_text": "Medium StatureDarkvisionAmbidexterity",
+    "bonus_text": "Damage Immunity: 5% Physical",
+    "other_text": ""
+   },
+   "files": {
+    "id": 5,
+    "label": "HalfOrc",
+    "name": "Half-Orc",
+    "player": true,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 0,
+    "favored": "0",
+    "feats_table": "RACE_FEAT_HFORC",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Halfling",
+   "wiki": {},
+   "files": {
+    "id": 3,
+    "label": "Halfling",
+    "name": "Halfling",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_HALF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Hobgoblin",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonGoblin language",
+    "feats_text": "Medium StatureSkill Focus: LeadershipSkilled",
+    "bonus_text": "Greater Skill Affinity: Move Silently",
+    "other_text": ""
+   },
+   "files": {
+    "id": 70,
+    "label": "Hobgoblin",
+    "name": "Hobgoblin",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 1,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_HOB",
+    "award_tier": null,
+    "award_base": "4",
+    "extra_skill_points": "1",
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Human",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Bonus Regional Language",
+    "feats_text": "Medium StatureQuick To MasterSkilled",
+    "bonus_text": "",
+    "other_text": ""
+   },
+   "files": {
+    "id": 6,
+    "label": "Human",
+    "name": "Human",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HUMAN",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Imp",
+   "wiki": {
+    "base_race": "Lightfoot Halfling",
+    "points": 400,
+    "ecl": 3,
+    "abilities": {
+     "Str": -4,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 4
+    },
+    "alignment": "Lawful Evil",
+    "languages": "UndercommonInfernal",
+    "feats_text": "Tiny StatureDarkvisionWinged Character",
+    "bonus_text": "+2 RegenerationDamage Resistance: Fire 20/-Damage Reduction: 5/+1 Spell Resistance: 10",
+    "other_text": "Permanent UltravisionOutsider: Can be turned and is negatively impacted by Banishment and Dismissal spells.Does not require food or drinkInnate AbilityLevel 1: InvisibilityLevel 1: Polymorph SelfShared CD: 5 Minutes"
+   },
+   "files": {
+    "id": 71,
+    "label": "Imp",
+    "name": "Imp",
+    "player": false,
+    "abilities": {
+     "Str": -4,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 4
+    },
+    "ecl": 3,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_IMP",
+    "award_tier": "2",
+    "award_base": "67",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Kenku",
+   "wiki": {
+    "base_race": "Half-Elf",
+    "points": 400,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "AuranKenku language",
+    "feats_text": "Medium StatureLow-Light VisionStealthyUse PoisonHollow Bones",
+    "bonus_text": "Greater Skill Affinity: BluffSkill Affinity: SearchSkill Focus: Perform",
+    "other_text": ""
+   },
+   "files": {
+    "id": 83,
+    "label": "Kenku",
+    "name": "Kenku",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_KENKU",
+    "award_tier": "2",
+    "award_base": "4",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Kobold",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonDraconic",
+    "feats_text": "Small StatureDarkvisionRapid Reload",
+    "bonus_text": "Skill Affinity: Use TrapSkill Affinity: SpotSkill Affinity: Listen",
+    "other_text": ""
+   },
+   "files": {
+    "id": 60,
+    "label": "Kobold",
+    "name": "Kobold",
+    "player": true,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "9",
+    "feats_table": "RACE_FEAT_KOBOLD",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Lightfoot Halfling",
+   "wiki": {
+    "base_race": "Default",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Halfling language",
+    "feats_text": "Small StatureFearlessGood AimLucky",
+    "bonus_text": "Skill Affinity ListenSkill Affinity Move Silently",
+    "other_text": "Can worship an elven deity as a patron"
+   },
+   "files": {
+    "id": 67,
+    "label": "LightFootHalfling",
+    "name": "Lightfoot Halfling",
+    "player": true,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_HALF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Minotaur",
+   "wiki": {
+    "base_race": "Half-Orc",
+    "points": 100,
+    "ecl": 3,
+    "abilities": {
+     "Str": 4,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": -2,
+     "Cha": -2
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonAbyssalGiant",
+    "feats_text": "Large StatureWeapon Focus 2-HandedDarkvision",
+    "bonus_text": "Greater Skill Affinity: SpotGreater Skill Affinity: SearchGreater Skill Affinity: ListenDamage Immunity: 5% Physical",
+    "other_text": "Immunity to the Maze SpellCan use the Track commandBloodlineMystic+4 WIS, -2 STR, -2 DEX"
+   },
+   "files": {
+    "id": 76,
+    "label": "Minotaur",
+    "name": "Minotaur",
+    "player": false,
+    "abilities": {
+     "Str": 4,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": -2,
+     "Cha": -2
+    },
+    "ecl": 3,
+    "favored": "0",
+    "feats_table": "RACE_FEAT_MINO",
+    "award_tier": "3",
+    "award_base": "5",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Moon Elf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Elven",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesLow-Light VisionWeapon Proficiency (Elf)Hardiness vs. EnchantmentsRace (Surface Elf)",
+    "bonus_text": "Skill Affinity ListenSkill Affinity SearchSkill Affinity Spot",
+    "other_text": ""
+   },
+   "files": {
+    "id": 65,
+    "label": "MoonElf",
+    "name": "Moon Elf",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_ELF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Ogre",
+   "wiki": {
+    "base_race": "Half-Orc",
+    "points": 100,
+    "ecl": 3,
+    "abilities": {
+     "Str": 6,
+     "Dex": -2,
+     "Con": 2,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "alignment": "Evil",
+    "languages": "UndercommonGiant",
+    "feats_text": "Large StatureDarkvision",
+    "bonus_text": "Damage Immunity: 5% Physical+2 Armor Bonus(Other)-4 Hide",
+    "other_text": "BloodlinePact+6 CHA, -4 STR, -2 DEX, +1 ECL"
+   },
+   "files": {
+    "id": 69,
+    "label": "Ogre",
+    "name": "Ogre",
+    "player": false,
+    "abilities": {
+     "Str": 6,
+     "Dex": -2,
+     "Con": 2,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": -4
+    },
+    "ecl": 3,
+    "favored": "0",
+    "feats_table": "RACE_FEAT_OGRE",
+    "award_tier": "3",
+    "award_base": "5",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Orog",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 2,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": -4,
+     "Cha": 0
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonOrcish",
+    "feats_text": "Medium StaturePower AttackDarkvision",
+    "bonus_text": "Damage Immunity: 10% FireDamage Immunity: 10% ColdDamage Immunity: 5% Physical",
+    "other_text": "BloodlinePact+2 CHA, -2 STRSeer+2 INT, +6 WIS, -2 DEX"
+   },
+   "files": {
+    "id": 62,
+    "label": "Orog",
+    "name": "Orog",
+    "player": true,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": -4,
+     "Cha": 0
+    },
+    "ecl": 2,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_OROG",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Rakshasa",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Rock Gnome",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Gnome language",
+    "feats_text": "Small StatureHardiness vs. IllusionsLow-Light VisionSpell Focus: IllusionWeapon Proficiency (Hookhammer)",
+    "bonus_text": "Skill Affinity: ConcentrationSkill Affinity: ListenBattle training vs. giantsBattle training vs. goblinoidsBattle training vs. reptilians",
+    "other_text": ""
+   },
+   "files": {
+    "id": 66,
+    "label": "RockGnome",
+    "name": "Rock Gnome",
+    "player": true,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_GNOME",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Shadovar",
+   "wiki": {
+    "base_race": "Human",
+    "points": 400,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-Good",
+    "languages": "LorossBonus Regional Language",
+    "feats_text": "Shadow Weave MagicMedium StatureQuick To MasterSkilled",
+    "bonus_text": "Innate AbilityLevel 1: Shadow ConjurationLevel 16: Greater Shadow ConjurationShared CD: 5 Minutes",
+    "other_text": "Cannot be Druid or Wild Mage.Starts worshipping Shar. Can switch deities at the normal penalty, to another Deity granting access to the Shadow Weave if they wish."
+   },
+   "files": {
+    "id": 84,
+    "label": "Shadovar",
+    "name": "Shadovar",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 0,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 1,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_HUMAN",
+    "award_tier": "2",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Shield Dwarf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Any",
+    "languages": "Dwarven",
+    "feats_text": "Medium StatureDarkvisionHardiness vs. PoisonsHardiness vs. SpellsWeapon Proficiency (Dwarven Waraxe)",
+    "bonus_text": "StonecunningSkill Affinity: LoreBattle training vs. orcsBattle training vs. goblinoidsBattle training vs. giants",
+    "other_text": "Appearance105% Upscaled Dwarf"
+   },
+   "files": {
+    "id": 64,
+    "label": "ShieldDwarf",
+    "name": "Shield Dwarf",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_DWARF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Snow Goblin",
+   "wiki": {
+    "base_race": "Goblin",
+    "points": 40,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonGoblin language",
+    "feats_text": "Small StatureDarkvisionStealthyWeapon Proficiency (Primitive)",
+    "bonus_text": "Skill Affinity: IntimidateGreater Skill Affinity: ClimbDamage Resistance: 10/- vs. Cold",
+    "other_text": "Innate AbilityLevel 1: War CryCD: 5 MinutesBloodlineWarlord+2 CHA, -2 CON"
+   },
+   "files": {
+    "id": 91,
+    "label": "Goblin_Snow",
+    "name": "Snow Goblin",
+    "player": false,
+    "abilities": {
+     "Str": -2,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_SNOWG",
+    "award_tier": "4",
+    "award_base": "59",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Stone Half-Giant",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 3,
+    "abilities": {
+     "Str": 2,
+     "Dex": -4,
+     "Con": 4,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "GiantBonus Regional Language",
+    "feats_text": "Large StatureQuick To MasterSkilledDarkvision",
+    "bonus_text": "Damage Immunity: Slashing 10%, Bludgeoning 5%, Piercing 5%",
+    "other_text": "Bonus Summon StreamEarthAppearance130% Upscaled Human baseBloodlineStone Augur-2 CON, +2 WIS, +1 ECL"
+   },
+   "files": {
+    "id": 89,
+    "label": "Half_Giant_Stone",
+    "name": "Stone Half-Giant",
+    "player": false,
+    "abilities": {
+     "Str": 2,
+     "Dex": -4,
+     "Con": 4,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 3,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HGIANT",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Storm Half-Giant",
+   "wiki": {
+    "base_race": "Human",
+    "points": 800,
+    "ecl": 3,
+    "abilities": {
+     "Str": 2,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 2
+    },
+    "alignment": "Any",
+    "languages": "GiantBonus Regional Language",
+    "feats_text": "Large StatureQuick To MasterSkilledDarkvisionAmphibious Character",
+    "bonus_text": "Damage Immunity: Slashing 5%, Bludgeoning 5%, Piercing 5%, Electrical 25%Damage Resistance:Electrical 10/-",
+    "other_text": "Bonus Summon StreamAir, WaterAppearance130% Upscaled Human baseBloodlineSage+2 WIS, -2 CHA, +1 ECL"
+   },
+   "files": {
+    "id": 85,
+    "label": "Half_Giant_Storm",
+    "name": "Storm Half-Giant",
+    "player": false,
+    "abilities": {
+     "Str": 2,
+     "Dex": -2,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 2
+    },
+    "ecl": 3,
+    "favored": null,
+    "feats_table": "RACE_FEAT_HGSTOR",
+    "award_tier": "1",
+    "award_base": "6",
+    "extra_skill_points": "1",
+    "extra_feats_l1": "1"
+   },
+   "diffs": []
+  },
+  {
+   "name": "Strongheart Halfling",
+   "wiki": {
+    "base_race": "Default",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Halfling language",
+    "feats_text": "Small StatureFearlessGood AimAlertnessStrong Soul",
+    "bonus_text": "Skill Affinity ListenSkill Affinity Move Silently",
+    "other_text": "Can worship a dwarven deity as a patron"
+   },
+   "files": {
+    "id": 56,
+    "label": "StrongheartHalfling",
+    "name": "Strongheart Halfling",
+    "player": true,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "8",
+    "feats_table": "RACE_FEAT_SHHALF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Sun Elf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": -2,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Elven",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesLow-Light VisionWeapon Proficiency (Elf)Hardiness vs. EnchantmentsRace (Surface Elf)",
+    "bonus_text": "Skill Affinity ListenSkill Affinity SearchSkill Affinity Spot",
+    "other_text": ""
+   },
+   "files": {
+    "id": 51,
+    "label": "SunElf",
+    "name": "Sun Elf",
+    "player": true,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": -2,
+     "Int": 2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_ELF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Svirfneblin",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 2,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": -4
+    },
+    "alignment": "Any",
+    "languages": "Gnome languageUndercommonTerran",
+    "feats_text": "Small StatureHardiness vs. IllusionsDarkvisionSpell Focus: IllusionWeapon Proficiency (Hookhammer)",
+    "bonus_text": "Skill Affinity: ConcentrationSkill Affinity: ListenBattle training vs. giantsBattle training vs. goblinoidsBattle training vs. reptiliansSpell Resistance:11+Level (Up to 26)",
+    "other_text": "Bonus Summon StreamEarthInnate AbilityLevel 1: InvisibilityCD: 5 Minutes"
+   },
+   "files": {
+    "id": 58,
+    "label": "DeepGnome",
+    "name": "Svirfneblin",
+    "player": true,
+    "abilities": {
+     "Str": -2,
+     "Dex": 2,
+     "Con": 0,
+     "Int": 0,
+     "Wis": 2,
+     "Cha": -4
+    },
+    "ecl": 2,
+    "favored": "10",
+    "feats_table": "RACE_FEAT_DEPGNO",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Tiefling",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Troglodyte",
+   "wiki": {
+    "base_race": "Half-orc",
+    "points": 40,
+    "ecl": 1,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Non-good",
+    "languages": "UndercommonDraconic",
+    "feats_text": "Medium StatureDarkvisionWeapon Proficiency (Primitive)",
+    "bonus_text": "+2 Armor Bonus(Other)Stench Aura",
+    "other_text": ""
+   },
+   "files": {
+    "id": 73,
+    "label": "Troglodyte",
+    "name": "Troglodyte",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 1,
+    "favored": "2",
+    "feats_table": "RACE_FEAT_TROG",
+    "award_tier": "4",
+    "award_base": "5",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Vampire",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  },
+  {
+   "name": "Wild Dwarf",
+   "wiki": {
+    "base_race": "Shield Dwarf",
+    "points": 40,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "alignment": "Any",
+    "languages": "Dwarven",
+    "feats_text": "Small StatureDarkvisionHardiness vs. PoisonsHardiness vs. SpellsUse PoisonWeapon Proficiency (Primitive)Track",
+    "bonus_text": "Battle training vs. orcsBattle training vs. goblinoidsBattle training vs. giantsDamage Immunity: Fire 15%+1 saves against poison+4 saves against disease",
+    "other_text": "+10 to Tracks DC and RollsAppearance90% Downscaled Dwarf"
+   },
+   "files": {
+    "id": 72,
+    "label": "WildDwarf",
+    "name": "Wild Dwarf",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 0,
+     "Con": 2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": -2
+    },
+    "ecl": 0,
+    "favored": "4",
+    "feats_table": "RACE_FEAT_WDWARF",
+    "award_tier": "4",
+    "award_base": "64",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Wild Elf",
+   "wiki": {
+    "base_race": "Moon Elf",
+    "points": 40,
+    "ecl": 0,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": 0,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Elven",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesLow-Light VisionWeapon Proficiency (Primitive)Hardiness vs. EnchantmentsRace (Surface Elf)ToughnessTrackless StepTrack",
+    "bonus_text": "Skill Affinity ListenSkill Affinity SearchSkill Affinity Spot",
+    "other_text": "+10 to Tracks DC and Rolls"
+   },
+   "files": {
+    "id": 52,
+    "label": "WildElf",
+    "name": "Wild Elf",
+    "player": false,
+    "abilities": {
+     "Str": 0,
+     "Dex": 2,
+     "Con": 0,
+     "Int": -2,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "9",
+    "feats_table": "RACE_FEAT_WIELF",
+    "award_tier": "4",
+    "award_base": "65",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Wood Elf",
+   "wiki": {
+    "base_race": "Default Race",
+    "points": 0,
+    "ecl": 0,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "alignment": "Any",
+    "languages": "Elven",
+    "feats_text": "Medium StatureImmunity to SleepKeen SensesLow-Light VisionWeapon Proficiency (Elf)Hardiness vs. EnchantmentsRace (Surface Elf)TrackWeapon Focus (Missile)",
+    "bonus_text": "Skill Affinity ListenSkill Affinity SearchSkill Affinity Spot",
+    "other_text": "+10 to Tracks DC and Rolls"
+   },
+   "files": {
+    "id": 53,
+    "label": "WoodElf",
+    "name": "Wood Elf",
+    "player": true,
+    "abilities": {
+     "Str": 2,
+     "Dex": 0,
+     "Con": -2,
+     "Int": 0,
+     "Wis": 0,
+     "Cha": 0
+    },
+    "ecl": 0,
+    "favored": "7",
+    "feats_table": "RACE_FEAT_WOELF",
+    "award_tier": null,
+    "award_base": "-1",
+    "extra_skill_points": null,
+    "extra_feats_l1": null
+   },
+   "diffs": []
+  },
+  {
+   "name": "Yuan-ti",
+   "wiki": {},
+   "files": null,
+   "note": "no Stats table on the wiki page (an overview page?)"
+  }
+ ],
+ "file_races": [
+  {
+   "id": 0,
+   "label": "Dwarf",
+   "name": "Dwarf",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_DWARF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 1,
+   "label": "Elf",
+   "name": "Elf",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_ELF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 2,
+   "label": "Gnome",
+   "name": "Gnome",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_GNOME",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 3,
+   "label": "Halfling",
+   "name": "Halfling",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_HALF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 4,
+   "label": "HalfElf",
+   "name": "Half-Elf",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HFELF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 5,
+   "label": "HalfOrc",
+   "name": "Half-Orc",
+   "player": true,
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 0,
+   "favored": "0",
+   "feats_table": "RACE_FEAT_HFORC",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 6,
+   "label": "Human",
+   "name": "Human",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HUMAN",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 7,
+   "label": "Aberration",
+   "name": "Aberration",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 8,
+   "label": "Animal",
+   "name": "Animal",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 9,
+   "label": "Beast",
+   "name": "Beast",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 10,
+   "label": "Construct",
+   "name": "Construct",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 11,
+   "label": "Dragon",
+   "name": "Dragon",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 12,
+   "label": "Humanoid_Goblinoid",
+   "name": "Goblinoid",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 13,
+   "label": "Humanoid_Monstrous",
+   "name": "Monstrous",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 14,
+   "label": "Humanoid_Orc",
+   "name": "Orc",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 15,
+   "label": "Humanoid_Reptilian",
+   "name": "Reptilian",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 16,
+   "label": "Elemental",
+   "name": "Elemental",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 68,
+   "label": "Fey_PC",
+   "name": "Fey",
+   "player": false,
+   "abilities": {
+    "Str": -4,
+    "Dex": 4,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 4
+   },
+   "ecl": 3,
+   "favored": "3",
+   "feats_table": "RACE_FEAT_PIXIE",
+   "award_tier": "2",
+   "award_base": "67",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 18,
+   "label": "Giant",
+   "name": "Giant",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 19,
+   "label": "Magical_Beast",
+   "name": "Magical Beast",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 20,
+   "label": "Outsider",
+   "name": "Outsider",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 23,
+   "label": "Shapechanger",
+   "name": "Shapechanger",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 24,
+   "label": "Undead",
+   "name": "Undead",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 25,
+   "label": "Vermin",
+   "name": "Vermin",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 29,
+   "label": "Ooze",
+   "name": "Ooze",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 35,
+   "label": "NPC_Amphibian",
+   "name": "Amphibian",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": null,
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 50,
+   "label": "AquaticElf",
+   "name": "Aquatic Elf",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 1,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_SEAELF",
+   "award_tier": "4",
+   "award_base": "65",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 51,
+   "label": "SunElf",
+   "name": "Sun Elf",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": -2,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_ELF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 52,
+   "label": "WildElf",
+   "name": "Wild Elf",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": 0,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "9",
+   "feats_table": "RACE_FEAT_WIELF",
+   "award_tier": "4",
+   "award_base": "65",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 53,
+   "label": "WoodElf",
+   "name": "Wood Elf",
+   "player": true,
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "7",
+   "feats_table": "RACE_FEAT_WOELF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 54,
+   "label": "GoldDwarf",
+   "name": "Gold Dwarf",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_DWARF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 55,
+   "label": "GhostwiseHalfling",
+   "name": "Ghostwise Halfling",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "0",
+   "feats_table": "RACE_FEAT_GWHALF",
+   "award_tier": "4",
+   "award_base": "67",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 56,
+   "label": "StrongheartHalfling",
+   "name": "Strongheart Halfling",
+   "player": true,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_SHHALF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 57,
+   "label": "GrayDwarf",
+   "name": "Duergar",
+   "player": true,
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "ecl": 1,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_GRDWA",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 58,
+   "label": "DeepGnome",
+   "name": "Svirfneblin",
+   "player": true,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": -4
+   },
+   "ecl": 2,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_DEPGNO",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 59,
+   "label": "Goblin",
+   "name": "Goblin",
+   "player": true,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_GOBLIN",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 60,
+   "label": "Kobold",
+   "name": "Kobold",
+   "player": true,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "9",
+   "feats_table": "RACE_FEAT_KOBOLD",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 61,
+   "label": "Gnoll",
+   "name": "Gnoll",
+   "player": false,
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 1,
+   "favored": "7",
+   "feats_table": "RACE_FEAT_GNOLL",
+   "award_tier": "4",
+   "award_base": "5",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 62,
+   "label": "Orog",
+   "name": "Orog",
+   "player": true,
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": -4,
+    "Cha": 0
+   },
+   "ecl": 2,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_OROG",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 63,
+   "label": "Drow",
+   "name": "Drow",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 2
+   },
+   "ecl": 2,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_DROW",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 64,
+   "label": "ShieldDwarf",
+   "name": "Shield Dwarf",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_DWARF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 65,
+   "label": "MoonElf",
+   "name": "Moon Elf",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_ELF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 66,
+   "label": "RockGnome",
+   "name": "Rock Gnome",
+   "player": true,
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_GNOME",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 67,
+   "label": "LightFootHalfling",
+   "name": "Lightfoot Halfling",
+   "player": true,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_HALF",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 69,
+   "label": "Ogre",
+   "name": "Ogre",
+   "player": false,
+   "abilities": {
+    "Str": 6,
+    "Dex": -2,
+    "Con": 2,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "ecl": 3,
+   "favored": "0",
+   "feats_table": "RACE_FEAT_OGRE",
+   "award_tier": "3",
+   "award_base": "5",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 70,
+   "label": "Hobgoblin",
+   "name": "Hobgoblin",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 1,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_HOB",
+   "award_tier": null,
+   "award_base": "4",
+   "extra_skill_points": "1",
+   "extra_feats_l1": null
+  },
+  {
+   "id": 71,
+   "label": "Imp",
+   "name": "Imp",
+   "player": false,
+   "abilities": {
+    "Str": -4,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 4
+   },
+   "ecl": 3,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_IMP",
+   "award_tier": "2",
+   "award_base": "67",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 72,
+   "label": "WildDwarf",
+   "name": "Wild Dwarf",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_WDWARF",
+   "award_tier": "4",
+   "award_base": "64",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 73,
+   "label": "Troglodyte",
+   "name": "Troglodyte",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": -2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 1,
+   "favored": "2",
+   "feats_table": "RACE_FEAT_TROG",
+   "award_tier": "4",
+   "award_base": "5",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 74,
+   "label": "ForestGnome",
+   "name": "Forest Gnome",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "1",
+   "feats_table": "RACE_FEAT_FGNOME",
+   "award_tier": "4",
+   "award_base": "66",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 75,
+   "label": "Derro",
+   "name": "Derro",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": -2,
+    "Cha": 0
+   },
+   "ecl": 1,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_DERRO",
+   "award_tier": "4",
+   "award_base": "64",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 76,
+   "label": "Minotaur",
+   "name": "Minotaur",
+   "player": false,
+   "abilities": {
+    "Str": 4,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": -2,
+    "Cha": -2
+   },
+   "ecl": 3,
+   "favored": "0",
+   "feats_table": "RACE_FEAT_MINO",
+   "award_tier": "3",
+   "award_base": "5",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 77,
+   "label": "Firbolg",
+   "name": "Firbolg",
+   "player": false,
+   "abilities": {
+    "Str": 4,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_FIRBOL",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 78,
+   "label": "Deep_Imaskari",
+   "name": "Deep Imaskari",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": null,
+   "feats_table": "RACE_FEAT_IMASK",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 79,
+   "label": "Yuanti",
+   "name": "Yuan-ti Pureblood",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 2
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_YUANTI",
+   "award_tier": "2",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 80,
+   "label": "Avariel",
+   "name": "Avariel",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 2,
+    "Con": -2,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_AVARIE",
+   "award_tier": "1",
+   "award_base": "65",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 81,
+   "label": "Gloaming",
+   "name": "Gloaming",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": -2,
+    "Cha": 2
+   },
+   "ecl": 2,
+   "favored": "9",
+   "feats_table": "RACE_FEAT_GLOAM",
+   "award_tier": "2",
+   "award_base": "4",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 82,
+   "label": "Green_Hag",
+   "name": "Green Hag",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": 2
+   },
+   "ecl": 1,
+   "favored": "83",
+   "feats_table": "RACE_FEAT_GHAG",
+   "award_tier": "2",
+   "award_base": "4",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 83,
+   "label": "Kenku",
+   "name": "Kenku",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 2,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_KENKU",
+   "award_tier": "2",
+   "award_base": "4",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 84,
+   "label": "Shadovar",
+   "name": "Shadovar",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 1,
+   "favored": "10",
+   "feats_table": "RACE_FEAT_HUMAN",
+   "award_tier": "2",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 85,
+   "label": "Half_Giant_Storm",
+   "name": "Storm Half-Giant",
+   "player": false,
+   "abilities": {
+    "Str": 2,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 2
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HGSTOR",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 86,
+   "label": "Half_Giant_Cloud",
+   "name": "Cloud Half-Giant",
+   "player": false,
+   "abilities": {
+    "Str": 2,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 2,
+    "Cha": 2
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HGIANT",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 87,
+   "label": "Half_Giant_Frost",
+   "name": "Frost Half-Giant",
+   "player": false,
+   "abilities": {
+    "Str": 2,
+    "Dex": -2,
+    "Con": 4,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HGIANT",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 88,
+   "label": "Half_Giant_Fire",
+   "name": "Fire Half-Giant",
+   "player": false,
+   "abilities": {
+    "Str": 4,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -2
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HGIANT",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 89,
+   "label": "Half_Giant_Stone",
+   "name": "Stone Half-Giant",
+   "player": false,
+   "abilities": {
+    "Str": 2,
+    "Dex": -4,
+    "Con": 4,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 3,
+   "favored": null,
+   "feats_table": "RACE_FEAT_HGIANT",
+   "award_tier": "1",
+   "award_base": "6",
+   "extra_skill_points": "1",
+   "extra_feats_l1": "1"
+  },
+  {
+   "id": 90,
+   "label": "Goblin_Grodd",
+   "name": "Grodd Goblin",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 2,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_GRODDG",
+   "award_tier": "3",
+   "award_base": "59",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 91,
+   "label": "Goblin_Snow",
+   "name": "Snow Goblin",
+   "player": false,
+   "abilities": {
+    "Str": -2,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "8",
+   "feats_table": "RACE_FEAT_SNOWG",
+   "award_tier": "4",
+   "award_base": "59",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 92,
+   "label": "Bugbear",
+   "name": "Bugbear",
+   "player": true,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": -4
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_BUGBER",
+   "award_tier": null,
+   "award_base": "-1",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 93,
+   "label": "Gith",
+   "name": "Gith",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": 0,
+    "Con": 0,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 1,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_GITH",
+   "award_tier": "2",
+   "award_base": "4",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  },
+  {
+   "id": 94,
+   "label": "ArcticDwarf",
+   "name": "Arctic Dwarf",
+   "player": false,
+   "abilities": {
+    "Str": 0,
+    "Dex": -2,
+    "Con": 2,
+    "Int": 0,
+    "Wis": 0,
+    "Cha": 0
+   },
+   "ecl": 0,
+   "favored": "4",
+   "feats_table": "RACE_FEAT_ADWARF",
+   "award_tier": "4",
+   "award_base": "64",
+   "extra_skill_points": null,
+   "extra_feats_l1": null
+  }
+ ]
+}

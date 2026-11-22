@@ -1,0 +1,55 @@
+{
+ "name": "Rogue 25 / Invisible Blade 5 (Human)",
+ "source": "PGCC screenshots by the user, 2026-11-21 (PGCC screenshots\\Rogue25 IB5 *.png); build from the Build Compendium sheet 'Rogue 25 IB 5' (Human tab)",
+ "build": {
+  "race": "Human",
+  "order": "Rogue 1-6, Invisible Blade 1-4 (7-10), Rogue 7-24 (11-28), Invisible Blade 5 (29), Rogue 25 (30)",
+  "start_abilities": {"Str": 9, "Dex": 19, "Con": 16, "Int": 16, "Wis": 8, "Cha": 8},
+  "start_note": "Dex and Con marked 'gift': Gift of Grace, Gift of Endurance; Minor Gift: Gift of the Sneak (Hide and Move Silently +4).",
+  "ability_increases": "+1 Dex at 4, 8, 12, 16, 20, 24, 28",
+  "user_changes": [
+   "'Simple Devices' at 14 taken as Method: Grenadier Basics (no feat by that name exists).",
+   "Guide error: Epic Skill Focus (Discipline) can't be taken at 27 (Discipline is an IB class skill only; Rogue levels cap it at 15 ranks by 27). The build needs Epic Prowess at 27 and ESF Discipline at 30.",
+   "Skill points: 2 more than the guide; the user put them in Tumble (32 ranks). Spellcraft is cross-class and ended at 15 ranks (30 points) where the guide counted 32 points: that's likely where the 2 points came from."
+  ]
+ },
+ "unbuffed": {
+  "note": "Naked, unbuffed, unarmed",
+  "abilities": {"Str": [9, -1], "Dex": [26, 8], "Con": [16, 3], "Int": [16, 3], "Wis": [8, -1], "Cha": [8, -1]},
+  "ac": 26, "hp": 330, "bab": 21, "attack": "+30/+25/+20/+15 unarmed",
+  "saves": {"Fort": 14, "Ref": 27, "Will": 12},
+  "skills": {"Appraise": 3, "Bluff": -1, "Climb": -1, "Concentration": 3, "Craft Mastery": 33, "Disable Trap": 14, "Discipline": 41, "Heal": 32, "Hide": 47, "Intimidate": -1, "Leadership": -1, "Linguistics": 3, "Listen": 4, "Lore": 36, "Move Silently": 47, "Open Lock": 17, "Parry": 41, "Perform": -1, "Ride": 8, "Sail": -1, "Search": 24, "Sleight-of-hand": 41, "Spellcraft": 18, "Spot": 37, "Taunt": -1, "Tumble": 40, "Use Magic Device": 32, "Use Traps": 47}
+ },
+ "buffed_single": {
+  "note": "One Dead Man's Cross. Gear: Rogue Leathers, Headband of Protection (+1 Con added), Displacer Beast Cloak, custom boots (+1 AC, Con, Dex), amulet/rings/belt/gloves (+1 Dex, Con, Str each), each weapon +1 Str added; zoo potions twice (+5); Ioun Stone (Rainbow) +1 shield AC; Haste; Barkskin potion +3. No shield spell or Mage Armor in the PGCC (the user says count +5 AC for them).",
+  "abilities": {"Str": [20, 5], "Dex": [38, 14], "Con": [28, 9], "Int": [21, 5], "Wis": [13, 1], "Cha": [13, 1]},
+  "abilities_note": "The sheet shows Dex 38's modifier as 8: padded armour's max Dex.",
+  "ac": 53, "hp": 510, "bab": 21, "attack": "+46/+41/+36/+31 (combat log confirms +46); damage 1d4 + 5, +1d4 slashing, +4 piercing, +1 physical; critical 17-20/x2",
+  "saves": {"Fort": 20, "Ref": 33, "Will": 14}
+ },
+ "buffed_dual": {
+  "note": "Two Dead Man's Cross (Str 21 with the second +1). Use the first dual-wield screenshot: the second had a bard song running nearby (+4 saves, +4 bludgeoning damage, music notes).",
+  "ac": 48, "attack": "main +44/+39/+34/+29, off-hand +44/+39 (sheet); combat log +45/+40/+35 (probably with the nearby song)",
+  "saves": {"Fort": 20, "Ref": 33, "Will": 14}
+ },
+ "worked_out": {
+  "bab": "First 20 levels: Rogue 16 (+12) + Invisible Blade 4 (+4) = 16, + 5 epic = 21. Matches.",
+  "saves": "Rogue 16 (5/10/5) + IB 4 (1/4/1) = 6/14/6, + 5 epic = 11/19/11; + Con 3 / Dex 8 / Wis -1 + Iron Will 2 = 14/27/12. Buffed: + Con 9 / Dex 14 / Wis 1 = 20/33/14. Match.",
+  "hp": "Max hit die: 30 x 8 = 240; + Con 3 x 30 = 330; buffed Con 9: 510. Match.",
+  "attack_unbuffed": "21 + Dex 8 (Weapon Finesse) + Epic Prowess 1 = 30. Matches.",
+  "attack_single": "21 + Dex 14 + Weapon Focus 1 + Epic Weapon Focus 2 + Epic Prowess 1 + Dead Man's Cross +4 + Rogue specialty weapons +2 (finessable weapons at 19 and 24 combined Rogue-type levels) + Signature Weapon 1 = 46. Matches the log and the guide's breakdown.",
+  "attack_dual": "46 - 2 (two-weapon fighting, light off-hand, with TWF and Ambidexterity) = 44 on both hands. Matches the sheet.",
+  "damage": "1d4 + Str 5; +1d4 slashing (weapon), +4 piercing (its +4 enhancement, which stacks with physical bonus damage), +1 physical. Off-hand: half Str = +2. Critical: dagger 19-20, Keen doubles to 17-20.",
+  "abilities_buffed": "Each capped at +12: Dex 26 + 12 = 38 (gear 6 + Leathers 1 + cloak 2 + potions 5 = 14, capped); Con 16 + 12 = 28; Str 9 + 11 = 20 with one weapon, 21 with two.",
+  "ac_unbuffed": "10 + Dex 8 + Armor Skin 2 + Tumble 6 (32 ranks, max 6) = 26. Matches.",
+  "ac_single": "10 + Dex 8 (padded armour max Dex) + Rogue Leathers 5 (padded 1 + armour bonus 4) + Lightly Armored 6 (the 6 points of Dex lost to the cap, returned as armour AC; capped at combined levels / 4) + Headband of Protection 2 (deflection) + Parry 6 (shield AC, 33 hard ranks / 5) + Barkskin 3 + Armor Skin 2 + Tumble 6 + Haste 4 + boots 1 = 53. The Ioun Stone's +1 is also shield AC, so it doesn't stack with Parry. Matches.",
+  "ac_dual": "Dual-wielding turns Parry's AC off (it needs a one-handed weapon and, it seems, an empty off-hand), so the Ioun Stone's +1 shield AC counts instead: 53 - 6 + 1 = 48. Matches.",
+  "skills": "Most are ranks + ability (+5 Skill Focus none here). Hide and Move Silently 47 = 33 + Dex 8 + Gift of the Sneak 4 + Skirmish Maneuver 2. Discipline 41 = 32 - 1 + 10 (Epic Skill Focus). Tumble 40 = 32 + 8. Open Lock 17 = 5 + 8 + Skill Mastery 4."
+ },
+ "open_questions": [
+  "SOLVED (skill descriptions, via the user): Disable Trap and Use Traps give each other a +2 synergy bonus with 5+ ranks in the other skill. That is the +2 on both.",
+  "SOLVED (feat description, via the user): Wary Alertness, a Rogue class feat (Rogue plus Harper/Zhentarim Scout 24, replaces Sharp Alertness), gives +5 Spot and Listen. Keen Sense only lets the full Search skill apply to passive searches; it adds no number.",
+  "Dual-wield: the combat log shows +45 where the sheet shows +44. The user and friends see this on Rogues generally: the character sheet shows dual-wield AB 1 lower than it really is. Trust the log (+45). Cause unknown (the guide also says 45).",
+  "SOLVED (wiki Skill changes, Parry, via the user): Parry shield AC needs a proficient one-handed weapon in the main hand and NOTHING in the off-hand, except special parry items (Swordbreaker, Main Gauche), which give half the bonus when dual-wielded; not in -twohand mode, nor with bows, crossbows or slings. The wiki also says it is 'scaled by character BAB'."
+ ]
+}
