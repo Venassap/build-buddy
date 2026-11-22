@@ -108,6 +108,7 @@ BUFFS = {
     "Deafening Clang": ("Weapon", "temporary essence", None),
     "Corrupt Weapon": ("Class and feats", "weapon enhancement", "Corrupt Weapon"),
     "Divine Shield": ("Class and feats", None, "Divine Shield"),
+    "Mounted": ("Class and feats", None, None),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
@@ -172,6 +173,8 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "Corrupt Weapon":
         return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
+    if name == "Mounted":
+        return "on a horse (6+ Ride): Mounted Combat +1 AB and Ride dodge AC; no Tumble AC; -50 to some skills"
     if name == "Blood Frenzy":
         if "Ranger" in feats:
             return "Ranger: 1d4 bleeding on the weapon"
@@ -218,6 +221,38 @@ def custom_item(entry):
     it.dmg_bonus, it.damage = list(it.damage), []
     it.custom = True
     return it
+
+
+# wiki Riding page (read 2026-11-22)
+MOUNT_SKILL_PENALTY = ("Disable Trap", "Hide", "Move Silently", "Open Lock", "Sleight-of-hand", "Use Traps",
+                       "Climb", "Tumble")
+NO_MOUNT_RACES = ("Firbolg", "Gnoll", "Goblin", "Half-Giant", "Imp", "Kenku", "Kobold", "Minotaur", "Ogre",
+                  "Troglodyte")
+
+
+def _mounted(it, nums, feats):
+    """Riding: Mounted Combat gives +1 AB and dodge AC of (hard Ride ranks + Cavalier levels) / 7, max 4;
+    Tumble gives no AC while riding; -50 to the riding-penalty skills; 10% arcane spell failure
+    without Mounted Combat. (Longbow / Heavy Crossbow -8 AB is in the attack.)"""
+    ride = nums.hard_ranks("Ride")
+    race = (nums.p.race() or {}).get("name", "")
+    if race in NO_MOUNT_RACES or "Half-Giant" in race:
+        it.notes.append(f"{race} can't ride (wiki Riding page)")
+    if ride < 6:
+        it.notes.append(f"riding needs 6 hard ranks of Ride (you have {ride})")
+    if "Mounted Combat" in feats:
+        it.ab_bonus = 1
+        cav = nums.classes.get("Cavalier", 0)
+        v = min(4, (ride + cav) // 7)
+        if v:
+            it.ac.append(("dodge", v))
+        it.notes.append(f"Ride AC: ({ride} Ride + {cav} Cavalier) / 7 = {v} dodge (max 4)")
+    else:
+        it.asf = 10
+        it.notes.append("without Mounted Combat: no Ride AC or +1 AB, and 10% arcane spell failure")
+    for s in MOUNT_SKILL_PENALTY:
+        it.skills[s] = -50
+    it.mounted = True
 
 
 def items(state, nums):
@@ -357,6 +392,8 @@ def items(state, nums):
             it.weapon_enh = max(1, bg // 4) + (1 if "Unholy Accuracy" in feats else 0)
             it.vs = ([f"2d6 physical vs Good"] if bg >= 6 else []) + (["2d6 Divine vs Outsiders"] if bg >= 12 else []) + \
                 (["2d6 Divine vs Dragons"] if bg >= 16 else [])
+        elif n == "Mounted":
+            _mounted(it, nums, feats)
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Divine Might":

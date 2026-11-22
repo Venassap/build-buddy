@@ -101,6 +101,16 @@ class Numbers:
         return out
 
     # ------------------------------------------------------------ armour class (naked)
+    def hard_ranks(self, skill):
+        """Ranks put into a skill by this level (the skills plan is the final one; earlier levels are
+        capped at what they could reach)."""
+        n = self.p.b.skills.get(skill, 0)
+        return n if self.level >= self.p.last_level() else \
+            min(n, self.p.reachable_ranks(self.d.skill_by_name[skill]["id"], self.level))
+
+    def mounted(self):
+        return False
+
     def tumble_ranks(self):
         return self.p.b.skills.get("Tumble", 0) if self.level >= self.p.last_level() else \
             min(self.p.b.skills.get("Tumble", 0), self.p.reachable_ranks(self.d.skill_by_name["Tumble"]["id"], self.level))
@@ -434,7 +444,7 @@ class Geared(Numbers):
         total_dodge = sum(v for v, _ in dodge)
         if total_dodge > self.G.DODGE_CAP:
             parts.append((f"Dodge cap (+{self.G.DODGE_CAP})", self.G.DODGE_CAP - total_dodge))
-        t = min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
+        t = 0 if self.mounted() else min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
         if t:
             parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))
         # conditional AC ("vs. Evil"): how much higher against them, given the best of that type
@@ -574,6 +584,8 @@ class Geared(Numbers):
             if not twf:
                 notes.append("Two-Weapon Fighting would cut the penalty" + (" (a Ranger's Dual-Wield needs the Skirmisher path)"
                                                                             if self.has("Dual-Wield") else "") + ".")
+        if self.mounted() and w["name"] in ("Longbow", "Heavy Crossbow"):
+            parts.append((f"{w['name']} while mounted", -8))
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")
@@ -665,6 +677,16 @@ class Buffed(Geared):
                     self.soft_parts[a].append((it.name, gain))
                     self.ab[a] = cur + gain
         self.mods = {a: R.mod(v) for a, v in self.ab.items()}
+
+    def mounted(self):
+        return any(getattr(it, "mounted", False) for it in getattr(self, "buff_items", []))
+
+    def spell_failure(self):
+        total, parts = Geared.spell_failure(self)
+        for it in self.buff_items:
+            if it.asf:
+                parts.append((it.name, it.asf))
+        return max(0, sum(v for _, v in parts)), parts
 
     def temp_hp(self):
         return [f"{it.temp_hp} ({it.name})" for it in self.buff_items if it.temp_hp]

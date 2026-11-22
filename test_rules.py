@@ -588,6 +588,29 @@ check("Drow can't start as an Outcast", any("can't start as an Outcast" in t for
 check("Shadovar may start as a Slave", race_probs("Shadovar", "NE", "Slave"), [])
 check("Elf can't start as a Slave", len(race_probs("Elf", "CG", "Slave")), 1)
 
+# Riding (wiki Riding page, 2026-11-22)
+def rider(mc=True, weapon="Longsword"):
+    b = R.Build()
+    b.race, b.alignment = D.race_by_name["Human"]["id"], "LN"
+    b.base = {"Str": 16, "Dex": 14, "Con": 14, "Int": 12, "Wis": 10, "Cha": 8}
+    for i in range(30):
+        b.levels[i]["class"] = D.class_by_name["Fighter" if i < 20 else "Cavalier"]["id"]
+    if mc:
+        b.levels[0]["feats"]["general"] = [k for k, f in D.feats.items() if f["name"] == "Mounted Combat"][0]
+    b.skills = {"Ride": 18, "Tumble": 30, "Hide": 10}
+    b.gear = {"Main hand": {"name": "Sword", "base": weapon, "text": ""}}
+    return b
+
+
+foot, horse = N.Buffed(R.Planner(D, rider()), 30), N.Buffed(R.Planner(D, rider()), 30, state={"active": ["Mounted"]})
+check("Mounted Combat: +1 AB on horseback", horse.weapon_attack()["ab"] - foot.weapon_attack()["ab"], 1)
+check("Ride AC: (18 Ride + 10 Cavalier) / 7 = 4 dodge, no Tumble AC (6)", horse.ac()[0] - foot.ac()[0], 4 - 6)
+check("Riding: Hide -50", horse.skill("Hide")[0] - foot.skill("Hide")[0], -50)
+noMC = N.Buffed(R.Planner(D, rider(mc=False)), 30, state={"active": ["Mounted"]})
+check("No Mounted Combat: 10% arcane spell failure while riding", noMC.spell_failure()[0], 10)
+bow = N.Buffed(R.Planner(D, rider(weapon="Longbow")), 30, state={"active": ["Mounted"]})
+check("Longbow while mounted: -8", ("Longbow while mounted", -8) in bow.weapon_attack()["parts"], True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
