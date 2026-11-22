@@ -473,6 +473,16 @@ class App:
             b.pack(side="left")
             if fid is not None:
                 self.button(row, "✕", lambda k=key: self.clear_feat(lv, k)).pack(side="left", padx=4)
+        # picks left in a slot this level no longer has (its class changed after they were picked)
+        have = {s[0] for s in slots}
+        for key, fid in list(picks.items()):
+            if key in have:
+                continue
+            row = tk.Frame(f, bg=PANEL)
+            row.pack(fill="x", pady=2, **pad)
+            self.label(row, "No slot here", ERROR, width=16, anchor="w").pack(side="left")
+            self.label(row, self.data.feat_name(fid), ERROR).pack(side="left")
+            self.button(row, "✕ Remove", lambda k=key: self.clear_feat(lv, k)).pack(side="left", padx=8)
         granted = p.granted_at(lv)
         if granted:
             self.label(f, "Granted: " + ", ".join(self.data.feat_name(x) for x in granted), DIM, self.small,
