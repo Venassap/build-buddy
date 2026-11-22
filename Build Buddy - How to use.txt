@@ -1,12 +1,23 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 0.1.2)
+                         (Alpha 0.1.3)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 0.1.3
+  - Levels: drag the bar between the level list and the level editor
+    to give the list more room, and tick "Compact rows" (top right)
+    for tighter rows with the same size text. Both are remembered.
+    On a 150% scaled screen this fits all 30 levels.
+  - Gifts show what they give beside their name (+2 Str, +6 Bluff...).
+  - Problems: a race's alignment rule (Drow non-good, Ogre evil,
+    Avariel non-lawful...), which races may start as a Slave or an
+    Outcast, and that Outcasts must be non-good (from the wiki's race
+    pages). Using an award for an unusual alignment? Ignore that line.
 
 WHAT'S NEW IN 0.1.2
   - Screens with Windows display scaling above 100% (125%, 150%...):
@@ -18,13 +29,6 @@ WHAT'S NEW IN 0.1.2
   - Buffs: Corrupt Weapon for Blackguards (+1 weapon enhancement per
     4 Blackguard levels, +1 more with Unholy Accuracy, and its bonus
     damage vs good, outsiders and dragons).
-
-WHAT'S NEW IN 0.1.1
-  - "Import from compendium..." reads far more of the builders' sheets
-    (several feats in one cell, shorthand, small typos, more class
-    names). Typos it guessed are listed in the build's Notes to check.
-  - "Make shortcut" at the top: Desktop and Start menu shortcuts with
-    Build Buddy's icon, ready to pin to the taskbar.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
