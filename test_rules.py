@@ -683,6 +683,26 @@ wa2 = N.Geared(R.Planner(D, sw2), 30).weapon_attack()
 check("Scourge of Wind: +3 attack bonus, not +4", [v for w, v in wa2["parts"] if w == "Attack bonus"], [3])
 check("...and beats DR up to +4", "Beats damage reduction up to +4 (Sure Striking)." in wa2["notes"], True)
 
+# Sneak attack (wiki Rogue / Brutal Attack / Assassin pages, Seeker path; 2026-11-22)
+def sneak(split, add=(), gear=None):
+    b = bardb(split)
+    b.gear = gear or {"Main hand": {"name": "Sword", "base": "Shortsword", "text": ""}}
+    n = N.Geared(R.Planner(D, b), R.Planner(D, b).last_level())
+    n.feats.update(add)
+    return n.sneak_dice(n.gear.all_items())[0]
+
+
+check("Rogue 30: 15d6 sneak attack", sneak([("Rogue", 30)]), 15)
+check("Blackguard 20 / Fighter 10: 6d6 Brutal Attack", sneak([("Blackguard", 20), ("Fighter", 10)]), 6)
+check("Rogue 15 / Blackguard 15: 8d6 + 4d6 stack", sneak([("Rogue", 15), ("Blackguard", 15)]), 12)
+check("Assassin 20 / Rogue 10: Death Attack 10d6 + Sneak Attack 5d6", sneak([("Assassin", 20), ("Rogue", 10)]), 15)
+check("Improved Sneak Attack I and II: +2d6", sneak([("Rogue", 30)], add={"Improved Sneak Attack I", "Improved Sneak Attack II"}), 17)
+check("Seeker Cleric 27 / Rogue 3: 2d6 + 27 / 3 = 11d6", sneak([("Cleric", 27), ("Rogue", 3)], add={"Path of the Seeker"}), 11)
+check("Vigilante 19, Cause of Vindication: 10d6 Brutal Attack",
+      sneak([("Vigilante", 19), ("Fighter", 11)], add={"Cause of Vindication"}), 10)
+check("Item 'Sneak Attack 3d6' on a Bard 20 / Knight 10: 3d6",
+      sneak([("Bard", 20), ("Knight", 10)], gear={"Main hand": {"name": "Scourge", "base": "Shortbow", "text": "Sneak Attack 3d6"}}), 3)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -101,6 +101,37 @@ class Numbers:
         return out
 
     # ------------------------------------------------------------ armour class (naked)
+    # Vigilante's Cause of Vindication path: Brutal Attack at these Vigilante levels (wiki Brutal Attack)
+    VINDICATION_BRUTAL = (3, 4, 5, 7, 9, 11, 13, 15, 17, 19)
+
+    def sneak_dice(self, items=()):
+        """(d6 total, [(where, dice)]): the highest of each feat line (Rogue's Sneak Attack, Brutal Attack /
+        Blackguard's, the Assassin's Death Attack) stacked, + 1d6 per Improved Sneak Attack, + the Seeker
+        Cleric's Improved Sneak Attack per 3 Cleric levels, + items' "Sneak Attack 3d6"."""
+        best = {"Sneak Attack": 0, "Brutal Attack": 0, "Death Attack": 0}
+        improved = 0
+        for f in self.feats:
+            m = re.match(r"(Sneak Attack|Sneak Attack, Blackguard|Brutal Attack|Death Attack) \(\+(\d+)d6\)$", f)
+            if m:
+                key = "Brutal Attack" if m.group(1) == "Sneak Attack, Blackguard" else m.group(1)
+                best[key] = max(best[key], int(m.group(2)))
+            elif re.fullmatch(r"Improved Sneak Attack [IVX]+", f):
+                improved += 1
+        if "Cause of Vindication" in self.feats:
+            vig = self.classes.get("Vigilante", 0)
+            best["Brutal Attack"] = max(best["Brutal Attack"], sum(1 for x in self.VINDICATION_BRUTAL if vig >= x))
+        parts = [(k, v) for k, v in best.items() if v]
+        if improved:
+            parts.append(("Improved Sneak Attack", improved))
+        if "Path of the Seeker" in self.feats and self.classes.get("Cleric", 0) >= 3:
+            parts.append(("Seeker (per 3 Cleric levels)", self.classes["Cleric"] // 3))
+        for it in items:
+            for p in getattr(it, "properties", []):
+                m = re.fullmatch(r"sneak attack\s*:?\s*\+?(\d+)d6", p.strip().lower())
+                if m:
+                    parts.append((it.name or it.slot, int(m.group(1))))
+        return sum(v for _, v in parts), parts
+
     def bard_dodge(self, armour_base=0):
         """Arelith (wiki Bard page): +1 dodge AC in medium or lighter armour (base AC 5 or less) for pure
         Bards or characters with 20+ Bard levels."""
@@ -669,6 +700,11 @@ class Geared(Numbers):
         extra = ([f"{enh} physical (enhancement)"] if enh else []) + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
+        sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])
+        if sd:
+            extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets"
+                         + (" within 30 ft" if ranged else "") + "; not on crits, not vs immune ("
+                         + ", ".join(f"{w} {v}d6" for w, v in sparts) + ")")
         return {"seq": seq, "ab": ab, "parts": parts, "damage": dmg, "dparts": dparts, "extra": extra,
                 "crit": crit, "notes": notes, "weapon": w["name"]}
 
