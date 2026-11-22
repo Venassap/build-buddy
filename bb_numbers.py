@@ -367,7 +367,7 @@ class Geared(Numbers):
         arcane = [n for n in self.classes if any(k["name"] == n and k["arcane"] and k["caster"] for k in self.d.classes.values())]
         if asf and arcane:
             out.append(("warning", f"Arcane spell failure {asf}%: {', '.join(sorted(arcane))} spells can fail."))
-        for it in self.gear.all_items():
+        for it in self.gear.all_items() + ([self.gear.ammo()] if self.gear.ammo() else []):
             for x in self.gear.requirements_met(it, self.p, self.level):
                 out.append(("error", f"{it.name or it.slot}: {x}."))
             for note in it.notes:       # "Divine Shield is ineffective while wearing this armour"
@@ -704,6 +704,21 @@ class Geared(Numbers):
         if asn and self.has("Assassinate"):      # wiki Assassin page: on the marked target, not on crits
             extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "
                          "only vs your marked target; not on crits")
+        # ammunition: its damage counts on bow, crossbow and sling shots
+        kind = self.G.ammo_for(w["name"]) if slot == "Main hand" else None
+        ammo = self.gear.ammo() if kind else None
+        if kind and ammo:
+            if re.search(r"unlimited ammo", it.text, re.I):
+                notes.append("Unlimited ammo: the launcher makes its own, so your Ammo slot isn't used.")
+            elif ammo.base and ammo.base != kind:
+                notes.append(f"Your ammo is {ammo.base}s: a {w['name']} fires {kind}s, so it isn't used.")
+            else:
+                extra += [f"{d} ({ammo.name or 'ammo'})" for d in ammo.damage]
+                extra += [f"only {v} ({ammo.name or 'ammo'})" for v in ammo.vs]
+                if ammo.massive:
+                    notes.append(f"Ammo massive criticals {ammo.massive}.")
+        elif kind and not re.search(r"unlimited ammo", it.text, re.I):
+            notes.append(f"No ammo set: add your {kind}s in the Gear tab's Ammo slot to count their damage.")
         sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])
         if sd:
             extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets"

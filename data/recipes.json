@@ -2,6 +2,110 @@
 "source": "Arelith Buddy's crafting data (2026-11-15)",
 "recipes": [
 {
+"n": "Bag of Bronze Bullets",
+"type": "Bag - Bullets",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 469,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Bronze Bullets",
+"type": "Bag - Bullets",
+"craft": "Art Crafting",
+"lv": null,
+"pr": "",
+"id": 176,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Iron Bullets",
+"type": "Bag - Bullets",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 470,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Iron Bullets",
+"type": "Bag - Bullets",
+"craft": "Art Crafting",
+"lv": null,
+"pr": "",
+"id": 177,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Steel Bullets",
+"type": "Bag - Bullets",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 487,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Steel Bullets",
+"type": "Bag - Bullets",
+"craft": "Art Crafting",
+"lv": null,
+"pr": "",
+"id": 180,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Damask Bullets",
+"type": "Bag - Bullets",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 489,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bag of Damask Bullets",
+"type": "Bag - Bullets",
+"craft": "Art Crafting",
+"lv": null,
+"pr": "",
+"id": 182,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
 "n": "Amulet",
 "type": "Amulet",
 "craft": "Art Crafting",
@@ -422,6 +526,305 @@
 "slots": [
 "Ring 1",
 "Ring 2"
+]
+},
+{
+"n": "Arrow (Iron)",
+"type": "Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "Damage Bonus: Piercing 1 Damage",
+"id": 54,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Arrow (Steel)",
+"type": "Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "Damage Bonus: Piercing 2 Damage",
+"id": 55,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Malyss Arrow",
+"type": "Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "Damage Bonus: Negative Energy 4 Damage; Damage Bonus Vs.: Fey 2d10 Damage Piercing; On Hit: Poison DC=24 1d2 Constitution Damage",
+"id": 990,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Malyss Arrows",
+"type": "Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "Damage Bonus: Negative Energy 4 Damage; Damage Bonus Vs.: Fey 2d10 Damage Piercing; On Hit: Poison DC=24 1d2 Constitution Damage",
+"id": 810,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Arrow (Silver)",
+"type": "Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "Damage Bonus Vs.: Shapechanger 5 Damage Magical",
+"id": 57,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Poison Arrow",
+"type": "Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "On Hit: Poison DC=14 1d2 Consitution Damage; On Hit: Poison DC=14 1d2 Strength Damage",
+"id": 56,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Bronze Arrows",
+"type": "Bundle - Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 59,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Bronze Arrows",
+"type": "Bundle - Arrows",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 491,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Iron Arrows",
+"type": "Bundle - Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 62,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Iron Arrows",
+"type": "Bundle - Arrows",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 494,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Steel Arrows",
+"type": "Bundle - Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 64,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Steel Arrows",
+"type": "Bundle - Arrows",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 496,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Silver Arrows",
+"type": "Bundle - Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 826,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Damask Arrows",
+"type": "Bundle - Arrows",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 65,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Damask Arrows",
+"type": "Bundle - Arrows",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 520,
+"group": "Ammunition",
+"base": "Arrow",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Bronze Bolts",
+"type": "Bundle - Bolts",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 60,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Bronze Bolts",
+"type": "Bundle - Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 492,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Iron Bolts",
+"type": "Bundle - Bolts",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 61,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Iron Bolts",
+"type": "Bundle - Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 493,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Steel Bolts",
+"type": "Bundle - Bolts",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 63,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Steel Bolts",
+"type": "Bundle - Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 495,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Damask Bolts",
+"type": "Bundle - Bolts",
+"craft": "Carpentry",
+"lv": null,
+"pr": "",
+"id": 66,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Bundle of Damask Bolts",
+"type": "Bundle - Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 521,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
 ]
 },
 {
@@ -859,6 +1262,71 @@
 "base": "Quarterstaff",
 "slots": [
 "Main hand"
+]
+},
+{
+"n": "Rotten fruit",
+"type": "Bullets",
+"craft": "Herbalism",
+"lv": null,
+"pr": "Launcher: Sling; Base item: Bullet; Weight: 0; On hit: Blindness DC=14, 10% /4 Rounds",
+"id": 120,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Wolfbread croonchy bits",
+"type": "Bullets",
+"craft": "Herbalism",
+"lv": null,
+"pr": "Launcher: Sling; Base item: Bullet; Weight: 0; Bludgeoning 3 damage",
+"id": 111,
+"group": "Ammunition",
+"base": "Bullet",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Repeating Crossbow Bolts",
+"type": "Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "",
+"id": 522,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Vlos'Khaliiz Bolt",
+"type": "Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "Damage Bonus: Acid 2d8 Damage; Damage Bonus Piercing 4 Damage; Only Usable By: Elf; Only Usable By: Evil; UMD Requirement 15",
+"id": 991,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
+]
+},
+{
+"n": "Vlos'Khaliiz Bolt",
+"type": "Bolts",
+"craft": "Smithing",
+"lv": null,
+"pr": "Damage Bonus: Acid 2d8 Damage; Damage Bonus Piercing 4 Damage; Only Usable By: Elf; Only Usable By: Evil; UMD Requirement 15",
+"id": 809,
+"group": "Ammunition",
+"base": "Bolt",
+"slots": [
+"Ammo"
 ]
 },
 {

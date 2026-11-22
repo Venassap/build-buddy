@@ -795,6 +795,34 @@ se.levels[0]["class"] = D.class_by_name["Wizard"]["id"]
 check("Sun Elf Wizard: point buy Int 9 + 2 racial = 11 is enough (screen: 29 points left)",
       (len(R.Planner(D, se).starting_caster_problems()), 30 - R.Planner(D, se).point_buy_used()), (0, 29))
 
+# ammunition (user, 2026-11-22): an Ammo slot; its damage counts on bow / crossbow / sling shots only
+def shooter(launcher, ammo_base, ammo_text, launcher_text="Attack Bonus: +3"):
+    b = bardb([("Fighter", 30)])
+    b.gear = {"Main hand": {"name": "Launcher", "base": launcher, "text": launcher_text},
+              "Ammo": {"name": "Ammo", "base": ammo_base, "text": ammo_text}}
+    return N.Geared(R.Planner(D, b), 30)
+
+
+VK = "Damage Bonus: Acid 2d8 Damage\nDamage Bonus Piercing 4 Damage\nOnly Usable By: Elf\nOnly Usable By: Evil\nUMD Requirement 15"
+wa4 = shooter("Heavy Crossbow", "Bolt", VK).weapon_attack()
+check("Vlos'Khaliiz Bolts in a heavy crossbow: 2d8 acid and 4 piercing count",
+      [x for x in wa4["extra"] if "Ammo" in x], ["2d8 Acid (Ammo)", "4 Piercing (Ammo)"])
+check("...not in a longbow (bolts don't fit)", any("isn't used" in x for x in shooter("Longbow", "Bolt", VK).weapon_attack()["notes"]), True)
+check("...and the ammo's own restrictions are checked",
+      any("Ammo: only Elf" in t for k, t in shooter("Heavy Crossbow", "Bolt", VK).gear_problems()), True)
+check("Ammo adds nothing to AC or anything else", shooter("Heavy Crossbow", "Bolt", "+5 Dodge AC").ac()[0],
+      shooter("Heavy Crossbow", "Bolt", "").ac()[0])
+check("Unlimited ammo launcher: the Ammo slot isn't used",
+      any("Unlimited ammo" in x for x in shooter("Light Crossbow", "Bolt", VK, "Unlimited Ammo: Bolt Ammo: +1 Enhancement to Damage").weapon_attack()["notes"]), True)
+check("Create Ammunition at level 30: Arrow (Masterly Damask), +5 piercing", G.created_ammo("Arrow", 30),
+      ("Arrow (Masterly Damask)", "Damage Bonus: Piercing 5 Damage"))
+check("...at level 12, bullets: Steel, +2 bludgeoning", G.created_ammo("Bullet", 12), ("Bullet (Steel)", "Damage Bonus: Bludgeoning 2 Damage"))
+check("...at level 3: Bronze, no bonus", G.created_ammo("Bolt", 3), ("Bolt (Bronze)", ""))
+ammo_recipes = [r for r in json.load(open(os.path.join(R.DATA, "recipes.json"), encoding="utf-8"))["recipes"] if r.get("group") == "Ammunition"]
+check("Ammunition recipes are in the recipe list (Vlos'Khaliiz Bolt)", any(r["n"] == "Vlos'Khaliiz Bolt" for r in ammo_recipes), True)
+check("...and every one of their properties is read",
+      [r["n"] for r in ammo_recipes if r["pr"] and G.Item("Ammo", "\n".join(x.strip() for x in r["pr"].split(";"))).unread], [])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

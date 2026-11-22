@@ -16,6 +16,7 @@ AB = os.path.join(os.path.dirname(ROOT), "Arelith Buddy", "arelith_buddy.py")
 CRAFT_SUFFIX = re.compile(r"\s*\((?:Smithing|Tailoring|Art Crafting|Carpentry|Alchemy|Herbalism)\)$")
 WORN = {"Amulet": ["Amulet"], "Belt": ["Belt"], "Boots": ["Boots"], "Bracer": ["Gloves"], "Gauntlet": ["Gloves"],
         "Gloves": ["Gloves"], "Cloak": ["Cloak"], "Helmet": ["Helmet"], "Ring": ["Ring 1", "Ring 2"]}
+AMMO_TYPES = {"Arrows": "Arrow", "Bolts": "Bolt", "Bullets": "Bullet"}
 TYPE_TO_WEAPON = {"Bill Hook": "Billhook", "Great Club": "Great Club", "Colossal Armament": "Colossal Sword"}
 # by the wiki's armour type only (Elven Chainmail and Mail of the Holy Knight, both "Chain Armor", are base AC 4)
 ARMOUR_AC = {"Clothing": 0, "Padded Armor": 1, "Leather Armor": 2, "Studded Leather Armor": 3, "Hide Armor": 3,
@@ -54,6 +55,8 @@ def main():
         elif t.endswith("Armor") or t == "Clothing" or "Armor (" in sec:
             ac = ARMOUR_AC.get(t)
             entry.update(group="Armour", base=ac, slots=["Armour"])
+        elif re.sub(r"^(?:Bundle|Bag) - ", "", t) in AMMO_TYPES:
+            entry.update(group="Ammunition", base=AMMO_TYPES[re.sub(r"^(?:Bundle|Bag) - ", "", t)], slots=["Ammo"])
         elif t in WORN or t.rstrip("s") in WORN:
             entry.update(group="Worn", slots=WORN.get(t) or WORN[t.rstrip("s")])
         else:

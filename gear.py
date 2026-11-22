@@ -15,7 +15,25 @@ import os
 import re
 import rules as R
 
-SLOTS = ("Helmet", "Armour", "Cloak", "Amulet", "Ring 1", "Ring 2", "Gloves", "Belt", "Boots", "Main hand", "Off hand")
+SLOTS = ("Helmet", "Armour", "Cloak", "Amulet", "Ring 1", "Ring 2", "Gloves", "Belt", "Boots", "Main hand", "Off hand",
+         "Ammo")
+# ammunition: what fires it, and its damage type (Create Ammunition writes "Damage Bonus: Piercing 5 Damage")
+AMMO_FOR = {"Arrow": ("Longbow", "Shortbow"), "Bolt": ("Light Crossbow", "Heavy Crossbow"), "Bullet": ("Sling",)}
+AMMO_DAMAGE = {"Arrow": "Piercing", "Bolt": "Piercing", "Bullet": "Bludgeoning"}
+# wiki Create Ammunition (missile): the tier and its damage by character level
+CREATE_AMMO = ((5, "Bronze", 0), (10, "Iron", 1), (15, "Steel", 2), (20, "Masterly Steel", 3), (25, "Damask", 4),
+               (30, "Masterly Damask", 5))
+
+
+def ammo_for(weapon_name):
+    return next((a for a, ws in AMMO_FOR.items() if weapon_name in ws), None)
+
+
+def created_ammo(kind, level):
+    """(name, text) of what Create Ammunition makes at this level: ("Arrow (Masterly Damask)",
+    "Damage Bonus: Piercing 5 Damage")."""
+    tier, dmg = next(((t, d) for top, t, d in CREATE_AMMO if level <= top), CREATE_AMMO[-1][1:])
+    return f"{kind} ({tier})", (f"Damage Bonus: {AMMO_DAMAGE[kind]} {dmg} Damage" if dmg else "")
 SHIELDS = {"Small Shield": 1, "Large Shield": 2, "Tower Shield": 3}
 SPECIAL_OFFHAND = ("Swordbreaker", "Main Gauche")       # Parry still works (half) with these in the off-hand
 ABILITY_CAP, SKILL_CAP, SAVE_CAP, DODGE_CAP = 12, 50, 20, 20
@@ -219,6 +237,8 @@ class Item:
         if m:
             self.umd = max(self.umd or 0, int(m.group(1) or m.group(2) or m.group(3)))
             return
+        if re.match(r"launcher\s*:", low):                 # "Launcher: Sling" (what fires the ammo)
+            return
         if low.startswith("additional property"):
             return
         # ability penalties: "Ability Score Penalty: Charisma -3", "Decreased Ability Score: Str -2"
@@ -368,7 +388,8 @@ class Item:
             self.attack = max(self.attack, int(m.group(1)))
             return True
         # damage: "+4 Bludgeoning Damage", "+2 Negative Energy Damage", "Bludgeoning Damage +3"
-        m = re.match(r"\+?(\d+(?:d\d+)?)\s+([a-z ]+?)\s+damage$", low) or re.match(r"([a-z ]+?)\s+damage\s*\+(\d+(?:d\d+)?)$", low)
+        m = re.match(r"\+?(\d+(?:d\d+)?)\s+([a-z ]+?)\s+damage$", low) or re.match(r"([a-z ]+?)\s+damage\s*\+(\d+(?:d\d+)?)$", low) \
+            or re.match(r"([a-z ]+?)\s+(\d+(?:d\d+)?)\s+damage$", low)            # "Bludgeoning 3 damage"
         if m:
             d = parse_damage(line)
             if d:
@@ -907,7 +928,11 @@ class Gear:
         return MAX_DEX.get(b, 99) if b is not None else 99
 
     def all_items(self):
-        return [self.items[s] for s in SLOTS if self.worn(s)]
+        """What's worn and counts all the time (ammunition only counts on the shots it's fired with)."""
+        return [self.items[s] for s in SLOTS if s != "Ammo" and self.worn(s)]
+
+    def ammo(self):
+        return self.items["Ammo"] if self.worn("Ammo") else None
 
     def armour_check(self):
         """(total, [(what, value)]): the armour's and shield's check penalty (from their text, or the game's table)."""

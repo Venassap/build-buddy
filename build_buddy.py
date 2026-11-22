@@ -810,13 +810,17 @@ class App:
         self.gear_base_cb.bind("<<ComboboxSelected>>", lambda e: self._gear_live())
         self.gear_name_entry_bind()
         self.gear_read = self.reading_box(ed)
+        top2 = tk.Frame(ed, bg=PANEL)            # two rows: the panel can be narrow
+        top2.pack(fill="x", pady=(6, 0))
         bot = tk.Frame(ed, bg=PANEL)
         bot.pack(fill="x", pady=6)
+        self.add_prop_btn = self.button(top2, "Add property…", lambda: AddProperty(self, self.gear_text, self._gear_live,
+                                                                                 lambda: self.gear_slot or "Main hand"))
+        self.add_prop_btn.pack(side="left", padx=(0, 6))
+        self.button(top2, "Pick from recipes…", lambda: RecipePicker(self, self.gear_slot)).pack(side="left")
+        self.ammo_btn = self.button(self.gear_base_row, "Create Ammo", self._create_ammo)
         self.button(bot, "Save item", self._gear_save).pack(side="right")
-        self.button(bot, "Add property…", lambda: AddProperty(self, self.gear_text, self._gear_live,
-                                                               lambda: self.gear_slot or "Main hand")).pack(side="left", padx=(0, 6))
         self.button(bot, "Clear slot", self._gear_clear).pack(side="right", padx=6)
-        self.button(bot, "Pick from recipes…", lambda: RecipePicker(self, self.gear_slot)).pack(side="left")
         self.gear_slot = None
         self.gear_list.selection_set(0)
         self._gear_show()
@@ -836,6 +840,8 @@ class App:
             vals, lbl = [""] + list(G.SHIELDS) + sorted(G.weapons()), "Item"
         elif self.gear_slot == "Armour":
             vals, lbl = [""] + [str(i) for i in range(9)], "Base AC"
+        elif self.gear_slot == "Ammo":
+            vals, lbl = ["", "Arrow", "Bolt", "Bullet"], "Ammo"
         else:
             vals, lbl = [""], "Type"
         self.gear_base_cb.configure(values=vals, state="readonly")
@@ -846,6 +852,10 @@ class App:
         else:
             self.gear_base_row.pack_forget()
         self.gear_base.set(str(it.get("base") or ""))
+        if self.gear_slot == "Ammo":
+            self.ammo_btn.pack(side="right", padx=(6, 0))
+        else:
+            self.ammo_btn.pack_forget()
         self.gear_text.delete("1.0", "end")
         self.gear_text.insert("1.0", it.get("text", ""))
         self._gear_preview(G.Item(self.gear_slot, it.get("text", ""), it.get("name", ""), it.get("base")))
@@ -899,6 +909,23 @@ class App:
         if job:
             self.root.after_cancel(job)
         self._gear_job = self.root.after(700, self._gear_autosave)
+
+    def _create_ammo(self):
+        """Fill the Ammo slot with what Create Ammunition makes at the build's level, for its launcher."""
+        p = R.Planner(self.data, self.build)
+        main = G.Gear(self.data, self.build.gear).weapon("Main hand")
+        kind = self.gear_base.get() or (G.ammo_for(main["name"]) if main else None)
+        if not kind:
+            messagebox.showinfo(APP_NAME, "Pick Arrow, Bolt or Bullet (or put a bow, crossbow or sling in the "
+                                          "main hand) first.", parent=self.root)
+            return
+        name, text = G.created_ammo(kind, p.last_level() or 1)
+        self.gear_base.set(kind)
+        self.gear_name.set(name)
+        old = self.gear_text.get("1.0", "end-1c").strip()
+        self.gear_text.delete("1.0", "end")
+        self.gear_text.insert("1.0", text + ("\n" + old if old and old != text else ""))
+        self._gear_save()
 
     def _gear_fields(self):
         d = {"name": self.gear_name.get().strip(), "base": self.gear_base.get() or None,
