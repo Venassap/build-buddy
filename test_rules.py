@@ -709,6 +709,31 @@ ab20.gear = {"Main hand": {"name": "Sword", "base": "Longsword", "text": ""}}
 wa3 = N.Geared(R.Planner(D, ab20), 30).weapon_attack()
 check("Assassinate: Assassin 20 + Int +4 = 24 vs the marked target", any(x.startswith("24 Assassinate") for x in wa3["extra"]), True)
 
+# Knight (wiki Knight page, 2026-11-22)
+def knight(path, cha=10):
+    b = bardb([("Bard", 20), ("Knight", 10)])
+    b.base["Cha"] = cha
+    b.levels[20]["feats"]["bonus"] = [k for k, f in D.feats.items() if f["name"] == f"Knight {path}"][0]
+    b.gear = {"Main hand": {"name": "Sword", "base": "Longsword", "text": ""}}
+    return b
+
+
+def kbuff(b, name):
+    return [it for it in N.Buffed(R.Planner(D, b), 30, state={"active": [name]}).buff_items if it.name == name][0]
+
+
+check("Rallying Cry, Valiant 10 with Cha 10: +1 (at least 1, at most Cha mod)", kbuff(knight("Valiant"), "Rallying Cry").ab_bonus, 1)
+check("Rallying Cry, Valiant 10 with Cha 16: +3", kbuff(knight("Valiant", 16), "Rallying Cry").ab_bonus, 3)
+check("Rallying Cry, Vanguard: +1", kbuff(knight("Vanguard", 16), "Rallying Cry").ab_bonus, 1)
+check("Inspire Courage, Protector 10: +4 saves", kbuff(knight("Protector"), "Inspire Courage (Knight)").saves, {"Fort": 4, "Ref": 4, "Will": 4})
+check("Inspire Courage, Valiant: +2 saves", kbuff(knight("Valiant"), "Inspire Courage (Knight)").saves["Will"], 2)
+check("Oath of Wrath, Valiant 10: 3 magic damage vs the target's race",
+      kbuff(knight("Valiant"), "Oath of Wrath (on your target)").vs, ["3 Magical vs your Oath target's race (you and allies)"])
+kv = knight("Valiant")
+prot = [k for k, f in D.feats.items() if f["name"] == "Knight Protector"][0]
+check("Knight Valiant picked: Knight Protector isn't offered later",
+      any("already follow Knight Valiant" in w for w in R.Planner(D, kv).check_feat(prot, 27)), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

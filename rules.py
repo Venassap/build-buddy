@@ -455,6 +455,18 @@ class Planner:
                 pool -= cost
         return ranks
 
+    # one path per class: once you have one, the others aren't offered
+    PATH_GROUPS = (
+        ("Knight Valiant", "Knight Protector", "Knight Vanguard"),
+        ("Cause of Freedom", "Cause of Vigilance", "Cause of Vindication", "Cause of the Divine Heart (Deprecated)",
+         "Cause of the Elder Earth (Deprecated)"),
+        ("Fervent Cause of Freedom", "Fervent Cause of Vigilance", "Fervent Cause of Vindication",
+         "Fervent Cause of the Divine Heart (Deprecated)", "Fervent Cause of the Elder Earth (Deprecated)"),
+        ("Path of the Cleric", "Path of the Cloistered", "Path of the Defiler", "Path of the Evangelist",
+         "Path of the Healer", "Path of the Seeker", "Path of the Warpriest"),
+        ("Path of the Abjurant Champion", "Path of the Arcane Marauder", "Path of the Bladesinger"),
+    )
+
     def check_feat(self, fid, level, owned=None):
         """Reasons this feat can't be taken at `level` ([] = fine). Warnings are prefixed '~'."""
         f = self.d.feats.get(fid)
@@ -465,6 +477,12 @@ class Planner:
         why = []
         if fid in owned and fid not in self.granted_at(level):
             why.append("already have it")
+        name = f["name"]
+        for group in self.PATH_GROUPS:
+            if name in group:
+                other = sorted({self.d.feat_name(o) for o in owned} & set(group) - {name})
+                if other:
+                    why.append(f"you already follow {other[0]} (one path only)")
         for p in req.get("feats", []):
             if self.d.stand_in.get(p, p) not in owned:
                 why.append(f"needs {self.d.feat_name(self.d.stand_in.get(p, p))}")

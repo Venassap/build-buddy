@@ -109,6 +109,9 @@ BUFFS = {
     "Corrupt Weapon": ("Class and feats", "weapon enhancement", "Corrupt Weapon"),
     "Divine Shield": ("Class and feats", None, "Divine Shield"),
     "Mounted": ("Class and feats", None, None),
+    "Rallying Cry": ("Class and feats", None, "Rallying Cry"),
+    "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
+    "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
@@ -173,6 +176,12 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "Corrupt Weapon":
         return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
+    if name == "Rallying Cry":
+        return "+1 AB and damage (Knight Valiant: +2 at Knight 7, +3 at 10, at most the Cha modifier)"
+    if name == "Inspire Courage (Knight)":
+        return "+2 saves (Knight Protector 7: +4), regeneration, removes fear"
+    if name == "Oath of Wrath (on your target)":
+        return "target -2 AC; Valiant: magic damage vs its race; Protector: its AB down; Vanguard: it's vulnerable"
     if name == "Mounted":
         return "on a horse (6+ Ride): Mounted Combat +1 melee AB and Ride dodge AC; no Tumble AC; -50 to some skills"
     if name == "Blood Frenzy":
@@ -230,6 +239,32 @@ NO_MOUNT_RACES = ("Firbolg", "Gnoll", "Half-Giant", "Imp", "Kenku", "Kobold", "M
 # patch notes (Twohand, "Goblin Riders"): goblins ride Worgs / Winter Wolves, but only with the Summon Mount
 # ability of a Cavalier or Knight
 GOBLINS = ("Goblin", "Grodd Goblin", "Snow Goblin")
+
+
+def _knight(n, it, nums, feats):
+    """Knight abilities (wiki Knight page, 2026-11-22), by the Knight's path."""
+    kn = nums.classes.get("Knight", 0)
+    path = next((p for p in ("Valiant", "Protector", "Vanguard") if f"Knight {p}" in feats), None)
+    if n == "Rallying Cry":
+        v = 1
+        if path == "Valiant" and kn >= 7:
+            v = max(1, min(3 if kn >= 10 else 2, nums.mods["Cha"]))
+        it.ab_bonus, it.dmg_bonus = v, [f"{v} (Rallying Cry)"]
+        it.notes.append("your Ward gets +2 more damage")
+    elif n == "Inspire Courage (Knight)":
+        v = 4 if path == "Protector" and kn >= 7 else 2
+        for s in it.saves:
+            it.saves[s] += v
+        regen = 6 if path == "Protector" and kn >= 10 else 4 if path == "Protector" and kn >= 7 else 2
+        it.notes.append(f"+{regen} regeneration; removes fear")
+    else:
+        it.notes.append("your Oath target: -2 AC, provoked to attack you")
+        if path == "Valiant":
+            it.vs.append(f"{1 + kn // 5} Magical vs your Oath target's race (you and allies)")
+        elif path == "Protector":
+            it.notes.append(f"the target: -{kn // 5} AB, +{2 * kn}% spell failure")
+        elif path == "Vanguard":
+            it.notes.append(f"the target takes +{5 + kn}% damage of all types (vulnerability)")
 
 
 def _mounted(it, nums, feats):
@@ -398,6 +433,8 @@ def items(state, nums):
                 (["2d6 Divine vs Dragons"] if bg >= 16 else [])
         elif n == "Mounted":
             _mounted(it, nums, feats)
+        elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)"):
+            _knight(n, it, nums, feats)
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Divine Might":
