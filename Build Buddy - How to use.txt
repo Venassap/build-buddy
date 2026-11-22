@@ -1,12 +1,36 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 0.1.4)
+                         (Alpha 0.1.5)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 0.1.5
+  - Gear and custom buffs: "Add property..." picks a property from lists
+    (ability, skill, AC type, damage type, saves, resistances, bonus
+    feat...) and writes it in a wording Build Buddy reads. Under the
+    text, every line shows what it's read as: a tick, a red cross (not
+    understood) or a "?" (kept as words only, adds no numbers).
+  - Gear edits count as you type: no need to click Save item.
+  - Ammo slot (Arrow / Bolt / Bullet): its damage counts on bow,
+    crossbow and sling shots. "Create Ammo" fills in what Create
+    Ammunition makes at your level. Arrow, bolt and bullet recipes are
+    in Pick from recipes.
+  - Damage shows sneak attack dice (Sneak, Brutal and Death Attack,
+    Improved Sneak Attack, the Seeker Cleric, items) and the Assassin's
+    Assassinate, with when they apply.
+  - Knight: Rallying Cry, Inspire Courage and Oath of Wrath on the Buffs
+    tab, by path. Once you pick a path (Knight, Cleric, Vigilante,
+    Spellsword), the others aren't offered.
+  - Bards (20+ Bard levels, or pure): +1 dodge AC in medium or lighter
+    armour; -20% arcane spell failure on armour and shield (Bard 6+).
+  - Sure Striking only beats damage reduction (no AB). Mounted Combat's
+    +1 AB is for melee only.
+  - Problems: a caster class at level 1 needs 11 in its casting ability
+    (after race), as character creation sets it.
 
 WHAT'S NEW IN 0.1.4
   - Buffs: "Mounted" (Class and feats). With Mounted Combat: +1 melee AB and
@@ -22,17 +46,6 @@ WHAT'S NEW IN 0.1.4
     level's class) shows in red in the level editor with a Remove button.
   - Items: "Bonus Feat: Mounted Archer" (the game's typo) is read as
     Mounted Archery.
-
-WHAT'S NEW IN 0.1.3
-  - Levels: drag the bar between the level list and the level editor
-    to give the list more room, and tick "Compact rows" (top right)
-    for tighter rows with the same size text. Both are remembered.
-    On a 150% scaled screen this fits all 30 levels.
-  - Gifts show what they give beside their name (+2 Str, +6 Bluff...).
-  - Problems: a race's alignment rule (Drow non-good, Ogre evil,
-    Avariel non-lawful...), which races may start as a Slave or an
-    Outcast, and that Outcasts must be non-good (from the wiki's race
-    pages). Using an award for an unusual alignment? Ignore that line.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
