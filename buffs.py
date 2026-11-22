@@ -226,8 +226,10 @@ def custom_item(entry):
 # wiki Riding page (read 2026-11-22)
 MOUNT_SKILL_PENALTY = ("Disable Trap", "Hide", "Move Silently", "Open Lock", "Sleight-of-hand", "Use Traps",
                        "Climb", "Tumble")
-NO_MOUNT_RACES = ("Firbolg", "Gnoll", "Goblin", "Half-Giant", "Imp", "Kenku", "Kobold", "Minotaur", "Ogre",
-                  "Troglodyte")
+NO_MOUNT_RACES = ("Firbolg", "Gnoll", "Half-Giant", "Imp", "Kenku", "Kobold", "Minotaur", "Ogre", "Troglodyte")
+# patch notes (Twohand, "Goblin Riders"): goblins ride Worgs / Winter Wolves, but only with the Summon Mount
+# ability of a Cavalier or Knight
+GOBLINS = ("Goblin", "Grodd Goblin", "Snow Goblin")
 
 
 def _mounted(it, nums, feats):
@@ -238,6 +240,8 @@ def _mounted(it, nums, feats):
     race = (nums.p.race() or {}).get("name", "")
     if race in NO_MOUNT_RACES or "Half-Giant" in race:
         it.notes.append(f"{race} can't ride (wiki Riding page)")
+    if race in GOBLINS and not (nums.classes.get("Cavalier") or nums.classes.get("Knight")):
+        it.notes.append("goblins ride only with a Cavalier's or Knight's Summon Mount")
     if ride < 6:
         it.notes.append(f"riding needs 6 hard ranks of Ride (you have {ride})")
     if "Mounted Combat" in feats:

@@ -611,6 +611,15 @@ check("No Mounted Combat: 10% arcane spell failure while riding", noMC.spell_fai
 bow = N.Buffed(R.Planner(D, rider(weapon="Longbow")), 30, state={"active": ["Mounted"]})
 check("Longbow while mounted: -8", ("Longbow while mounted", -8) in bow.weapon_attack()["parts"], True)
 
+for race, cls, want in (("Goblin", "Fighter", True), ("Snow Goblin", "Knight", False), ("Fey", "Fighter", False)):
+    gb = rider()
+    gb.race = D.race_by_name[race]["id"]
+    for lvl in gb.levels:
+        lvl["class"] = D.class_by_name[cls]["id"]
+    gn = N.Buffed(R.Planner(D, gb), 30, state={"active": ["Mounted"]})
+    check(f"{race} {cls}: can't-ride note is {want}", any("ride" in x and ("goblin" in x or "can't" in x)
+                                                            for it in gn.buff_items for x in it.notes), want)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
