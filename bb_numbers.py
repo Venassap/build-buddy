@@ -623,6 +623,10 @@ class Geared(Numbers):
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")
+        dr = max(weapon_ab, it.sure_strike)
+        if dr:
+            notes.append(f"Beats damage reduction up to +{dr}" + (" (Sure Striking)" if it.sure_strike > weapon_ab else "")
+                         + ".")
         ab = sum(v for _, v in parts)
         n = self.attacks() if slot == "Main hand" else (2 if self.has("Improved Two-Weapon Fighting") else 1)
         seq = "/".join(f"{ab - 5 * i:+d}" for i in range(n))

@@ -674,6 +674,15 @@ check("Bard 5 / Fighter 3: not yet (multiclass from Bard 6): 45%",
       asf(bardb([("Bard", 5), ("Fighter", 3)], armour=5, shield="Large Shield")), 45)
 check("Pure Bard 3, armour base 4 (20%): 0%", asf(bardb([("Bard", 3)], armour=4)), 0)
 
+# Sure Striking (patch notes): beats DR up to its value; no AB
+ss = G.Item("Main hand", "Attack Bonus: +3\nEnhancement Bonus: Sure Strike +4\nSure Striking +5")
+check("Sure Strike / Sure Striking: no AB, DR bypass only", (ss.attack, ss.enhancement, ss.sure_strike), (3, 0, 5))
+sw2 = rider(weapon="Shortbow")
+sw2.gear["Main hand"]["text"] = "Attack Bonus: +3\nEnhancement Bonus: Sure Strike +4"
+wa2 = N.Geared(R.Planner(D, sw2), 30).weapon_attack()
+check("Scourge of Wind: +3 attack bonus, not +4", [v for w, v in wa2["parts"] if w == "Attack bonus"], [3])
+check("...and beats DR up to +4", "Beats damage reduction up to +4 (Sure Striking)." in wa2["notes"], True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

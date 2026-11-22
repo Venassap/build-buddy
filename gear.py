@@ -97,6 +97,7 @@ class Item:
         self.bab_fighter, self.str_to, self.temp_hp = False, 0, None
         self.raise_abil = None       # Divine Power: (("Str", "Dex"), "18or2") etc.
         self.weapon_massive = ""     # Keen Edge's massive criticals
+        self.sure_strike = 0         # "Sure Striking +4": beats DR up to +4, no AB
         self.weapon_attack = 0       # an AB put on the weapon (Keen Edge, Elemental Weapon, Darkfire): like Attack Bonus
         self.custom = False
         self.unread = []
@@ -344,8 +345,14 @@ class Item:
         if re.match(r"only craftable by", low):
             self.notes.append(line)
             return True
-        # attack: "+1 Attack Bonus", "+3 AB", "Enhancement Bonus: Sure Strike +4"
-        m = re.match(r"\+(\d+)\s*(?:attack bonus|ab)$", low) or re.match(r"enhancement bonus\s*:\s*sure strike\s*\+(\d+)$", low)
+        # Sure Striking (Arelith patch notes): beats damage reduction up to its value, whatever the weapon's
+        # Attack / Enhancement Bonus. No AB. ("Enhancement Bonus: Sure Strike +4", "Sure Striking +4")
+        m = re.match(r"(?:enhancement bonus\s*:\s*)?sure strik(?:e|ing)\s*:?\s*\+(\d+)$", low)
+        if m:
+            self.sure_strike = max(self.sure_strike, int(m.group(1)))
+            return True
+        # attack: "+1 Attack Bonus", "+3 AB"
+        m = re.match(r"\+(\d+)\s*(?:attack bonus|ab)$", low)
         if m:
             self.attack = max(self.attack, int(m.group(1)))
             return True
@@ -552,14 +559,14 @@ class Item:
             else:
                 self.saves_vs.append(f"{v:+d} vs {what.title()}")
             return True
-        # weapon: "Enhancement: +4", "Enchantment Bonus: +1" (sic), "Sure Striking +5" / "+5 Sure Striking"
+        # weapon: "Enhancement: +4", "Enchantment Bonus: +1" (sic); "Sure Striking +5" / "+5 Sure Striking" (DR only)
         m = re.match(r"(?:enhancement|enchantment bonus)\s*:?\s*\+(\d+)$", low)
         if m:
             self.enhancement = max(self.enhancement, int(m.group(1)))
             return True
         m = re.match(r"(?:sure striking\s*\+(\d+)|\+(\d+)\s*sure striking)$", low)
         if m:
-            self.attack = max(self.attack, int(m.group(1) or m.group(2)))
+            self.sure_strike = max(self.sure_strike, int(m.group(1) or m.group(2)))     # DR bypass only, no AB
             return True
         # anything "vs.": attack, enhancement, damage. Kept as conditional (not in the normal totals)
         m = re.match(r"(attack bonus|enhancement bonus|damage bonus|damage)\s*:?\s*(\+\d+)?\s*vs\.?\s*:?\s*"
