@@ -700,6 +700,10 @@ class Geared(Numbers):
         extra = ([f"{enh} physical (enhancement)"] if enh else []) + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
+        asn = self.classes.get("Assassin", 0)
+        if asn and self.has("Assassinate"):      # wiki Assassin page: on the marked target, not on crits
+            extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "
+                         "only vs your marked target; not on crits")
         sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])
         if sd:
             extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets"

@@ -703,6 +703,12 @@ check("Vigilante 19, Cause of Vindication: 10d6 Brutal Attack",
 check("Item 'Sneak Attack 3d6' on a Bard 20 / Knight 10: 3d6",
       sneak([("Bard", 20), ("Knight", 10)], gear={"Main hand": {"name": "Scourge", "base": "Shortbow", "text": "Sneak Attack 3d6"}}), 3)
 
+ab20 = bardb([("Assassin", 20), ("Rogue", 10)])
+ab20.base["Int"] = 18
+ab20.gear = {"Main hand": {"name": "Sword", "base": "Longsword", "text": ""}}
+wa3 = N.Geared(R.Planner(D, ab20), 30).weapon_attack()
+check("Assassinate: Assassin 20 + Int +4 = 24 vs the marked target", any(x.startswith("24 Assassinate") for x in wa3["extra"]), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
