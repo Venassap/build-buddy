@@ -22,6 +22,7 @@ APP_NAME = "Build Buddy"
 VERSION = "Alpha 0.1.4"
 # Arelith Buddy's colours, so the two look like one family
 BG, PANEL, TEXT, DIM = "#1b1c1e", "#26282b", "#dcdde0", "#6c7077"
+READ_OK = "#7fbf7f"
 HOVER_BG, SELECTED_BG, EDGE = "#373a3f", "#454950", "#373a3f"
 ERROR, WARN, OK, INFO, ACCENT = "#ff5c8a", "#ffd166", "#7bd88f", "#6fb3ff", "#f2a541"
 KIND_COLOR = {"error": ERROR, "warning": WARN, "info": INFO}
@@ -804,11 +805,13 @@ class App:
         self.gear_text = tk.Text(ed, height=12, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
                                  font=self.small, undo=True)
         self.gear_text.pack(fill="both", expand=True)
-        self.gear_read = self.label(ed, "", DIM, self.small, justify="left", wraplength=S(300))
-        self.gear_read.pack(anchor="w", pady=(4, 0))
+        self.gear_text.bind("<KeyRelease>", lambda e: self._gear_live())
+        self.gear_read = self.reading_box(ed)
         bot = tk.Frame(ed, bg=PANEL)
         bot.pack(fill="x", pady=6)
         self.button(bot, "Save item", self._gear_save).pack(side="right")
+        self.button(bot, "Add property…", lambda: AddProperty(self, self.gear_text, self._gear_live,
+                                                               lambda: self.gear_slot or "Main hand")).pack(side="left", padx=(0, 6))
         self.button(bot, "Clear slot", self._gear_clear).pack(side="right", padx=6)
         self.button(bot, "Pick from recipes…", lambda: RecipePicker(self, self.gear_slot)).pack(side="left")
         self.gear_slot = None
@@ -842,7 +845,61 @@ class App:
         self.gear_text.insert("1.0", it.get("text", ""))
         self._gear_preview(G.Item(self.gear_slot, it.get("text", ""), it.get("name", ""), it.get("base")))
 
+    def reading_box(self, parent, height=7):
+        """A read-only box listing each line and what Build Buddy reads it as."""
+        t = tk.Text(parent, height=height, bg=PANEL, fg=DIM, relief="flat", wrap="word", font=self.small,
+                    highlightthickness=0, bd=0, cursor="arrow")
+        t.tag_configure("ok", foreground=READ_OK)
+        t.tag_configure("bad", foreground=ERROR)
+        t.tag_configure("warn", foreground=WARN)
+        t.tag_configure("line", foreground=TEXT)
+        t.pack(fill="x", pady=(4, 0))
+        t.configure(state="disabled")
+        return t
+
+    @staticmethod
+    def show_readings(box, rows):
+        """rows: [(line, reading or None[, "text"])]. None = not understood; "text" = kept as words only."""
+        box.configure(state="normal")
+        box.delete("1.0", "end")
+        if not rows:
+            box.insert("end", "Each line you type shows here with what Build Buddy reads it as.")
+        for row in rows:
+            line, reading = row[0], row[1]
+            if len(row) > 2 and row[2] == "text":
+                box.insert("end", "? ", "warn")
+                box.insert("end", line, "line")
+                box.insert("end", "  →  kept as words only: adds no numbers (a typo? or Add property…)\n", "warn")
+            elif reading is None:
+                box.insert("end", "\u2717 ", "bad")
+                box.insert("end", line, "bad")
+                box.insert("end", "  \u2192  not understood (ignored)\n", "bad")
+            else:
+                box.insert("end", "\u2713 ", "ok")
+                box.insert("end", line, "line")
+                box.insert("end", f"  \u2192  {reading}\n")
+        box.configure(state="disabled")
+
+    def _gear_live(self):
+        if not self.gear_slot:
+            return
+        self._gear_preview(G.Item(self.gear_slot, self.gear_text.get("1.0", "end-1c"), self.gear_name.get(),
+                                  self.gear_base.get() or None))
+
     def _gear_preview(self, item):
+        rows = []
+        for line in item.text.splitlines():
+            if not line.strip():
+                continue
+            one = G.Item(item.slot, line, item.name, item.base)
+            bits = self.item_bits(one)
+            words_only = bool(one.properties) and len(bits) == 1 and bits[0].startswith("Properties:")
+            rows.append((line.strip(), None if one.unread else ("; ".join(bits) or "fine (nothing to add up)"),
+                         "text" if words_only and not one.unread else ""))
+        self.show_readings(self.gear_read, rows)
+
+    @staticmethod
+    def item_bits(item):
         bits = []
         if item.ac:
             bits.append("AC: " + ", ".join(f"+{v} {t}" for t, v in item.ac))
@@ -913,10 +970,9 @@ class App:
             bits.append("Note: " + x)
         if item.umd:
             bits.append(f"UMD {item.umd} to get round that")
-        text = ("Read: " + "; ".join(bits)) if bits else ""
-        if item.unread:
-            text += ("\n" if text else "") + "Not understood (ignored): " + "; ".join(item.unread[:6])
-        self.gear_read.configure(text=text, fg=WARN if item.unread else DIM)
+        if item.sure_strike:
+            bits.append(f"Beats damage reduction up to +{item.sure_strike}")
+        return bits
 
     def _gear_save(self):
         if not self.gear_slot:
@@ -1640,23 +1696,30 @@ class CustomBuff(Dialog):
                             font=app.small)
         self.text.pack(fill="both", expand=True, padx=10, pady=4)
         self.text.insert("1.0", entry.get("text", ""))
-        self.read = app.label(self, "", DIM, app.small, justify="left", wraplength=S(520))
-        self.read.pack(anchor="w", padx=10)
+        box = tk.Frame(self, bg=PANEL)
+        box.pack(fill="x", padx=10)
+        self.read = app.reading_box(box, height=6)
         self.text.bind("<KeyRelease>", lambda e: self.preview())
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
         app.button(bot, "Save", self.save).pack(side="right")
+        app.button(bot, "Add property…", lambda: AddProperty(app, self.text, self.preview, lambda: "Buff",
+                                                              buff=True)).pack(side="left", padx=(0, 6))
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
         if index is not None:
             app.button(bot, "Remove", self.remove).pack(side="left")
         self.preview()
 
     def preview(self):
-        it = BF.custom_item({"name": self.name.get(), "text": self.text.get("1.0", "end-1c")})
-        txt = "Reads as: " + (self.app._custom_summary(it) or "nothing yet")
-        if it.unread:
-            txt += "\nNot understood: " + "; ".join(it.unread[:5])
-        self.read.configure(text=txt, fg=WARN if it.unread else DIM)
+        rows = []
+        for line in self.text.get("1.0", "end-1c").splitlines():
+            if line.strip():
+                it = BF.custom_item({"name": "", "text": line})
+                summ = self.app._custom_summary(it)
+                words_only = bool(it.properties) and summ == ", ".join(f"'{x}' (no numbers)" for x in it.properties)
+                rows.append((line.strip(), None if it.unread else (summ or "fine (nothing to add up)"),
+                             "text" if words_only and not it.unread else ""))
+        self.app.show_readings(self.read, rows)
 
     def save(self):
         cl = self.app.build.buffs.setdefault("custom", [])
@@ -1673,6 +1736,110 @@ class CustomBuff(Dialog):
         del self.app.build.buffs.setdefault("custom", [])[self.index]
         self.destroy()
         self.app.mark_dirty()
+
+
+class AddProperty(Dialog):
+    """Pick a property from Build Buddy's own lists; it's written into the text in the wording it reads."""
+
+    def __init__(self, app, text, changed, slot, buff=False):
+        super().__init__(app, "Add property", "560x270")
+        self.app, self.target, self.changed, self.slot, self.buff = app, text, changed, slot, buff
+        f = tk.Frame(self, bg=PANEL)
+        f.pack(fill="x", padx=12, pady=(12, 4))
+        kinds = list(G.PROPERTY_KINDS)
+        if buff:                                # weapon-only kinds make no sense on a buff
+            kinds = [k for k in kinds if k not in ("Keen", "Massive criticals", "Mighty (bows, slings)",
+                                                   "Sure Striking (beats DR)", "Bonus feat")]
+        self.kind, self.detail, self.amount, self.vs = (tk.StringVar() for _ in range(4))
+        rows = (("Kind", self.kind, kinds, 26), ("Which", self.detail, [], 30), ("Amount", self.amount, [], 8),
+                ("Only vs", self.vs, ("",) + G.VS_TARGETS, 18))
+        self.boxes = {}
+        for i, (lbl, var, vals, w) in enumerate(rows):
+            app.label(f, lbl, DIM, app.small).grid(row=i, column=0, sticky="w", pady=3)
+            cb = ttk.Combobox(f, textvariable=var, values=vals, width=w, height=20,
+                              state="readonly" if lbl != "Which" else "normal")
+            cb.grid(row=i, column=1, sticky="w", pady=3, padx=8)
+            cb.bind("<<ComboboxSelected>>", lambda e: self.update())
+            self.boxes[lbl] = cb
+        self.boxes["Which"].bind("<KeyRelease>", lambda e: self._filter())
+        self.hint = app.label(f, "", DIM, app.small)
+        self.hint.grid(row=1, column=2, sticky="w")
+        self.vs_note = app.label(f, "(blank = always)", DIM, app.small)
+        self.vs_note.grid(row=3, column=2, sticky="w")
+        self.line = app.label(self, "", TEXT, app.bold, justify="left", wraplength=S(520))
+        self.line.pack(anchor="w", padx=12, pady=(10, 2))
+        self.read = app.label(self, "", DIM, app.small, justify="left", wraplength=S(520))
+        self.read.pack(anchor="w", padx=12)
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", side="bottom", padx=12, pady=10)
+        app.button(bot, "Close", self.destroy).pack(side="right")
+        self.add_btn = app.button(bot, "Add", self.add)
+        self.add_btn.pack(side="right", padx=8)
+        app.label(bot, "Add puts the line at the end of the text; add as many as you like.", DIM, app.small).pack(side="left")
+        self.kind.set(kinds[0])
+        self.update(kind_changed=True)
+
+    def _filter(self):
+        """Typing in 'Which' narrows the list (feats, skills)."""
+        q = self.detail.get().lower()
+        allv = G.property_details(self.kind.get())
+        self.boxes["Which"].configure(values=[v for v in allv if q in v.lower()] or allv)
+        self._show()
+
+    def update(self, kind_changed=False):
+        k = self.kind.get()
+        dets, amts, _, takes_vs = G.PROPERTY_KINDS[k]
+        allv = G.property_details(k)
+        if kind_changed or self.boxes["Which"].cget("values") == "" or self._kind_was != k:
+            self._kind_was = k
+            self.boxes["Which"].configure(values=allv, state="normal" if allv else "disabled")
+            self.detail.set(allv[0] if allv and k != "Bonus feat" else "")
+            self.boxes["Amount"].configure(values=amts or (), state="readonly" if amts else "disabled")
+            self.amount.set((amts[1] if len(amts) > 1 and k not in ("Spell resistance",) else amts[0]) if amts else "")
+            self.boxes["Only vs"].configure(state="readonly" if takes_vs else "disabled")
+            if not takes_vs:
+                self.vs.set("")
+            self.hint.configure(text="type to search" if len(allv) > 40 else "")
+        self._show()
+
+    _kind_was = None
+
+    def current(self):
+        k = self.kind.get()
+        allv = G.property_details(k)
+        d = self.detail.get().strip()
+        if allv:
+            exact = next((v for v in allv if v.lower() == d.lower()), None)
+            if not exact:
+                return None
+            d = exact
+        return G.property_line(k, d, self.amount.get(), self.vs.get())
+
+    def _show(self):
+        line = self.current()
+        if not line:
+            self.line.configure(text="Pick one from the 'Which' list.", fg=DIM)
+            self.read.configure(text="")
+            self.add_btn.configure(state="disabled")
+            return
+        self.add_btn.configure(state="normal")
+        self.line.configure(text=line, fg=TEXT)
+        if self.buff:
+            it = BF.custom_item({"name": "", "text": line})
+            reading = self.app._custom_summary(it)
+        else:
+            reading = "; ".join(self.app.item_bits(G.Item(self.slot(), line)))
+        self.read.configure(text="Reads as: " + (reading or "fine"))
+
+    def add(self):
+        line = self.current()
+        if not line:
+            return
+        t = self.target
+        cur = t.get("1.0", "end-1c")
+        t.insert("end", ("\n" if cur and not cur.endswith("\n") else "") + line)
+        t.see("end")
+        self.changed()
 
 
 class CompendiumPicker(Dialog):

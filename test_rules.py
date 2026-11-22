@@ -744,6 +744,33 @@ prot = [k for k, f in D.feats.items() if f["name"] == "Knight Protector"][0]
 check("Knight Valiant picked: Knight Protector isn't offered later",
       any("already follow Knight Valiant" in w for w in R.Planner(D, kv).check_feat(prot, 27)), True)
 
+# "Add property…": every line the picker writes is read back (user, 2026-11-22)
+G.Gear(D, {})                                   # loads the skill names
+unread, lines = [], 0
+for kind, (_, amts, _, takes_vs) in G.PROPERTY_KINDS.items():
+    dets = G.property_details(kind) or ("",)
+    if kind == "Bonus feat":
+        dets = dets[:: max(1, len(dets) // 80)]
+    for d in dets:
+        for a in (amts or ("",)):
+            for vs in ("",) + (("Evil", "Undead", "Dragon") if takes_vs else ()):
+                lines += 1
+                if G.Item("Main hand", G.property_line(kind, d, a, vs)).unread:
+                    unread.append(G.property_line(kind, d, a, vs))
+check(f"Add property: all {lines} picker lines are read", unread[:5], [])
+check("Add property: Charisma +1 -> Enhancement Bonus: Charisma +1",
+      G.property_line("Ability", "Charisma", "1"), "Enhancement Bonus: Charisma +1")
+check("...and it adds Cha +1", G.Item("Helmet", G.property_line("Ability", "Charisma", "1")).abilities, {"Cha": 1})
+check("Add property: 1d6 Entropy vs Undead is conditional",
+      G.Item("Main hand", G.property_line("Damage", "Entropy", "1d6", "Undead")).vs, ["1d6 Entropy vs Undead"])
+check("Add property: +3 dodge AC vs Evil", G.Item("Boots", G.property_line("Armour class", "Dodge", "3", "Evil")).ac_vs,
+      [("Evil", "dodge", 3)])
+# wordings people type that are now read
+check("'Deflection Bonus +2' is deflection AC", G.Item("Helmet", "Deflection Bonus +2").ac, [("deflection", 2)])
+check("'Str -2' / 'Strength -2' lower Str", (G.Item("Helmet", "Str -2").abilities, G.Item("Helmet", "Strength -2").abilities),
+      ({"Str": -2}, {"Str": -2}))
+check("'Damage Reduction: 5/-' is read", G.Item("Armour", "Damage Reduction: 5/-").dr, ["5/-"])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

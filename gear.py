@@ -157,11 +157,17 @@ class Item:
                 self.asf_base = v
             return
         # conditional AC: "Armor Bonus vs.: Evil +5 (AC Armor Modifier)", "AC Bonus vs. Alignment Group: Evil +2"
-        m = re.match(r"(?:armou?r bonus|ac bonus)\s*vs\.?\s*:?\s*(?:[a-z ]+group\s*:\s*)?([a-z' ,-]+?)\s*\+(\d+)"
+        m = re.match(r"(?:armou?r bonus|ac bonus|dodge bonus|deflection bonus|natural bonus|shield bonus)\s*vs\.?\s*:?\s*"
+                     r"(?:[a-z ]+group\s*:\s*)?([a-z' ,-]+?)\s*\+(\d+)"
                      r"(?:\s*\((?:ac\s*)?(\w+)\s*modifier\)?)?", low)
         if m:
             t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
             self.ac_vs.append((m.group(1).strip().title(), t, int(m.group(2))))
+            return
+        # AC named by its type: "Deflection Bonus +2", "Dodge Bonus: +1", "Natural Armor Bonus +3"
+        m = re.match(r"(deflection|dodge|natural(?: armou?r)?|shield) bonus\s*:?\s*\+(\d+)$", low)
+        if m:
+            self.ac.append((AC_TYPES.get(m.group(1).split()[0], "deflection"), int(m.group(2))))
             return
         # AC: "Armor Bonus: +6 (AC Armor Modifier)", "AC Bonus +3", "+1 AC"
         m = re.match(r"(?:armou?r bonus|ac bonus)\s*:?\s*\+?(\d+)(?:\s*\((?:ac\s*)?(\w+)\s*modifier\))?", low) or \
@@ -218,6 +224,11 @@ class Item:
         # ability penalties: "Ability Score Penalty: Charisma -3", "Decreased Ability Score: Str -2"
         m = re.match(r"(?:ability score penalty|decreased ability score|ability penalty)\s*:\s*(\w+)\s*-\s*(\d+)", low)
         if m and m.group(1) in ABIL_WORDS:
+            k = ABIL_WORDS[m.group(1)]
+            self.abilities[k] = self.abilities.get(k, 0) - int(m.group(2))
+            return
+        m = re.match(r"(strength|dexterity|constitution|intelligence|wisdom|charisma|str|dex|con|int|wis|cha)\s*-\s*(\d+)$", low)
+        if m:
             k = ABIL_WORDS[m.group(1)]
             self.abilities[k] = self.abilities.get(k, 0) - int(m.group(2))
             return
@@ -463,6 +474,10 @@ class Item:
         m = re.match(r"damage reduction\s*:\s*(\d+)\s*/\s*\+?(\d+)", low)
         if m:
             self.dr.append(f"{m.group(1)}/+{m.group(2)}")
+            return True
+        m = re.match(r"damage reduction\s*:\s*(\d+)\s*/\s*-$", low)
+        if m:
+            self.dr.append(f"{m.group(1)}/-")
             return True
         # ranged: "Mighty +6", "Mighty: +2", "Unlimited Ammo: ...", "Sneak Attack 3d6"
         m = re.match(r"mighty\s*:?\s*\+(\d+)", low)
@@ -780,6 +795,76 @@ def FEAT_NAMES():
         except OSError:
             pass
     return _FEATS
+
+
+
+# ---------------------------------------------------------------- "Add property…" picker
+# Each kind: (details shown in the second list, or a function giving them; amounts; how the line is written).
+# The line is the wording Build Buddy reads (test_rules checks every one reads back).
+ABILITY_NAMES = ("Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma")
+DAMAGE_NAMES = ("Acid", "Bludgeoning", "Cold", "Divine", "Electrical", "Entropy", "Fire", "Magical", "Negative Energy",
+                "Physical", "Piercing", "Poison", "Positive Energy", "Psychic", "Slashing", "Sonic")
+DICE = ("1", "2", "3", "4", "5", "1d4", "1d6", "1d8", "1d10", "1d12", "2d4", "2d6", "2d8", "2d10", "2d12", "3d6", "4d6")
+VS_TARGETS = ("Good", "Evil", "Lawful", "Chaotic", "Neutral", "Aberration", "Animal", "Beast", "Construct", "Dragon",
+              "Dwarf", "Elemental", "Elf", "Fey", "Giant", "Gnome", "Goblinoid", "Half-Elf", "Half-Orc", "Halfling",
+              "Human", "Magical Beast", "Monstrous", "Orc", "Outsider", "Reptilian", "Shapechanger", "Undead", "Vermin")
+SAVE_VS = ("Acid", "Cold", "Death", "Disease", "Divine", "Electrical", "Fear", "Fire", "Mind-Affecting", "Negative",
+           "Poison", "Positive", "Sonic", "Spells", "Traps")
+
+
+def _n(lo, hi, step=1):
+    return tuple(str(x) for x in range(lo, hi + 1, step))
+
+
+def _skills():
+    return tuple(sorted(SKILLS)) if SKILLS else ()
+
+
+def _feats():
+    return tuple(sorted(set(FEAT_NAMES())))
+
+
+PROPERTY_KINDS = {
+    # kind: (details, amounts, line(detail, amount, vs) , takes "vs")
+    "Ability": (ABILITY_NAMES, _n(1, 12), lambda d, n, vs: f"Enhancement Bonus: {d} +{n}", False),
+    "Ability penalty": (ABILITY_NAMES, _n(1, 10), lambda d, n, vs: f"Decreased Ability Score: {d} -{n}", False),
+    "Skill": (_skills, _n(1, 50), lambda d, n, vs: f"Skill Bonus: {d} +{n}", False),
+    "Armour class": (("Armour", "Deflection", "Dodge", "Natural", "Shield"), _n(1, 20),
+                     lambda d, n, vs: (f"{'Armor' if d == 'Armour' else d} Bonus vs.: {vs} +{n} (AC {'Armor' if d == 'Armour' else d} Modifier)"
+                                       if vs else f"+{n} {d} AC"), True),
+    "Attack bonus": (None, _n(1, 20), lambda d, n, vs: f"Attack Bonus vs. {vs}: +{n}" if vs else f"Attack Bonus: +{n}", True),
+    "Enhancement (weapon)": (None, _n(1, 20), lambda d, n, vs: f"Enhancement Bonus vs. {vs}: +{n}" if vs else f"Enhancement Bonus: +{n}", True),
+    "Damage": (DAMAGE_NAMES, DICE, lambda d, n, vs: f"Damage Bonus vs. {vs}: {n} {d}" if vs else f"Damage Bonus: {d} {n}", True),
+    "Saving throw": (("Fortitude", "Reflex", "Will", "Universal"), _n(1, 20), lambda d, n, vs: f"Saving Throw Bonus: {d} +{n}", False),
+    "Saving throw vs": (SAVE_VS, _n(1, 20), lambda d, n, vs: f"Saving Throw Bonus: +{n} vs {d}", False),
+    "Spell resistance": (None, _n(10, 40, 2), lambda d, n, vs: f"Spell Resistance: {n}", False),
+    "Damage resistance": (DAMAGE_NAMES, _n(5, 50, 5), lambda d, n, vs: f"Damage Resistance: {d} Resist {n}/-", False),
+    "Damage immunity": (DAMAGE_NAMES, _n(5, 100, 5), lambda d, n, vs: f"Damage Immunity: {d} {n}% Immunity Bonus", False),
+    "Damage vulnerability": (DAMAGE_NAMES, _n(5, 100, 5), lambda d, n, vs: f"Damage Vulnerability: {d} {n}%", False),
+    "Damage reduction": (("-",) + tuple(f"+{x}" for x in range(1, 21)), _n(5, 50, 5),
+                         lambda d, n, vs: f"Damage Reduction: {n}/{d}", False),
+    "Regeneration": (None, _n(1, 20), lambda d, n, vs: f"Regeneration: +{n}", False),
+    "Vampiric regeneration": (None, _n(1, 10), lambda d, n, vs: f"Vampiric Regeneration: +{n}", False),
+    "Concealment": (None, _n(5, 50, 5), lambda d, n, vs: f"Passive Concealment {n}%", False),
+    "Arcane spell failure": (("reduced", "increased"), _n(5, 50, 5),
+                             lambda d, n, vs: f"Arcane Spell Failure: {'-' if d == 'reduced' else '+'}{n}%", False),
+    "Bonus feat": (_feats, None, lambda d, n, vs: f"Bonus Feat: {d}", False),
+    "Keen": (None, None, lambda d, n, vs: "Keen", False),
+    "Massive criticals": (None, DICE[5:], lambda d, n, vs: f"Massive Criticals: {n}", False),
+    "Mighty (bows, slings)": (None, _n(1, 20), lambda d, n, vs: f"Mighty: +{n}", False),
+    "Sure Striking (beats DR)": (None, _n(1, 20), lambda d, n, vs: f"Sure Striking +{n}", False),
+}
+
+
+def property_details(kind):
+    d = PROPERTY_KINDS[kind][0]
+    return tuple(d()) if callable(d) else tuple(d or ())
+
+
+def property_line(kind, detail="", amount="", vs=""):
+    """The wording for one property, as Build Buddy reads it: property_line("Ability", "Charisma", "1")
+    -> "Enhancement Bonus: Charisma +1"."""
+    return PROPERTY_KINDS[kind][2](detail, amount, vs if PROPERTY_KINDS[kind][3] else "")
 
 
 class Gear:
