@@ -125,6 +125,10 @@ class GameData:
         except OSError:
             self.deities, self.deity_rules = {}, {}
         try:
+            self.race_rules = _load(os.path.join("wiki", "race_rules.json"))["races"]
+        except OSError:
+            self.race_rules = {}
+        try:
             self.domains = {x["name"]: x for x in _load(os.path.join("wiki", "domains.json"))["domains"]}
         except OSError:
             self.domains = {}
@@ -572,6 +576,7 @@ class Planner:
                 out.append(Problem(1, "error", f"{a} {v}: point buy goes from 8 to 18.", "abilities"))
         out.extend(self.gift_problems())
         out.extend(self.faith_problems())
+        out.extend(self.race_alignment_problems())
         # classes: at most 3, each run at least 3 levels, prestige requirements, class max level
         seen, order = {}, []
         for lv in range(1, last + 1):
@@ -747,6 +752,29 @@ class Planner:
             return True
         mine = set(TWO_PANTHEONS.get(r["name"], ())) | {race_family(r["name"])}
         return race_family(dr) is not None and race_family(dr) in mine
+
+    def race_alignment_problems(self):
+        """The race's alignment rule and which races may start as a Slave or an Outcast
+        (wiki race pages: Alignment and Start Location; Outcasts are non-good)."""
+        out = []
+        r = self.race()
+        al = self.b.alignment
+        rule = self.d.race_rules.get(r["name"]) if r else None
+        if rule and al and al not in rule["alignments"]:
+            paladin_one = r["name"] == "Avariel" and self.b.levels[0]["class"] is not None and \
+                self.d.classes[self.b.levels[0]["class"]]["name"] == "Paladin"
+            if not paladin_one:
+                note = f" ({rule['note']})" if rule.get("note") else ""
+                out.append(Problem(1, "error", f"{r['name']} can't be {ALIGNMENT_NAMES[al]}: the wiki says "
+                                               f"{rule['wiki']}{note}.", "alignment"))
+        status = self.b.status or "Free"
+        if rule and status in ("Slave", "Outcast") and not rule[status.lower()]:
+            who = ", ".join(k for k, v in self.d.race_rules.items() if v[status.lower()])
+            out.append(Problem(1, "error", f"{r['name']} can't start as {'a ' if status == 'Slave' else 'an '}"
+                                           f"{status} (the wiki lists: {who}).", "status"))
+        if status == "Outcast" and al and al[1] == "G":
+            out.append(Problem(1, "error", "Outcasts must be non-good.", "status"))
+        return out
 
     def faith_problems(self):
         """Alignment against each class, and the deity rules for religious classes (wiki Deity Basics)."""

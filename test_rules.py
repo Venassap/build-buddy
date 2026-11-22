@@ -567,6 +567,27 @@ wa = N.Buffed(R.Planner(D, bg), 30).weapon_attack()
 check("Corrupt Weapon at Blackguard 20 with Unholy Accuracy: +6", [v for w, v in wa["parts"] if w.startswith("Enhancement")], [6])
 check("Corrupt Weapon: 2d6 vs good, outsiders, dragons", len([x for x in wa["extra"] if x.startswith("only") and "Corrupt" in x]), 3)
 
+# race alignment and Slave/Outcast starts (wiki race pages; friend's report 2026-11-22)
+def race_probs(race, al, status="Free", first=None):
+    b = R.Build()
+    b.race, b.alignment, b.status = D.race_by_name[race]["id"], al, status
+    if first:
+        b.levels[0]["class"] = D.class_by_name[first]["id"]
+    return [x.text for x in R.Planner(D, b).race_alignment_problems()]
+
+
+check("Drow can't be Lawful Good", any("Drow can't be Lawful Good" in t for t in race_probs("Drow", "LG")), True)
+check("Drow Chaotic Evil is fine", race_probs("Drow", "CE"), [])
+check("Human may be anything", race_probs("Human", "LG"), [])
+check("Imp must be Lawful Evil", len(race_probs("Imp", "NE")), 1)
+check("Avariel can't be Lawful...", len(race_probs("Avariel", "LG")), 1)
+check("...unless a level 1 Paladin", race_probs("Avariel", "LG", first="Paladin"), [])
+check("Human Outcast must be non-good", race_probs("Human", "NG", "Outcast"), ["Outcasts must be non-good."])
+check("Human Outcast, Neutral Evil is fine", race_probs("Human", "NE", "Outcast"), [])
+check("Drow can't start as an Outcast", any("can't start as an Outcast" in t for t in race_probs("Drow", "CE", "Outcast")), True)
+check("Shadovar may start as a Slave", race_probs("Shadovar", "NE", "Slave"), [])
+check("Elf can't start as a Slave", len(race_probs("Elf", "CG", "Slave")), 1)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -1,0 +1,762 @@
+{
+ "source": "wiki.nwnarelith.com race pages (saved 2026-11-21), Stats table: Alignment and Start Location (Andunor:Slave / Andunor:Outcast). Outcast: non-good only (wiki Backgrounds).",
+ "races": {
+  "Aquatic Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Arctic Dwarf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Avariel": {
+   "alignments": [
+    "NG",
+    "CG",
+    "TN",
+    "CN",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-Lawful / Except for Level 1 Paladins",
+   "slave": false,
+   "outcast": false,
+   "note": "level 1 Paladins are the exception"
+  },
+  "Bugbear": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Cloud Half-Giant": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Deep Imaskari": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": true,
+   "outcast": true
+  },
+  "Derro": {
+   "alignments": [
+    "TN",
+    "CN",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-Lawful / Non-Good",
+   "slave": false,
+   "outcast": false
+  },
+  "Drow": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false,
+   "note": "a Medium award allows a good drow"
+  },
+  "Duergar": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-Good",
+   "slave": false,
+   "outcast": false
+  },
+  "Dwarf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Fey": {
+   "alignments": [
+    "NG",
+    "CG",
+    "TN",
+    "CN",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-Lawful",
+   "slave": false,
+   "outcast": false
+  },
+  "Firbolg": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Fire Half-Giant": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Forest Gnome": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Frost Half-Giant": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Ghostwise Halfling": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Gith": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Githyanki non-good / Githzerai any neutral",
+   "note": "Githyanki: non-good; Githzerai: any neutral",
+   "slave": false,
+   "outcast": false
+  },
+  "Gloaming": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Gnoll": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Gnome": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Goblin": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Gold Dwarf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Green Hag": {
+   "alignments": [
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any Evil",
+   "slave": false,
+   "outcast": true
+  },
+  "Grodd Goblin": {
+   "alignments": [
+    "LN",
+    "TN",
+    "LE",
+    "NE"
+   ],
+   "wiki": "Non-good AND Non-chaotic",
+   "slave": false,
+   "outcast": false
+  },
+  "Half-Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Half-Orc": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": true,
+   "outcast": true
+  },
+  "Halfling": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Hobgoblin": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Human": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": true,
+   "outcast": true
+  },
+  "Imp": {
+   "alignments": [
+    "LE"
+   ],
+   "wiki": "Lawful Evil",
+   "slave": false,
+   "outcast": false
+  },
+  "Kenku": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": true
+  },
+  "Kobold": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Lightfoot Halfling": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Minotaur": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Moon Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Ogre": {
+   "alignments": [
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Evil",
+   "slave": false,
+   "outcast": false
+  },
+  "Orog": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Rock Gnome": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Shadovar": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-Good",
+   "slave": true,
+   "outcast": true
+  },
+  "Shield Dwarf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Snow Goblin": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Stone Half-Giant": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Storm Half-Giant": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Strongheart Halfling": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Sun Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Svirfneblin": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Troglodyte": {
+   "alignments": [
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Non-good",
+   "slave": false,
+   "outcast": false
+  },
+  "Wild Dwarf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Wild Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Wood Elf": {
+   "alignments": [
+    "LG",
+    "NG",
+    "CG",
+    "LN",
+    "TN",
+    "CN",
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any",
+   "slave": false,
+   "outcast": false
+  },
+  "Yuan-ti Pureblood": {
+   "alignments": [
+    "LE",
+    "NE",
+    "CE"
+   ],
+   "wiki": "Any Evil",
+   "slave": false,
+   "outcast": false
+  }
+ }
+}
