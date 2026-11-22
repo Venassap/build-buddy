@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 0.1.1)
+                         (Alpha 0.1.2)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
@@ -8,15 +8,21 @@ and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
 
+WHAT'S NEW IN 0.1.2
+  - Screens with Windows display scaling above 100% (125%, 150%...):
+    table rows were too short and cut the text off. Rows now fit the
+    text, and the window, panels and dialogs scale with the screen.
+  - Items: Entropy (and Poison, Positive) damage is read, and damage
+    written "vs" something at the end ("2d6 slashing vs good") only
+    counts against them.
+  - Buffs: Corrupt Weapon for Blackguards (+1 weapon enhancement per
+    4 Blackguard levels, +1 more with Unholy Accuracy, and its bonus
+    damage vs good, outsiders and dragons).
+
 WHAT'S NEW IN 0.1.1
-  - "Import from compendium..." reads far more of the builders' sheets:
-    several feats in one cell ("Imp Expertise, Power attack"), their
-    shorthand (Imp, Gr, SF Abj, EWF: 1h Conc, TWF, EDR, Auto Still 3,
-    FE: Halfling...), small typos ("Experise"), ability increases
-    written alone ("Str"), and class names like FvS, Pdk, CoT and
-    Weaponmaster. Across the whole Build Compendium, unmatched feats
-    went from 204 to 33 (mostly the builders' own reminders).
-    Typos it guessed are listed in the build's Notes to check.
+  - "Import from compendium..." reads far more of the builders' sheets
+    (several feats in one cell, shorthand, small typos, more class
+    names). Typos it guessed are listed in the build's Notes to check.
   - "Make shortcut" at the top: Desktop and Start menu shortcuts with
     Build Buddy's icon, ready to pin to the taskbar.
 
