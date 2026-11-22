@@ -771,6 +771,25 @@ check("'Str -2' / 'Strength -2' lower Str", (G.Item("Helmet", "Str -2").abilitie
       ({"Str": -2}, {"Str": -2}))
 check("'Damage Reduction: 5/-' is read", G.Item("Armour", "Damage Reduction: 5/-").dr, ["5/-"])
 
+# starting casters need 11 in their casting ability at character creation (builder, 2026-11-22)
+def start(cls, abil, v, second=None):
+    b = R.Build()
+    b.race = D.race_by_name["Human"]["id"]
+    b.levels[0]["class"] = D.class_by_name[cls]["id"]
+    if second:
+        b.levels[0]["class"] = D.class_by_name[second]["id"]
+        b.levels[1]["class"] = D.class_by_name[cls]["id"]
+    b.base[abil] = v
+    return len(R.Planner(D, b).starting_caster_problems())
+
+
+for cls, abil in (("Bard", "Cha"), ("Cleric", "Wis"), ("Druid", "Wis"), ("Elementalist", "Cha"), ("Favored Soul", "Cha"),
+                  ("Harbinger", "Cha"), ("Hemomancer", "Cha"), ("Paladin", "Cha"), ("Ranger", "Wis"), ("Shaman", "Wis"),
+                  ("Sorcerer", "Cha"), ("Spellsword", "Int"), ("Warlock", "Cha"), ("Wizard", "Int")):
+    check(f"{cls} at level 1 with {abil} 10: problem; with 11: fine", (start(cls, abil, 10), start(cls, abil, 11)), (1, 0))
+check("Fighter 1 then Bard 2 with Cha 8: no problem (multiclassing later)", start("Bard", "Cha", 8, second="Fighter"), 0)
+check("Fighter at level 1 with Cha 8: no problem", start("Fighter", "Cha", 8), 0)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -595,6 +595,7 @@ class Planner:
         out.extend(self.gift_problems())
         out.extend(self.faith_problems())
         out.extend(self.race_alignment_problems())
+        out.extend(self.starting_caster_problems())
         # classes: at most 3, each run at least 3 levels, prestige requirements, class max level
         seen, order = {}, []
         for lv in range(1, last + 1):
@@ -770,6 +771,26 @@ class Planner:
             return True
         mine = set(TWO_PANTHEONS.get(r["name"], ())) | {race_family(r["name"])}
         return race_family(dr) is not None and race_family(dr) in mine
+
+    STARTING_CASTER_MIN = 11
+
+    def starting_caster_problems(self):
+        """Character creation won't let a caster class at level 1 start below 11 in its casting ability
+        (10 + spell level 1: Bard, Sorcerer, Paladin... Cha; Cleric, Druid, Ranger, Shaman Wis; Wizard,
+        Spellsword Int). Taking the class later, by multiclassing, has no such floor (builder, 2026-11-22)."""
+        cid = self.b.levels[0]["class"]
+        k = self.d.classes.get(cid) if cid is not None else None
+        if not k or not k.get("caster") or not k.get("casting_ability"):
+            return []
+        a = k["casting_ability"]
+        r = self.race()
+        have = self.b.base[a] + ((r or {}).get("abilities") or {}).get(a, 0)
+        if have >= self.STARTING_CASTER_MIN:
+            return []
+        need = self.STARTING_CASTER_MIN - ((r or {}).get("abilities") or {}).get(a, 0)
+        return [Problem(1, "error", f"{k['name']} at level 1: character creation sets {a} to at least "
+                                    f"{self.STARTING_CASTER_MIN} (you'd have {have}). Point buy {a} {need} or more "
+                                    f"(multiclassing into {k['name']} later has no such limit).", "abilities")]
 
     def race_alignment_problems(self):
         """The race's alignment rule and which races may start as a Slave or an Outcast
