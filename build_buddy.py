@@ -29,6 +29,12 @@ KIND_MARK = {"error": "✗", "warning": "!", "info": "i"}
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
+SCALE = 1.0          # Windows display scaling (1.0 at 100%, 1.5 at 150%), set when the window opens
+
+
+def S(n):
+    """A size in pixels at 100% scaling, for this screen."""
+    return int(round(n * SCALE))
 
 
 def load_settings():
@@ -56,11 +62,17 @@ class App:
         self.dirty = False
         self.settings = load_settings()
         self.sel_level = 1
+        global SCALE
+        try:
+            SCALE = max(1.0, root.winfo_fpixels("1i") / 96.0)
+        except tk.TclError:
+            SCALE = 1.0
         self._style()
         root.title(f"{APP_NAME} {VERSION}")
         root.configure(bg=BG)
-        root.geometry(self.settings.get("geometry", "1400x860"))
-        root.minsize(1100, 680)
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        root.geometry(self.settings.get("geometry") or f"{min(S(1400), sw - 40)}x{min(S(860), sh - 80)}")
+        root.minsize(min(S(1100), sw - 40), min(S(680), sh - 80))
         try:
             if os.path.exists(shortcuts.ICON):
                 root.iconbitmap(default=shortcuts.ICON)
@@ -94,9 +106,9 @@ class App:
         self.left_canvas.bind("<Leave>", lambda e: self.left_canvas.unbind_all("<MouseWheel>"))
         self.mid = tk.Frame(body, bg=BG)
         self.right = tk.Frame(body, bg=PANEL)
-        body.add(outer, minsize=270, width=300)
-        body.add(self.mid, minsize=520, width=640)
-        body.add(self.right, minsize=330, width=440)
+        body.add(outer, minsize=S(270), width=S(300))
+        body.add(self.mid, minsize=S(520), width=S(640))
+        body.add(self.right, minsize=S(330), width=S(440))
         self._character_panel()
         self._levels_panel()
         self._right_panel()
@@ -112,7 +124,9 @@ class App:
         self.big = ("Segoe UI", 12, "bold")
         s.configure(".", background=PANEL, foreground=TEXT, fieldbackground=BG, font=self.font,
                     bordercolor=EDGE, lightcolor=PANEL, darkcolor=PANEL)
-        s.configure("Treeview", background=BG, fieldbackground=BG, foreground=TEXT, rowheight=22, borderwidth=0)
+        from tkinter import font as tkfont
+        row = tkfont.Font(root=self.root, font=self.font).metrics("linespace") + S(6)
+        s.configure("Treeview", background=BG, fieldbackground=BG, foreground=TEXT, rowheight=row, borderwidth=0)
         s.map("Treeview", background=[("selected", SELECTED_BG)], foreground=[("selected", TEXT)])
         s.configure("Treeview.Heading", background=PANEL, foreground=DIM, relief="flat", font=self.small)
         s.map("Treeview.Heading", background=[("active", HOVER_BG)])
@@ -169,7 +183,7 @@ class App:
         cb = ttk.Combobox(f, textvariable=self.race_var, values=self.race_names, state="readonly", height=24)
         cb.pack(fill="x", **pad)
         cb.bind("<<ComboboxSelected>>", lambda e: self.set_race())
-        self.race_info = self.label(f, "", DIM, self.small, justify="left", wraplength=250)
+        self.race_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.race_info.pack(anchor="w", pady=(2, 8), **pad)
 
         faith = tk.Frame(f, bg=PANEL)
@@ -204,7 +218,7 @@ class App:
         st = ttk.Combobox(faith, textvariable=self.status_var, state="readonly", values=("Free", "Slave", "Outcast"))
         st.grid(row=4, column=1, columnspan=2, sticky="ew", pady=1)
         st.bind("<<ComboboxSelected>>", lambda e: self.set_status())
-        self.faith_info = self.label(f, "", DIM, self.small, justify="left", wraplength=250)
+        self.faith_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.faith_info.pack(anchor="w", pady=(0, 8), **pad)
 
         self.label(f, "Gifts", DIM, self.small).pack(anchor="w", **pad)
@@ -217,7 +231,7 @@ class App:
             g.pack(fill="x", pady=1, **pad)
             g.bind("<<ComboboxSelected>>", lambda e: self.set_gifts())
             self.gift_vars.append(v)
-        self.gift_info = self.label(f, "", DIM, self.small, justify="left", wraplength=250)
+        self.gift_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.gift_info.pack(anchor="w", pady=(2, 8), **pad)
 
         top = tk.Frame(f, bg=PANEL)
@@ -314,7 +328,7 @@ class App:
                                 ("feats", "Feats (picked; granted in grey below)", 320, "w"),
                                 ("ok", "", 30, "center")):
             self.tree.heading(c, text=h)
-            self.tree.column(c, width=w, anchor=anchor, stretch=(c == "feats"))
+            self.tree.column(c, width=S(w), anchor=anchor, stretch=(c == "feats"))
         sb = ttk.Scrollbar(frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -400,7 +414,7 @@ class App:
         granted = p.granted_at(lv)
         if granted:
             self.label(f, "Granted: " + ", ".join(self.data.feat_name(x) for x in granted), DIM, self.small,
-                       justify="left", wraplength=600).pack(anchor="w", pady=(4, 0), **pad)
+                       justify="left", wraplength=S(600)).pack(anchor="w", pady=(4, 0), **pad)
         also = []
         for fid in picks.values():
             for n in p.pick_grants(fid):
@@ -408,11 +422,11 @@ class App:
                     also.append(n)
         if also:
             self.label(f, "Your picks here also give (once the level-up is done): " + ", ".join(also), DIM,
-                       self.small, justify="left", wraplength=600).pack(anchor="w", **pad)
+                       self.small, justify="left", wraplength=S(600)).pack(anchor="w", **pad)
         probs = [x for x in p.problems() if x.level == lv]
         for x in probs[:6]:
             self.label(f, f"{KIND_MARK[x.kind]} {x.text}", KIND_COLOR[x.kind], self.small, justify="left",
-                       wraplength=600).pack(anchor="w", **pad)
+                       wraplength=S(600)).pack(anchor="w", **pad)
         tk.Frame(f, bg=PANEL, height=8).pack()
 
     def set_class(self, lv, name, count):
@@ -459,8 +473,8 @@ class App:
         self.prob_tree = ttk.Treeview(pf, columns=("lvl", "text"), show="headings", selectmode="browse")
         self.prob_tree.heading("lvl", text="Lvl")
         self.prob_tree.heading("text", text="What")
-        self.prob_tree.column("lvl", width=40, anchor="center", stretch=False)
-        self.prob_tree.column("text", width=360)
+        self.prob_tree.column("lvl", width=S(40), anchor="center", stretch=False)
+        self.prob_tree.column("text", width=S(360))
         for k, c in KIND_COLOR.items():
             self.prob_tree.tag_configure(k, foreground=c)
         self.prob_tree.pack(fill="both", expand=True, padx=6, pady=6)
@@ -480,14 +494,14 @@ class App:
         for c, h, w in (("skill", "Skill", 130), ("ab", "Ab", 36), ("cls", "Class?", 50), ("ranks", "Ranks", 48),
                         ("cost", "Points", 48), ("max", "Max", 40), ("total", "Total", 48)):
             self.skill_tree.heading(c, text=h)
-            self.skill_tree.column(c, width=w, anchor="w" if c == "skill" else "center", stretch=(c == "skill"))
+            self.skill_tree.column(c, width=S(w), anchor="w" if c == "skill" else "center", stretch=(c == "skill"))
         self.skill_tree.tag_configure("cross", foreground=DIM)
         self.skill_tree.tag_configure("error", foreground=ERROR)
         self.skill_tree.pack(fill="both", expand=True, padx=6, pady=6)
         self.skill_tree.bind("<Double-1>", self._edit_skill)
         self.skill_tree.bind("<Key>", self._skill_key)
         self.skill_tree.bind("<<TreeviewSelect>>", self._skill_selected)
-        self.skill_why = self.label(sf, "", DIM, self.small, justify="left", wraplength=420)
+        self.skill_why = self.label(sf, "", DIM, self.small, justify="left", wraplength=S(420))
         self.skill_why.pack(anchor="w", padx=8, pady=(0, 8))
         # numbers (unbuffed)
         nf = tk.Frame(nb, bg=PANEL)
@@ -495,7 +509,7 @@ class App:
         self.num_head = self.label(nf, "", font=self.bold)
         self.num_head.pack(anchor="w", padx=8, pady=(8, 0))
         self.label(nf, "Naked and unbuffed, at the level selected in the Levels table. Gear and buffs come next.",
-                   DIM, self.small, justify="left", wraplength=420).pack(anchor="w", padx=8)
+                   DIM, self.small, justify="left", wraplength=S(420)).pack(anchor="w", padx=8)
         self.num_text = tk.Text(nf, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6)
         self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
@@ -717,7 +731,7 @@ class App:
         self.gear_text = tk.Text(ed, height=12, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
                                  font=self.small, undo=True)
         self.gear_text.pack(fill="both", expand=True)
-        self.gear_read = self.label(ed, "", DIM, self.small, justify="left", wraplength=300)
+        self.gear_read = self.label(ed, "", DIM, self.small, justify="left", wraplength=S(300))
         self.gear_read.pack(anchor="w", pady=(4, 0))
         bot = tk.Frame(ed, bg=PANEL)
         bot.pack(fill="x", pady=6)
@@ -1209,7 +1223,8 @@ class Dialog(tk.Toplevel):
         self.app = app
         self.title(title)
         self.configure(bg=PANEL)
-        self.geometry(size)
+        w, h = (int(x) for x in size.split("x"))
+        self.geometry(f"{S(w)}x{S(h)}")
         self.transient(app.root)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
@@ -1248,7 +1263,7 @@ class FeatPicker(Dialog):
         self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
         self.detail.tag_configure("bad", foreground=ERROR)
         self.detail.tag_configure("head", font=app.bold)
-        body.add(lf, width=330)
+        body.add(lf, width=S(330))
         body.add(self.detail)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
@@ -1340,7 +1355,7 @@ class DeityPicker(Dialog):
         self.lst = ttk.Treeview(lf, columns=("name", "al", "race"), show="headings", selectmode="browse")
         for c, h, w in (("name", "Deity", 190), ("al", "Alignment", 70), ("race", "Race", 110)):
             self.lst.heading(c, text=h)
-            self.lst.column(c, width=w, anchor="w")
+            self.lst.column(c, width=S(w), anchor="w")
         self.lst.tag_configure("bad", foreground=DIM)
         sb = ttk.Scrollbar(lf, orient="vertical", command=self.lst.yview)
         self.lst.configure(yscrollcommand=sb.set)
@@ -1349,7 +1364,7 @@ class DeityPicker(Dialog):
         self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
         self.detail.tag_configure("bad", foreground=ERROR)
         self.detail.tag_configure("head", font=app.bold)
-        body.add(lf, width=400)
+        body.add(lf, width=S(400))
         body.add(self.detail)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
@@ -1462,14 +1477,14 @@ class RecipePicker(Dialog):
         self.lst = ttk.Treeview(lf, columns=("name", "type", "lv"), show="headings", selectmode="browse")
         for c, h, w in (("name", "Item", 250), ("type", "Type", 130), ("lv", "Level", 50)):
             self.lst.heading(c, text=h)
-            self.lst.column(c, width=w, anchor="w" if c != "lv" else "center")
+            self.lst.column(c, width=S(w), anchor="w" if c != "lv" else "center")
         sb = ttk.Scrollbar(lf, orient="vertical", command=self.lst.yview)
         self.lst.configure(yscrollcommand=sb.set)
         self.lst.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
         self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
         self.detail.tag_configure("head", font=app.bold)
-        body.add(lf, width=470)
+        body.add(lf, width=S(470))
         body.add(self.detail)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
@@ -1547,7 +1562,7 @@ class CustomBuff(Dialog):
                             font=app.small)
         self.text.pack(fill="both", expand=True, padx=10, pady=4)
         self.text.insert("1.0", entry.get("text", ""))
-        self.read = app.label(self, "", DIM, app.small, justify="left", wraplength=520)
+        self.read = app.label(self, "", DIM, app.small, justify="left", wraplength=S(520))
         self.read.pack(anchor="w", padx=10)
         self.text.bind("<KeyRelease>", lambda e: self.preview())
         bot = tk.Frame(self, bg=PANEL)
