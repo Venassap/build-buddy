@@ -529,6 +529,28 @@ n = buffed(cleric30(), ["War Cry"], custom=[{"name": "Bard song", "text": "+2 At
 check("Custom buff read like an item: +2 AB to every attack", [v for w, v in n.attack_unarmed()[1] if w == "Bard song"], [2])
 check("Custom buff: +4 dodge AC", [v for w, v in n.ac()[1] if "Bard song" in w], [4])
 
+# importer: builders' shorthand, typos, several feats in one cell (user's Fighter/LM/Blackguard sheet, 2026-11-22)
+fm = I.FeatMatcher(D)
+for text, want in (("Experise", "Expertise"), ("Imp Expertise", "Improved Expertise"), ("SF: lore", "Skill Focus (Lore)"),
+                   ("SF Abj", "Spell Focus (Abjuration)"), ("GSF Abj", "Greater Spell Focus (Abjuration)"),
+                   ("AD Abj", "Arcane Defense (Abjuration)"), ("Planar Conuit", "Epic Spell: Planar Conduit"),
+                   ("WF: 2Hand", "Weapon Focus (Two-Handed)"), ("EWF: 1h Conc", "Epic Weapon Focus (Concussion)"),
+                   ("Imp Crit: 1h Edge", "Improved Critical (One-Handed Edged)"), ("TWF", "Two-Weapon Fighting"),
+                   ("EDR II", "Epic Damage Reduction II"), ("Auto Still 3", "Automatic Still Spell III"),
+                   ("FE: Halfling", "Favored Enemy: Halflings"), ("Great Str", "Great Strength"),
+                   ("Skill Focus: Sleight of Hand", "Skill Focus (Sleight-of-hand)"), ("Blindfight", "Blind-Fight"),
+                   ("Wepaon Focus: Polearm", "Weapon Focus (Polearm)"), ("WW Attack", "Whirlwind Attack")):
+    fid = fm.find(text)
+    check(f"Importer reads '{text}'", D.feat_name(fid) if fid is not None else None, want)
+check("Importer class names: FvS, Pdk, CoT, Weaponmaster 3, RDD 1, Cleric (WP)",
+      [D.classes[I.find_class(D, x)]["name"] for x in ("FvS", "Pdk", "CoT", "Weaponmaster 3", "RDD 1", "Cleric (WP)")],
+      ["Favored Soul", "Knight", "Divine Champion", "Weapon Master", "Dragon Disciple", "Cleric"])
+b, notes = I.from_rows(D, COMP["sheets"]["1mHc89MZgNYp05QF1GmFv8LTx3SD1cS1k"]["tabs"][0]["rows"], "Fighter LM BG")
+check("Fighter LM BG level 1: Expertise, Improved Expertise, Power Attack",
+      sorted(D.feat_name(x) for x in b.levels[0]["feats"].values()), ["Expertise", "Improved Expertise", "Power Attack"])
+check("Fighter LM BG level 3: Skill Focus (Lore)", [D.feat_name(x) for x in b.levels[2]["feats"].values()], ["Skill Focus (Lore)"])
+check("Fighter LM BG: 'Experise' flagged for checking", any("Experise" in n and "check" in n for n in notes), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
