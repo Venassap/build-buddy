@@ -915,6 +915,32 @@ x = sung([("Bard", 20), ("Knight", 10)], "Sentinel's Song", perform=40, esf=Fals
 check("Perform 40 (+3 Cha): Sentinel's Song acts at 21, not 30", x["notes"][0], "sung at level 30, 21 with Perform 43 (level 30 needs 70)")
 check("Perform needed: level 24 = 48, 25 = 60, 30 = 70", ([__import__("songs").perform_needed(l) for l in (24, 25, 30)]), [48, 60, 70])
 
+# Ioun stones / Skleens (wiki recipe tables, 2026-11-24): same bonus; Ioun stone by class or UMD 15
+import buffs as BFI
+ioun = {k[12:k.index(")")]: k for k in BFI.BUFFS if k.startswith("Ioun stone (")}
+check("Seven Ioun stones / Skleens", sorted(ioun), ["Blue", "Green", "Orange", "Purple", "Rainbow", "Red", "White"])
+
+
+def stone(cls, colour, umd=0, also=None):
+    b = bardb([(cls, 30)])
+    b.skills = {"Use Magic Device": umd} if umd else {}
+    act = [ioun[colour]] + ([ioun[also]] if also else [])
+    nb = N.Buffed(R.Planner(D, b), 30, state={"active": act})
+    return nb, [x for x in nb.buff_items if x.name.startswith("Ioun")]
+
+
+nb, its = stone("Cleric", "Blue")
+check("Blue: +2 Wis, and a Cleric can use the Ioun stone", (its[0].abilities, its[0].notes), ({"Wis": 2}, ["the Ioun stone works for you (Cleric)"]))
+nb, its = stone("Fighter", "Blue")
+check("A Fighter is told to use the Skleen", its[0].notes[0].startswith("use the Skleen (Blue)"), True)
+nb, its = stone("Rogue", "Blue", umd=30)
+check("...but UMD 15+ works the Ioun stone", its[0].notes[0].startswith("the Ioun stone works with your UMD"), True)
+nb0 = N.Buffed(R.Planner(D, bardb([("Paladin", 30)])), 30, state={"active": []})
+nb, its = stone("Paladin", "Rainbow")
+check("Rainbow / Dusty Rose: +1 shield AC", nb.ac()[0] - nb0.ac()[0], 1)
+nb, its = stone("Cleric", "Blue", also="Orange")
+check("One stone at a time: the last one ticked counts", [x.name for x in its], [ioun["Orange"]])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

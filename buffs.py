@@ -39,7 +39,20 @@ user's PGCC tests.
 import re
 import gear as G
 
-GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Class and feats", "Bard Song", "Combat modes")
+GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen", "Class and feats", "Bard Song",
+          "Combat modes")
+# Ioun stones and the Skleens that copy them (wiki recipe tables, 2026-11-24): the same bonus; an Ioun stone is only
+# usable by these classes (or UMD 15), a Skleen by anyone. One at a time.
+IOUN = {  # name: (what it gives, (kind, value), Ioun stone classes, Skleen colour)
+    "Blue": ("+2 Wisdom", ("Wis", 2), ("Cleric", "Druid", "Monk", "Shaman"), "Blue"),
+    "Red": ("+2 Dexterity", ("Dex", 2), ("Rogue",), "Deep Red"),
+    "Rainbow": ("+1 shield AC", ("shield", 1), ("Paladin",), "Dusty Rose"),
+    "White": ("+2 Strength", ("Str", 2), ("Fighter", "Harbinger"), "White"),
+    "Green": ("+2 Charisma", ("Cha", 2), ("Bard", "Favored Soul", "Sorcerer", "Hemomancer", "Elementalist"), "Pink-Green"),
+    "Orange": ("+2 Constitution", ("Con", 2), ("Barbarian", "Ranger"), "Orange"),
+    "Purple": ("+2 Intelligence", ("Int", 2), ("Spellsword", "Swashbuckler", "Wizard"), "Scarlet Blue"),
+}
+IOUN_UMD = 15
 PATHS = ("Warpriest", "Seeker", "Cloistered", "Evangelist", "Healer", "Defiler", "Cleric")
 # Divine Power by path: (BAB "full"/"half"/"none", temp HP per CL, abilities raised, mode)
 DP = {"Pathless": ("full", 1, ("Str", "Dex"), "18or2"), "Cleric": ("full", 1, ("Str", "Dex"), "18or2"),
@@ -122,6 +135,8 @@ ABILITY_SPELLS = {"Bull's Strength": "Str", "Cat's Grace": "Dex", "Endurance": "
                   "Owl's Wisdom": "Wis", "Eagle's Splendor": "Cha"}
 for _n in ABILITY_SPELLS:
     BUFFS[_n] = ("Abilities", None, None)
+for _c, (_what, _, _, _sk) in IOUN.items():
+    BUFFS[f"Ioun stone ({_c}) / Skleen ({_sk}): {_what}"] = ("Ioun stone / Skleen", "ioun", None)
 import songs as SONGS
 for _n in SONGS.SONGS:                      # one Bard Song at a time (the last one ticked counts)
     BUFFS[f"Bard Song: {_n}"] = ("Bard Song", "bard song", "Bard Song")
@@ -179,6 +194,9 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "Corrupt Weapon":
         return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
+    if name.startswith("Ioun stone ("):
+        c = name[12:name.index(")")]
+        return "Ioun stone: " + ", ".join(IOUN[c][2]) + f" (or UMD {IOUN_UMD}); Skleen: anyone"
     if name.startswith("Bard Song: "):
         song = name[11:]
         k = SONGS.SONGS[song]["class"]
@@ -257,6 +275,23 @@ NO_MOUNT_RACES = ("Firbolg", "Gnoll", "Half-Giant", "Imp", "Kenku", "Kobold", "M
 # patch notes (Twohand, "Goblin Riders"): goblins ride Worgs / Winter Wolves, but only with the Summon Mount
 # ability of a Cavalier or Knight
 GOBLINS = ("Goblin", "Grodd Goblin", "Snow Goblin")
+
+
+def _ioun(it, nums, colour):
+    what, (kind, v), classes, skleen = IOUN[colour]
+    if kind == "shield":
+        it.ac.append(("shield", v))
+    else:
+        it.abilities[kind] = v
+    mine = [k for k in classes if nums.classes.get(k)]
+    umd = nums.skill("Use Magic Device")[0] if "Use Magic Device" in nums.d.skill_by_name else 0
+    if mine:
+        it.notes.append(f"the Ioun stone works for you ({', '.join(mine)})")
+    elif umd >= IOUN_UMD:
+        it.notes.append(f"the Ioun stone works with your UMD {umd}")
+    else:
+        it.notes.append(f"use the Skleen ({skleen}): the Ioun stone needs {', '.join(classes)} or UMD {IOUN_UMD} "
+                        f"(you have {umd})")
 
 
 def song_level_for(nums, song):
@@ -481,6 +516,8 @@ def items(state, nums):
             _mounted(it, nums, feats)
         elif n.startswith("Bard Song: "):
             _song(it, nums, feats, n[11:])
+        elif n.startswith("Ioun stone ("):
+            _ioun(it, nums, n[12:n.index(")")])
         elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)"):
             _knight(n, it, nums, feats)
         elif n == "Divine Shield":
