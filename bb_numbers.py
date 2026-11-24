@@ -132,6 +132,11 @@ class Numbers:
                     parts.append((it.name or it.slot, int(m.group(1))))
         return sum(v for _, v in parts), parts
 
+    def pale_master_dodge(self):
+        """Arelith's Bone Skin: +1 dodge AC at Pale Master 1 and +1 every 4th level (wiki; PM 10 = +3 in game)."""
+        pm = self.classes.get("Pale Master", 0)
+        return 1 + pm // 4 if pm else 0
+
     def bard_dodge(self, armour_base=0):
         """Arelith (wiki Bard page): +1 dodge AC in medium or lighter armour (base AC 5 or less) for pure
         Bards or characters with 20+ Bard levels."""
@@ -160,6 +165,8 @@ class Numbers:
             parts.append(("Dodge Trick (dodge)", 1))
         if self.bard_dodge():
             parts.append(("Bard, medium or lighter armour (dodge)", 1))
+        if self.pale_master_dodge():
+            parts.append(("Pale Master bone skin (dodge)", self.pale_master_dodge()))
         t = min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
         if t:
             parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))
@@ -502,6 +509,8 @@ class Geared(Numbers):
             dodge.append((1, "Dodge Trick"))
         if self.bard_dodge(self.gear.armour_base() if self.gear.worn("Armour") else 0):
             dodge.append((1, "Bard, medium or lighter armour"))
+        if self.pale_master_dodge():
+            dodge.append((self.pale_master_dodge(), "Pale Master bone skin"))
         for v, w in dodge:
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)

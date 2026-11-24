@@ -823,6 +823,14 @@ check("Ammunition recipes are in the recipe list (Vlos'Khaliiz Bolt)", any(r["n"
 check("...and every one of their properties is read",
       [r["n"] for r in ammo_recipes if r["pr"] and G.Item("Ammo", "\n".join(x.strip() for x in r["pr"].split(";"))).unread], [])
 
+# Pale Master bone skin (wiki; Bard 20 / PM 10 in game: "Pale Master Bonus [+3 Dodge]: Permanent", 2026-11-24)
+for pm, want in ((1, 1), (3, 1), (4, 2), (10, 3), (12, 4)):
+    pb = bardb([("Wizard", 30 - pm), ("Pale Master", pm)])
+    check(f"Pale Master {pm}: +{want} dodge AC", [v for w, v in N.Numbers(R.Planner(D, pb), 30).ac()[1] if "Pale Master" in w], [want])
+hp = bardb([("Bard", 20), ("Pale Master", 10)])
+check("Bard 20 / PM 10 naked: Pale Master +3 and Bard +1 dodge both count",
+      sorted(v for w, v in N.Geared(R.Planner(D, hp), 30).ac()[1] if "Pale Master" in w or "Bard" in w), [1, 3])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
