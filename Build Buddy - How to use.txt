@@ -1,12 +1,21 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 0.1.6)
+                         (Alpha 0.1.7)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 0.1.7
+  - Buffs: Ioun stones / Skleens (one at a time): +2 to an ability, or
+    +1 shield AC. Each says whether your class (or UMD 15) can use the
+    Ioun stone, or to use the Skleen, which anyone can.
+  - Buffs list: a search box; "Usable only" hides buffs you can't have
+    (songs without Bard Song, feat buffs without the feat; spells all
+    still show); "Ticked only" lists what's on; click a group's name to
+    open or close it, and its header shows what's ticked in it.
 
 WHAT'S NEW IN 0.1.6
   - Numbers: your CASTER LEVEL for each spellbook, with how it adds up
@@ -23,30 +32,6 @@ WHAT'S NEW IN 0.1.6
     plus what Epic Skill Focus: Perform adds. One song at a time.
   - Pale Master: +1 dodge AC at level 1 and every 4th level.
   - Numbers "Other" also lists damage reduction.
-
-WHAT'S NEW IN 0.1.5
-  - Gear and custom buffs: "Add property..." picks a property from lists
-    (ability, skill, AC type, damage type, saves, resistances, bonus
-    feat...) and writes it in a wording Build Buddy reads. Under the
-    text, every line shows what it's read as: a tick, a red cross (not
-    understood) or a "?" (kept as words only, adds no numbers).
-  - Gear edits count as you type: no need to click Save item.
-  - Ammo slot (Arrow / Bolt / Bullet): its damage counts on bow,
-    crossbow and sling shots. "Create Ammo" fills in what Create
-    Ammunition makes at your level. Arrow, bolt and bullet recipes are
-    in Pick from recipes.
-  - Damage shows sneak attack dice (Sneak, Brutal and Death Attack,
-    Improved Sneak Attack, the Seeker Cleric, items) and the Assassin's
-    Assassinate, with when they apply.
-  - Knight: Rallying Cry, Inspire Courage and Oath of Wrath on the Buffs
-    tab, by path. Once you pick a path (Knight, Cleric, Vigilante,
-    Spellsword), the others aren't offered.
-  - Bards (20+ Bard levels, or pure): +1 dodge AC in medium or lighter
-    armour; -20% arcane spell failure on armour and shield (Bard 6+).
-  - Sure Striking only beats damage reduction (no AB). Mounted Combat's
-    +1 AB is for melee only.
-  - Problems: a caster class at level 1 needs 11 in its casting ability
-    (after race), as character creation sets it.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
