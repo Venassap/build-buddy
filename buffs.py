@@ -294,9 +294,17 @@ def _mounted(it, nums, feats):
     it.mounted = True
 
 
+def best_caster_level(nums):
+    """The CL buffs use when none is typed: the build's highest caster level (character level if it casts nothing)."""
+    import casting
+    cls = getattr(nums, "classes", {})
+    levels = [v[0] for v in casting.all_caster_levels(cls, getattr(nums, "feats", set())).values()]
+    return max(levels) if levels else nums.level
+
+
 def items(state, nums):
     """Pseudo-items for the active buffs. `nums` is the Geared numbers (class levels, feats, Cha, gear...)."""
-    cl = state.get("cl") or nums.level
+    cl = state.get("cl") or best_caster_level(nums)
     out = []
     names = active(state)
     feats = nums.feats

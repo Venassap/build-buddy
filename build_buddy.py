@@ -17,6 +17,7 @@ import importer as I
 import bb_numbers as N
 import gear as G
 import buffs as BF
+import casting as CA
 import shortcuts
 
 APP_NAME = "Build Buddy"
@@ -626,7 +627,8 @@ class App:
                        buttonbackground=HOVER_BG, insertbackground=TEXT, command=self._buffs_changed)
         e.pack(side="left", padx=6)
         e.bind("<KeyRelease>", lambda ev: self._buffs_changed())
-        self.label(top, "(blank: your level)", DIM, self.small).pack(side="left")
+        self.buff_cl_hint = self.label(top, "(blank: your caster level)", DIM, self.small)
+        self.buff_cl_hint.pack(side="left")
         self.button(top, "Clear all", self._buffs_clear).pack(side="right")
         pot = tk.Frame(f, bg=PANEL)
         pot.pack(fill="x", padx=8, pady=(4, 2))
@@ -695,7 +697,9 @@ class App:
         feats = {self.data.feat_name(x) for x in p.owned_all()}
         classes = {self.data.classes[c]["name"] for c in p.classes_up_to(R.MAX_LEVEL)}
         lv = p.last_level() or 1
-        cl = st.get("cl") or lv
+        auto_cl = BF.best_caster_level(N.Numbers(p, lv)) if p.last_level() else lv
+        cl = st.get("cl") or auto_cl
+        self.buff_cl_hint.configure(text=f"(blank: your caster level, {auto_cl})")
         act = BF.active(st)
         ticked = [BF.RENAMED.get(x, x) for x in (st.get("active") or [])]
         for name, (v, cb, needs) in self.buff_vars.items():
@@ -1064,6 +1068,36 @@ class App:
         tot, parts = self.skill_totals[sel[0]]
         self.skill_why.configure(text=f"{sel[0]} {tot} = " + " + ".join(f"{w} {v}" for w, v in parts).replace("+ -", "- "))
 
+    def _draw_casting(self, n, block):
+        """Caster level per spellbook, the highest spell level each class can cast, and song levels."""
+        cls, feats = n.classes, n.feats
+        for k, (cl, parts, notes) in CA.all_caster_levels(cls, feats).items():
+            block(f"Caster level: {k} spells", cl, parts, notes)
+        sl = CA.spell_levels(cls, n.ab)
+        if sl:
+            lines = []
+            for k, by_level, a, score, best in sl:
+                if best < 0:
+                    lines.append((k, f"none: {a} {score}, needs {a} {10 + max(0, by_level)} for level {max(0, by_level)} spells"))
+                elif best < by_level:
+                    lines.append((k, f"up to level {best} (level {by_level} by class level; {a} {score}, "
+                                     f"needs {a} {10 + by_level} for level {by_level})"))
+                else:
+                    lines.append((k, f"up to level {best}" + (f" ({a} {score})" if by_level else "")))
+            block("Highest spell level", "", lines, ["Casting a level N spell needs the casting ability at 10 + N."])
+        if cls.get("Bard") or "Bard Song" in feats:
+            lvl, parts, _ = CA.song_level(cls, feats)
+            rounds = CA.song_rounds(lvl, feats)
+            bonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats)[0]} ({c} levels count)"
+                     for s, c in CA.SONG_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats)[0] > lvl]
+            block("Bard Song level", lvl, parts,
+                  [f"Lasts {rounds} rounds ({rounds * 6 // 60} min {rounds * 6 % 60} s)"] + bonus)
+            clvl, cparts, _ = CA.song_level(cls, feats, curse=True)
+            cbonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats, True)[0]} ({c} levels count)"
+                      for s, c in CA.CURSE_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats, True)[0] > clvl]
+            block("Curse Song level", clvl, cparts,
+                  ["The game's debug line shows only the Bard part; the curse acts at this level (tested)."] + cbonus)
+
     def draw_numbers(self, p=None):
         p = p or R.Planner(self.data, self.build)
         t = self.num_text
@@ -1117,6 +1151,7 @@ class App:
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes)
         for name, total, parts in n.saves():
             block(name, total, parts)
+        self._draw_casting(n, block)
         if geared:
             sr = n.spell_resistance()
             cc = n.concealment()

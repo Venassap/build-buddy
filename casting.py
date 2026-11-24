@@ -1,0 +1,239 @@
+"""Caster level, song levels and the highest spell level each class can cast - Arelith's rules.
+
+Every rule here is from the class wiki pages (saved in data/wiki/arelith_wiki_pages.json) and the user's
+in-game tests of 2026-11-23/24 (data/wiki/synergy_notes.md). Where a test and the wiki disagree, the test wins:
+  - Warpriest: +1 caster level with a majority of Cleric levels (the Cleric page, missed at first).
+  - Arcane Archer: counts IN FULL whatever the split (the wiki says half with fewer AA levels; 4 tests say full).
+  - Curse Song: Bard + Dirgesinger levels (the game's debug line shows only the Bard part).
+Each function returns (value, [(why, amount)]) so the Numbers panel can show the working, and notes.
+"""
+
+# casting classes and their casting ability (10 + spell level needed to cast a spell of that level)
+CASTERS = {"Bard": "Cha", "Sorcerer": "Cha", "Wizard": "Int", "Cleric": "Wis", "Druid": "Wis", "Favored Soul": "Cha",
+           "Paladin": "Cha", "Ranger": "Wis", "Shaman": "Wis", "Harbinger": "Cha", "Hemomancer": "Cha",
+           "Elementalist": "Cha", "Warlock": "Cha", "Spellsword": "Int"}
+ARCANE = {"Bard", "Sorcerer", "Wizard", "Harbinger", "Hemomancer", "Elementalist", "Warlock", "Spellsword"}
+DIVINE = {"Cleric", "Druid", "Favored Soul", "Paladin", "Ranger", "Shaman"}
+CL_CAP = 30
+
+# Warpriest: these classes add half their levels to Cleric CL (Cleric page)
+WARPRIEST_MARTIAL = ("Paladin", "Blackguard", "Liberator", "Harbinger", "Ranger", "Barbarian", "Knight",
+                     "Divine Champion", "Fighter")
+# Wizard 21+: +3 CL, scaling down to 0 at Wizard 30 (Wizard page table: the CL stops at 30)
+WIZARD_EPIC = {21: 3, 22: 3, 23: 3, 24: 3, 25: 3, 26: 3, 27: 3, 28: 2, 29: 1, 30: 0}
+
+# highest spell level by class level (Wizard-like, Sorcerer-like, Bard-like, half casters); others unknown
+SPELL_LEVEL = {"Wizard": lambda n: min(9, (n + 1) // 2), "Cleric": lambda n: min(9, (n + 1) // 2),
+               "Druid": lambda n: min(9, (n + 1) // 2), "Sorcerer": lambda n: min(9, n // 2),
+               "Favored Soul": lambda n: min(9, n // 2),
+               "Bard": lambda n: 0 if n < 2 else min(6, (n + 2) // 3),
+               "Ranger": lambda n: max(0, min(4, (n - 1) // 3)),
+               "Paladin": lambda n: max(0, min(4, (n - 1) // 3))}
+
+
+def _path(feats):
+    for p in ("Warpriest", "Seeker", "Evangelist", "Healer", "Cloistered", "Defiler"):
+        if f"Path of the {p}" in feats:
+            return p
+    return None
+
+
+def _arcane_prestige(c, parts, notes, cls):
+    """CL from arcane prestige classes, for an arcane base class `cls`."""
+    aa = c.get("Arcane Archer", 0)
+    if aa and cls == "Bard":            # the Bard page's table: 1:2, full with more AA than Bard levels (untested)
+        v = aa if aa > c.get("Bard", 0) else aa // 2
+        parts.append((f"Arcane Archer {aa} " + ("(more AA than Bard levels: full)" if v == aa else "/ 2") + " (untested)", v))
+    elif aa and cls in ("Wizard", "Sorcerer", "Spellsword", "Warlock"):
+        parts.append((f"Arcane Archer {aa} (full: in game tests; the wiki says half with fewer AA levels)", aa))
+    pm = c.get("Pale Master", 0)
+    if pm:
+        parts.append((f"Pale Master {pm} / 2", pm // 2))
+    lm = c.get("Loremaster", 0)
+    if lm >= 3:
+        parts.append((f"Loremaster {lm} (+1 at 3, 4 and 5)", min(lm, 5) - 2))
+    if c.get("Harper Mage"):
+        parts.append((f"Harper Mage {c['Harper Mage']} (+1 each level)", c["Harper Mage"]))
+    if c.get("Master Harper"):
+        parts.append((f"Master Harper {c['Master Harper']} (+1 each level)", c["Master Harper"]))
+    hs = c.get("Harper Scout", 0)
+    if hs:
+        parts.append((f"Harper Scout {hs} (+1 at 1, 3, 5)", sum(1 for x in (1, 3, 5) if hs >= x)))
+    for k in ("Harper Paragon", "Zhentarim Operative", "Zhentarim Enforcer", "Zhentarim Naug-adar", "Shadowdancer"):
+        if c.get(k):
+            notes.append(f"{k} levels may add caster levels too; not worked out yet.")
+
+
+def caster_level(cls, classes, feats):
+    """(CL, [(why, amount)], [notes]) for spells cast from `cls`'s spellbook."""
+    c, n = classes, classes.get(cls, 0)
+    if not n:
+        return 0, [], []
+    parts, notes = [(f"{cls} {n}", n)], []
+    if cls == "Cleric":
+        path = _path(feats)
+        if path == "Warpriest":
+            eff = n + c.get("Favored Soul", 0)
+            total = sum(c.values())
+            if eff * 2 > total:
+                for k in WARPRIEST_MARTIAL:
+                    if c.get(k, 0) >= 2:
+                        parts.append((f"{k} {c[k]} / 2 (Warpriest)", c[k] // 2))
+                if n >= 3:
+                    parts.append(("Warpriest, majority of Cleric levels", 1))
+            else:
+                notes.append("Warpriest without a majority of Cleric levels: no martial class CL.")
+        elif path == "Seeker":
+            if n >= 21:
+                parts.append(("Seeker, Cleric 21+", 3))
+            if c.get("Rogue"):
+                parts.append((f"Rogue {c['Rogue']} x 3/4 (Seeker)", c["Rogue"] * 3 // 4))
+        elif path == "Evangelist":
+            if c.get("Bard"):
+                parts.append((f"Bard {c['Bard']} / 2 (Evangelist)", c["Bard"] // 2))
+            if c.get("Dirgesinger"):
+                parts.append(("Dirgesinger (Evangelist)", 1))
+        hp = c.get("Harper Priest", 0)
+        if hp:
+            parts.append((f"Harper Priest {hp} (+1 each level)", hp))
+    elif cls == "Favored Soul":
+        if c.get("Cleric"):
+            parts.append((f"Cleric {c['Cleric']} x 2/3", c["Cleric"] * 2 // 3))
+    elif cls == "Bard":
+        if c.get("Dirgesinger"):
+            parts.append((f"Dirgesinger {c['Dirgesinger']} (full)", c["Dirgesinger"]))
+        if c.get("Cleric") and _path(feats) == "Evangelist":
+            parts.append((f"Cleric {c['Cleric']} / 2 (Evangelist)", c["Cleric"] // 2))
+        dd = c.get("Dragon Disciple", 0)
+        if dd and n >= dd + 4:
+            parts.append((f"Dragon Disciple {dd} / 2 (needs 4 more Bard levels)", dd // 2))
+        _arcane_prestige(c, parts, notes, cls)
+    elif cls == "Sorcerer":
+        if c.get("Dragon Disciple"):
+            parts.append((f"Dragon Disciple {c['Dragon Disciple']} / 2", c["Dragon Disciple"] // 2))
+        _arcane_prestige(c, parts, notes, cls)
+    elif cls == "Wizard":
+        if WIZARD_EPIC.get(min(n, 30)):
+            parts.append((f"Wizard {n}: epic caster level", WIZARD_EPIC[min(n, 30)]))
+        _arcane_prestige(c, parts, notes, cls)
+    elif cls in ARCANE:
+        _arcane_prestige(c, parts, notes, cls)
+    if cls in DIVINE and cls != "Cleric" and c.get("Harper Priest"):
+        parts.append((f"Harper Priest {c['Harper Priest']} (+1 each level)", c["Harper Priest"]))
+    if cls == "Shaman" and len(c) > 1:
+        notes.append("Shaman multiclass caster level isn't worked out yet.")
+    total = sum(v for _, v in parts)
+    if total > CL_CAP:
+        parts.append((f"Cap {CL_CAP}", CL_CAP - total))
+        total = CL_CAP
+    return total, parts, notes
+
+
+def all_caster_levels(classes, feats):
+    """{class: (CL, parts, notes)} for each casting class the build has."""
+    return {k: caster_level(k, classes, feats) for k in classes if k in CASTERS}
+
+
+# ------------------------------------------------------------------ Bard Song and Curse Song
+def _ratio(n, a, b):
+    return n * a // b
+
+
+def song_level(classes, feats, curse=False):
+    """(level, [(why, amount)], notes) - the effective Bard Song / Curse Song level before any song's own bonus
+    class. From the Bard page's synergy table, checked in game (Pale Master and Dirgesinger 1:2 for Bard Song,
+    Dirgesinger 1:1 for Curse Song, Evangelist 2:3 rounded down)."""
+    c = classes
+    bard = c.get("Bard", 0)
+    parts, notes = [], []
+    if bard:
+        parts.append((f"Bard {bard}", bard))
+    dg = c.get("Dirgesinger", 0)
+    if dg:
+        parts.append((f"Dirgesinger {dg}" + (" (full)" if curse else " / 2"), dg if curse else dg // 2))
+    if c.get("Cleric") and _path(feats) == "Evangelist":
+        parts.append((f"Cleric {c['Cleric']} x 2/3 (Evangelist)", _ratio(c["Cleric"], 2, 3)))
+    if c.get("Pale Master"):
+        parts.append((f"Pale Master {c['Pale Master']} / 2", c["Pale Master"] // 2))
+    for k in ("Master Harper", "Zhentarim Operative"):
+        if c.get(k):
+            parts.append((f"{k} {c[k]}", c[k]))
+    for k in ("Harper Paragon", "Zhentarim Enforcer"):
+        if c.get(k):
+            parts.append((f"{k} {c[k]} / 5", c[k] // 5))
+    if c.get("Shaman"):
+        parts.append((f"Shaman {c['Shaman']} / 3", c["Shaman"] // 3))
+    for k in ("Arcane Archer", "Dragon Disciple"):
+        x = c.get(k, 0)
+        if x:
+            if curse:
+                d = 2
+            else:
+                d = 2 if bard > x else 3 if bard == x else 4
+            parts.append((f"{k} {x} / {d}", x // d))
+    lm = c.get("Loremaster", 0)
+    if lm >= 4:
+        parts.append((f"Loremaster {lm}", 1 if lm == 4 else 2))
+    if c.get("Assassin") and dg:
+        parts.append((f"Assassin {c['Assassin']} x 2/3 (with Dirgesinger)", _ratio(c["Assassin"], 2, 3)))
+    if c.get("Warlock"):
+        if "Greater Eldritch Euphony" in feats:
+            parts.append((f"Warlock {c['Warlock']} x 2/3 (Greater Eldritch Euphony)", _ratio(c["Warlock"], 2, 3)))
+        elif "Eldritch Euphony" in feats:
+            parts.append((f"Warlock {c['Warlock']} / 3 (Eldritch Euphony)", c["Warlock"] // 3))
+    if curse and c.get("Harbinger") and "Herald of the Grave" in feats:
+        parts.append((f"Harbinger {c['Harbinger']} x 2/3 (Herald of the Grave)", _ratio(c["Harbinger"], 2, 3)))
+    if not curse:
+        for f in ("Unremitting Cadence I", "Unremitting Cadence II"):
+            if f in feats:
+                parts.append((f, 3))
+    total = sum(v for _, v in parts)
+    if total > 30:
+        parts.append(("Cap 30", 30 - total))
+        total = 30
+    return total, parts, notes
+
+
+# songs that also count one class's levels 1:1, up to the song's own level (Bard page "Synergy Bonus"; checked in
+# game for Draconic Dirge / Fighter and Sentinel's Song / Knight)
+SONG_CLASS = {"Pilfering Poem": "Rogue", "Sea Shanty": "Swashbuckler", "Draconic Dirge": "Fighter",
+              "Frostbound Round": "Barbarian", "Sentinel's Song": "Knight", "Traveler's Tune": "Ranger",
+              "Purser's Piece": "Loremaster", "Deceptive Ditty": "Shadowdancer", "Miner's Melody": "Earthkin Defender",
+              "Ranger's Round": "Ranger"}
+CURSE_CLASS = {"Venomous Verse": "Assassin", "Trapper's Tune": "Ranger"}
+
+
+def song_with_bonus(song, classes, feats, curse=False):
+    """(level, parts) for one song: the effective level plus its own class, at most doubling it, at most 30."""
+    base, parts, _ = song_level(classes, feats, curse)
+    k = (CURSE_CLASS if curse else SONG_CLASS).get(song)
+    if base and k and classes.get(k):
+        bonus = min(classes[k], base, 30 - base)
+        if bonus:
+            parts = parts + [(f"{k} {classes[k]} for {song} (at most the song level)", bonus)]
+            base += bonus
+    return base, parts
+
+
+def song_rounds(level, feats):
+    """Song length in rounds: 10 + 1 per level above 10; Lingering Song +5 to the base; Lasting Inspiration x10
+    and then the level adds nothing (tests: 20 and 25 rounds; 10 minutes with Lasting Inspiration)."""
+    base = 10 + (5 if "Lingering Song" in feats else 0)
+    if "Lasting Inspiration" in feats:
+        return base * 10
+    return base + max(0, level - 10)
+
+
+# ------------------------------------------------------------------ highest spell level
+def spell_levels(classes, abilities):
+    """[(class, by_class_level, ability, score, highest castable)] for classes with a known spell table."""
+    out = []
+    for k, n in classes.items():
+        f = SPELL_LEVEL.get(k)
+        if not f:
+            continue
+        a = CASTERS[k]
+        by_level = f(n)
+        by_score = max(-1, min(9, abilities.get(a, 10) - 10))
+        out.append((k, by_level, a, abilities.get(a, 10), min(by_level, by_score)))
+    return out

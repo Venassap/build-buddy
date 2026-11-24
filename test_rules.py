@@ -11,6 +11,7 @@ sys.path.insert(0, HERE)
 import rules as R
 import importer as I
 import bb_numbers as N
+import casting as CA
 
 D = R.GameData()
 COMP = json.load(open(os.path.join(HERE, "data", "builds", "arelith_build_compendium.json"), encoding="utf-8"))
@@ -830,6 +831,50 @@ for pm, want in ((1, 1), (3, 1), (4, 2), (10, 3), (12, 4)):
 hp = bardb([("Bard", 20), ("Pale Master", 10)])
 check("Bard 20 / PM 10 naked: Pale Master +3 and Bard +1 dodge both count",
       sorted(v for w, v in N.Geared(R.Planner(D, hp), 30).ac()[1] if "Pale Master" in w or "Bard" in w), [1, 3])
+
+# caster level, song level (in-game tests 2026-11-23/24: Haste / Mass Haste / Expeditious Retreat timers and the
+# Bard Song debug line; data/wiki/synergy_notes.md), and the wiki's own worked examples
+for cl, f, k, want, how in (
+        ({"Bard": 20, "Fighter": 10}, set(), "Bard", 20, "in game"),
+        ({"Bard": 20, "Pale Master": 10}, set(), "Bard", 25, "in game"),
+        ({"Bard": 20, "Dirgesinger": 10}, set(), "Bard", 30, "in game"),
+        ({"Bard": 10, "Dirgesinger": 10, "Fighter": 10}, set(), "Bard", 20, "in game"),
+        ({"Cleric": 20, "Bard": 10}, {"Path of the Evangelist"}, "Cleric", 25, "in game"),
+        ({"Cleric": 20, "Bard": 10}, {"Path of the Evangelist"}, "Bard", 20, "in game"),
+        ({"Cleric": 20, "Fighter": 10}, {"Path of the Warpriest"}, "Cleric", 26, "in game"),
+        ({"Cleric": 17, "Knight": 10, "Monk": 3}, {"Path of the Warpriest"}, "Cleric", 23, "wiki example"),
+        ({"Cleric": 23, "Fighter": 4, "Monk": 3}, {"Path of the Warpriest"}, "Cleric", 26, "wiki example"),
+        ({"Cleric": 21, "Fighter": 4, "Ranger": 5}, {"Path of the Warpriest"}, "Cleric", 26, "wiki example"),
+        ({"Cleric": 23, "Rogue": 4, "Monk": 3}, {"Path of the Seeker"}, "Cleric", 29, "wiki example"),
+        ({"Cleric": 23, "Rogue": 3, "Fighter": 4}, {"Path of the Seeker"}, "Cleric", 28, "wiki example"),
+        ({"Sorcerer": 20, "Dragon Disciple": 10}, set(), "Sorcerer", 25, "in game"),
+        ({"Wizard": 20, "Arcane Archer": 10}, set(), "Wizard", 30, "in game"),
+        ({"Wizard": 14, "Arcane Archer": 6}, set(), "Wizard", 20, "in game"),
+        ({"Wizard": 8, "Arcane Archer": 10}, set(), "Wizard", 18, "in game"),
+        ({"Wizard": 10, "Arcane Archer": 20}, set(), "Wizard", 30, "in game"),
+        ({"Sorcerer": 25, "Loremaster": 5}, set(), "Sorcerer", 28, "wiki example"),
+        ({"Wizard": 30}, set(), "Wizard", 30, "wiki table"),
+        ({"Wizard": 25, "Rogue": 5}, set(), "Wizard", 28, "wiki table"),
+        ({"Sorcerer": 27, "Rogue": 3}, set(), "Sorcerer", 27, "user")):
+    check(f"CL {k}: {' / '.join(f'{a} {b}' for a, b in cl.items())}{' ' + ' '.join(sorted(x[12:] for x in f)) if f else ''} = {want} ({how})",
+          CA.caster_level(k, cl, f)[0], want)
+for cl, f, song, curse, want in (
+        ({"Bard": 20, "Knight": 10}, set(), "Sentinel's Song", False, 30),
+        ({"Bard": 20, "Knight": 10}, set(), "Classic Chorus", False, 20),
+        ({"Bard": 20, "Fighter": 10}, set(), "Draconic Dirge", False, 30),
+        ({"Bard": 20, "Pale Master": 10}, set(), "Selfish Solo", False, 25),
+        ({"Bard": 20, "Dirgesinger": 10}, set(), "Classic Chorus", False, 25),
+        ({"Bard": 10, "Dirgesinger": 10, "Fighter": 10}, set(), "Classic Chorus", False, 15),
+        ({"Cleric": 20, "Bard": 10}, {"Path of the Evangelist"}, "Classic Chorus", False, 23),
+        ({"Bard": 20, "Dirgesinger": 10}, set(), "Venomous Verse", True, 30)):
+    check(f"Song: {' / '.join(f'{a} {b}' for a, b in cl.items())}, {song} = {want} (in game)",
+          CA.song_with_bonus(song, cl, f, curse)[0], want)
+check("Song length: 20 / 25 rounds; 100 with Lasting Inspiration (in game)",
+      (CA.song_rounds(20, set()), CA.song_rounds(25, set()), CA.song_rounds(25, {"Lasting Inspiration"})), (20, 25, 100))
+check("Bard 20 with Cha 9: no spells above cantrips; Cha 16: level 6",
+      ([x[4] for x in CA.spell_levels({"Bard": 20}, {"Cha": 9})], [x[4] for x in CA.spell_levels({"Bard": 20}, {"Cha": 16})]),
+      ([-1], [6]))
+check("Cleric 20 with Wis 13: only up to level 3 spells", [x[4] for x in CA.spell_levels({"Cleric": 20}, {"Wis": 13})], [3])
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

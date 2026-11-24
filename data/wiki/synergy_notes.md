@@ -1,0 +1,188 @@
+# Class synergies — what the wiki says (read from the saved class pages, wiki read 2026-11-21)
+
+Not built yet. Gathered 2026-11-23 for the "synergies" job. Sources: data/wiki/arelith_wiki_pages.json
+(all class pages). Each item: where it's written, and whether Build Buddy uses it now.
+
+## 1. Caster level (CL) and CL vs dispels  — Build Buddy works out NO caster levels yet
+Buffs now use the CL typed on the Buffs tab, or the character level.
+
+| Source | Rule (wiki wording, shortened) |
+|---|---|
+| Cleric Warpriest | If Warpriest levels are the majority: Paladin, Blackguard, Liberator, Harbinger, Ranger, Barbarian, Knight, Divine Champion, Fighter give 1/2 their levels to CL, full to CL vs dispel. Examples: WP17/Knight10/Monk3 = CL 23, dispel 28; WP23/Ftr4/Monk3 = 26 / 28; WP21/Ftr4/Rgr5 = 26 / 30. User: Ftr10/WP20 = CL 25. |
+| Cleric Seeker | +3 CL at level 21. 3/4 of Rogue levels as CL (Cleric 23/Rogue 4/Monk 3 = 29; Cleric 23/Rogue 3/Ftr 4 = 28). |
+| Cleric -> Favored Soul | 2/3 Cleric levels count toward Favored Soul CL (not the other way). FS levels count toward Cleric path progression. FS 21: +3 dispel resistance (not with Warpriest synergy or Seeker epic CL; the higher counts). |
+| Cleric Evangelist | Bard levels give 1/2 CL and full CL vs dispel. |
+| Wizard | +3 CL from Wizard 21; from 28 it turns into CL vs dispel: 28 = +2/+1, 29 = +1/+2, 30 = +0/+3. |
+| Paladin / Ranger 21 | +3 CL vs dispels. Paladin 21 + Harper Priest 3: 2 less CL vs dispels. |
+| Bard 21+ | +3 vs dispels unless also Paladin, Blackguard, Zhent Enforcer, Harper Paragon, Cleric or Harbinger. |
+| Arcane Archer | AA levels count as CL if AA >= caster levels, else half (Wizard/Sorcerer); always full vs dispel. Spell slots: 11 Wiz / 19 AA = 18th-level slots, CL 30. Synergises with Bard, Sorcerer, Spellsword, Warlock, Wizard. |
+| Pale Master | Bonus spells per day at PM 1,3,5...19 as a level in the highest caster class (not spells known). +1 CL for necromancy per PM level (Arelith). Full levels vs dispel. Adds to Undead caster level. |
+| Red Dragon Disciple | Sorcerer: half RDD levels as CL, full vs dispel. Bard: see the Bard table. |
+| Loremaster | CL bonus (25 Sorc / 5 LM = CL 28, dispel 28); scroll / wand mastery CL. |
+| Shadowdancer (Shadow Mage) | Shadowdancer levels count toward the primary caster level (not slots / spells known): 4 Sorc / 10 SD = CL 14, circle 2 spells. |
+| Harper Scout | Levels 1, 3, 5 add caster level (DC, penetration, dispel; Wizard and divine slots, not Sorcerer). |
+| Harper Mage / Priest / Master Harper | Each level +1 arcane / divine CL (DC, penetration, dispel). Master Harper 1: song and arcane CL as if Bard one level higher. |
+| Dirgesinger | +1 CL to Evangelist, Herald of the Grave Harbinger and Bard; 1:2 CL with Assassin if Bard levels. |
+| Shaman (majority levels) | Each multiclass: more CL for its first 2 levels, then 1/3 per level; examples 23 Sha/3 Barb/4 Rgr = 28; 20 Sha/6 Ftr/4 Monk = 26; 27 Sha/3 Monk = 29. 1/3 Bard and 1/3 Ranger levels to CL vs dispel. |
+| Divine Champion domain | Domain power CL = 10 + Champion levels, at most the total level. |
+| Warlock | Harbinger: +1 Eldritch Blast CL per 2 Harbinger levels (only that). |
+| Spellsword | 2 Spellsword counts as Wizard/Sorcerer levels for Tenser's 80% requirement. |
+
+## 2. Bard Song / Curse Song level and charges
+Bard page "Bard Synergies" table (song level, charges, Bard CL, dispel CL per class): Bard 1:1; Arcane Archer
+(1:2 / 1:3 / 1:4 by which has more levels); Assassin 2:3 (needs Dirgesinger); Cleric Evangelist 2:3 song, 1:3
+charges, 1:2 CL; Dirgesinger 1:2 Bard Song, 1:1 Curse Song; Dragon Disciple (like AA; needs 4 more Bard levels for
+CL); Harper Paragon 1:5; Master Harper 1:1; Loremaster +1 at LM 4, +2 at LM 5; Pale Master 1:2; Shaman 1:3;
+Warlock 1:3 / 2:3 with (Greater) Eldritch Euphony; Zhent Enforcer 1:5; Zhent Operative 1:1.
+Also: Harbinger Herald of the Grave 2/3 to Curse Song power, 1/2 to curse charges (user: Harb 26 / Bard 4 = Curse
+Song 17). Unremitting Cadence I and II +3 song levels each. Band: +2 song levels per other singer with 10+, up to 30.
+
+Per-song synergy class ("Synergy Bonus": scales 1:1 with that class, up to the song's own level; wiki says this is
+UNCONFIRMED / test on the PGCC): Pilfering Poem - Rogue; Sea Shanty - Swashbuckler; Draconic Dirge - Fighter;
+Frostbound Round - Barbarian; Sentinel's Song - Knight; Traveler's Tune - Ranger; Purser's Piece - Loremaster;
+Deceptive Ditty - Shadowdancer; Miner's Melody - Earthkin Defender; Ranger's Round - Ranger.
+Example on the page: Bard 20 / Fighter 10 sings Draconic Dirge at 30, all other songs at 20 (Perform requirement
+still applies: 70 for level 30). User: Bard 20 / Knight 10 sings Sentinel's Song as Bard 30.
+The song tables (18 Bard Songs, 9 Curse Songs, bonuses per effective level 1-30, Perform requirement 2 per level)
+are on the Bard page: enough to build a "songs" buff with real numbers.
+
+## 3. Class features that count other classes' levels (not CL)
+- Rogue-likes (Assassin, Harper Scout, Invisible Blade, Rogue, Shadowdancer, Zhent Operative) stack with Rogue for
+  Lightly Armored dodge AC, specialty weapon AB (+1 at 19, +2 at 24), stealth speed; Rogue levels needed.
+- Seeker Cleric: 2/3 Cleric levels toward Ranger, Rogue, Assassin, Swashbuckler progressions (sneak attack already in).
+- Warpriest: 1/3 Cleric toward Ranger and Barbarian (rage AB/damage, dodge AC), 2/3 toward Monk Whirlwind / Ki Strike.
+- Shaman (majority): pre-epic BAB lost regained as soft AB with a full-BAB class; 2/3 Shaman levels toward Barbarian
+  rage / dodge / tribal path and Ranger progressions.
+- Knight + Cavalier stack for horse tier. Harper Priest / Paragon count for Paladin oath tiers (16, 26).
+- Harbinger patronages: Lurker (Harbinger/6 for Shadowdancer abilities), Eternal Hunter (sneak 1d6 per 6 Harbinger
+  levels, not with Blackguard), Divine Patronage (Divine Synergy at 23).
+- Divine Synergy feat: Blackguard 17, Liberator 16, Paladin 21, Warpriest 21, Harbinger Divine Patronage 23.
+
+## Confirmed in game (user, 2026-11-23, Brando: Bard 20 / Knight 10, Perform 70, Epic Skill Focus: Perform)
+- The game prints a debug line when singing: "Effective song level is [30] due to Effective Bard Level: [20] and
+  Bonus Levels: [10]" (Sentinel's Song) / "[20] ... Bonus Levels: [0]" (Classic Chorus). Use it for every song test.
+- Per-song synergy is real: Knight levels count 1:1 for Sentinel's Song only.
+- Sentinel's Song at 30 gave: +5 dodge AC, +5 all skills, +2 universal saves, +3 AB, +2 bludgeoning (the Bardic
+  Rhythm baseline at its top values), DR 5/+5, See Invisibility (the "ESF: Perform Bonus" column = what Epic Skill
+  Focus: Perform adds), Ultravision. Spot/Listen +0: the user has no ranks in them (song skill bonus needs ranks?).
+- Classic Chorus at 20 gave: +3 dodge, +3 all skills, +3 universal saves, +2 AB, +3 bludgeoning, +2 vs Mind and
+  +2 vs Death (its ESF: Perform bonus).
+- The saved wiki text lost the song tables' column spans (merged cells), so which level each value starts at isn't
+  in it: re-read the Bard page's HTML (Claude in Chrome, action=render) when building the songs.
+
+## Caster level can't be read in game (user, 2026-11-23)
+Players just take their caster class level as their CL (Sorcerer 27 / Rogue 3 = CL 27). Working it out from all the wiki rules is where Build Buddy helps most. Check it in game only indirectly: a spell whose duration is per caster level (e.g. Mage Armor, 1 hour per level), timed by Arelith Buddy's buff timer from the icon click.
+
+## Test 1: Bard 20 / Fighter 10 (Barick Krows, 2026-11-24; Build tests for Claude\bard20 fight10 songs and cl test.txt)
+- Draconic Dirge: "Effective song level is [30] due to Effective Bard Level: [20] and Bonus Levels: [10]" (Fighter
+  synergy, as the wiki says). Gave: +5 dodge, +5 all skills, +2 universal saves, +3 AB, +2 bludgeoning (baseline at
+  30), and the song: +4 dodge vs Dragon, +4 saves vs Fear, +7 AB vs Dragon, +4 Divine damage vs Dragon, Fear
+  immunity, 15% immunity to electrical / cold / acid / fire.
+- Classic Chorus: [20] + [0]: +3 dodge, +3 skills, +3 saves, +2 vs Mind, +2 vs Death, +2 AB, +3 bludgeoning
+  (same as Brando's Bard 20 / Knight 10).
+- Caster level: Mass Haste (1 round = 6 s per caster level) showed 1min 59sec two seconds after casting = about
+  120 s = CL 20. Fighter adds no Bard CL, as expected.
+
+## Test 2: Bard 20 / Pale Master 10 (Hent Goodman, 2026-11-24; bard20 pm10 songs and cl test.txt)
+- Every song: "Effective song level is [25] due to Effective Bard Level: [25] and Bonus Levels: [0]". So Pale Master
+  counts 1:2 into the EFFECTIVE BARD LEVEL (all songs), not as per-song "bonus levels" like Fighter / Knight.
+- Song length: 2min 28sec two seconds in = 150 s = 25 rounds (at 20 it was 120 s): 1 round per effective song level.
+- At 25 the baseline gave +4 dodge, +4 skills, +2 saves, +2 AB, +2 bludgeoning.
+  Classic Chorus: +1 saves, +1 bludgeoning more, +2 vs Mind, +2 vs Death.
+  Sea Shanty: +4 saves vs Electricity, +2 Cold damage, Sail +0 (no ranks).
+  Selfish Solo: +2 dodge AC more, +1 saves (3 total), +2 slashing, +10% move speed, regeneration +4, Search +0 (no ranks).
+- Caster level: Mass Haste 2min 29sec two seconds in = about 150 s = CL 25 (Pale Master 10 adds 5 to the Bard CL).
+- "Pale Master Bonus [+3 Dodge]: Permanent" = Arelith's Bone Skin (+1 at PM 1, +1 every 4th level): added to
+  Build Buddy 2026-11-24.
+
+## Test 2b: Bard 20 / Dirgesinger 10 (Piel Addams, 2026-11-24; bard20 dirge10 songs and cl test.txt)
+- Bard Song (Classic Chorus): "Effective song level is [25] due to Effective Bard Level: [25] and Bonus Levels: [0]"
+  = Dirgesinger 1:2 into the effective Bard level, as the wiki table says.
+- Extra on Bard Song: +3 dodge AC vs Undead, +3 AB vs Undead, +3 saves vs Death, +3 vs Fear = Dirgesinger's Macabre
+  Eulogy (I, II, III at Dirgesinger 3, 6, 9: +1 each).
+- Song length 9 min (not 25 rounds): fits Lasting Inspiration without Lingering Song (wiki: with Lasting
+  Inspiration the song level adds no rounds; 10 rounds x 10 = 100 rounds = 10 min, seen 2 s in as "9min"). The
+  user clicked "recommended" feats, so he may have it.
+- Curse Song (Trapper's Tune): "[DEBUG] Base Curse Song Level: 20, gaining 0 bonus levels, capped at 30".
+  CONFLICT: the wiki says Dirgesinger counts 1:1 for Curse Song (would be 30). In game: 20. To check with
+  Bard 10 / Dirgesinger 20.
+- Caster level: Mass Haste 2min 59sec two seconds in = about 180 s = CL 30: Dirgesinger 1:1 to Bard CL (wiki table).
+  The page's extra "+1 CL to Bard" didn't show (or CL is capped at 30).
+
+## Test 2c: Bard 10 / Dirgesinger 10 / Fighter 10 (Mathan Marniman, 2026-11-24)
+- Bard Song (Classic Chorus): [15] = Bard 10 + Dirgesinger 10 / 2. Macabre Eulogy +3 vs Undead / Death / Fear again.
+- Curse Song (Trapper's Tune): "Base Curse Song Level: 10, gaining 0 bonus levels, capped at 20".
+  With Piel (Bard 20 / Dirge 10: base 20, cap 30): BASE CURSE LEVEL = BARD LEVELS ONLY; Dirgesinger adds nothing to
+  it (the wiki's "Dirgesinger 1:1 Curse Song" doesn't show). The cap is base x 2, at most 30 = the "Synergy Bonus"
+  rule (bonus at most the song's own level). Bonus 0 because Trapper's Tune's synergy class is RANGER (Curse Song
+  table: Venomous Verse - Assassin, Trapper's Tune - Ranger; the rest none).
+- Caster level: Haste (1 round per level, like Mass Haste) 1min 59sec one second in = 120 s = CL 20 = Bard 10 +
+  Dirgesinger 10 (1:1). Fighter adds nothing.
+
+## Test 2d: Bard 20 / Dirgesinger 10 (Mathan rebuilt), Venomous Verse on a hostile (2026-11-24, pasted log)
+- Debug: base 20, 0 bonus, cap 30 (same as Piel).
+- Hit for 27 Poison (the curse's own damage) and 27 Entropy (Dirgesinger's curse damage, 1d4 per Dirgesinger level =
+  10d4, average 25: fits). Poison save DC 26 (the wiki: ~26 from Bard 16 up: doesn't tell 20 from 30).
+- The poison dice go up about 1d4 per 2 curse levels (table: 1d4 at 2 ... 14d4 at 28-29): level 20 = about 10d4
+  (average 25), level 29-30 = about 14d4 (average 35). 27 fits 20 better; one roll isn't proof: more hits asked for.
+- Curse Song rule still UNRESOLVED (builders say 30).
+- MORE HITS (same session): Poison 27, 34, 34, 33, 27 (average 31); Entropy 27, 28, 25, 25, 23 (average 25.6 =
+  Dirgesinger's 10d4, so the rolls are honest). A level-20 curse (about 10d4 poison, average 25) averaging 31 over
+  five hits is very unlikely. The target saw Dodge AC -5 every time: the baseline song only reached 5 dodge at
+  level 30 in the Bard Song tests (3 at 20, 4 at 25, 5 at 30). So the curse ACTS ABOVE 20, most likely 30, and the
+  debug line's "Base Curse Song Level" leaves Dirgesinger out: the builders look right.
+  To pin the exact level: read the Curse Song table's real layout (merged cells) from the wiki's HTML.
+- READ FROM THE WIKI'S REAL TABLE (HTML with merged cells, 2026-11-24). Curse baseline (Bardic Rhythm) by curse
+  level: AB 1 (1-9), 2 (10-27), 3 (28-29); Bludgeoning 1 (1-19), 2 (20-29); Uni saves 1 (1-19), 2 (20-29);
+  Dodge AC 0 (1-4), 1 (5-9), 2 (10-14), 3 (15-24), 4 (25-27), 5 (28-29); All skills 0 (1-5), 1 (6-11), 2 (12-17),
+  3 (18-23), 4 (24-29). Venomous Verse: Poison 1d4 per 2 levels (1d4 at 2-3 ... 10d4 at 20-21, 12d4 at 24-25,
+  14d4 at 28-29); Save vs Poison 1 (5-9) ... 5 (25-29). Perform needed: 2 per level to 24 (48), then 60, 62 ... 68.
+- So the target's Dodge -5 means the curse acted at level 28 or more: Dirgesinger DOES count for Curse Song (30,
+  as the builders say); the debug line shows only the Bard part. The poison average (31 over 5 hits vs 35 for 14d4)
+  is on the low side but possible. A second check: the target's AB penalty (-3 = 28+, -2 = below 28).
+- CONFIRMED: the target's AB was -3 too (baseline curse -3 AB only at 28+). Curse Song level for Bard 20 /
+  Dirgesinger 10 = 30: Bard + Dirgesinger levels (wiki table right; the curse debug line shows Bard levels only).
+
+## Test 4: Cleric 20 (Evangelist) / Bard 10 (Gert Milliams, 2026-11-24)
+- Classic Chorus: "[23] due to Effective Bard Level: [23]" = Bard 10 + 2/3 x Cleric 20 (13.3 rounded DOWN). Song
+  length 2min 14sec three seconds in = about 138 s = 23 rounds.
+- Haste (a CLERIC spell here: Clerics get Haste at spell level 5 on Arelith; the user picks Cleric or Bard spells): 2min 29sec one second in = 150 s = CL 25 = Cleric 20 + Bard 10 / 2. That is the Evangelist
+  rule "Bard level provides 1/2 Caster Level" (Bard levels added at half onto the CLERIC CL). The Bard
+  synergy table's "Cleric (Evangelist) Bard CL +1:2" is for BARD spells: Bard 10 + Cleric 20 / 2 = 20, not tested
+  yet (cast Light, 1 hour per level, from the Bard spellbook; an Arelith hour = 20 real minutes, so CL = minutes / 20).
+- BARD spells, CONFIRMED: Resistance gave DR 3/+3 (CL 14-20 on its scale) and, after re-levelling with Cha 11+,
+  Expeditious Retreat (1 round per level) lasted 2 minutes = 20 rounds = Bard CL 20 = Bard 10 + Cleric 20 / 2.
+  So each spellbook has its own CL: Evangelist Cleric 20 / Bard 10 = Cleric spells CL 25, Bard spells CL 20.
+- Reminder (user): casting a spell of level N needs the casting ability at 10 + N (Bard Cha, Wizard Int, Cleric
+  Wis...). With Cha 9 the Bard had cantrips only. Build Buddy could show the highest spell level each class can
+  cast from its ability score (idea, not built).
+
+## Test 5: Cleric 20 (Warpriest) / Fighter 10 (Nathello Asen, 2026-11-24)
+- Haste (Cleric spell): 2min 34sec two seconds in, 2min 35sec right away = 156 s = 26 rounds = CL 26 (not 25).
+- The Cleric page explains it: Warpriest "+1 Full Caster Level granted at majority of effective cleric levels, as
+  soon as level 3" (effective cleric levels = Cleric + Favored Soul). So Warpriest CL = Cleric + 1/2 of the listed
+  martial classes (Fighter, Knight, Paladin, Blackguard, Liberator, Harbinger, Ranger, Barbarian, Divine Champion),
+  rounded down each, + 1 when Warpriest levels are the majority. The wiki's examples all fit: WP17/Knight10/Monk3 =
+  17+5+1 = 23; WP23/Ftr4/Monk3 = 23+2+1 = 26; WP21/Ftr4/Rgr5 = 21+2+2+1 = 26. Monk adds nothing.
+
+## Test 6: Sorcerer 20 / Red Dragon Disciple 10 (2026-11-24, screenshot)
+- Haste clicked straight away: 2min 29sec = 150 s = CL 25 = Sorcerer 20 + RDD 10 / 2 (wiki: "Sorcerers receive half
+  RDD levels as Caster Level"). As predicted.
+
+## Test 7: Wizard 20 / Arcane Archer 10 (Anyndur Ju'enfallen, 2026-11-24, screenshot)
+- Haste clicked straight away: 2min 59sec = 180 s = CL 30. NOT the wiki's 25 ("AA adds its levels as CL if AA >=
+  caster levels, if not 1/2"): here AA 10 < Wizard 20 and AA still counted in full.
+- The engine's own classes.2da values (ArcSpellLvlMod: AA 3, Pale Master 2, Dirgesinger 2, Harper Mage 1...) are
+  for spell slots, not this CL: AA 3 would give +4 at AA 10, not +10. Arelith's scripts set the CL.
+- Open: is AA always full now, or is the wiki's condition something else? Check: Wizard 25 / AA 5 -> 30 if full,
+  27 if half. Or Expeditious Retreat (1 round per level) on the same character, to rule out a Haste quirk.
+- Wizard 25 / AA 5: Haste 2min 59sec = CL 30 too. INCONCLUSIVE (my test was badly chosen): Wizard 21+ gets +3 CL
+  (wiki table: +3 at Wizard 21-27), so half AA = 25 + 3 + 2 = 30, and full AA = 33, maybe capped at 30.
+  Clean check: a character level 20 (no epic bonus, no cap), Wizard 14 / AA 6: full = CL 20 (Haste 2:00),
+  half = CL 17 (Haste 1:42).
+- Wizard 10 / AA 20: Haste = CL 30 (AA >= Wizard: full on any reading).
+- DECISION (2026-11-24): Arcane Archer adds its levels to CL IN FULL, whatever the split. The one clean "fewer AA
+  levels" test (Wizard 20 / AA 10, no epic bonus, no cap) gave full. The wiki's "half if AA < caster levels" is
+  marked unconfirmed / probably out of date.
+- CONFIRMED (user, 2026-11-24): Wizard 14 / AA 6 (character level 20) = CL 20; Wizard 8 / AA 10 = CL 18.
+  Arcane Archer adds its levels IN FULL in every case. The wiki's half rule is wrong / out of date.
