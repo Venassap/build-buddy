@@ -645,6 +645,20 @@ class App:
         self.label(f, "Tick what's on. Two of a kind (War Cry and Battletide, Mage Armor and Greater Mage Armor, two\n"
                       "weapon enchantments) don't stack: the one ticked last counts, like the last one cast.",
                    DIM, self.small, justify="left").pack(anchor="w", padx=8, pady=(4, 2))
+        flt = tk.Frame(f, bg=PANEL)
+        flt.pack(fill="x", padx=8, pady=(2, 2))
+        self.label(flt, "Search", DIM, self.small).pack(side="left")
+        self.buff_q = tk.StringVar()
+        q = tk.Entry(flt, textvariable=self.buff_q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", width=18,
+                     font=self.font)
+        q.pack(side="left", padx=(4, 10), ipady=2)
+        self.buff_q.trace_add("write", lambda *a: self._buffs_layout())
+        self.buff_can = tk.BooleanVar(value=self.settings.get("buffs_can_use", True))
+        self.buff_ticked_only = tk.BooleanVar(value=False)
+        for text, var in (("Usable only", self.buff_can), ("Ticked only", self.buff_ticked_only)):
+            tk.Checkbutton(flt, text=text, variable=var, command=self._buffs_filter_changed, bg=PANEL, fg=TEXT,
+                           selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small
+                           ).pack(side="left", padx=(0, 8))
         outer = tk.Frame(f, bg=PANEL)
         outer.pack(fill="both", expand=True, padx=6, pady=4)
         cv = tk.Canvas(outer, bg=PANEL, highlightthickness=0)
@@ -668,15 +682,21 @@ class App:
                    DIM, self.small, justify="left").pack(anchor="w")
         self.custom_box = tk.Frame(self.buff_box, bg=PANEL)
         self.custom_box.pack(fill="x")
+        self.buff_groups, self.buff_rows = {}, {}
+        opened = self.settings.get("buff_groups_open")
+        self.buff_open = set(BF.GROUPS if opened is None else opened)
         for grp in BF.GROUPS:
-            self.label(self.buff_box, grp, ACCENT, self.bold).pack(anchor="w", pady=(6, 0))
+            head = self.label(self.buff_box, grp, ACCENT, self.bold, cursor="hand2", anchor="w")
+            head.bind("<Button-1>", lambda e, g=grp: self._buff_group_toggle(g))
+            body = tk.Frame(self.buff_box, bg=PANEL)
+            self.buff_groups[grp] = (head, body)
             for name, (g, excl, needs) in BF.BUFFS.items():
                 if g != grp:
                     continue
-                row = tk.Frame(self.buff_box, bg=PANEL)
-                row.pack(fill="x")
+                row = tk.Frame(body, bg=PANEL)
+                self.buff_rows[name] = row
                 v = tk.BooleanVar()
-                cb = tk.Checkbutton(row, text=name, variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
+                cb = tk.Checkbutton(row, text=BF.short_name(name), variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
                                     activeforeground=TEXT, font=self.font, anchor="w", width=24,
                                     command=lambda n=name, v=v: self._buff_ticked(n, v))
                 cb.pack(side="left")
@@ -684,7 +704,49 @@ class App:
                 d.pack(side="left", fill="x")
                 self.buff_vars[name] = (v, cb, needs)
                 self.buff_desc[name] = d
+        self.buff_usable = set(BF.BUFFS)
         self._buffs_fill()
+
+    def _buff_group_toggle(self, grp):
+        if grp in self.buff_open:
+            self.buff_open.discard(grp)
+        else:
+            self.buff_open.add(grp)
+        self.settings["buff_groups_open"] = sorted(self.buff_open)
+        self._buffs_layout()
+
+    def _buffs_filter_changed(self):
+        self.settings["buffs_can_use"] = bool(self.buff_can.get())
+        self._buffs_layout()
+
+    def _buffs_layout(self):
+        """Show the groups and rows the search and filters leave, with each group's ticked buffs in its header.
+        A search or 'Ticked only' opens every group that has a match."""
+        q = self.buff_q.get().strip().lower()
+        only_ticked = self.buff_ticked_only.get()
+        can_use = self.buff_can.get()
+        act = BF.active(self.build.buffs or {})
+        for grp, (head, body) in self.buff_groups.items():
+            names = [n for n, (g, _, _) in BF.BUFFS.items() if g == grp]
+            on = [n for n in names if n in act]
+            shown = [n for n in names if (not q or q in n.lower() or q in self.buff_desc[n].cget("text").lower())
+                     and (not only_ticked or n in act) and (not can_use or n in self.buff_usable or n in act)]
+            head.pack_forget()
+            body.pack_forget()
+            if not shown:
+                continue
+            forced = bool(q or only_ticked)
+            is_open = forced or grp in self.buff_open
+            short = BF.short_name
+            tail = (f"  ({len(on)} on: {', '.join(short(n) for n in on[:3])}{'...' if len(on) > 3 else ''})" if on else "")
+            head.configure(text=("\u25be " if is_open else "\u25b8 ") + grp + tail)
+            head.pack(anchor="w", fill="x", pady=(6, 0))
+            for n in names:
+                self.buff_rows[n].pack_forget()
+            if is_open:
+                for n in shown:
+                    self.buff_rows[n].pack(fill="x")
+                body.pack(fill="x")
 
     def _buffs_fill(self):
         """Show the build's buffs (after opening a build, or a change)."""
@@ -702,9 +764,12 @@ class App:
         self.buff_cl_hint.configure(text=f"(blank: your caster level, {auto_cl})")
         act = BF.active(st)
         ticked = [BF.RENAMED.get(x, x) for x in (st.get("active") or [])]
+        self.buff_usable = set()
         for name, (v, cb, needs) in self.buff_vars.items():
             v.set(name in ticked)
             ok = not needs or needs in feats
+            if ok:
+                self.buff_usable.add(name)
             cb.configure(state="normal" if ok else "disabled")
             txt = BF.describe(name, cl, lv, feats | classes)
             if name in ticked and name not in act:
@@ -725,6 +790,7 @@ class App:
             self.label(row, self._custom_summary(it), DIM, self.small, anchor="w").pack(side="left")
             self.button(row, "Edit", lambda i=i: CustomBuff(self, i)).pack(side="right")
         self._buff_filling = False
+        self._buffs_layout()
 
     def _buff_ticked(self, name, var):
         st = self.build.buffs

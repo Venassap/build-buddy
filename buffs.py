@@ -196,7 +196,7 @@ def describe(name, cl, level, feats=()):
         return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
     if name.startswith("Ioun stone ("):
         c = name[12:name.index(")")]
-        return "Ioun stone: " + ", ".join(IOUN[c][2]) + f" (or UMD {IOUN_UMD}); Skleen: anyone"
+        return f"Skleen ({IOUN[c][3]}): anyone. Ioun stone: " + ", ".join(IOUN[c][2]) + f" or UMD {IOUN_UMD}"
     if name.startswith("Bard Song: "):
         song = name[11:]
         k = SONGS.SONGS[song]["class"]
@@ -292,6 +292,16 @@ def _ioun(it, nums, colour):
     else:
         it.notes.append(f"use the Skleen ({skleen}): the Ioun stone needs {', '.join(classes)} or UMD {IOUN_UMD} "
                         f"(you have {umd})")
+
+
+def short_name(name):
+    """The name the buff list shows (its group already says the rest): 'Sentinel's Song', 'Blue: +2 Wisdom'."""
+    if name.startswith("Bard Song: "):
+        return name[11:]
+    if name.startswith("Ioun stone ("):
+        c = name[12:name.index(")")]
+        return f"{c}: {IOUN[c][0]}"
+    return name
 
 
 def song_level_for(nums, song):
