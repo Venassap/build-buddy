@@ -876,6 +876,45 @@ check("Bard 20 with Cha 9: no spells above cantrips; Cha 16: level 6",
       ([-1], [6]))
 check("Cleric 20 with Wis 13: only up to level 3 spells", [x[4] for x in CA.spell_levels({"Cleric": 20}, {"Wis": 13})], [3])
 
+# Bard Songs as buffs: what each gave in game (2026-11-23/24, data/wiki/synergy_notes.md)
+def sung(split, song, perform=70, esf=True):
+    b = bardb(split)
+    b.base["Cha"] = 16
+    b.skills = {"Perform": perform}
+    if esf:
+        b.levels[21]["feats"]["general"] = [k for k, f in D.feats.items() if f["name"] == "Epic Skill Focus (Perform)"][0]
+    n = N.Buffed(R.Planner(D, b), 30, state={"active": [f"Bard Song: {song}"]})
+    it = [x for x in n.buff_items if x.name.startswith("Bard Song")][0]
+    return {"ab": it.ab_bonus, "dodge": [v for t, v in it.ac], "save": it.saves["Will"], "dmg": it.dmg_bonus,
+            "skills": it.skills.get("Hide"), "dr": it.dr, "vs": it.vs, "save_vs": it.saves_vs, "regen": it.regen,
+            "imm": it.immunities, "ac_vs": it.ac_vs, "notes": it.notes}
+
+
+x = sung([("Bard", 20), ("Knight", 10)], "Sentinel's Song")
+check("Sentinel's Song at 30 (Brando): AB 3, dodge 5, saves 2, bludgeoning 2, skills 5, DR 5/+5, See Invisibility",
+      (x["ab"], x["dodge"], x["save"], x["dmg"], x["skills"], x["dr"], "See Invisibility" in x["notes"]),
+      (3, [5], 2, ["2 Bludgeoning"], 5, ["5/+5"], True))
+check("...Spot / Listen need ranks (+0 in game with none)", any("Spot only with ranks" in n for n in x["notes"]), True)
+x = sung([("Bard", 20), ("Knight", 10)], "Classic Chorus")
+check("Classic Chorus at 20: AB 2, dodge 3, saves 3, bludgeoning 3, skills 3, +2 vs Mind / Death",
+      (x["ab"], x["dodge"], x["save"], x["dmg"], x["skills"], x["save_vs"]), (2, [3], 3, ["3 Bludgeoning"], 3, ["+2 vs Mind", "+2 vs Death"]))
+x = sung([("Bard", 20), ("Fighter", 10)], "Draconic Dirge")
+check("Draconic Dirge at 30 (Barick): vs Dragon AC 4, AB 7, Divine 4; 15% elemental immunity; +4 vs Fear",
+      (x["ac_vs"], x["vs"], x["imm"], x["save_vs"]),
+      ([("Dragon", "dodge", 4)], ["Attack +7 vs Dragon", "4 Divine vs Dragon"],
+       ["Fire 15%", "Acid 15%", "Cold 15%", "Electrical 15%"], ["+4 vs Fear"]))
+x = sung([("Bard", 20), ("Pale Master", 10)], "Selfish Solo")
+check("Selfish Solo at 25 (Hent): AB 2 (not 3), dodge 4 + 2, saves 3, 2 bludgeoning + 2 slashing, regeneration 4",
+      (x["ab"], x["dodge"], x["save"], x["dmg"], x["regen"]), (2, [4, 2], 3, ["2 Bludgeoning", "2 Slashing"], 4))
+x = sung([("Bard", 20), ("Pale Master", 10)], "Sea Shanty")
+check("Sea Shanty at 25: +4 vs Electricity, 2 cold damage", (x["save_vs"], x["dmg"]), (["+4 vs Electricity"], ["2 Bludgeoning", "2 Cold"]))
+x = sung([("Bard", 10), ("Dirgesinger", 10), ("Fighter", 10)], "Classic Chorus")
+check("Classic Chorus at 15 (Mathan): AB 2, dodge 3, saves 2, bludgeoning 2, skills 2",
+      (x["ab"], x["dodge"], x["save"], x["dmg"], x["skills"]), (2, [3], 2, ["2 Bludgeoning"], 2))
+x = sung([("Bard", 20), ("Knight", 10)], "Sentinel's Song", perform=40, esf=False)
+check("Perform 40 (+3 Cha): Sentinel's Song acts at 21, not 30", x["notes"][0], "sung at level 30, 21 with Perform 43 (level 30 needs 70)")
+check("Perform needed: level 24 = 48, 25 = 60, 30 = 70", ([__import__("songs").perform_needed(l) for l in (24, 25, 30)]), [48, 60, 70])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

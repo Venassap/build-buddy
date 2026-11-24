@@ -1161,6 +1161,9 @@ class App:
             regen = [f"Regeneration +{it.regen} ({it.name or it.slot})" for it in n.gear.all_items() if it.regen] + \
                 [f"Vampiric regeneration +{it.vampiric} ({it.name or it.slot})" for it in n.gear.all_items() if it.vampiric]
             resist = [f"Damage resistance {x} ({it.name or it.slot})" for it in n.gear.all_items() for x in it.resist]
+            resist += [f"Damage reduction {x} ({it.name or it.slot})" for it in n.gear.all_items() for x in it.dr]
+            resist += [f"{x} ({it.name})" for it in n.gear.all_items() if it.slot == "Buff" for x in it.notes
+                       if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
             extra = ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
                 ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + n.saves_vs() + \
                 ["Immunity: " + x for x in n.immunities()]

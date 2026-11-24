@@ -39,7 +39,7 @@ user's PGCC tests.
 import re
 import gear as G
 
-GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Class and feats", "Combat modes")
+GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Class and feats", "Bard Song", "Combat modes")
 PATHS = ("Warpriest", "Seeker", "Cloistered", "Evangelist", "Healer", "Defiler", "Cleric")
 # Divine Power by path: (BAB "full"/"half"/"none", temp HP per CL, abilities raised, mode)
 DP = {"Pathless": ("full", 1, ("Str", "Dex"), "18or2"), "Cleric": ("full", 1, ("Str", "Dex"), "18or2"),
@@ -122,6 +122,9 @@ ABILITY_SPELLS = {"Bull's Strength": "Str", "Cat's Grace": "Dex", "Endurance": "
                   "Owl's Wisdom": "Wis", "Eagle's Splendor": "Cha"}
 for _n in ABILITY_SPELLS:
     BUFFS[_n] = ("Abilities", None, None)
+import songs as SONGS
+for _n in SONGS.SONGS:                      # one Bard Song at a time (the last one ticked counts)
+    BUFFS[f"Bard Song: {_n}"] = ("Bard Song", "bard song", "Bard Song")
 RENAMED = {"Barkskin": "Barkskin (spell)", "Flame Weapon": "Elemental Weapon"}     # older saved builds
 
 
@@ -176,6 +179,21 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "Corrupt Weapon":
         return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
+    if name.startswith("Bard Song: "):
+        song = name[11:]
+        k = SONGS.SONGS[song]["class"]
+        words = {"dr": "DR", "dodge": "dodge AC", "ab_max": "AB", "regen": "regeneration", "speed": "speed",
+                 "conceal": "concealment", "sr": "spell resistance", "saves": "saves", "fort": "Fortitude"}
+        bits = []
+        for kind, w, _ in SONGS.SONGS[song]["fx"]:
+            if kind == "effect":
+                continue
+            b = words.get(kind) or {"ac_vs": f"AC vs {w}", "ab_vs": f"AB vs {w}", "dmg": f"{w} dmg", "dmg_vs": w,
+                                    "save_vs": f"save vs {w}", "skill": w.replace(",", "/"), "resist": f"{w} resist",
+                                    "immune": "immunities"}.get(kind, w)
+            if b not in bits:
+                bits.append(b)
+        return "baseline + " + ", ".join(bits[:4]) + (f"; {k} levels count" if k else "")
     if name == "Rallying Cry":
         return "+1 AB and damage (Knight Valiant: +2 at Knight 7, +3 at 10, at most the Cha modifier)"
     if name == "Inspire Courage (Knight)":
@@ -239,6 +257,26 @@ NO_MOUNT_RACES = ("Firbolg", "Gnoll", "Half-Giant", "Imp", "Kenku", "Kobold", "M
 # patch notes (Twohand, "Goblin Riders"): goblins ride Worgs / Winter Wolves, but only with the Summon Mount
 # ability of a Cavalier or Knight
 GOBLINS = ("Goblin", "Grodd Goblin", "Snow Goblin")
+
+
+def song_level_for(nums, song):
+    """(level sung, why) for a Bard Song: the effective level (casting.py), limited by your Perform."""
+    import casting
+    lvl, _ = casting.song_with_bonus(song, nums.classes, nums.feats)
+    perform = nums.skill("Perform")[0] if "Perform" in nums.d.skill_by_name else 0
+    used = SONGS.level_for_perform(lvl, perform)
+    why = f"level {lvl}" + (f", {used} with Perform {perform} (level {lvl} needs {SONGS.perform_needed(lvl)})"
+                            if used < lvl else "")
+    return used, why
+
+
+def _song(it, nums, feats, song):
+    lvl, why = song_level_for(nums, song)
+    if lvl <= 0:
+        it.notes.append(f"no song: {why}")
+        return
+    SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
+    it.notes.insert(0, f"sung at {why}")
 
 
 def _knight(n, it, nums, feats):
@@ -441,6 +479,8 @@ def items(state, nums):
                 (["2d6 Divine vs Dragons"] if bg >= 16 else [])
         elif n == "Mounted":
             _mounted(it, nums, feats)
+        elif n.startswith("Bard Song: "):
+            _song(it, nums, feats, n[11:])
         elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)"):
             _knight(n, it, nums, feats)
         elif n == "Divine Shield":
