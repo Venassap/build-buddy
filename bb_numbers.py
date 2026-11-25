@@ -617,19 +617,19 @@ class Geared(Numbers):
         buff_enh = max([x.weapon_enh for x in allit] + [0])
         buff_att = max([x.weapon_attack for x in allit] + [0])
         enh = max(it.enhancement, buff_enh)
-        # Arcane Archer's Enchant Arrow: an enhancement on the arrows (+1 per Enchant Arrow feat). In game
-        # (Wizard 10 / AA 20, Masterly Longbow AB +1, Mighty +1): sheet +26 = BAB 20 - 1 Dex + 1 WF + 1 Prowess + 5,
-        # damage 1d8+6 = 1 Mighty Str + 5 - it replaces the bow's AB when higher and adds its damage.
+        # Arcane Archer's Enchant Arrow: +1 per Enchant Arrow feat on the ARROWS, so it stacks with the bow's Attack
+        # Bonus. In game (user, 2026-11-25; Wizard 10 / AA 20, Masterly Longbow AB +1, Mighty +1): sheet +26 = BAB 20
+        # - 1 Dex + 1 WF + 1 bow + 5 arrows; the log's +27 adds Epic Prowess, which the sheet leaves out with a bow.
+        # Damage 1d8+6 = 1 Mighty Str + 5 arrows.
         arrows = sum(1 for f in self.feats if f.startswith("Enchant Arrow ")) \
             if w["name"] in ("Longbow", "Shortbow") and slot == "Main hand" else 0
-        if arrows > enh:
-            enh = arrows
         att = max(it.attack, buff_att)
         weapon_ab = max(enh, att)
+        if arrows:
+            parts.append(("Enchant Arrow (on the arrows)", arrows))
         if weapon_ab:
             if enh >= att:
-                what = ("Enchant Arrow" if arrows and enh == arrows else "Enhancement") + \
-                    (" (buff)" if buff_enh > it.enhancement and buff_enh == enh else "")
+                what = "Enhancement" + (" (buff)" if buff_enh > it.enhancement else "")
             else:
                 src = next((x.name for x in allit if x.weapon_attack == buff_att and buff_att > it.attack), None)
                 what = "Attack bonus" + (f" ({src})" if src else "")
@@ -645,15 +645,19 @@ class Geared(Numbers):
         # NWN: weapon and spell attack bonuses together are capped at +20 (feats and abilities are outside it)
         if weapon_ab + spell_ab > 20:
             parts.append(("Cap: weapon + spell bonuses +20", 20 - weapon_ab - spell_ab))
-        if weapon_ab and it.sure_strike <= weapon_ab:
-            notes.append(f"Gets through damage reduction up to +{weapon_ab} (enhancement or attack bonus).")
+        bypass = max(weapon_ab, arrows)
+        if bypass and it.sure_strike <= bypass:
+            notes.append(f"Gets through damage reduction up to +{bypass} "
+                         + ("(Enchant Arrow)." if arrows >= weapon_ab and arrows else "(enhancement or attack bonus)."))
         if self.has_group_feat("Weapon Focus", w):
             parts.append(("Weapon Focus", 1))
         if self.has_group_feat("Epic Weapon Focus", w):
             parts.append(("Epic Weapon Focus", 2))
         for f, v in (("Epic Prowess", 1), ("Secret Knowledge of Weapon Trick", 1)):
             if self.has(f):
-                parts.append((f, v))
+                # the sheet often leaves Epic Prowess out with ranged weapons; it always counts (NWN wiki; in game)
+                parts.append((f + (" (not on the character sheet with ranged weapons)"
+                                   if ranged and f == "Epic Prowess" else ""), v))
         fi = self.classes.get("Fighter", 0)
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
         if fab:
@@ -707,7 +711,7 @@ class Geared(Numbers):
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")
-        dr = it.sure_strike if it.sure_strike > weapon_ab else 0
+        dr = it.sure_strike if it.sure_strike > bypass else 0
         if dr:
             notes.append(f"Beats damage reduction up to +{dr}" + (" (Sure Striking)" if it.sure_strike > weapon_ab else "")
                          + ".")
@@ -740,7 +744,7 @@ class Geared(Numbers):
             dparts.append(("Weapon Specialization", 2))
         if self.has_group_feat("Epic Weapon Specialization", w):
             dparts.append(("Epic Weapon Specialization", 4))
-        arrow_dmg = arrows and enh == arrows            # the sheet adds Enchant Arrow into the damage (1d8+6)
+        arrow_dmg = bool(arrows)                        # the sheet adds Enchant Arrow into the damage (1d8+6)
         if arrow_dmg:
             dparts.append(("Enchant Arrow", arrows))
         dmg = f"{w['damage'].split('/')[0]} {sum(v for _, v in dparts):+d}"
@@ -753,7 +757,7 @@ class Geared(Numbers):
         if two_handed:
             notes.append("Two-handed for your size.")
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
-        extra = ([f"{enh} physical (enhancement)"] if enh and not arrow_dmg else []) \
+        extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]

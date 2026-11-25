@@ -973,7 +973,8 @@ ean = N.Geared(R.Planner(D, ea), 30)
 ean.feats |= {"Weapon Focus (Missile)", "Epic Prowess"}
 ean.mods["Str"], ean.mods["Dex"] = 3, -1
 eaw = ean.weapon_attack()
-check("Enchant Arrow V replaces the bow's +1 AB: +26/+21/+16 (sheet)", eaw["seq"], "+26/+21/+16")
+check("Enchant Arrow V stacks with the bow's +1 AB; with Epic Prowess (left off the sheet) +27 as in the log",
+      eaw["seq"], "+27/+22/+17")
 check("...and adds its +5 to damage: 1d8 +6 (sheet)", eaw["damage"], "1d8 +6")
 
 # bonuses the character sheet leaves out (user, 2026-11-25)
