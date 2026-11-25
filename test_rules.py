@@ -1175,17 +1175,21 @@ check("Corrupt Weapon damage: none at 6; Outsiders at 7; + Dragons at 12; + Good
 # Cavalier (wiki page + Cavalier Overhaul Spreadsheet v3.2, 2026-11-25)
 import cavalier as CV
 cd = lambda w, t, h, d=3.5: CV.charge_damage(4, 30, 13, 0, w, t, h, d)[0]
-check("Spirited Charge = the spreadsheet (level 30, Cavalier 4, Str +13): slash 189, two-handed 202, bludgeon 176, "
-      "cavalry slash 193, cavalry 2h bludgeon 193",
-      (cd("Longsword", "Slashing", False), cd("Greatsword", "Slashing", True), cd("Mace", "Bludgeoning", False),
-       cd("Cavalry Sword", "Slashing", False), cd("Heavy Flail", "Bludgeoning", True)), (189, 202, 176, 193, 193))
-# in game (user, 2026-11-25, Fighter 20 / Cavalier 10): "Charge Crit Multiplier is: 150" (hammer, x3), 125 (sword,
-# x2); a devastating sword charge 108 -> 135
+check("Spirited Charge = the spreadsheet for other weapons (level 30, Cavalier 4, Str +13): slash 189, two-handed 202, "
+      "bludgeon 176", (cd("Longsword", "Slashing", False), cd("Greatsword", "Slashing", True), cd("Mace", "Bludgeoning", False)),
+      (189, 202, 176))
+# in game (user, 2026-11-25): Fighter 20 / Cavalier 10, Str mod +8, Dex +0 - full charge ("before recalculation")
+# Cavalry Hammer 172-178, Cavalry Sword 181-183, Longsword 163-166; hammer with Str +11 (Bull's Strength) 191
+fc = lambda w, t, s, d: CV.charge_damage(10, 30, s, 0, w, t, False, d)[0]
+check("Full charge vs the game (average dice): hammer 175 (172-178), sword 182 (181-183), longsword 165 (163-166), "
+      "hammer at Str +11 190 (191 seen)",
+      (fc("Cavalry Hammer", "Bludgeoning", 8, 5), fc("Cavalry Sword", "Slashing", 8, 4), fc("Longsword", "Slashing", 8, 4.5),
+       fc("Cavalry Hammer", "Bludgeoning", 11, 5)), (175, 182, 165, 190))
 check("Devastating charge (in game): x3 150%, x2 125% (108 -> 135); with Increased Multiplier x2 -> 150%, x3 -> 175% (spreadsheet)",
       (CV.crit_factor(3), int(108 * CV.crit_factor(2)), CV.crit_factor(4)), (1.5, 135, 1.75))
-check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180 as in the spreadsheet)",
+check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180 + Str 13)",
       (CV.charge_damage(10, 30, 0, 0, "Lance", "Piercing", False, 4.5)[1][-1], cd("Morningstar", "Bludgeoning/Piercing", False)),
-      (("1d20", 10.5), 180))
+      (("1d20", 10.5), 193))
 check("Size Matters: a medium Cavalier can't charge with a short sword; Light Flail and Spear may",
       (CV.size_ok("Short Sword", 2, 3), CV.size_ok("Spear", 2, 3), CV.size_ok("Light Flail", 2, 3), CV.size_ok("Lance", 3, 3)),
       (False, True, True, True))
