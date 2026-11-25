@@ -215,6 +215,7 @@ Epic Prowess is left off the character sheet with ranged weapons (shown unarmed)
 - In game (user, 2026-11-25): Bard 20 / Pale Master 10 has 18 Bard and 18 Curse Song uses (as
   calculated); the Song of the Heart tables are right; Greater Eldritch Euphony gives the better ratio.
 - Was unclear: Warlock's Bard Song uses "+1:2/+1:3" (read as 1:2 with Greater Eldritch Euphony, 1:3 with
-  Eldritch Euphony - confirmed); still open: whether Classic Chorus' SOTH +1 vs Mind/Death needs ESF: Perform.
+  Eldritch Euphony - confirmed); the Song of the Heart page settles ESF: Classic Chorus' +1 vs Mind/Death needs no ESF; only Lunar
+  Lullaby (Mind), Ranger's Round (Magical Beasts) and Blacksmith's Ballad (Fire) need it. Arcane Anthem SR 18 -> 19.
 - Not added: Bardic Knowledge (half its Lore counts for scrolls), languages, Band Mechanics (+2 song levels
   per other singer with 10+), CL vs dispels +3 at Bard 21 (pinned with dispels).

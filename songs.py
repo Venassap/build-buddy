@@ -112,7 +112,8 @@ SONGS = {
 }
 
 
-# Song of the Heart: "one dynamic tier" more - the table's SOTH column. Every number in a song gets +1 except
+# Song of the Heart: "one dynamic tier" more - the table's SOTH column, checked against the wiki's Song of the
+# Heart page (2026-11-25) and in game. Every number in a song gets +1 except
 # these (the column shows "-"), and these steps differ. ESF: Perform rows get it only where listed in SOTH_ESF.
 SOTH_BASELINE = {"AB": 1, "Bludgeoning": 1, "Saves": 1, "Dodge": 1, "Skills": 1}
 SOTH_NONE = {"Classic Chorus": {("dmg", "Bludgeoning"), ("saves", "")},
@@ -120,7 +121,7 @@ SOTH_NONE = {"Classic Chorus": {("dmg", "Bludgeoning"), ("saves", "")},
              "Draconic Dirge": {("save_vs", "Fear")},
              "Frostbound Round": {("resist", "Cold")},
              "Selfish Solo": {"*"},
-             "Arcane Anthem": {("saves", ""), ("sr", "")},
+             "Arcane Anthem": {("saves", "")},
              "Deceptive Ditty": {("dodge", "")},
              "Ranger's Round": {("skill", "Animal Empathy")}}
 SOTH_STEP = {"immune": 5, "conceal": 5, "speed": 5}
@@ -130,6 +131,8 @@ SOTH_ESF = {"Selfish Solo": {("skill", "Search")}, "Lunar Lullaby": {("save_vs",
 SOTH_EXTRA = {"Classic Chorus": [("save_vs", "Mind", "1-30:1"), ("save_vs", "Death", "1-30:1")],
               "Frostbound Round": [("dmg", "Cold", "1-30:1")],
               "Ranger's Round": [("effect", "Song of the Heart: +10% wilderness move speed", "")]}
+# Song of the Heart notes that need ESF: Perform (wiki Song of the Heart page)
+SOTH_ESF_NOTES = {"Ranger's Round": "Song of the Heart: +1 more AB and AC vs Magical Beasts"}
 
 
 def _soth(song, kind, what, esf):
@@ -163,7 +166,7 @@ def apply(it, song, level, feats, skill_names, ranks):
     dmg = {"Bludgeoning": b["Bludgeoning"]}
     esf = "Epic Skill Focus (Perform)" in feats
     fx = [(k, w, sc, False) for k, w, sc in data["fx"]] + ([(k, w, sc, True) for k, w, sc in data["esf"]] if esf else []) \
-        + ([(k, w, sc, False) for k, w, sc in SOTH_EXTRA.get(song, [])] if soth else [])
+        + ([(k, w, sc, False) for k, w, sc in SOTH_EXTRA.get(song, [])] if soth else [])         + ([("effect", SOTH_ESF_NOTES[song], "", False)] if soth and esf and song in SOTH_ESF_NOTES else [])
     for kind, what, scale, from_esf in fx:
         v = at(scale, level) if scale else None
         n = num(v)

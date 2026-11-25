@@ -1127,6 +1127,13 @@ check("Song of the Heart: Classic Chorus gains +1 vs Mind and Death; Frostbound 
       (_sung("Classic Chorus", ["Song of the Heart"]).saves_vs, "1 Cold" in _sung("Frostbound Round", ["Song of the Heart"]).dmg_bonus),
       (["+1 vs Mind", "+1 vs Death"], True))
 
+h = _sung("Arcane Anthem", ["Song of the Heart"])
+check("Song of the Heart: Arcane Anthem's Spell Resistance 18 -> 19, Universal save +1 only from the baseline",
+      (h.sr, h.saves["Will"] - _sung("Arcane Anthem", []).saves["Will"]), (19, 1))
+check("Song of the Heart + ESF: Perform: Ranger's Round notes +1 vs Magical Beasts; without ESF it doesn't",
+      (any("Magical Beasts" in x and "Heart" in x for x in _sung("Ranger's Round", ["Song of the Heart", "Epic Skill Focus (Perform)"]).notes),
+       any("Magical Beasts" in x and "Heart" in x for x in _sung("Ranger's Round", ["Song of the Heart"]).notes)), (True, False))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
