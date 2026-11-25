@@ -440,7 +440,10 @@ class Geared(Numbers):
                        "Dwarven Waraxe"}
 
     def twohand_mode(self, w):
-        if w["name"] not in self.TWOHAND_WEAPONS or w["size"] > self.size or w["double"]:
+        if w["double"] or w["size"] > self.size:
+            return False
+        large = self.size == 4 and w["size"] == 4            # large races may -twohand large weapons (no AB)
+        if w["name"] not in self.TWOHAND_WEAPONS and not large:
             return False
         if self.gear.worn("Off hand"):
             return False
@@ -905,7 +908,8 @@ class Geared(Numbers):
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{w['mult']}" + (f" (+{massive} massive)" if massive else "")
         if two_handed:
-            notes.append("Two-handed for your size.")
+            notes.append("Two-handed for your size. Arelith: +1 AB for weapons truly held two-handed (wiki Weapons "
+                         "page) - not counted above: the character sheets we matched don't show it; untested in a log.")
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \

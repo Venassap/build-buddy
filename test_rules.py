@@ -1233,6 +1233,7 @@ def th(base, off=None, state=None, race="Human"):
 check("Two-handed mode: Cavalry Hammer, empty off hand, Str +8: +12 (in game)", th("Cavalry Hammer"), 12)
 check("...-twohand off: +8 (in game)", th("Cavalry Hammer", state={"active": ["One-handed (-twohand off)"]}), 8)
 check("...with a shield: +8; a Longsword never: +8", (th("Cavalry Hammer", off="Large Shield"), th("Longsword")), (8, 8))
+check("Large race, large weapon (Half-Giant, Greatsword): two-handed mode, 1.5 x Str", th("Greatsword", race="Stone Half-Giant") > 8, True)
 check("Dwarven Waraxe: dwarves only (Shield Dwarf +12, Human +8)", (th("Dwarven Waraxe", race="Shield Dwarf"), th("Dwarven Waraxe")), (12, 8))
 
 # feat search
