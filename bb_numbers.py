@@ -593,11 +593,19 @@ class Geared(Numbers):
         buff_enh = max([x.weapon_enh for x in allit] + [0])
         buff_att = max([x.weapon_attack for x in allit] + [0])
         enh = max(it.enhancement, buff_enh)
+        # Arcane Archer's Enchant Arrow: an enhancement on the arrows (+1 per Enchant Arrow feat). In game
+        # (Wizard 10 / AA 20, Masterly Longbow AB +1, Mighty +1): sheet +26 = BAB 20 - 1 Dex + 1 WF + 1 Prowess + 5,
+        # damage 1d8+6 = 1 Mighty Str + 5 - it replaces the bow's AB when higher and adds its damage.
+        arrows = sum(1 for f in self.feats if f.startswith("Enchant Arrow ")) \
+            if w["name"] in ("Longbow", "Shortbow") and slot == "Main hand" else 0
+        if arrows > enh:
+            enh = arrows
         att = max(it.attack, buff_att)
         weapon_ab = max(enh, att)
         if weapon_ab:
             if enh >= att:
-                what = "Enhancement" + (" (buff)" if buff_enh > it.enhancement else "")
+                what = ("Enchant Arrow" if arrows and enh == arrows else "Enhancement") + \
+                    (" (buff)" if buff_enh > it.enhancement and buff_enh == enh else "")
             else:
                 src = next((x.name for x in allit if x.weapon_attack == buff_att and buff_att > it.attack), None)
                 what = "Attack bonus" + (f" ({src})" if src else "")
@@ -696,6 +704,9 @@ class Geared(Numbers):
             dparts.append(("Weapon Specialization", 2))
         if self.has_group_feat("Epic Weapon Specialization", w):
             dparts.append(("Epic Weapon Specialization", 4))
+        arrow_dmg = arrows and enh == arrows            # the sheet adds Enchant Arrow into the damage (1d8+6)
+        if arrow_dmg:
+            dparts.append(("Enchant Arrow", arrows))
         dmg = f"{w['damage'].split('/')[0]} {sum(v for _, v in dparts):+d}"
         width = 21 - w["threat"]
         keen = it.keen or any(x.weapon_keen for x in allit)
@@ -706,7 +717,8 @@ class Geared(Numbers):
         if two_handed:
             notes.append("Two-handed for your size.")
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
-        extra = ([f"{enh} physical (enhancement)"] if enh else []) + ([f"{fab} physical (Fighter levels)"] if fab else []) \
+        extra = ([f"{enh} physical (enhancement)"] if enh and not arrow_dmg else []) \
+            + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
         asn = self.classes.get("Assassin", 0)

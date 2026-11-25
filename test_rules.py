@@ -964,6 +964,18 @@ check("Arcane Quiver: AA 20 / Ranger 10 = 20; Imbue Arrow 15d6 (wiki table)",
       (CA.arcane_quiver({"Arcane Archer": 20, "Ranger": 10})[0], CA.arrows(20, {})[0][:17]), (20, "Imbue Arrow: 15d6"))
 check("Arcane Quiver: Bard 20 / AA 10 = 10 + 20 / 2", CA.arcane_quiver({"Bard": 20, "Arcane Archer": 10})[0], 20)
 
+# Enchant Arrow, in game 2026-11-25: Sun Elf Wizard 10 / Arcane Archer 20, Masterly Longbow (AB +1, Mighty +1),
+# Str 17, Dex 8, WF Missile, Epic Prowess. Sheet: +26/+21/+16, 1d8+6 (log +27: the usual missing 1).
+ea = bardb([("Wizard", 10), ("Arcane Archer", 20)])
+ea.race = D.race_by_name["Sun Elf"]["id"]
+ea.gear = {"Main hand": {"name": "Masterly Longbow", "base": "Longbow", "text": "Attack Bonus: +1\nMighty +1"}}
+ean = N.Geared(R.Planner(D, ea), 30)
+ean.feats |= {"Weapon Focus (Missile)", "Epic Prowess"}
+ean.mods["Str"], ean.mods["Dex"] = 3, -1
+eaw = ean.weapon_attack()
+check("Enchant Arrow V replaces the bow's +1 AB: +26/+21/+16 (sheet)", eaw["seq"], "+26/+21/+16")
+check("...and adds its +5 to damage: 1d8 +6 (sheet)", eaw["damage"], "1d8 +6")
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
