@@ -446,13 +446,14 @@ class Geared(Numbers):
         dice = int(m.group(1)) * (int(m.group(2)) + 1) / 2 if m else 0
         dmg, _ = CV.charge_damage(cav, self.level, self.mods["Str"], self.mods["Dex"], name,
                                   self.G.weapon_damage_type(name), two_handed, dice)
-        crit = int(dmg * CV.crit_factor(w.get("mult", 2)))
+        lo, hi = (int(dmg * m) for m in CV.MOMENTUM)
+        crit = int(hi * CV.crit_factor(w.get("mult", 2)))
         ab = t[1] if name in CV.CAV_WEAPONS else t[3]
         kind = self.G.weapon_damage_type(name)
         cc = "stun and bull rush" if "Bludgeoning" in kind else "daze"
         return [f"Spirited Charge (mounted, 12 s): +{ab} AB{' (non-cavalry weapon)' if name not in CV.CAV_WEAPONS else ''}"
-                f"{', -2 ranged' if ranged else ''}; about {dmg} damage at full momentum, {crit} on a crit; "
-                f"{cc} {t[4]:g} s (wiki + spreadsheet, untested)"]
+                f"{', -2 ranged' if ranged else ''}; full charge about {dmg}, landing as {lo} (hit at once) to {hi} "
+                f"(with momentum), {crit} on a devastating charge; {cc} {t[4]:g} s; every {CV.COOLDOWN} s"]
 
     SMITE_CLASSES = ("Paladin", "Divine Champion", "Blackguard", "Harper Paragon", "Zhentarim Enforcer")
 

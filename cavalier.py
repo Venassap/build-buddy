@@ -40,8 +40,15 @@ def charge_damage(cav, char_level, str_mod, dex_mod, weapon, dmg_type, two_hande
 
 
 def crit_factor(mult):
-    """The charge's critical: x2 weapons 150%, x3 175% (spreadsheet); x4 assumed 200%."""
-    return {2: 1.5, 3: 1.75, 4: 2.0}.get(mult, 1.5)
+    """A "devastating charge" (the charge's critical, no confirmation roll). In game (debug line "Charge Crit
+    Multiplier"): x2 weapons 125%, x3 150% - not the spreadsheet's 150% / 175%. x4 assumed 175%."""
+    return {2: 1.25, 3: 1.5, 4: 1.75}.get(mult, 1.25)
+
+
+# In game the full charge damage ("before recalculation") lands at 30% (hit at once) up to about 60% (after
+# building momentum): Cavalry Hammer 178 -> 106, Cavalry Sword 182 -> 108, an instant hit 182 -> 65.
+MOMENTUM = (0.30, 0.60)
+COOLDOWN = 30          # seconds (log: "Spirited Charge has a timer of 30 seconds")
 
 
 def size_ok(weapon, weapon_size, creature_size):

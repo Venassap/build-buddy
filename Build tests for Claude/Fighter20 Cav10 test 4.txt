@@ -1,0 +1,99 @@
+est: 2.5% (40.0%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:32:51] Done resting.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:32:57] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:32:58] Ando Marriin: Class Builds.
+[sdfdghngfd] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:32:58] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:00] Ando Marriin: Fighter.
+[sdfdghngfd] Ando Marriin: [Talk] Fighter. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:00] Summoned Fighter.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:00] Fighter's level = 30
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:00] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:01] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:01] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:02] Ando Marriin : Initiative Roll : 8 : (8 + 0 = 8)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:06] Fighter attacks Ando Marriin : *hit* : (13 + 43 = 56)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:06] Fighter damages Ando Marriin: 12 (10 Physical 2 Cold)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:06] Fighter attacks Ando Marriin : *critical hit* : (20 + 38 = 58 : Threat Roll: 10 + 38 = 48)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:07] Fighter damages Ando Marriin: 35 (23 Physical 12 Cold)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:07] Ando Marriin attacks Fighter : *hit* : (3 + 43 = 46)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] Ando Marriin damages Fighter: 19 (19 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] DEBUG: Detected weapon type is Cavalry Sword
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] Charge Crit Multiplier is: 125
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] Charge Str Multiplier is: 5
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] Charge Damage before recalculation is: 181
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] Charge Damage after recalculation is: 108
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] You unleashed a devastating charge with a Cavalry Sword!
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:08] Ando Marriin damages Fighter: 135 (135 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:12] You are too excited to talk right now.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:19] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:21] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:21] Ando Marriin: Class Builds.
+[sdfdghngfd] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:21] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:25] You have 6 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:30] Ando Marriin: Fighter.
+[sdfdghngfd] Ando Marriin: [Talk] Fighter. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:30] Summoned Fighter.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:30] Fighter's level = 30
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:30] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:31] Spirited Charge is once again available for use.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:31] *Spirited Charge Available*
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:32] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:32] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:32] Ando Marriin : Initiative Roll : 15 : (15 + 0 = 15)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:36] Fighter attacks Ando Marriin : *hit* : (4 + 43 = 47)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:36] Fighter damages Ando Marriin: 14 (10 Physical 4 Cold)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:36] Fighter attacks Ando Marriin : *hit* : (3 + 38 = 41)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:37] Fighter damages Ando Marriin: 17 (7 Physical 10 Cold)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:37] Ando Marriin attacks Fighter : *hit* : (12 + 43 = 55)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] Ando Marriin damages Fighter: 20 (20 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] DEBUG: Detected weapon type is Cavalry Sword
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] Charge Crit Multiplier is: 125
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] Charge Str Multiplier is: 5
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] Charge Damage before recalculation is: 183
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] Charge Damage after recalculation is: 108
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] You charged with a Cavalry Sword.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:38] Ando Marriin damages Fighter: 108 (108 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:50] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:56] You have 6 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:57] Resting.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:57] Cancelled Rest.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:57] Ando Marriin: Welcome to the rest menu! Please make a selection.
+[sdfdghngfd] Ando Marriin: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:58] Ando Marriin: Rest
+[sdfdghngfd] Ando Marriin: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:58] Resting.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:33:58] Rest: 2.5% (42.5%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:00] Rest: 2.5% (45.0%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:00] Done resting.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:05] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:07] Ando Marriin: Class Builds.
+[sdfdghngfd] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:07] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:22] Ando Marriin: Fighter.
+[sdfdghngfd] Ando Marriin: [Talk] Fighter. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:22] Summoned Fighter.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:22] Fighter's level = 30
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:22] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:23] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:23] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:25] Ando Marriin : Initiative Roll : 15 : (15 + 0 = 15)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:27] Ando Marriin attacks Fighter : *hit* : (2 + 43 = 45)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] Ando Marriin damages Fighter: 18 (18 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] DEBUG: Detected weapon type is Cavalry Sword
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] Charge Crit Multiplier is: 125
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] Charge Str Multiplier is: 5
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] Charge Damage before recalculation is: 183
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] Charge Damage after recalculation is: 108
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] You charged with a Cavalry Sword.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:34:28] Ando Marriin damages Fighter: 108 (108 Physical)

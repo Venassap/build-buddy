@@ -1,0 +1,121 @@
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:32] Ando Marriin: Barbarian.
+[sdfdghngfd] Ando Marriin: [Talk] Barbarian. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:32] Summoned Barbarian.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:32] Barbarian's level = 30
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:32] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:35] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:35] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:35] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:38] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:38] Ando Marriin : Initiative Roll : 16 : (16 + 0 = 16)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:40] Ando Marriin attacks Barbarian : *hit* : (5 + 40 = 45)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:40] Barbarian attacks Ando Marriin : *critical hit* : (20 + 39 = 59 : Threat Roll: 1 + 39 = 40)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:40] Barbarian attacks Ando Marriin : *hit* : (11 + 34 = 45)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Ando Marriin damages Barbarian: 9 (9 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Charge Damage before recalculation is: 175
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Charge Damage after recalculation is: 104
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Ando Marriin damages Barbarian: 97 (97 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Barbarian damages Ando Marriin: 72 (55 Physical 17 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:41] Barbarian damages Ando Marriin: 29 (19 Physical 10 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:42] Bell casts unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:44] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:47] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:48] Bell casts unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:50] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:51] Bell casts unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:53] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:53] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:54] Bell casts unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:22:59] You have 6 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:02] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:03] Bell casts unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:05] Bell casting unknown spell
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:05] Spirited Charge is once again available for use.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:05] *Spirited Charge Available*
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:06] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:06] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:10] Ando Marriin : Initiative Roll : 12 : (12 + 0 = 12)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:11] Barbarian attacks Ando Marriin : *hit* : (13 + 43 = 56)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:11] Barbarian damages Ando Marriin: 26 (18 Physical 8 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:11] Barbarian attacks Ando Marriin : *hit* : (7 + 38 = 45)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:11] Barbarian damages Ando Marriin: 23 (14 Physical 9 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:12] Ando Marriin attacks Barbarian : *miss* : (1 + 40 = 41)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:13] Barbarian attacks Ando Marriin : *hit* : (18 + 33 = 51)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:14] Barbarian damages Ando Marriin: 27 (21 Physical 6 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:14] Ando Marriin attacks Barbarian : *hit* : (9 + 35 = 44)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Ando Marriin damages Barbarian: 9 (9 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Charge Damage before recalculation is: 174
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Charge Damage after recalculation is: 104
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:15] Ando Marriin damages Barbarian: 97 (97 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:24] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:29] FcIvK3E has left as a player..
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:30] You have 6 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:36] Spirited Charge is once again available for use.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:36] *Spirited Charge Available*
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:38] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:38] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:41] Ando Marriin : Initiative Roll : 1 : (1 + 0 = 1)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:42] Attack Of Opportunity : Barbarian attacks Ando Marriin : *hit* : (3 + 44 = 47)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:42] Barbarian damages Ando Marriin: 35 (30 Physical 5 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:42] Barbarian attacks Ando Marriin : *hit* : (12 + 39 = 51)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:43] Barbarian damages Ando Marriin: 39 (30 Physical 9 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:43] Ando Marriin attacks Barbarian : *hit* : (16 + 40 = 56)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Barbarian : Damage Immunity absorbs 1 point(s) of Physical
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Ando Marriin damages Barbarian: 9 (9 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Charge Damage before recalculation is: 175
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Charge Damage after recalculation is: 104
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Barbarian : Damage Immunity absorbs 5 point(s) of Physical
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:44] Ando Marriin damages Barbarian: 92 (92 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:45] Bell uses Horn of Goodness/Evil
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:45] Ando Marriin attacks Barbarian : *hit* : (16 + 32 = 48)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:45] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:45] Barbarian : Damage Immunity absorbs 1 point(s) of Physical
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:45] Ando Marriin damages Barbarian: 7 (7 Physical)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:46] Barbarian attacks Ando Marriin : *hit* : (15 + 44 = 59)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:46] Barbarian attacks Ando Marriin : *critical hit* : (20 + 39 = 59 : Threat Roll: 11 + 39 = 50)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:46] Ando Marriin : Fortitude Save : *success* : (12 + 19 = 31 vs. DC: 20)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:46] Barbarian damages Ando Marriin: 40 (28 Physical 12 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:46] Barbarian damages Ando Marriin: 119 (95 Physical 24 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Attack Of Opportunity : Barbarian attacks Ando Marriin : *hit* : (18 + 44 = 62)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Barbarian damages Ando Marriin: 32 (25 Physical 7 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Barbarian killed Ando Marriin
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Rest: 20.0% (25.0%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Sobriety: 90.0% (100.0%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Food: 75.0% (75.0%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Water: 75.0% (75.0%)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] Experience Points Lost:  700
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:47] -700 XP
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:51] Bell uses Ioun Bell (White)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:55] You have multiple items equipped or spell effects active that give an Armor AC bonus and the effects will not stack.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:55]  Two-Handed Mode enabled.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:23:56] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:02] You have 6 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] Power Attack : Barbarian attacks Ando Marriin : *hit* : (10 + 39 = 49)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] Ando Marriin : Initiative Roll : 4 : (4 + 0 = 4)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] Barbarian damages Ando Marriin: 40 (32 Physical 8 Fire)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] Barbarian killed Ando Marriin
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] Experience Points Lost:  750
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] -750 XP
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:04] Power Attack : Barbarian attacks Ando Marriin : *hit* : (2 + 34 = 36)
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:08] Spirited Charge is once again available for use.
+[CHAT WINDOW TEXT] [Wed Nov 25 21:24:08] *Spirited Charge Available*

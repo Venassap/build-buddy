@@ -1179,7 +1179,9 @@ check("Spirited Charge = the spreadsheet (level 30, Cavalier 4, Str +13): slash 
       "cavalry slash 193, cavalry 2h bludgeon 193",
       (cd("Longsword", "Slashing", False), cd("Greatsword", "Slashing", True), cd("Mace", "Bludgeoning", False),
        cd("Cavalry Sword", "Slashing", False), cd("Heavy Flail", "Bludgeoning", True)), (189, 202, 176, 193, 193))
-check("...crits: x3 175% (189 -> 330), x2 150% (189 -> 283)", (int(189 * CV.crit_factor(3)), int(189 * CV.crit_factor(2))), (330, 283))
+# in game (user, 2026-11-25, Fighter 20 / Cavalier 10): "Charge Crit Multiplier is: 150" (hammer, x3), 125 (sword,
+# x2); a devastating sword charge 108 -> 135
+check("Devastating charge (in game): x3 150%, x2 125% (108 -> 135)", (CV.crit_factor(3), int(108 * CV.crit_factor(2))), (1.5, 135))
 check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180 as in the spreadsheet)",
       (CV.charge_damage(10, 30, 0, 0, "Lance", "Piercing", False, 4.5)[1][-1], cd("Morningstar", "Bludgeoning/Piercing", False)),
       (("1d20", 10.5), 180))
@@ -1205,7 +1207,7 @@ cvb.base.update({"Str": 18})
 cvb.gear = {"Main hand": {"name": "w", "base": "Pike", "text": ""}}
 cg = N.Geared(R.Planner(D, cvb), 30)
 check("Cavalier 10 with a Pike: proficient, Spirited Charge on the weapon, fear immunity",
-      (cg.proficient(G.weapons()["Pike"]), any(x.startswith("Spirited Charge (mounted, 12 s): +5 AB") for x in cg.weapon_attack()["extra"]),
+      (cg.proficient(G.weapons()["Pike"]), any(x.startswith("Spirited Charge (mounted, 12 s): +5 AB") and "every 30 s" in x for x in cg.weapon_attack()["extra"]),
        any("Immune to Fear (Cavalier" in x for x in cg.saves_vs())), (True, True, True))
 check("Weapon damage types for the starred / renamed weapons", [G.weapon_damage_type(x) for x in ("Pike", "War Mace", "Mace (Light Mace)")],
       ["Piercing", "Bludgeoning", "Bludgeoning"])
