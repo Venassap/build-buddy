@@ -84,7 +84,7 @@ def _barkskin(cl):
 
 # name: (group, exclusive-with key or None, feat needed to show it (or None))
 BUFFS = {
-    "Haste": ("Arcane", None, None),
+    "Haste": ("Arcane", "haste", None),
     "Mage Armor": ("Arcane", "mage armor", None),
     "Greater Mage Armor": ("Arcane", "mage armor", None),
     "Epic Mage Armor": ("Arcane", None, None),
@@ -122,6 +122,7 @@ BUFFS = {
     "Corrupt Weapon": ("Class and feats", "weapon enhancement", "Corrupt Weapon"),
     "Divine Shield": ("Class and feats", None, "Divine Shield"),
     "Mounted": ("Class and feats", None, None),
+    "Blinding Speed": ("Class and feats", "haste", "Blinding Speed"),
     "Rallying Cry": ("Class and feats", None, "Rallying Cry"),
     "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
@@ -212,6 +213,8 @@ def describe(name, cl, level, feats=()):
             if b not in bits:
                 bits.append(b)
         return "baseline + " + ", ".join(bits[:4]) + (f"; {k} levels count" if k else "")
+    if name == "Blinding Speed":
+        return "as Haste without the casting: +4 dodge AC, +1 attack; Haste replaces it"
     if name == "Rallying Cry":
         return "+1 AB and damage (Knight Valiant: +2 at Knight 7, +3 at 10, at most the Cha modifier)"
     if name == "Inspire Courage (Knight)":
@@ -524,6 +527,9 @@ def items(state, nums):
                 (["2d6 Divine vs Dragons"] if bg >= 16 else [])
         elif n == "Mounted":
             _mounted(it, nums, feats)
+        elif n == "Blinding Speed":
+            it.ac.append(("dodge", 4))
+            it.notes.append("+1 attack per round, +50% movement speed (3 turns; Haste replaces it)")
         elif n.startswith("Bard Song: "):
             _song(it, nums, feats, n[11:])
         elif n.startswith("Ioun stone ("):

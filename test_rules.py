@@ -991,7 +991,10 @@ for race, want in (("Lightfoot Halfling", True), ("Rock Gnome", True), ("Human",
 n = small("Human", "Dagger")
 check("Rogue 30: the leaving-stealth +2 AB is noted", any("Leaving stealth" in x for x in n.weapon_attack()["notes"]), True)
 r20 = bardb([("Rogue", 20), ("Fighter", 10)]); r20.gear = {"Main hand": {"name": "w", "base": "Dagger", "text": ""}}
-check("Rogue 20: not yet (combined level 24)", any("Leaving stealth" in x for x in N.Geared(R.Planner(D, r20), 30).weapon_attack()["notes"]), False)
+check("Rogue 20 / Fighter 10: +1 AB leaving stealth (combined 18+)",
+      any("Leaving stealth: +1 AB" in x for x in N.Geared(R.Planner(D, r20), 30).weapon_attack()["notes"]), True)
+r15 = bardb([("Rogue", 15), ("Fighter", 15)]); r15.gear = {"Main hand": {"name": "w", "base": "Dagger", "text": ""}}
+check("Rogue 15: nothing yet", any("Leaving stealth" in x for x in N.Geared(R.Planner(D, r15), 30).weapon_attack()["notes"]), False)
 ea.gear["Main hand"]["text"] = "Attack Bonus: +1\nMighty +1"
 ean2 = N.Geared(R.Planner(D, ea), 30)
 ean2.feats |= {"Point Blank Shot"}
@@ -1011,6 +1014,40 @@ check("Lightfoot Halfling: +1 / +1 / +4", sized("Lightfoot Halfling"), (1, 1, 4)
 check("Ogre is large: -1 AB, -1 AC, -4 Hide", sized("Ogre"), (-1, -1, -4))
 check("Fire Half-Giant is large", sized("Fire Half-Giant"), (-1, -1, -4))
 check("Human is medium: nothing", sized("Human"), (0, 0, 0))
+
+# Assassin wiki page (2026-11-25)
+def asn(split, weapon="Dagger", race="Human", armour=None, dex=None):
+    b = bardb(split)
+    b.race = D.race_by_name[race]["id"]
+    b.gear = {"Main hand": {"name": "w", "base": weapon, "text": ""}}
+    if armour:
+        b.gear["Armour"] = {"name": "a", "text": f"Base Armor Class: {armour}"}
+    n = N.Geared(R.Planner(D, b), 30)
+    if dex:
+        n.mods["Dex"] = dex
+    return n
+
+
+wa = asn([("Assassin", 20), ("Rogue", 10)]).weapon_attack()
+check("Hidden Danger: Assassin 20 with a dagger, less the Rogue specialty: 4 - 2 = +2 (combined 30)",
+      [v for w, v in wa["parts"] if w.startswith("Hidden Danger")], [2])
+check("...and the specialty counts with combined levels (Assassin 20 + Rogue 10): +2",
+      [v for w, v in wa["parts"] if w.startswith("Rogue weapon specialty")], [2])
+wa = asn([("Assassin", 20), ("Fighter", 10)]).weapon_attack()
+check("No Rogue levels: no combined bonuses, full Hidden Danger +4",
+      ([v for w, v in wa["parts"] if w.startswith("Rogue weapon")], [v for w, v in wa["parts"] if w.startswith("Hidden Danger")]),
+      ([], [4]))
+check("Hidden Danger not with a rapier (medium)", [w for w, v in asn([("Assassin", 20), ("Fighter", 10)], "Rapier").weapon_attack()["parts"]
+                                                   if w.startswith("Hidden Danger")], [])
+check("Hidden Danger with a sling", any(w.startswith("Hidden Danger") for w, v in asn([("Assassin", 20), ("Fighter", 10)], "Sling").weapon_attack()["parts"]), True)
+check("Assassin 20: +10 vs Poison", asn([("Assassin", 20), ("Fighter", 10)]).saves_vs()[0], "+10 vs Poison (Assassin)")
+check("Elf Assassin 7+: Improved Keen Sense +2 Spot", any("Improved Keen Sense" in w for w, v in asn([("Assassin", 20), ("Fighter", 10)], race="Moon Elf").skill("Spot")[1]), True)
+check("Human Assassin: no Improved Keen Sense", any("Improved Keen Sense" in w for w, v in asn([("Assassin", 20), ("Fighter", 10)]).skill("Spot")[1]), False)
+la = asn([("Rogue", 6), ("Assassin", 3), ("Fighter", 21)], armour=3, dex=9)
+check("Lightly Armored with combined Rogue 6 + Assassin 3 (wiki example: 2 of the 5 lost Dex back)",
+      [v for w, v in la.ac()[1] if w.startswith("Lightly Armored")], [2])
+import buffs as BFA
+check("Blinding Speed and Haste replace each other", BFA.active({"active": ["Haste", "Blinding Speed"]}), ["Blinding Speed"])
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

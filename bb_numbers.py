@@ -132,6 +132,25 @@ class Numbers:
                     parts.append((it.name or it.slot, int(m.group(1))))
         return sum(v for _, v in parts), parts
 
+    # Assassin page "Stealth Bonuses" / "Lightly Armored" / "Specialty Weapons": these stack with Rogue levels
+    # (Rogue levels needed); only Rogue, Harper Scout and Zhentarim Operative count for the leaving-stealth AB
+    ROGUE_LIKE = ("Rogue", "Assassin", "Harper Scout", "Invisible Blade", "Shadowdancer", "Zhentarim Operative")
+
+    def rogue_combined(self, which=ROGUE_LIKE):
+        if not self.classes.get("Rogue"):
+            return 0
+        return sum(self.classes.get(k, 0) for k in which)
+
+    def improved_keen_sense(self):
+        """Assassin page: Keen Senses from the race AND a class (Assassin 7, Ranger 10, Rogue 10, Vigilante Cause of
+        Vigilance 18) gives Improved Keen Sense, +2 Spot and Listen."""
+        r = self.p.race() or {}
+        native = any(self.d.feat_name(f) in ("Keen Sense", "Keen Senses") for f in r.get("feats", []))
+        c = self.classes
+        from_class = c.get("Assassin", 0) >= 7 or c.get("Ranger", 0) >= 10 or c.get("Rogue", 0) >= 10 or \
+            (c.get("Vigilante", 0) >= 18 and self.has("Cause of Vigilance"))
+        return native and from_class
+
     def pale_master_dodge(self):
         """Arelith's Bone Skin: +1 dodge AC at Pale Master 1 and +1 every 4th level (wiki; PM 10 = +3 in game)."""
         pm = self.classes.get("Pale Master", 0)
@@ -257,6 +276,8 @@ class Numbers:
         parts = [("Ranks", ranks)]
         if s["ability"]:
             parts.append((s["ability"], self.mods[s["ability"]]))
+        if name in ("Spot", "Listen") and self.improved_keen_sense():
+            parts.append(("Improved Keen Sense (Keen Senses from race and class)", 2))
         if name in SIZE_SKILLS and size_mod(self.p):
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", 4 * size_mod(self.p)))
         replaced = {REPLACES[f] for f in self.feats if f in REPLACES}
@@ -368,7 +389,11 @@ class Geared(Numbers):
         return out
 
     def saves_vs(self):
-        return [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.saves_vs]
+        out = [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.saves_vs]
+        asn = self.classes.get("Assassin", 0)
+        if asn >= 2:
+            out.insert(0, f"+{asn // 2} vs Poison (Assassin)")
+        return out
 
     def skill(self, name):
         total, parts = super().skill(name)
@@ -489,11 +514,13 @@ class Geared(Numbers):
                 parts.append((f"Armour bonus ({enh[1]})", enh[0]))
             if fb:
                 parts.append(("Fighter armour bonus", fb))
-            rogue = self.classes.get("Rogue", 0)
+            rogue = self.rogue_combined()
+            if rogue and self.has("Path of the Seeker"):
+                rogue = 0                          # Assassin page: the Seeker path removes Lightly Armored
             # light armour: base AC 3 or less, or an item that says it counts as light (Elven chain)
             light = base <= 3 or any("counts as light armor" in n.lower() for n in g.items["Armour"].notes)
-            if rogue and light and dex > md:      # Lightly Armored (Rogue PGCC test)
-                parts.append(("Lightly Armored (Rogue)", min(dex - md, max(1, rogue // 4))))
+            if rogue and light and dex > md:      # Lightly Armored (Rogue PGCC test): up to combined levels / 4
+                parts.append((f"Lightly Armored (Rogue, combined {rogue})", min(dex - md, max(1, rogue // 4))))
         elif by_type["armour"]:
             best = max(by_type["armour"])
             parts.append((f"Armour bonus ({best[1]})", best[0]))
@@ -645,7 +672,8 @@ class Geared(Numbers):
         # NWN: weapon and spell attack bonuses together are capped at +20 (feats and abilities are outside it)
         if weapon_ab + spell_ab > 20:
             parts.append(("Cap: weapon + spell bonuses +20", 20 - weapon_ab - spell_ab))
-        bypass = max(weapon_ab, arrows)
+        rogue_spec = ((self.rogue_combined() >= 19) + (self.rogue_combined() >= 24)) if w["finesse"] else 0
+        bypass = max(weapon_ab + rogue_spec, arrows)
         if bypass and it.sure_strike <= bypass:
             notes.append(f"Gets through damage reduction up to +{bypass} "
                          + ("(Enchant Arrow)." if arrows >= weapon_ab and arrows else "(enhancement or attack bonus)."))
@@ -662,11 +690,24 @@ class Geared(Numbers):
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
         if fab:
             parts.append(("Fighter levels", fab))
-        rogue = self.classes.get("Rogue", 0)
+        rogue = self.rogue_combined()
+        rs = 0
         if rogue and w["finesse"]:
             rs = (rogue >= 19) + (rogue >= 24)
             if rs:
-                parts.append(("Rogue weapon specialty", rs))
+                parts.append((f"Rogue weapon specialty (combined {rogue}; counts as the weapon's AB for DR)", rs))
+        # Assassin's Hidden Danger: +1 AB per 5 Assassin levels with a concealable weapon (tiny for small
+        # characters, small or tiny for medium+; slings count; not Lance, Magic Staff, Spear, Shuriken), less any
+        # Rogue weapon specialty bonus (they don't stack)
+        asn = self.classes.get("Assassin", 0)
+        if asn >= 5:
+            missile = "Missile" in w["groups"]
+            conceal = w["size"] <= (1 if self.size <= 2 else 2) and w["name"] not in ("Lance", "Magic Staff", "Spear",
+                                                                                       "Shuriken")
+            if conceal and (not missile or w["name"] == "Sling"):
+                hd = max(0, asn // 5 - rs)
+                if hd:
+                    parts.append((f"Hidden Danger (Assassin {asn}" + (", less the Rogue specialty" if rs else "") + ")", hd))
         if self.has("Method: Signature Weapon"):
             parts.append(("Signature Weapon (if this is it)", 1))
         # double weapons (Double Axe, Two-Bladed Sword, Quarterstaff, Hookhammer...) are dual-wielded, never
@@ -704,10 +745,10 @@ class Geared(Numbers):
             notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
         # Rogue page: at combined level 24, +2 AB for 1 round after leaving stealth (5-round cooldown); only Rogue,
         # Harper Scout and Zhentarim Operative levels count, and Rogue levels are needed (Assassin page)
-        stealth = sum(self.classes.get(k, 0) for k in ("Rogue", "Harper Scout", "Zhentarim Operative"))
-        if self.classes.get("Rogue") and stealth >= 24:
-            notes.append("Leaving stealth: +2 AB for 1 round, 5-round cooldown (combined Rogue level 24+; "
-                         "not on the character sheet).")
+        stealth = self.rogue_combined(("Rogue", "Harper Scout", "Zhentarim Operative"))
+        if stealth >= 18:
+            notes.append(f"Leaving stealth: +{2 if stealth >= 24 else 1} AB for 1 round, 5-round cooldown "
+                         f"(combined Rogue level {stealth}; not on the character sheet).")
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")
