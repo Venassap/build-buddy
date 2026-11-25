@@ -1151,6 +1151,11 @@ class App:
                 else:
                     lines.append((k, f"up to level {best}" + (f" ({a} {score})" if by_level else "")))
             block("Highest spell level", "", lines, ["Casting a level N spell needs the casting ability at 10 + N."])
+        aq, aq_parts = CA.arcane_quiver(cls)
+        if aq:
+            hard_mods = {a: R.mod(v) for a, v in n.hard.items()}
+            block("Arcane Quiver level", aq, aq_parts, CA.arrows(aq, hard_mods) +
+                  [f"Arrow recharge: {5 * max(0, hard_mods['Int'])}% faster (5% per hard Int modifier)."])
         if cls.get("Bard") or "Bard Song" in feats:
             lvl, parts, _ = CA.song_level(cls, feats)
             rounds = CA.song_rounds(lvl, feats)

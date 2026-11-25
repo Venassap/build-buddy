@@ -941,6 +941,29 @@ check("Rainbow / Dusty Rose: +1 shield AC", nb.ac()[0] - nb0.ac()[0], 1)
 nb, its = stone("Cleric", "Blue", also="Orange")
 check("One stone at a time: the last one ticked counts", [x.name for x in its], [ioun["Orange"]])
 
+# class requirements from the game's class tables (Arcane Archer wiki check, 2026-11-25)
+def reqs(split, race):
+    b = bardb(split)
+    b.race = D.race_by_name[race]["id"]
+    return [x.text for x in R.Planner(D, b).problems()
+            if re.search(r"can't be taken with|is only for|levels in one of|spells of level", x.text)]
+
+
+import re
+check("Ranger / Arcane Archer: needs an arcane class (wiki: Ranger no longer qualifies)",
+      any("levels in one of" in t for t in reqs([("Ranger", 6), ("Arcane Archer", 3)], "Elf")), True)
+check("Human Arcane Archer: elves and half-elves only", any("only for Elf / Half-Elf" in t for t in reqs([("Wizard", 6), ("Arcane Archer", 3)], "Human")), True)
+check("Drow Wizard / Arcane Archer: fine (drow count as elves)", reqs([("Wizard", 6), ("Arcane Archer", 3)], "Drow"), [])
+check("Druid / Pale Master: can't be mixed", any("can't be taken with Druid" in t for t in reqs([("Druid", 6), ("Pale Master", 3)], "Human")), True)
+check("Wizard 3 / Pale Master: needs level 3 arcane spells", any("spells of level 3" in t for t in reqs([("Wizard", 3), ("Pale Master", 3)], "Human")), True)
+check("Liberator / Vigilante: can't be mixed", any("can't be taken with Liberator" in t for t in reqs([("Liberator", 6), ("Vigilante", 3)], "Human")), True)
+check("Svirfneblin Earthkin Defender: fine (gnome)", reqs([("Fighter", 6), ("Earthkin Defender", 3)], "Svirfneblin"), [])
+check("Arcane Archer bonus slots: Wizard 11 / AA 19 casts level 9 spells (wiki example: 18th-level slots)",
+      [x[4] for x in CA.spell_levels({"Wizard": 11, "Arcane Archer": 19}, {"Int": 30})], [9])
+check("Arcane Quiver: AA 20 / Ranger 10 = 20; Imbue Arrow 15d6 (wiki table)",
+      (CA.arcane_quiver({"Arcane Archer": 20, "Ranger": 10})[0], CA.arrows(20, {})[0][:17]), (20, "Imbue Arrow: 15d6"))
+check("Arcane Quiver: Bard 20 / AA 10 = 10 + 20 / 2", CA.arcane_quiver({"Bard": 20, "Arcane Archer": 10})[0], 20)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

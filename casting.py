@@ -224,7 +224,55 @@ def song_rounds(level, feats):
     return base + max(0, level - 10)
 
 
+# ------------------------------------------------------------------ Arcane Archer's Arcane Quiver
+def arcane_quiver(classes):
+    """(level, parts) - Arcane Archer levels plus part of the arcane casting class (wiki table): Spellsword,
+    Warlock, Bard 1/2; Wizard, Sorcerer 1/2 with fewer AA levels, full with as many or more (as the wiki says;
+    not tested - the same page's caster level rule turned out wrong)."""
+    aa = classes.get("Arcane Archer", 0)
+    if not aa:
+        return 0, []
+    parts = [(f"Arcane Archer {aa}", aa)]
+    best = None
+    for k in ("Wizard", "Sorcerer", "Spellsword", "Warlock", "Bard"):
+        n = classes.get(k, 0)
+        if not n:
+            continue
+        v = n if k in ("Wizard", "Sorcerer") and aa >= n else n // 2
+        if best is None or v > best[1]:
+            best = (f"{k} {n}" + (" (full: as many AA levels)" if v == n else " / 2"), v)
+    if best:
+        parts.append(best)
+    return sum(v for _, v in parts), parts
+
+
+def arrows(aq, hard_mods):
+    """What the special arrows do at Arcane Quiver level `aq` (wiki table)."""
+    out = []
+    if aq >= 2:
+        dc = 10 + aq + max(hard_mods.get("Dex", 0), hard_mods.get("Int", 0))
+        out.append(f"Imbue Arrow: {10 + max(0, aq - 10) // 2}d6 fire (or your element's) in an area, Reflex DC {dc}")
+    if aq >= 4:
+        out.append(f"Death Arrow: +{aq}d6 entropy (can't crit)")
+    if aq >= 6:
+        out.append(f"Sentry Arrow: {max(1, aq // 9)} arrow(s) a volley, 3 volleys a round")
+    if aq >= 8:
+        out.append(f"Seeker Arrow: {max(1, aq // 5)} arrow(s) that always hit (no crits)")
+    if aq >= 10:
+        out.append(f"Hail Arrow: {aq} arrows, up to {max(1, aq // 5)} on one target")
+    return out
+
+
 # ------------------------------------------------------------------ highest spell level
+def slot_bonus(cls, classes):
+    """Extra spell slot levels prestige classes give a PREPARED arcane caster (Wizard): Arcane Archer at AA 1 and
+    every 3 levels (AA / 3 rounded up; the wiki's 11 Wizard / 19 AA = 18th-level slots); not spontaneous casters."""
+    if cls != "Wizard":
+        return 0
+    aa = classes.get("Arcane Archer", 0)
+    return -(-aa // 3) if aa else 0
+
+
 def spell_levels(classes, abilities):
     """[(class, by_class_level, ability, score, highest castable)] for classes with a known spell table."""
     out = []
@@ -233,7 +281,7 @@ def spell_levels(classes, abilities):
         if not f:
             continue
         a = CASTERS[k]
-        by_level = f(n)
+        by_level = f(n + slot_bonus(k, classes))
         by_score = max(-1, min(9, abilities.get(a, 10) - 10))
         out.append((k, by_level, a, abilities.get(a, 10), min(by_level, by_score)))
     return out

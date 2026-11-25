@@ -531,6 +531,20 @@ class Planner:
                    "Ranger": lambda n: max(0, min(4, (n - 1) // 3)),
                    "Paladin": lambda n: max(0, min(4, (n - 1) // 3))}
 
+    def arcane_spell_level(self, level):
+        """Highest arcane spell level by class level at `level` (Bard, Sorcerer, Wizard), or None if no class known."""
+        have = self.classes_up_to(level) if level > 0 else {}
+        best, known = 0, False
+        for cid, n in have.items():
+            k = self.d.classes[cid]
+            f = self.SPELL_LEVEL.get(k["name"])
+            if f and k.get("arcane"):
+                known = True
+                best = max(best, f(n))
+        if not known and any(self.d.classes[c].get("arcane") and self.d.classes[c].get("caster") for c in have):
+            return None                 # an arcane caster whose spell table isn't known (Warlock, Invokers...)
+        return best if known else 0
+
     def spell_level(self, level):
         """Highest spell level castable at `level` (estimate), or None if no class here is known.
         Prestige classes that add caster levels (ArcSpellLvlMod / DivSpellLvlMod) raise the best
@@ -928,13 +942,40 @@ class Planner:
             out.append("Epic (level 21+)")
         return out
 
+    # the base race a subrace counts as for class race requirements (RACIAL_TYPE_ELF = 1 ...): the Arcane Archer
+    # wiki lists moon, sun, wood, wild elves and drow as elves
+    BASE_RACE_IDS = {"Dwarf": 0, "Elf": 1, "Gnome": 2, "Halfling": 3, "Half-Elf": 4, "Half-Orc": 5, "Human": 6}
+
+    def base_race_id(self):
+        r = self.race()
+        if not r:
+            return None
+        n = r["name"]
+        if n in self.BASE_RACE_IDS:
+            return self.BASE_RACE_IDS[n]
+        if "Half-Elf" in n:
+            return 4
+        if "Elf" in n or n in ("Drow", "Avariel"):
+            return 1
+        if "Dwarf" in n or n == "Duergar":
+            return 0
+        if "Gnome" in n or n == "Svirfneblin":
+            return 2
+        if "Halfling" in n:
+            return 3
+        return r["id"]
+
     def _class_requirements(self, cid, level):
-        """A prestige class's requirements, checked when it's first taken at `level`."""
+        """A class's requirements, checked when it's first taken at `level`: feats, BAB, skills, and (from the
+        game's class tables) classes it can't be mixed with, classes it needs levels in, races, spell level."""
         out = []
         k = self.d.classes[cid]
         owned = self.owned_before(level)
         name = k["name"]
         feat_or, feat_or_label = [], None
+        before = self.classes_up_to(level - 1) if level > 1 else {}
+        class_or, races = [], []
+        cname = lambda i: self.d.classes.get(i, {}).get("name", f"class {i}")
         for r in k.get("requires", []):
             t, a, bb = r.get("type"), r.get("a"), r.get("b")
             try:
@@ -945,6 +986,21 @@ class Planner:
                 out.append(Problem(level, "error", f"{name} needs {self.d.feat_name(ai)} first.", "class"))
             elif t == "FEATOR" and ai is not None:
                 feat_or.append(ai)
+            elif t == "CLASSNOT" and ai is not None and before.get(ai):
+                out.append(Problem(level, "error", f"{name} can't be taken with {cname(ai)}.", "class"))
+            elif t == "CLASSOR" and ai is not None:
+                class_or.append(ai)
+            elif t == "RACE" and ai is not None:
+                races.append(ai)
+            elif t in ("ARCSPELL", "SPELL") and ai is not None:
+                have = self.arcane_spell_level(level - 1) if t == "ARCSPELL" else self.spell_level(level - 1)
+                kind = "arcane " if t == "ARCSPELL" else ""
+                if have is None:
+                    out.append(Problem(level, "info", f"{name} needs {kind}spells of level {ai}: check your "
+                                                      f"casting class can cast them by then.", "class"))
+                elif have < ai:
+                    out.append(Problem(level, "error", f"{name} needs {kind}spells of level {ai} first "
+                                                       f"(you'd cast up to {have}).", "class"))
             elif t == "BAB" and ai is not None and self.bab(level - 1) < ai:
                 out.append(Problem(level, "error", f"{name} needs BAB {ai} first.", "class"))
             elif t == "SKILL" and ai is not None:
@@ -964,6 +1020,13 @@ class Planner:
                     continue
                 out.append(Problem(level, "info", f"{name} also has a server-checked requirement "
                                                   f"({label or a}): see the wiki and the PGCC.", "class"))
+        if class_or and not any(before.get(c) for c in class_or):
+            out.append(Problem(level, "error", f"{name} needs levels in one of: " +
+                               ", ".join(cname(c) for c in class_or) + ".", "class"))
+        if races and self.race() and self.base_race_id() not in races:
+            rn = {v: n for n, v in self.BASE_RACE_IDS.items()}
+            out.append(Problem(level, "error", f"{name} is only for " +
+                               " / ".join(rn.get(r, f"race {r}") for r in races) + " (and their subraces).", "class"))
         if feat_or and not any(f in owned for f in feat_or):
             out.append(Problem(level, "error", f"{name} needs one of: " +
                                ", ".join(self.d.feat_name(f) for f in feat_or[:6]) +
