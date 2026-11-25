@@ -698,8 +698,12 @@ class Geared(Numbers):
         # conditional bonuses the character sheet leaves out (user, 2026-11-25)
         if ranged and self.has("Point Blank Shot"):
             notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
-        if self.classes.get("Rogue"):
-            notes.append("Out of stealth: +2 AB (Rogue; not on the character sheet).")
+        # Rogue page: at combined level 24, +2 AB for 1 round after leaving stealth (5-round cooldown); only Rogue,
+        # Harper Scout and Zhentarim Operative levels count, and Rogue levels are needed (Assassin page)
+        stealth = sum(self.classes.get(k, 0) for k in ("Rogue", "Harper Scout", "Zhentarim Operative"))
+        if self.classes.get("Rogue") and stealth >= 24:
+            notes.append("Leaving stealth: +2 AB for 1 round, 5-round cooldown (combined Rogue level 24+; "
+                         "not on the character sheet).")
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")

@@ -988,7 +988,9 @@ for race, want in (("Lightfoot Halfling", True), ("Rock Gnome", True), ("Human",
     got = any("Small stature" in w for w, v in n.attack_unarmed()[1])
     check(f"{race}: small size +1 AB {'counted' if want else 'not counted'}", got, want)
 n = small("Human", "Dagger")
-check("Rogue: the out-of-stealth +2 AB is noted", any("Out of stealth" in x for x in n.weapon_attack()["notes"]), True)
+check("Rogue 30: the leaving-stealth +2 AB is noted", any("Leaving stealth" in x for x in n.weapon_attack()["notes"]), True)
+r20 = bardb([("Rogue", 20), ("Fighter", 10)]); r20.gear = {"Main hand": {"name": "w", "base": "Dagger", "text": ""}}
+check("Rogue 20: not yet (combined level 24)", any("Leaving stealth" in x for x in N.Geared(R.Planner(D, r20), 30).weapon_attack()["notes"]), False)
 ea.gear["Main hand"]["text"] = "Attack Bonus: +1\nMighty +1"
 ean2 = N.Geared(R.Planner(D, ea), 30)
 ean2.feats |= {"Point Blank Shot"}
