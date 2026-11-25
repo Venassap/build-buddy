@@ -25,6 +25,25 @@ CREATE_AMMO = ((5, "Bronze", 0), (10, "Iron", 1), (15, "Steel", 2), (20, "Master
                (30, "Masterly Damask", 5))
 
 
+_DMG_TYPES = {}
+
+
+def weapon_damage_type(name):
+    """'Slashing', 'Piercing', 'Bludgeoning' (or 'Piercing/Slashing'...) from the base item's weapon type."""
+    if not _DMG_TYPES:
+        try:
+            with open(os.path.join(R.DATA, "base_items.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            items = d["items"] if isinstance(d, dict) and "items" in d else d
+            names = {1: "Piercing", 2: "Bludgeoning", 3: "Slashing", 4: "Piercing/Slashing", 5: "Bludgeoning/Piercing"}
+            for it in (items.values() if isinstance(items, dict) else items):
+                if it.get("weapon_type") in names:
+                    _DMG_TYPES[it["name"]] = names[it["weapon_type"]]
+        except (OSError, ValueError, KeyError):
+            _DMG_TYPES[""] = ""
+    return _DMG_TYPES.get(name, "Physical")
+
+
 def ammo_for(weapon_name):
     return next((a for a, ws in AMMO_FOR.items() if weapon_name in ws), None)
 

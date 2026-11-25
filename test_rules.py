@@ -1072,9 +1072,14 @@ it14 = [x for x in r14.buff_items if x.name == "Barbarian Rage"][0]
 check("Rage at 30: AB +2, Will +8, 10% physical immunity, 90 temp HP",
       (it18.ab_bonus, it18.saves["Will"], it18.immunities[0], it18.temp_hp), (2, 8, "Bludgeoning 10%", "90"))
 check("...with hard Con under 16: AB +1, 5% immunity", (it14.ab_bonus, it14.immunities[0]), (1, "Bludgeoning 5%"))
-check("Rage damage at 30: +12 two-handed, +8 one-handed",
-      ([v for w, v in r18.weapon_attack()["dparts"] if "Rage" in w],
-       [v for w, v in barb(18, "Longsword", rage=True).weapon_attack()["dparts"] if "Rage" in w]), ([12], [8]))
+check("Rage damage at 30: +12 two-handed, +8 one-handed, as its own line in the weapon's type",
+      ([x for x in r18.weapon_attack()["extra"] if "Rage" in x],
+       [x for x in barb(18, "Battleaxe", rage=True).weapon_attack()["extra"] if "Rage" in x]),
+      (["12 Slashing (Barbarian Rage, x1.5 two-handed)"], ["8 Slashing (Barbarian Rage)"]))
+# in game (user, 2026-11-25): Barbarian 30, Bronze Battleaxe: sheet +33 / 1d8+7, raging +35 / 1d8+7 and "+8 Slashing
+# Damage"; hits 12, 11 unraged, 18, 19 raged
+check("Raging Barbarian 30 with a battleaxe: +2 AB over not raging (sheet +33 -> +35)",
+      barb(18, "Battleaxe", rage=True).weapon_attack()["ab"] - barb(18, "Battleaxe").weapon_attack()["ab"], 2)
 check("Barbarian Dodge goes in heavy armour", barb(18).barbarian_dodge(6), 0)
 
 # feat search

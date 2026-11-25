@@ -822,9 +822,11 @@ class Geared(Numbers):
         if melee_or_axe and self.barbarian_passive_damage():
             dparts.append(("Barbarian passive damage (hard Con)", self.barbarian_passive_damage()))
         rage = next((x for x in allit if getattr(x, "rage_dmg", 0)), None)
-        if rage and melee_or_axe:
+        rage_line = None
+        if rage and melee_or_axe:            # in game: its own damage line in the weapon's type ("+8 Slashing Damage")
             v = int(rage.rage_dmg * 1.5) if two_handed else rage.rage_dmg
-            dparts.append(("Barbarian Rage" + (" (x1.5 two-handed)" if two_handed else ""), v))
+            rage_line = f"{v} {self.G.weapon_damage_type(w['name']).split('/')[0]} (Barbarian Rage" + \
+                (", x1.5 two-handed)" if two_handed else ")")
         arrow_dmg = bool(arrows)                        # the sheet adds Enchant Arrow into the damage (1d8+6)
         if arrow_dmg:
             dparts.append(("Enchant Arrow", arrows))
@@ -840,6 +842,7 @@ class Geared(Numbers):
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \
+            + ([rage_line] if rage_line else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
         asn = self.classes.get("Assassin", 0)
