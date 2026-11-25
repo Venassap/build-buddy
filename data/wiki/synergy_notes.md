@@ -207,12 +207,14 @@ Epic Prowess is left off the character sheet with ranged weapons (shown unarmed)
 - Barbarian Dodge follows the table and the hard Con cap, also naked (the game only refreshes the AC on equipping something).
 
 ## Bard page pass (2026-11-25)
-- Added from the wiki, not tested yet: song uses per the synergy table (each class rounded down, at least 3,
+- Added from the wiki: song uses per the synergy table (each class rounded down, at least 3,
   Extra Music +4); cooldown 7.5 min - 15 s at song level 5/10/15/20/25/28 - 3 min with Extra Music,
   Skill Focus (Perform) or Artist, Curse Song 1 min faster (matches the wiki's three examples);
   Song of the Heart = the table's SOTH column (+1 per row, +5% immunity/concealment/speed, +1 soak on DR;
   Selfish Solo's own rows and the "-" rows get nothing); Lich Lyrics DC = level/2 + Cha mod/2 + Perform/5.
-- Unclear: Warlock's Bard Song uses "+1:2/+1:3" (read as 1:2 with Greater Eldritch Euphony, 1:3 with
-  Eldritch Euphony); whether Classic Chorus' SOTH +1 vs Mind/Death needs ESF: Perform.
+- In game (user, 2026-11-25): Bard 20 / Pale Master 10 has 18 Bard and 18 Curse Song uses (as
+  calculated); the Song of the Heart tables are right; Greater Eldritch Euphony gives the better ratio.
+- Was unclear: Warlock's Bard Song uses "+1:2/+1:3" (read as 1:2 with Greater Eldritch Euphony, 1:3 with
+  Eldritch Euphony - confirmed); still open: whether Classic Chorus' SOTH +1 vs Mind/Death needs ESF: Perform.
 - Not added: Bardic Knowledge (half its Lore counts for scrolls), languages, Band Mechanics (+2 song levels
   per other singer with 10+), CL vs dispels +3 at Bard 21 (pinned with dispels).

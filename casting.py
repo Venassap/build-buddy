@@ -217,7 +217,7 @@ def song_with_bonus(song, classes, feats, curse=False):
 
 def song_charges(classes, feats, curse=False):
     """(uses, [(why, amount)]) - Bard Song / Curse Song uses, from the Bard page's synergy table: each class's
-    levels at its ratio (rounded down per class), at least 3, Extra Music +4. Not tested in game yet."""
+    levels at its ratio (rounded down per class), at least 3, Extra Music +4. In game: Bard 20 / Pale Master 10 has 18 Bard and Curse Song uses."""
     c = classes
     parts = []
 
@@ -239,7 +239,7 @@ def song_charges(classes, feats, curse=False):
     if c.get("Dirgesinger"):
         add("Assassin", 1, 2, " (with Dirgesinger)")
     if "Greater Eldritch Euphony" in feats or "Eldritch Euphony" in feats:
-        # the wiki's Bard Song column says "+1:2/+1:3" - read here as 1:2 with Greater Eldritch Euphony
+        # the wiki's Bard Song column says "+1:2/+1:3": 1:2 with Greater Eldritch Euphony (user confirmed)
         add("Warlock", 1, 2 if curse or "Greater Eldritch Euphony" in feats else 3, " (Eldritch Euphony)")
     lm = c.get("Loremaster", 0)
     if lm >= 4:

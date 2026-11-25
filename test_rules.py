@@ -1090,6 +1090,9 @@ check("Song cooldown (the wiki's examples): Bard 30 6 min / 5 min; level 25 with
 check("Song uses: Bard 30 20; Bard 10 / Pale Master 20 16; Bard 3 at least 3; Extra Music +4",
       (CA.song_charges({"Bard": 30}, set())[0], CA.song_charges({"Bard": 10, "Pale Master": 20}, set())[0],
        CA.song_charges({"Bard": 3}, set())[0], CA.song_charges({"Bard": 30}, {"Extra Music"})[0]), (20, 16, 3, 24))
+check("Song uses: Bard 20 / Pale Master 10 = 18 Bard and 18 Curse Song uses (in game)",
+      (CA.song_charges({"Bard": 20, "Pale Master": 10}, set())[0], CA.song_charges({"Bard": 20, "Pale Master": 10}, set(), True)[0]),
+      (18, 18))
 check("Curse Song uses: Dirgesinger 2:3 (Bard 10 / Dirgesinger 20 = 6 + 13)",
       CA.song_charges({"Bard": 10, "Dirgesinger": 20}, set(), True)[0], 19)
 check("Lich Lyrics DC: level 30, Cha mod 7, Perform 70 = 15 + 3 + 14", CA.lich_lyrics_dc(30, 7, 70), 32)
@@ -1110,7 +1113,7 @@ def _sung(song, feats, level=30):
 
 
 a, h = _sung("Sentinel's Song", []), _sung("Sentinel's Song", ["Song of the Heart"])
-check("Song of the Heart: baseline +1 AB/saves/dodge, Sentinel's DR 5/+5 -> 6/+5, Spot +10 -> +11",
+check("Song of the Heart (tables confirmed in game): baseline +1 AB/saves/dodge, Sentinel's DR 5/+5 -> 6/+5, Spot +10 -> +11",
       (h.ab_bonus - a.ab_bonus, h.saves["Will"] - a.saves["Will"], h.ac, h.dr, h.skills["Spot"]),
       (1, 1, [("dodge", 6)], ["6/+5"], 11))
 a, h = _sung("Draconic Dirge", []), _sung("Draconic Dirge", ["Song of the Heart"])

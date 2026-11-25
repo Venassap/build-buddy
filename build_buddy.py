@@ -1162,7 +1162,7 @@ class App:
             bonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats)[0]} ({c} levels count)"
                      for s, c in CA.SONG_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats)[0] > lvl]
             uses, uparts = CA.song_charges(cls, feats)
-            use_txt = f"{uses} uses (" + ", ".join(f"{w} {v}" for w, v in uparts) + "; not tested yet)"
+            use_txt = f"{uses} uses (" + ", ".join(f"{w} {v}" for w, v in uparts) + ")"
             block("Bard Song level", lvl, parts,
                   [f"Lasts {rounds} rounds ({rounds * 6 // 60} min {rounds * 6 % 60} s)", use_txt,
                    f"One use comes back every {CA.mins(CA.song_cooldown(lvl, feats))}"
@@ -1176,7 +1176,7 @@ class App:
             perform = n.skill("Perform")[0] if "Perform" in n.d.skill_by_name else 0
             block("Curse Song level", clvl, cparts,
                   ["The game's debug line shows only the Bard part; the curse acts at this level (tested).",
-                   f"{cuses} uses (" + ", ".join(f"{w} {v}" for w, v in cuparts) + "; not tested yet), one back every "
+                   f"{cuses} uses (" + ", ".join(f"{w} {v}" for w, v in cuparts) + "), one back every "
                    + CA.mins(CA.song_cooldown(clvl, feats, curse=True)),
                    f"Lich Lyrics DC {CA.lich_lyrics_dc(clvl, R.mod(n.ab['Cha']), perform)} "
                    f"(level / 2 + Cha modifier / 2 + Perform {perform} / 5)"] + cbonus)
