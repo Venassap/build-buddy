@@ -267,6 +267,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   potion; later charges 175, 178). Test 7: plain Longsword (not a cavalry weapon) 163-166 = the spreadsheet
   exactly (40 + 80 + 5 x 8 + 1d8). Cavalry weapons get more than the spreadsheet, growing with Str: the Str
   modifier once more fits all 26 charges (used); "4 + Str mod / 2" fits too. A low-Str test would separate them.
+- Second potion charge (screenshot): hammer at Str +11 188 (both formulas allow 185-193).
 - The charge uses the sheet's Str (with potions), not the hard score.
 - Seen on the way: the sheet gives the Cavalry Hammer / Sword 1.5 x Str damage (+12 at Str +8, +16 at +11;
   the sword +14 = 12 + Weapon Specialization) - Build Buddy shows 1 x Str. Asked the user (mounted?).
