@@ -141,6 +141,32 @@ class Numbers:
             return 0
         return sum(self.classes.get(k, 0) for k in which)
 
+    # ---- Barbarian (wiki Barbarian page, Arelith's rewrite, 2026-11-25)
+    def barbarian_dodge(self, armour_base=0):
+        """+1 dodge AC at Barbarian 7, 14, 21, 28, at most the hard Con modifier, in medium or lighter armour."""
+        bb = self.classes.get("Barbarian", 0)
+        if not bb or (armour_base or 0) > 5:
+            return 0
+        return max(0, min(sum(1 for x in (7, 14, 21, 28) if bb >= x), R.mod(self.hard["Con"])))
+
+    def barbarian_passive_damage(self):
+        """+1 physical damage at Barbarian 7 / 14 / 21 / 28, each step needing hard Con 12 / 14 / 16 / 18."""
+        bb, con, v = self.classes.get("Barbarian", 0), self.hard["Con"], 0
+        for lvl, need in ((7, 12), (14, 14), (21, 16), (28, 18)):
+            if bb >= lvl and con >= need:
+                v += 1
+        return v
+
+    def barbarian_dr(self):
+        """The Barbarian's damage reduction (table): 1/- at 11, +1 at 14, 17, 20, 23, 26, 29."""
+        bb = self.classes.get("Barbarian", 0)
+        return sum(1 for x in (11, 14, 17, 20, 23, 26, 29) if bb >= x)
+
+    def barbarian_traps(self):
+        """Reflex vs traps (table): +1 at 5, 10, 13, 16, 19, 22, 25, 28."""
+        bb = self.classes.get("Barbarian", 0)
+        return sum(1 for x in (5, 10, 13, 16, 19, 22, 25, 28) if bb >= x)
+
     def improved_keen_sense(self):
         """Assassin page: Keen Senses from the race AND a class (Assassin 7, Ranger 10, Rogue 10, Vigilante Cause of
         Vigilance 18) gives Improved Keen Sense, +2 Spot and Listen."""
@@ -188,6 +214,8 @@ class Numbers:
             parts.append(("Bard, medium or lighter armour (dodge)", 1))
         if self.pale_master_dodge():
             parts.append(("Pale Master bone skin (dodge)", self.pale_master_dodge()))
+        if self.barbarian_dodge():
+            parts.append(("Barbarian Dodge (dodge, capped by hard Con)", self.barbarian_dodge()))
         t = min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
         if t:
             parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))
@@ -393,6 +421,8 @@ class Geared(Numbers):
         asn = self.classes.get("Assassin", 0)
         if asn >= 2:
             out.insert(0, f"+{asn // 2} vs Poison (Assassin)")
+        if self.barbarian_traps():
+            out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
         return out
 
     def skill(self, name):
@@ -562,6 +592,9 @@ class Geared(Numbers):
             dodge.append((1, "Bard, medium or lighter armour"))
         if self.pale_master_dodge():
             dodge.append((self.pale_master_dodge(), "Pale Master bone skin"))
+        bd = self.barbarian_dodge(self.gear.armour_base() if self.gear.worn("Armour") else 0)
+        if bd:
+            dodge.append((bd, "Barbarian Dodge, capped by hard Con"))
         for v, w in dodge:
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)
@@ -785,6 +818,13 @@ class Geared(Numbers):
             dparts.append(("Weapon Specialization", 2))
         if self.has_group_feat("Epic Weapon Specialization", w):
             dparts.append(("Epic Weapon Specialization", 4))
+        melee_or_axe = not ranged or w["name"] == "Throwing Axe"
+        if melee_or_axe and self.barbarian_passive_damage():
+            dparts.append(("Barbarian passive damage (hard Con)", self.barbarian_passive_damage()))
+        rage = next((x for x in allit if getattr(x, "rage_dmg", 0)), None)
+        if rage and melee_or_axe:
+            v = int(rage.rage_dmg * 1.5) if two_handed else rage.rage_dmg
+            dparts.append(("Barbarian Rage" + (" (x1.5 two-handed)" if two_handed else ""), v))
         arrow_dmg = bool(arrows)                        # the sheet adds Enchant Arrow into the damage (1d8+6)
         if arrow_dmg:
             dparts.append(("Enchant Arrow", arrows))

@@ -123,6 +123,7 @@ BUFFS = {
     "Divine Shield": ("Class and feats", None, "Divine Shield"),
     "Mounted": ("Class and feats", None, None),
     "Blinding Speed": ("Class and feats", "haste", "Blinding Speed"),
+    "Barbarian Rage": ("Class and feats", None, "Barbarian Rage (1x per day)"),
     "Rallying Cry": ("Class and feats", None, "Rallying Cry"),
     "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
@@ -213,6 +214,8 @@ def describe(name, cl, level, feats=()):
             if b not in bits:
                 bits.append(b)
         return "baseline + " + ", ".join(bits[:4]) + (f"; {k} levels count" if k else "")
+    if name == "Barbarian Rage":
+        return "Arelith's rage: AB, weapon damage, Will, physical immunity, 3 temp HP per Barbarian level"
     if name == "Blinding Speed":
         return "as Haste without the casting: +4 dodge AC, +1 attack; Haste replaces it"
     if name == "Rallying Cry":
@@ -325,6 +328,33 @@ def _song(it, nums, feats, song):
         return
     SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
     it.notes.insert(0, f"sung at {why}")
+
+
+def _rage(it, nums, feats):
+    """Barbarian Rage, Arelith's rewrite (wiki Barbarian page): AB +1 (+2 at 12), -1 with hard Con under 16; weapon
+    damage +2 / 3 / 4 / 5 / 6 / 7 / 8 at 1 / 7 / 14 / 21 / 24 / 27 / 30 (x1.5 two-handed, melee or throwing axes);
+    Will +1 at 1, 4, 8 ... 28; physical immunity 5% at 4, 10% at 16 (-5% with hard Con under 16); temp HP 3 x
+    Barbarian levels. Thundering Rage +1 attack per round; Mighty Rage regeneration = hard Con modifier."""
+    bb = nums.classes.get("Barbarian", 0)
+    if not bb:
+        return
+    low_con = nums.hard["Con"] < 16
+    it.ab_bonus = max(0, (2 if bb >= 12 else 1) - (1 if low_con else 0))
+    it.rage_dmg = max(v for lvl, v in ((1, 2), (7, 3), (14, 4), (21, 5), (24, 6), (27, 7), (30, 8)) if bb >= lvl)
+    it.saves["Will"] += sum(1 for x in (1, 4, 8, 12, 16, 20, 24, 28) if bb >= x)
+    imm = (10 if bb >= 16 else 5 if bb >= 4 else 0) - (5 if low_con else 0)
+    if imm > 0:
+        for t in ("Bludgeoning", "Piercing", "Slashing"):
+            it.immunities.append(f"{t} {imm}%")
+    it.temp_hp = f"{3 * bb}"
+    it.notes.append(f"weapon damage +{it.rage_dmg} (x1.5 two-handed; melee or throwing axes), +50% speed for 3 rounds")
+    if low_con:
+        it.notes.append("hard Con under 16: 1 AB and 5% immunity less")
+    if "Thundering Rage" in feats:
+        it.notes.append("Thundering Rage: +1 attack per round (stacks with Haste)")
+    if "Mighty Rage" in feats:
+        it.regen = max(it.regen, max(0, (nums.hard["Con"] - 10) // 2))
+        it.notes.append("Mighty Rage: regeneration = hard Con modifier, rage 1 turn longer")
 
 
 def _knight(n, it, nums, feats):
@@ -527,6 +557,8 @@ def items(state, nums):
                 (["2d6 Divine vs Dragons"] if bg >= 16 else [])
         elif n == "Mounted":
             _mounted(it, nums, feats)
+        elif n == "Barbarian Rage":
+            _rage(it, nums, feats)
         elif n == "Blinding Speed":
             it.ac.append(("dodge", 4))
             it.notes.append("+1 attack per round, +50% movement speed (3 turns; Haste replaces it)")

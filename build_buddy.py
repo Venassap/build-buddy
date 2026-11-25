@@ -1233,6 +1233,8 @@ class App:
                 [f"Vampiric regeneration +{it.vampiric} ({it.name or it.slot})" for it in n.gear.all_items() if it.vampiric]
             resist = [f"Damage resistance {x} ({it.name or it.slot})" for it in n.gear.all_items() for x in it.resist]
             resist += [f"Damage reduction {x} ({it.name or it.slot})" for it in n.gear.all_items() for x in it.dr]
+            if n.barbarian_dr():
+                resist.insert(0, f"Damage reduction {n.barbarian_dr()}/- (Barbarian)")
             resist += [f"{x} ({it.name})" for it in n.gear.all_items() if it.slot == "Buff" for x in it.notes
                        if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
             extra = ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \

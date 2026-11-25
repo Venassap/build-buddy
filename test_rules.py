@@ -1049,6 +1049,34 @@ check("Lightly Armored with combined Rogue 6 + Assassin 3 (wiki example: 2 of th
 import buffs as BFA
 check("Blinding Speed and Haste replace each other", BFA.active({"active": ["Haste", "Blinding Speed"]}), ["Blinding Speed"])
 
+# Barbarian wiki page (Arelith's rewrite, 2026-11-25)
+def barb(con, weapon="Greatsword", lvls=30, rage=False):
+    b = bardb([("Barbarian", lvls)] + ([("Fighter", 30 - lvls)] if lvls < 30 else []))
+    b.base.update({"Str": 18, "Con": con})
+    b.gear = {"Main hand": {"name": "w", "base": weapon, "text": ""}}
+    if rage:
+        return N.Buffed(R.Planner(D, b), 30, state={"active": ["Barbarian Rage"]})
+    return N.Geared(R.Planner(D, b), 30)
+
+
+g18, g14 = barb(18), barb(14)
+check("Barbarian Dodge: +4 at 28 with hard Con 18; +2 with Con 14 (capped by the modifier)",
+      ([v for w, v in g18.ac()[1] if "Barbarian" in w], [v for w, v in g14.ac()[1] if "Barbarian" in w]), ([4], [2]))
+check("Passive damage: +4 with Con 18; +2 with Con 14",
+      ([v for w, v in g18.weapon_attack()["dparts"] if "passive" in w], [v for w, v in g14.weapon_attack()["dparts"] if "passive" in w]),
+      ([4], [2]))
+check("Barbarian 30: DR 7/-, +8 Reflex vs traps", (g18.barbarian_dr(), g18.saves_vs()[0]), (7, "+8 Reflex vs Traps (Barbarian)"))
+r18, r14 = barb(18, rage=True), barb(14, rage=True)
+it18 = [x for x in r18.buff_items if x.name == "Barbarian Rage"][0]
+it14 = [x for x in r14.buff_items if x.name == "Barbarian Rage"][0]
+check("Rage at 30: AB +2, Will +8, 10% physical immunity, 90 temp HP",
+      (it18.ab_bonus, it18.saves["Will"], it18.immunities[0], it18.temp_hp), (2, 8, "Bludgeoning 10%", "90"))
+check("...with hard Con under 16: AB +1, 5% immunity", (it14.ab_bonus, it14.immunities[0]), (1, "Bludgeoning 5%"))
+check("Rage damage at 30: +12 two-handed, +8 one-handed",
+      ([v for w, v in r18.weapon_attack()["dparts"] if "Rage" in w],
+       [v for w, v in barb(18, "Longsword", rage=True).weapon_attack()["dparts"] if "Rage" in w]), ([12], [8]))
+check("Barbarian Dodge goes in heavy armour", barb(18).barbarian_dodge(6), 0)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
