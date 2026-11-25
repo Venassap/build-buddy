@@ -433,6 +433,23 @@ class Geared(Numbers):
                 out.insert(0, f"+{fl} vs Fear ({who} Fearless)")
         return out
 
+    # one-handed weapons Arelith lets you hold in both hands (wiki Weapons page "Weapon Changes"): on by default
+    # with an empty off hand, 1.5 x Str damage, no +1 AB. Seen in game: Cavalry Hammer +12 at Str +8 (+8 with
+    # -twohand off)
+    TWOHAND_WEAPONS = {"Bastard Sword", "Cavalry Axe", "Cavalry Hammer", "Cavalry Sword", "Katana", "Spear", "War Mace",
+                       "Dwarven Waraxe"}
+
+    def twohand_mode(self, w):
+        if w["name"] not in self.TWOHAND_WEAPONS or w["size"] > self.size or w["double"]:
+            return False
+        if self.gear.worn("Off hand"):
+            return False
+        if w["name"] == "Dwarven Waraxe":
+            race = (self.p.race() or {}).get("name", "")
+            if R.race_family(race) != "dwarf" or race in ("Derro", "Wild Dwarf"):
+                return False
+        return not any(getattr(x, "name", "") == "One-handed (-twohand off)" for x in self.gear.all_items())
+
     def spirited_charge(self, w, two_handed):
         """Lines for the weapon: the Cavalier's Spirited Charge (cavalier.py)."""
         import cavalier as CV
@@ -860,6 +877,8 @@ class Geared(Numbers):
             dparts.append(("Str (half, off-hand)", sm // 2))
         elif two_handed and sm > 0:
             dparts.append(("Str x 1.5 (two-handed)", int(sm * 1.5)))
+        elif slot == "Main hand" and sm > 0 and self.twohand_mode(w):
+            dparts.append(("Str x 1.5 (two-handed mode: empty off hand; -twohand turns it off)", int(sm * 1.5)))
         else:
             dparts.append(("Str", sm))
         if self.has_group_feat("Weapon Specialization", w):

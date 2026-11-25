@@ -133,6 +133,7 @@ BUFFS = {
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
     "Expertise": ("Combat modes", "expertise", "Expertise"),
+    "One-handed (-twohand off)": ("Combat modes", None, None),
     "Improved Expertise": ("Combat modes", "expertise", "Improved Expertise"),
 }
 ABILITY_SPELLS = {"Bull's Strength": "Str", "Cat's Grace": "Dex", "Endurance": "Con", "Fox's Cunning": "Int",
@@ -196,6 +197,8 @@ def describe(name, cl, level, feats=()):
         return "+" + ("1d4" if cl < 14 else "1d6" if cl < 21 else "1d8" if cl < 28 else "1d10") + " sonic"
     if name in ABILITY_SPELLS:
         return f"+{zoo_max(feats)} (stacked casts)"
+    if name == "One-handed (-twohand off)":
+        return "Bastard Sword, Katana, Spear, War Mace, Cavalry weapons: 1 x Str, not 1.5 x, with an empty off hand"
     if name == "Bull's Strength (Blackguard)":
         return "+4 Str, self only (and your first summon); stacks with the spell / potion"
     if name == "Aura of Despair (on enemies)":

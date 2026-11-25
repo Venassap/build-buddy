@@ -1217,6 +1217,24 @@ check("Cavalier 10 with a Pike: proficient, Spirited Charge on the weapon, fear 
 check("Weapon damage types for the starred / renamed weapons", [G.weapon_damage_type(x) for x in ("Pike", "War Mace", "Mace (Light Mace)")],
       ["Piercing", "Bludgeoning", "Bludgeoning"])
 
+# Two-handed mode (wiki Weapons page; in game: Cavalry Hammer 2d4 +12 at Str +8 with an empty off hand, +8 with
+# -twohand off; Cavalry Sword +14 / +10)
+def th(base, off=None, state=None, race="Human"):
+    b = bardb([("Fighter", 20), ("Cavalier", 10)])
+    b.race = D.race_by_name[race]["id"]
+    b.base.update({"Str": 25, "Dex": 10})
+    b.gear = {"Main hand": {"name": "w", "base": base, "text": ""}}
+    if off:
+        b.gear["Off hand"] = {"name": "s", "base": off, "text": ""}
+    n = N.Buffed(R.Planner(D, b), 30, state=state) if state else N.Geared(R.Planner(D, b), 30)
+    return sum(v for w, v in n.weapon_attack()["dparts"] if w.startswith("Str"))
+
+
+check("Two-handed mode: Cavalry Hammer, empty off hand, Str +8: +12 (in game)", th("Cavalry Hammer"), 12)
+check("...-twohand off: +8 (in game)", th("Cavalry Hammer", state={"active": ["One-handed (-twohand off)"]}), 8)
+check("...with a shield: +8; a Longsword never: +8", (th("Cavalry Hammer", off="Large Shield"), th("Longsword")), (8, 8))
+check("Dwarven Waraxe: dwarves only (Shield Dwarf +12, Human +8)", (th("Dwarven Waraxe", race="Shield Dwarf"), th("Dwarven Waraxe")), (12, 8))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

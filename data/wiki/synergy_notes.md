@@ -270,4 +270,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Second potion charge (screenshot): hammer at Str +11 188 (both formulas allow 185-193).
 - The charge uses the sheet's Str (with potions), not the hard score.
 - Seen on the way: the sheet gives the Cavalry Hammer / Sword 1.5 x Str damage (+12 at Str +8, +16 at +11;
-  the sword +14 = 12 + Weapon Specialization) - Build Buddy shows 1 x Str. Asked the user (mounted?).
+  the sword +14 = 12 + Weapon Specialization) - Answer (user): Arelith's two-handed mode - with an empty off hand some one-handed
+  weapons are held in both hands (-twohand toggles it; wiki Weapons page: Bastard Sword, Cavalry Axe/Hammer/Sword,
+  Katana, Spear, War Mace, Dwarven Waraxe for dwarves), 1.5 x Str, no +1 AB. -twohand off: hammer +8, sword +10.
+  Added. Open: does the cavalry charge's extra Str come from two-handed mode? (charge with -twohand off)
