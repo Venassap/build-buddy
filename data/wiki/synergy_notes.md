@@ -219,3 +219,14 @@ Epic Prowess is left off the character sheet with ranged weapons (shown unarmed)
   Lullaby (Mind), Ranger's Round (Magical Beasts) and Blacksmith's Ballad (Fire) need it. Arcane Anthem SR 18 -> 19.
 - Not added: Bardic Knowledge (half its Lore counts for scrolls), languages, Band Mechanics (+2 song levels
   per other singer with 10+), CL vs dispels +3 at Bard 21 (pinned with dispels).
+
+## Blackguard page pass (2026-11-25)
+- Added: Dark Blessing (Cha to all saves; with Divine Grace too it counts once - untested), Fearless
+  +2/+4/+6 vs fear and immunity at 9, Divine Smite line on melee weapons (Cha AB; combined Paladin / DC /
+  BG / Harper Paragon / Zhent Enforcer levels up to 20 x (1 + Great Smiting tier / 2); uses and refresh),
+  Blackguard Bull's Strength buff (+4 Str, replaces the spell), Aura of Despair buff note.
+- Conflict, open: Corrupt Weapon. The in-game feat text says +1 per 4 Blackguard levels, vs Good at 6,
+  vs Outsiders at 12, vs Dragons at 16 (what Build Buddy uses). The wiki page says +1 at 1 then +1 per 5
+  (1/5/10/15/20 = +1..+5), vs Outsiders at 7, Dragons at 12, Good at 16. Both give +5 (+6 with Unholy
+  Accuracy) at 20; they differ at e.g. Blackguard 10 (+2 vs +3) and 15 (+3 vs +4).
+- Not added: summons (pinned), poison DC, piety, Divine Synergy.

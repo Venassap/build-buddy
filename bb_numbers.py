@@ -90,8 +90,9 @@ class Numbers:
             for f, bonus in SAVE_FEATS.items():
                 if bonus[i] and self.has(f):
                     parts.append((f, bonus[i]))
-            if self.has("Divine Grace") and self.mods["Cha"] > 0:
-                parts.append(("Divine Grace (Cha)", self.mods["Cha"]))
+            grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f)]
+            if grace and self.mods["Cha"] > 0:       # the same bonus: having both counts once
+                parts.append((" / ".join(grace) + " (Cha)", self.mods["Cha"]))
             if "Gift of Fortune" in self.p.b.gifts:
                 parts.append(("Gift of Fortune", 2))
             st = STATUS_SAVES.get(getattr(self.p.b, "status", None) or "")
@@ -423,7 +424,28 @@ class Geared(Numbers):
             out.insert(0, f"+{asn // 2} vs Poison (Assassin)")
         if self.barbarian_traps():
             out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
+        if self.has("Aura of Courage") and self.classes.get("Blackguard", 0) >= 9:
+            out.insert(0, "Immune to Fear (Blackguard Fearless)")
+        else:
+            fl = max([n for n in (2, 4, 6) if self.has(f"Fearless +{n}")] or [0])
+            if fl:
+                out.insert(0, f"+{fl} vs Fear (Blackguard Fearless)")
         return out
+
+    SMITE_CLASSES = ("Paladin", "Divine Champion", "Blackguard", "Harper Paragon", "Zhentarim Enforcer")
+
+    def divine_smite(self):
+        """(AB, damage, tier, uses, refresh minutes) or None. Wiki Blackguard page: Cha modifier to AB; damage =
+        combined Paladin / Divine Champion / Blackguard / Harper Paragon / Zhentarim Enforcer levels (at most 20)
+        x (1 + Great Smiting tier / 2), not rounded; 1 use saved (3 with Extra Smiting), one back every 3 minutes
+        (1.5 with Extra Smiting). Full damage only vs the opposite alignment."""
+        if not self.has("Divine Smite"):
+            return None
+        lv = min(20, sum(self.classes.get(c, 0) for c in self.SMITE_CLASSES))
+        tier = sum(1 for r in ("I", "II", "III", "IV") if self.has(f"Great Smiting {r}"))
+        dmg = lv * (1 + tier / 2)
+        extra = self.has("Extra Smiting")
+        return max(0, self.mods["Cha"]), (int(dmg) if dmg == int(dmg) else dmg), tier, 3 if extra else 1, 1.5 if extra else 3
 
     def skill(self, name):
         total, parts = super().skill(name)
@@ -845,6 +867,13 @@ class Geared(Numbers):
             + ([rage_line] if rage_line else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
+        smite = self.divine_smite() if not ranged else None
+        if smite:
+            sab, sdmg, tier, uses, every = smite
+            extra.append(f"Divine Smite: +{sab} AB (Cha), up to {sdmg} damage"
+                         + (f" (Great Smiting {tier})" if tier else "")
+                         + f"; full vs the opposite alignment, -40% per Good/Evil step and -10% per Law/Chaos step "
+                         f"closer; {uses} use{'s' if uses > 1 else ''} saved, one back every {every:g} min")
         asn = self.classes.get("Assassin", 0)
         if asn and self.has("Assassinate"):      # wiki Assassin page: on the marked target, not on crits
             extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "

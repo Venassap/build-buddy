@@ -1134,6 +1134,30 @@ check("Song of the Heart + ESF: Perform: Ranger's Round notes +1 vs Magical Beas
       (any("Magical Beasts" in x and "Heart" in x for x in _sung("Ranger's Round", ["Song of the Heart", "Epic Skill Focus (Perform)"]).notes),
        any("Magical Beasts" in x and "Heart" in x for x in _sung("Ranger's Round", ["Song of the Heart"]).notes)), (True, False))
 
+# Blackguard wiki page (2026-11-25)
+def bgb(split, cha=16, feats=()):
+    b = bardb(split)
+    b.base.update({"Cha": cha, "Str": 16})
+    b.gear = {"Main hand": {"name": "w", "base": "Longsword", "text": ""}}
+    return N.Geared(R.Planner(D, b), 30)
+
+
+g = bgb([("Fighter", 10), ("Blackguard", 20)])
+check("Blackguard 20: Dark Blessing adds Cha (+3) to every save",
+      [v for s in g.saves() for w, v in s[2] if "Dark Blessing" in w], [3, 3, 3])
+check("Blackguard 9+: immune to fear (Fearless)", any("Immune to Fear" in x for x in g.saves_vs()), True)
+check("Blackguard 5: +4 vs fear", [x for x in bgb([("Fighter", 25), ("Blackguard", 5)]).saves_vs() if "Fear" in x],
+      ["+4 vs Fear (Blackguard Fearless)"])
+check("Divine Smite at Blackguard 20 with Great Smiting I: +3 AB, 30 damage, 3 uses (Extra Smiting)",
+      g.divine_smite(), (3, 30, 1, 3, 1.5))
+check("...shown on the melee weapon", any(x.startswith("Divine Smite: +3 AB (Cha), up to 30") for x in g.weapon_attack()["extra"]), True)
+check("Divine Smite at Blackguard 5 / Fighter 25: 5 damage, 1 use every 3 min",
+      bgb([("Fighter", 25), ("Blackguard", 5)]).divine_smite(), (3, 5, 0, 1, 3))
+bs = N.Buffed(R.Planner(D, bardb([("Fighter", 10), ("Blackguard", 20)])), 30,
+              state={"active": ["Bull's Strength", "Bull's Strength (Blackguard)"]})
+check("Blackguard Bull's Strength: +4 Str and replaces the spell", [x.name for x in bs.buff_items if "Bull" in x.name],
+      ["Bull's Strength (Blackguard)"])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
