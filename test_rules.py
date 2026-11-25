@@ -1155,8 +1155,22 @@ check("Divine Smite at Blackguard 5 / Fighter 25: 5 damage, 1 use every 3 min",
       bgb([("Fighter", 25), ("Blackguard", 5)]).divine_smite(), (3, 5, 0, 1, 3))
 bs = N.Buffed(R.Planner(D, bardb([("Fighter", 10), ("Blackguard", 20)])), 30,
               state={"active": ["Bull's Strength", "Bull's Strength (Blackguard)"]})
-check("Blackguard Bull's Strength: +4 Str and replaces the spell", [x.name for x in bs.buff_items if "Bull" in x.name],
-      ["Bull's Strength (Blackguard)"])
+check("Blackguard Bull's Strength stacks with the spell: +5 + 4 = +9 Str (in game)",
+      bs.soft["Str"] - N.Geared(R.Planner(D, bardb([("Fighter", 10), ("Blackguard", 20)])), 30).soft["Str"], 9)
+
+
+def cw(bg_lvls, weapon="Battleaxe"):
+    b = bardb([("Fighter", 30 - bg_lvls), ("Blackguard", bg_lvls)])
+    b.gear = {"Main hand": {"name": "w", "base": weapon, "text": ""}}
+    it = [x for x in N.Buffed(R.Planner(D, b), 30, state={"active": ["Corrupt Weapon"]}).buff_items if x.name == "Corrupt Weapon"][0]
+    return it.weapon_enh, it.vs
+
+
+# PGCC (user, 2026-11-25): +2 at 6, outsiders at 7, +3 at 10, dragons at 12, +4 at 15, good (piercing) at 16, +6 at 20
+check("Corrupt Weapon by Blackguard level (PGCC): +2 / +2 / +3 / +4 / +6",
+      [cw(n)[0] for n in (6, 7, 10, 15, 20)], [2, 2, 3, 4, 6])
+check("Corrupt Weapon damage: none at 6; Outsiders at 7; + Dragons at 12; + Good (Piercing on a battleaxe) at 16",
+      [len(cw(n)[1]) for n in (6, 7, 12, 16)] + [cw(16)[1][-1]], [0, 1, 2, 3, "2d6 Piercing vs Good"])
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

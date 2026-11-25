@@ -225,8 +225,9 @@ Epic Prowess is left off the character sheet with ranged weapons (shown unarmed)
   +2/+4/+6 vs fear and immunity at 9, Divine Smite line on melee weapons (Cha AB; combined Paladin / DC /
   BG / Harper Paragon / Zhent Enforcer levels up to 20 x (1 + Great Smiting tier / 2); uses and refresh),
   Blackguard Bull's Strength buff (+4 Str, replaces the spell), Aura of Despair buff note.
-- Conflict, open: Corrupt Weapon. The in-game feat text says +1 per 4 Blackguard levels, vs Good at 6,
-  vs Outsiders at 12, vs Dragons at 16 (what Build Buddy uses). The wiki page says +1 at 1 then +1 per 5
-  (1/5/10/15/20 = +1..+5), vs Outsiders at 7, Dragons at 12, Good at 16. Both give +5 (+6 with Unholy
-  Accuracy) at 20; they differ at e.g. Blackguard 10 (+2 vs +3) and 15 (+3 vs +4).
+- Corrupt Weapon, tested on PGCC (user): the wiki page is right, the feat text wrong. +2 at 6, +3 at 10,
+  +4 at 15, +5 at 20 (+6 with Unholy Accuracy); 2d6 divine vs Outsiders at 7 (sheet lists Imps, Gloamings,
+  Giths, Outsiders), vs Dragons at 12, 2d6 vs Good at 16 in a type the weapon lacks (battleaxe -> Piercing).
+- Blackguard Bull's Strength stacks with the spell / potion (+5 + 4 = +9), inside the +12 ability cap
+  (user, in game).
 - Not added: summons (pinned), poison DC, piety, Divine Synergy.

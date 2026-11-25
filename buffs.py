@@ -120,7 +120,7 @@ BUFFS = {
     "Darkfire": ("Weapon", "temporary essence", None),
     "Deafening Clang": ("Weapon", "temporary essence", None),
     "Corrupt Weapon": ("Class and feats", "weapon enhancement", "Corrupt Weapon"),
-    "Bull's Strength (Blackguard)": ("Class and feats", "bulls strength", "Bull's Strength"),
+    "Bull's Strength (Blackguard)": ("Class and feats", None, "Bull's Strength"),
     "Aura of Despair (on enemies)": ("Class and feats", None, "Aura of Despair"),
     "Divine Shield": ("Class and feats", None, "Divine Shield"),
     "Mounted": ("Class and feats", None, None),
@@ -138,7 +138,7 @@ BUFFS = {
 ABILITY_SPELLS = {"Bull's Strength": "Str", "Cat's Grace": "Dex", "Endurance": "Con", "Fox's Cunning": "Int",
                   "Owl's Wisdom": "Wis", "Eagle's Splendor": "Cha"}
 for _n in ABILITY_SPELLS:
-    BUFFS[_n] = ("Abilities", "bulls strength" if _n == "Bull's Strength" else None, None)
+    BUFFS[_n] = ("Abilities", None, None)
 for _c, (_what, _, _, _sk) in IOUN.items():
     BUFFS[f"Ioun stone ({_c}) / Skleen ({_sk}): {_what}"] = ("Ioun stone / Skleen", "ioun", None)
 import songs as SONGS
@@ -197,11 +197,11 @@ def describe(name, cl, level, feats=()):
     if name in ABILITY_SPELLS:
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "Bull's Strength (Blackguard)":
-        return "+4 Str, self only (and your first summon); replaces the spell"
+        return "+4 Str, self only (and your first summon); stacks with the spell / potion"
     if name == "Aura of Despair (on enemies)":
         return "enemies in the aura: -2 to all saves (not mind-immune ones)"
     if name == "Corrupt Weapon":
-        return "Blackguard: weapon +1 per 4 levels (+1 more with Unholy Accuracy), 2d6 vs good, outsiders, dragons"
+        return "Blackguard: weapon +2 at 6, +1 per 5 levels (+1 more with Unholy Accuracy), 2d6 vs outsiders, dragons, good"
     if name.startswith("Ioun stone ("):
         c = name[12:name.index(")")]
         return f"Skleen ({IOUN[c][3]}): anyone. Ioun stone: " + ", ".join(IOUN[c][2]) + f" or UMD {IOUN_UMD}"
@@ -555,18 +555,24 @@ def items(state, nums):
         elif n == "Deafening Clang":
             it.dmg_bonus = ["1d4 Sonic" if cl < 14 else "1d6 Sonic" if cl < 21 else "1d8 Sonic" if cl < 28 else "1d10 Sonic"]
         elif n == "Bull's Strength (Blackguard)":
-            # wiki Blackguard page: always +4 Str (not 1d4+1); turns per CL, hours per CL from Blackguard 10
+            # wiki Blackguard page: always +4 Str (not 1d4+1); turns per CL, hours per CL from Blackguard 10.
+            # Stacks with the spell or a potion (user, in game: +5 potion + 4 = +9), inside the +12 cap
             it.abilities["Str"] = 4
             it.notes.append("also on your first summon (not familiars)")
         elif n == "Aura of Despair (on enemies)":
             it.notes.append("enemies in the aura: -2 to all saves for 1 turn (aura lasts 15 turns)")
         elif n == "Corrupt Weapon":
-            # Arelith's feat text: +1 enhancement per 4 Blackguard levels; Unholy Accuracy (BG 20) +1 more;
-            # 2d6 physical vs good at 6, 2d6 divine vs outsiders at 12, vs dragons at 16. Not restricted.
+            # tested on PGCC (user, 2026-11-25; the feat text is wrong, the wiki page right): +1 + 1 per 5
+            # Blackguard levels (6: +2, 10: +3, 15: +4, 20: +5), Unholy Accuracy (20) +1 more = +6;
+            # 2d6 divine vs Outsiders at 7 (sheet: Imps, Gloamings, Giths, Outsiders), vs Dragons at 12;
+            # 2d6 vs Good at 16 in a physical type the weapon hasn't (battleaxe: Piercing). Not restricted.
             bg = nums.classes.get("Blackguard", 0)
-            it.weapon_enh = max(1, bg // 4) + (1 if "Unholy Accuracy" in feats else 0)
-            it.vs = ([f"2d6 physical vs Good"] if bg >= 6 else []) + (["2d6 Divine vs Outsiders"] if bg >= 12 else []) + \
-                (["2d6 Divine vs Dragons"] if bg >= 16 else [])
+            it.weapon_enh = 1 + bg // 5 + (1 if "Unholy Accuracy" in feats else 0)
+            wbase = ((getattr(nums.p.b, "gear", None) or {}).get("Main hand") or {}).get("base", "")
+            own = G.weapon_damage_type(wbase) if wbase else ""
+            good = next((t for t in ("Piercing", "Slashing", "Bludgeoning") if t not in own), "physical")
+            it.vs = (["2d6 Divine vs Outsiders (Imps, Gloamings, Giths too)"] if bg >= 7 else []) + \
+                (["2d6 Divine vs Dragons"] if bg >= 12 else []) + ([f"2d6 {good} vs Good"] if bg >= 16 else [])
         elif n == "Mounted":
             _mounted(it, nums, feats)
         elif n == "Barbarian Rage":
