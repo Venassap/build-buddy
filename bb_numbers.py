@@ -194,6 +194,8 @@ class Numbers:
         if any(getattr(x, "bab_fighter", False) for x in items):
             bab = max(bab, self.fighter_bab())
         parts = [("Base attack bonus", bab)]
+        if creature_size(self.p) == 2:
+            parts.append(("Small size (not on the character sheet)", 1))
         for x in items:
             if getattr(x, "ab_bonus", 0):
                 parts.append((x.name, x.ab_bonus))
@@ -668,6 +670,13 @@ class Geared(Numbers):
                                                                             if self.has("Dual-Wield") else "") + ".")
         if self.mounted() and w["name"] in ("Longbow", "Heavy Crossbow"):
             parts.append((f"{w['name']} while mounted", -8))
+        if self.size == 2:
+            parts.append(("Small size (not on the character sheet)", 1))
+        # conditional bonuses the character sheet leaves out (user, 2026-11-25)
+        if ranged and self.has("Point Blank Shot"):
+            notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
+        if self.classes.get("Rogue"):
+            notes.append("Out of stealth: +2 AB (Rogue; not on the character sheet).")
         if not self.proficient(w):
             parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) + ".")

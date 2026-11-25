@@ -976,6 +976,24 @@ eaw = ean.weapon_attack()
 check("Enchant Arrow V replaces the bow's +1 AB: +26/+21/+16 (sheet)", eaw["seq"], "+26/+21/+16")
 check("...and adds its +5 to damage: 1d8 +6 (sheet)", eaw["damage"], "1d8 +6")
 
+# bonuses the character sheet leaves out (user, 2026-11-25)
+def small(race, weapon="Shortsword"):
+    b = bardb([("Rogue", 30)])
+    b.race = D.race_by_name[race]["id"]
+    b.gear = {"Main hand": {"name": "w", "base": weapon, "text": ""}}
+    n = N.Geared(R.Planner(D, b), 30)
+    return n
+for race, want in (("Lightfoot Halfling", True), ("Rock Gnome", True), ("Human", False)):
+    n = small(race, "Short Sword" if "Short Sword" in G.weapons() else "Dagger")
+    got = any("Small size" in w for w, v in n.attack_unarmed()[1])
+    check(f"{race}: small size +1 AB {'counted' if want else 'not counted'}", got, want)
+n = small("Human", "Dagger")
+check("Rogue: the out-of-stealth +2 AB is noted", any("Out of stealth" in x for x in n.weapon_attack()["notes"]), True)
+ea.gear["Main hand"]["text"] = "Attack Bonus: +1\nMighty +1"
+ean2 = N.Geared(R.Planner(D, ea), 30)
+ean2.feats |= {"Point Blank Shot"}
+check("Point Blank Shot: +1 AB and damage within 15 ft is noted on bows", any("Point Blank Shot" in x for x in ean2.weapon_attack()["notes"]), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
