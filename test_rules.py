@@ -985,7 +985,7 @@ def small(race, weapon="Shortsword"):
     return n
 for race, want in (("Lightfoot Halfling", True), ("Rock Gnome", True), ("Human", False)):
     n = small(race, "Short Sword" if "Short Sword" in G.weapons() else "Dagger")
-    got = any("Small size" in w for w, v in n.attack_unarmed()[1])
+    got = any("Small stature" in w for w, v in n.attack_unarmed()[1])
     check(f"{race}: small size +1 AB {'counted' if want else 'not counted'}", got, want)
 n = small("Human", "Dagger")
 check("Rogue: the out-of-stealth +2 AB is noted", any("Out of stealth" in x for x in n.weapon_attack()["notes"]), True)
@@ -993,6 +993,21 @@ ea.gear["Main hand"]["text"] = "Attack Bonus: +1\nMighty +1"
 ean2 = N.Geared(R.Planner(D, ea), 30)
 ean2.feats |= {"Point Blank Shot"}
 check("Point Blank Shot: +1 AB and damage within 15 ft is noted on bows", any("Point Blank Shot" in x for x in ean2.weapon_attack()["notes"]), True)
+
+# Small / Large Stature (wiki, 2026-11-25): +1 / -1 AB and AC, +4 / -4 Hide, Move Silently, Spot, Listen
+def sized(race):
+    b = bardb([("Fighter", 30)])
+    b.race = D.race_by_name[race]["id"]
+    b.skills = {"Hide": 10}
+    n = N.Geared(R.Planner(D, b), 30)
+    return (sum(v for w, v in n.attack_unarmed()[1] if "stature" in w),
+            sum(v for w, v in n.ac()[1] if "stature" in w),
+            sum(v for w, v in n.skill("Hide")[1] if "stature" in w))
+check("Wild Dwarf is small (Small Stature in the race data): +1 AB, +1 AC, +4 Hide", sized("Wild Dwarf"), (1, 1, 4))
+check("Lightfoot Halfling: +1 / +1 / +4", sized("Lightfoot Halfling"), (1, 1, 4))
+check("Ogre is large: -1 AB, -1 AC, -4 Hide", sized("Ogre"), (-1, -1, -4))
+check("Fire Half-Giant is large", sized("Fire Half-Giant"), (-1, -1, -4))
+check("Human is medium: nothing", sized("Human"), (0, 0, 0))
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

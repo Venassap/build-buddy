@@ -159,6 +159,8 @@ class Numbers:
 
     def ac(self):
         parts = [("Base", 10), ("Dex", self.mods["Dex"])]
+        if size_mod(self.p):
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", size_mod(self.p)))
         if self.has("Armor Skin"):
             parts.append(("Armor Skin (natural)", 2))
         if self.has("Secret Knowledge of Dodge Trick"):
@@ -194,8 +196,9 @@ class Numbers:
         if any(getattr(x, "bab_fighter", False) for x in items):
             bab = max(bab, self.fighter_bab())
         parts = [("Base attack bonus", bab)]
-        if creature_size(self.p) == 2:
-            parts.append(("Small size (not on the character sheet)", 1))
+        if size_mod(self.p):
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
+                          size_mod(self.p)))
         for x in items:
             if getattr(x, "ab_bonus", 0):
                 parts.append((x.name, x.ab_bonus))
@@ -254,6 +257,8 @@ class Numbers:
         parts = [("Ranks", ranks)]
         if s["ability"]:
             parts.append((s["ability"], self.mods[s["ability"]]))
+        if name in SIZE_SKILLS and size_mod(self.p):
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", 4 * size_mod(self.p)))
         replaced = {REPLACES[f] for f in self.feats if f in REPLACES}
         for f in sorted(self.feats):
             if f in replaced:
@@ -291,12 +296,27 @@ class Numbers:
 
 
 # ====================================================================== with gear
-SMALL_RACES = ("Halfling", "Gnome", "Goblin", "Kobold", "Svirfneblin", "Imp", "Fey")
+SMALL_RACES = ("Halfling", "Gnome", "Goblin", "Kobold", "Svirfneblin", "Imp", "Fey")      # if the race data lacks the feat
+# wiki Large Stature (not a real feat in game, "written as one for documentation")
+LARGE_RACES = ("Firbolg", "Half-Giant", "Ogre", "Minotaur")
+# wiki Small / Large Stature: +1 / -1 AB and AC, +4 / -4 to the detection and stealth skills
+SIZE_SKILLS = ("Hide", "Move Silently", "Spot", "Listen")
 
 
 def creature_size(planner):
+    """2 small, 3 medium, 4 large: the race's Small Stature feat (game data), or the wiki's Large Stature races."""
     r = planner.race() or {}
-    return 2 if any(x in r.get("name", "") for x in SMALL_RACES) else 3
+    name = r.get("name", "")
+    if any(planner.d.feat_name(f) == "Small Stature" for f in r.get("feats", [])) or \
+            any(x in name for x in SMALL_RACES):
+        return 2
+    if any(x in name for x in LARGE_RACES):
+        return 4
+    return 3
+
+
+def size_mod(planner):
+    return {2: 1, 4: -1}.get(creature_size(planner), 0)
 
 
 class Geared(Numbers):
@@ -453,6 +473,8 @@ class Geared(Numbers):
         dex = self.mods["Dex"]
         md = g.max_dex()
         parts.append((f"Dex (armour max {md})", md) if dex > md else ("Dex", dex))
+        if size_mod(self.p):
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", size_mod(self.p)))
         by_type = {"armour": [], "shield": [], "deflection": [], "natural": [], "dodge": []}
         for it in items:
             for t, v in it.ac:
@@ -670,8 +692,9 @@ class Geared(Numbers):
                                                                             if self.has("Dual-Wield") else "") + ".")
         if self.mounted() and w["name"] in ("Longbow", "Heavy Crossbow"):
             parts.append((f"{w['name']} while mounted", -8))
-        if self.size == 2:
-            parts.append(("Small size (not on the character sheet)", 1))
+        if size_mod(self.p):
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
+                          size_mod(self.p)))
         # conditional bonuses the character sheet leaves out (user, 2026-11-25)
         if ranged and self.has("Point Blank Shot"):
             notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
