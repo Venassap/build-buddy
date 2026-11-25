@@ -1,0 +1,29 @@
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:36] Nathello Asen casts Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:36] DEBUG: Divine Power Inactive
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:36] DEBUG: Divine Favor Inactive
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:36] DEBUG: Warpriest Path detected, checking for refund
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:36] DEBUG: No refund.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:38] Active Haste Effects:
+  Haste: 2min, 34sec
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:43] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:43] Cancelled Rest.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:43] Nathello Asen: Welcome to the rest menu! Please make a selection.
+[wdaefgdhnmgnfdres] Nathello Asen: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:44] Nathello Asen: Rest
+[wdaefgdhnmgnfdres] Nathello Asen: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:44] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:44] Rest: 2.5% (7.5%)
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:44] You are exhausted.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:44] Sobriety: 5.0% (15.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:46] Rest: 2.5% (10.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:46] You are exhausted.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:46] Sobriety: 5.0% (20.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:46] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:48] Nathello Asen casting Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:50] Nathello Asen casts Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:50] DEBUG: Divine Power Inactive
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:50] DEBUG: Divine Favor Inactive
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:50] DEBUG: Warpriest Path detected, checking for refund
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:50] DEBUG: No refund.
+[CHAT WINDOW TEXT] [Tue Nov 24 19:02:50] Active Haste Effects:
+  Haste: 2min, 35sec

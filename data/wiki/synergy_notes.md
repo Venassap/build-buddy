@@ -186,3 +186,33 @@ Players just take their caster class level as their CL (Sorcerer 27 / Rogue 3 = 
   marked unconfirmed / probably out of date.
 - CONFIRMED (user, 2026-11-24): Wizard 14 / AA 6 (character level 20) = CL 20; Wizard 8 / AA 10 = CL 18.
   Arcane Archer adds its levels IN FULL in every case. The wiki's half rule is wrong / out of date.
+
+## Enchant Arrow (user, 2026-11-25, in game)
+Sun Elf Wizard 10 / AA 20, Masterly Longbow (AB +1, Mighty +1), Str 17, Dex 8, WF Missile, Epic Prowess: sheet +26/+21/+16 (log +27) and 1d8+6. Enchant Arrow V = +5 enhancement on the arrows: replaces the bow's AB when higher, adds +5 damage. Passive (no activating). Built in 2026-11-25.
+
+## Sheet vs log (user, 2026-11-25)
+Arelith sheets often leave out bonuses (Arelith customisation): Rogue out of stealth +2 AB, small size +1 AB, Point Blank Shot +1 within 15 ft (all in Build Buddy now). Still unexplained: Wizard 10 / AA 20 with a Masterly Longbow: log +1 over the sheet at any range (28 close = sheet 26 + PBS + 1); unarmed sheet and log match (+24). So it's bow / arrow / AA. Test idea: damage at range (7-14 = AB only; up to 15 = +1 damage too).
+
+## SOLVED (user, 2026-11-25): the Arcane Archer +1
+Epic Prowess is left off the character sheet with ranged weapons (shown unarmed). NWN wiki: "not always listed on the character sheet - especially with ranged weapons. The bonus will always be used in combat". So Enchant Arrow +5 STACKS with the bow's Attack Bonus +1 (arrows vs launcher). Sheet 26, log 27; Build Buddy now gives 27 with a note.
+
+## Assassin pass checks (user, 2026-11-25)
+- Hidden Danger applies to darts and throwing axes (thrown) - as built.
+- Poison save: Rogue 6 / Assassin 9 / Fighter 1, sheet Fortitude 9, log vs poison 13 = 9 + 4 (Assassin 9 // 2): the column is a save bonus vs poison - as built.
+- Improved Keen Sense works (+2 Spot / Listen) - as built.
+
+## Barbarian pass checks (user, 2026-11-25)
+- Barbarian 30, Bronze Battleaxe: sheet +33 / 1d8+7; raging +35 and "+8 Slashing Damage" as its own line (1h value at 30); hits 12, 11 then 18, 19. As built.
+- Rage physical immunity is bludgeoning / piercing / slashing. As built.
+- Barbarian Dodge follows the table and the hard Con cap, also naked (the game only refreshes the AC on equipping something).
+
+## Bard page pass (2026-11-25)
+- Added from the wiki, not tested yet: song uses per the synergy table (each class rounded down, at least 3,
+  Extra Music +4); cooldown 7.5 min - 15 s at song level 5/10/15/20/25/28 - 3 min with Extra Music,
+  Skill Focus (Perform) or Artist, Curse Song 1 min faster (matches the wiki's three examples);
+  Song of the Heart = the table's SOTH column (+1 per row, +5% immunity/concealment/speed, +1 soak on DR;
+  Selfish Solo's own rows and the "-" rows get nothing); Lich Lyrics DC = level/2 + Cha mod/2 + Perform/5.
+- Unclear: Warlock's Bard Song uses "+1:2/+1:3" (read as 1:2 with Greater Eldritch Euphony, 1:3 with
+  Eldritch Euphony); whether Classic Chorus' SOTH +1 vs Mind/Death needs ESF: Perform.
+- Not added: Bardic Knowledge (half its Lore counts for scrolls), languages, Band Mechanics (+2 song levels
+  per other singer with 10+), CL vs dispels +3 at Bard 21 (pinned with dispels).

@@ -1,0 +1,60 @@
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >Bard Songs</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:36] Mathan Marniman: Please select a song to use.
+[dfdghjmgffr] Mathan Marniman: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:37] Mathan Marniman: [0] Classic Chorus [Selected]
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >[0] Classic Chorus <c   >[Selected]</c></c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:37] Mathan Marniman: Please select a song to use.
+[dfdghjmgffr] Mathan Marniman: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:39] Mathan Marniman: [Back]
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >[Back]</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:39] Mathan Marniman: Please choose an option.
+[dfdghjmgffr] Mathan Marniman: [Talk] Please choose an option. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:39] Mathan Marniman: Curse Songs
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >Curse Songs</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:39] Mathan Marniman: Please select a curse song to use.
+[dfdghjmgffr] Mathan Marniman: [Talk] Please select a curse song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:40] Mathan Marniman: [6] Trapper's Tune
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >[6] Trapper's Tune</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:40] Mathan Marniman: Please select a curse song to use.
+[dfdghjmgffr] Mathan Marniman: [Talk] Please select a curse song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:42] Mathan Marniman: [Exit]
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >[Exit]</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:54] Mathan Marniman sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:54] [DEBUG] Effective song level is [15] due to Effective Bard Level: [15] and Bonus Levels: [0]
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:54] Mathan Marniman is performing the song: Classic Chorus
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:56] Active Armor Class Bonuses:
+  Unknown Origin [+1 Dodge]: Permanent
+  Bard Song [+3 Dodge]: 1min, 58sec
+  Bard Song [+3 Dodge vs. Undead]: 1min, 58sec
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:56] Active Skill Increases:
+  Bard Song [+2 Universal]: 1min, 57sec
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:57] Active Saving Throw Bonuses:
+  Bard Song [+2 Universal]: 1min, 56sec
+  Bard Song [+2 Universal vs. Mind Spells]: 1min, 56sec
+  Bard Song [+2 Universal vs. Death]: 1min, 56sec
+  Bard Song [+3 Universal vs. Death]: 1min, 56sec
+  Bard Song [+3 Universal vs. Fear]: 1min, 56sec
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:58] Active Attack Bonus Increases:
+  Bard Song [+2]: 1min, 55sec
+  Bard Song [+3 vs. Undead]: 1min, 55sec
+[CHAT WINDOW TEXT] [Tue Nov 24 17:53:59] Active Damage Bonuses:
+  Bard Song [+2 Bludgeoning]: 1min, 54sec
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:01] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:01] Cancelled Rest.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:01] Mathan Marniman: Welcome to the rest menu! Please make a selection.
+[dfdghjmgffr] Mathan Marniman: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:01] Mathan Marniman: Rest
+[dfdghjmgffr] Mathan Marniman: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:01] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:01] Rest: 2.5% (37.5%)
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:03] Rest: 2.5% (40.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:03] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:03] All Bard Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:03] All Curse Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:07] Mathan Marniman sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:07] [DEBUG] Base Curse Song Level: 10, gaining 0 bonus levels, capped at 20
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:07] Mathan Marniman is performing the song: Trapper's Tune
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:12] Mathan Marniman casting Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:14] Mathan Marniman casts Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 17:54:15] Active Haste Effects:
+  Haste: 1min, 59sec

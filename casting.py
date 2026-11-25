@@ -215,6 +215,68 @@ def song_with_bonus(song, classes, feats, curse=False):
     return base, parts
 
 
+def song_charges(classes, feats, curse=False):
+    """(uses, [(why, amount)]) - Bard Song / Curse Song uses, from the Bard page's synergy table: each class's
+    levels at its ratio (rounded down per class), at least 3, Extra Music +4. Not tested in game yet."""
+    c = classes
+    parts = []
+
+    def add(k, a, b, why=""):
+        x = c.get(k, 0)
+        if x and x * a // b:
+            parts.append((f"{k} {x}" + (f" x {a}/{b}" if a > 1 else f" / {b}" if b > 1 else "") + why, x * a // b))
+    add("Bard", 2, 3)
+    add("Dirgesinger", 2 if curse else 1, 3)
+    if _path(feats) == "Evangelist":
+        add("Cleric", 1, 3, " (Evangelist)")
+    for k in ("Arcane Archer", "Dragon Disciple", "Pale Master"):
+        add(k, 1, 2)
+    for k in ("Master Harper", "Zhentarim Operative"):
+        add(k, 2, 3)
+    for k in ("Harper Paragon", "Zhentarim Enforcer"):
+        add(k, 1, 5)
+    add("Shaman", 1, 3)
+    if c.get("Dirgesinger"):
+        add("Assassin", 1, 2, " (with Dirgesinger)")
+    if "Greater Eldritch Euphony" in feats or "Eldritch Euphony" in feats:
+        # the wiki's Bard Song column says "+1:2/+1:3" - read here as 1:2 with Greater Eldritch Euphony
+        add("Warlock", 1, 2 if curse or "Greater Eldritch Euphony" in feats else 3, " (Eldritch Euphony)")
+    lm = c.get("Loremaster", 0)
+    if lm >= 4:
+        parts.append((f"Loremaster {lm}", 1 if lm == 4 else 2))
+    total = sum(v for _, v in parts)
+    if total < 3:
+        parts.append(("At least 3", 3 - total))
+        total = 3
+    if "Extra Music" in feats:
+        parts.append(("Extra Music", 4))
+        total += 4
+    return total, parts
+
+
+COOLDOWN_FEATS = ("Extra Music", "Skill Focus (Perform)", "Artist")
+
+
+def song_cooldown(level, feats, curse=False):
+    """Seconds to get one song use back (Bard page "Song Cooldown"): 7.5 minutes, -15 s at effective song level
+    5, 10, 15, 20, 25 and 28, -3 minutes with Extra Music, Skill Focus (Perform) or Artist (one counts), Curse
+    Song 1 minute faster. The wiki's examples: Bard 30 6 min / 5 min; level 25 with a feat 3:15 / 2:15."""
+    s = 450 - 15 * sum(1 for x in (5, 10, 15, 20, 25, 28) if level >= x)
+    if any(f in feats for f in COOLDOWN_FEATS):
+        s -= 180
+    return s - (60 if curse else 0)
+
+
+def mins(seconds):
+    m, s = divmod(int(seconds), 60)
+    return f"{m} min" + (f" {s} s" if s else "")
+
+
+def lich_lyrics_dc(curse_level, cha_mod, perform):
+    """Lich Lyrics' save DC (Bard page): half the effective level + half the Cha modifier + a fifth of Perform."""
+    return curse_level // 2 + cha_mod // 2 + perform // 5
+
+
 def song_rounds(level, feats):
     """Song length in rounds: 10 + 1 per level above 10; Lingering Song +5 to the base; Lasting Inspiration x10
     and then the level adds nothing (tests: 20 and 25 rounds; 10 minutes with Lasting Inspiration)."""

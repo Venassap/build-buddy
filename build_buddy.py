@@ -1161,13 +1161,25 @@ class App:
             rounds = CA.song_rounds(lvl, feats)
             bonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats)[0]} ({c} levels count)"
                      for s, c in CA.SONG_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats)[0] > lvl]
+            uses, uparts = CA.song_charges(cls, feats)
+            use_txt = f"{uses} uses (" + ", ".join(f"{w} {v}" for w, v in uparts) + "; not tested yet)"
             block("Bard Song level", lvl, parts,
-                  [f"Lasts {rounds} rounds ({rounds * 6 // 60} min {rounds * 6 % 60} s)"] + bonus)
+                  [f"Lasts {rounds} rounds ({rounds * 6 // 60} min {rounds * 6 % 60} s)", use_txt,
+                   f"One use comes back every {CA.mins(CA.song_cooldown(lvl, feats))}"
+                   + ("" if any(f in feats for f in CA.COOLDOWN_FEATS) else
+                      " (Extra Music, Skill Focus (Perform) or Artist: 3 min less)")] + bonus
+                  + (["Song of the Heart: every song one tier stronger (in the Buffs list)"] if "Song of the Heart" in feats else []))
             clvl, cparts, _ = CA.song_level(cls, feats, curse=True)
             cbonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats, True)[0]} ({c} levels count)"
                       for s, c in CA.CURSE_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats, True)[0] > clvl]
+            cuses, cuparts = CA.song_charges(cls, feats, curse=True)
+            perform = n.skill("Perform")[0] if "Perform" in n.d.skill_by_name else 0
             block("Curse Song level", clvl, cparts,
-                  ["The game's debug line shows only the Bard part; the curse acts at this level (tested)."] + cbonus)
+                  ["The game's debug line shows only the Bard part; the curse acts at this level (tested).",
+                   f"{cuses} uses (" + ", ".join(f"{w} {v}" for w, v in cuparts) + "; not tested yet), one back every "
+                   + CA.mins(CA.song_cooldown(clvl, feats, curse=True)),
+                   f"Lich Lyrics DC {CA.lich_lyrics_dc(clvl, R.mod(n.ab['Cha']), perform)} "
+                   f"(level / 2 + Cha modifier / 2 + Perform {perform} / 5)"] + cbonus)
 
     def draw_numbers(self, p=None):
         p = p or R.Planner(self.data, self.build)

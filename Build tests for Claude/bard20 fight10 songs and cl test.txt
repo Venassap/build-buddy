@@ -1,0 +1,105 @@
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:37] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:37] All Bard Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:37] All Curse Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:43] Invalid or inaccessible command '-song'. Type -help for a list of commands.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:43] Barick Krows: Please choose an option.
+[wersfdgfthjv] Barick Krows: [Talk] Please choose an option. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:44] Barick Krows: Bard Songs
+[wersfdgfthjv] Barick Krows: [Talk] <c   >Bard Songs</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:44] Barick Krows: Please select a song to use.
+[wersfdgfthjv] Barick Krows: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:46] Barick Krows: [3] Draconic Dirge [Selected]
+[wersfdgfthjv] Barick Krows: [Talk] <c   >[3] Draconic Dirge <c   >[Selected]</c></c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:46] Barick Krows: Please select a song to use.
+[wersfdgfthjv] Barick Krows: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:50] Barick Krows sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:50] [DEBUG] Effective song level is [30] due to Effective Bard Level: [20] and Bonus Levels: [10]
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:50] Barick Krows is performing the song: Draconic Dirge
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:52] Active Armor Class Bonuses:
+  Unknown Origin [+1 Dodge]: Permanent
+  Bard Song [+5 Dodge]: 1min, 58sec
+  Bard Song [+4 Dodge vs. Dragon]: 1min, 58sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:54] Active Skill Increases:
+  Bard Song [+5 Universal]: 1min, 56sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:56] Active Saving Throw Bonuses:
+  Bard Song [+2 Universal]: 1min, 54sec
+  Bard Song [+4 Universal vs. Fear]: 1min, 54sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:58] Active Attack Bonus Increases:
+  Bard Song [+3]: 1min, 52sec
+  Bard Song [+7 vs. Dragon]: 1min, 52sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:37:59] Active Damage Bonuses:
+  Bard Song [+2 Bludgeoning]: 1min, 50sec
+  Bard Song [+4 Divine vs. Dragon]: 1min, 50sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:01] Active Immunity Effects:
+  Bard Song [Fear]: 1min, 49sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:02] Active Damage Immunity Increases:
+  Bard Song [15% vs. Electrical]: 1min, 47sec
+  Bard Song [15% vs. Cold]: 1min, 47sec
+  Bard Song [15% vs. Acid]: 1min, 47sec
+  Bard Song [15% vs. Fire]: 1min, 47sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:04] Active Damage Immunity Increases:
+  Bard Song [15% vs. Electrical]: 1min, 46sec
+  Bard Song [15% vs. Cold]: 1min, 46sec
+  Bard Song [15% vs. Acid]: 1min, 46sec
+  Bard Song [15% vs. Fire]: 1min, 46sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:06] Active Damage Immunity Increases:
+  Bard Song [15% vs. Electrical]: 1min, 44sec
+  Bard Song [15% vs. Cold]: 1min, 44sec
+  Bard Song [15% vs. Acid]: 1min, 44sec
+  Bard Song [15% vs. Fire]: 1min, 44sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:08] Active Damage Immunity Increases:
+  Bard Song [15% vs. Electrical]: 1min, 42sec
+  Bard Song [15% vs. Cold]: 1min, 42sec
+  Bard Song [15% vs. Acid]: 1min, 42sec
+  Bard Song [15% vs. Fire]: 1min, 42sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:13] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:13] Cancelled Rest.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:13] Barick Krows: Welcome to the rest menu! Please make a selection.
+[wersfdgfthjv] Barick Krows: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:14] Barick Krows: Rest
+[wersfdgfthjv] Barick Krows: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:14] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:14] Rest: 2.5% (10.4%)
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:14] You are exhausted.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:14] Sobriety: 5.0% (32.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:16] Rest: 2.5% (12.9%)
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:16] You are exhausted.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:16] Sobriety: 5.0% (37.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:16] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:16] All Bard Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:16] All Curse Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:20] Invalid or inaccessible command '-song'. Type -help for a list of commands.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:20] Barick Krows: Please choose an option.
+[wersfdgfthjv] Barick Krows: [Talk] Please choose an option. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:22] Barick Krows: Bard Songs
+[wersfdgfthjv] Barick Krows: [Talk] <c   >Bard Songs</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:22] Barick Krows: Please select a song to use.
+[wersfdgfthjv] Barick Krows: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:23] Barick Krows: [0] Classic Chorus
+[wersfdgfthjv] Barick Krows: [Talk] <c   >[0] Classic Chorus</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:23] Barick Krows: Please select a song to use.
+[wersfdgfthjv] Barick Krows: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:25] Barick Krows: [Exit]
+[wersfdgfthjv] Barick Krows: [Talk] <c   >[Exit]</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:28] Barick Krows sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:28] [DEBUG] Effective song level is [20] due to Effective Bard Level: [20] and Bonus Levels: [0]
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:28] Barick Krows is performing the song: Classic Chorus
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:30] Active Armor Class Bonuses:
+  Unknown Origin [+1 Dodge]: Permanent
+  Bard Song [+3 Dodge]: 1min, 58sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:31] Active Skill Increases:
+  Bard Song [+3 Universal]: 1min, 56sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:33] Active Saving Throw Bonuses:
+  Bard Song [+3 Universal]: 1min, 55sec
+  Bard Song [+2 Universal vs. Mind Spells]: 1min, 55sec
+  Bard Song [+2 Universal vs. Death]: 1min, 55sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:34] Active Attack Bonus Increases:
+  Bard Song [+2]: 1min, 53sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:36] Active Damage Bonuses:
+  Bard Song [+3 Bludgeoning]: 1min, 52sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:39] Barick Krows casting Mass Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:41] Barick Krows casts Mass Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:43] Active Haste Effects:
+  Unknown Origin: 1min, 59sec
+[CHAT WINDOW TEXT] [Tue Nov 24 16:38:43] Active Haste Effects:
+  Unknown Origin: 1min, 58sec

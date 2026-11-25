@@ -1,0 +1,65 @@
+[CHAT WINDOW TEXT] [Tue Nov 24 17:25:44] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:25:44] All Bard Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:25:44] All Curse Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:03] Invalid or inaccessible command '-song'. Type -help for a list of commands.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:03] Piel Addams: Please choose an option.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Please choose an option. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:04] Piel Addams: Bard Songs
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] <c   >Bard Songs</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:04] Piel Addams: Please select a song to use.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:05] Piel Addams: [0] Classic Chorus [Selected]
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] <c   >[0] Classic Chorus <c   >[Selected]</c></c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:05] Piel Addams: Please select a song to use.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:06] Piel Addams: [Back]
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] <c   >[Back]</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:06] Piel Addams: Please choose an option.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Please choose an option. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:07] Piel Addams: Curse Songs
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] <c   >Curse Songs</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:07] Piel Addams: Please select a curse song to use.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Please select a curse song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:13] Piel Addams: [6] Trapper's Tune
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] <c   >[6] Trapper's Tune</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:13] Piel Addams: Please select a curse song to use.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Please select a curse song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:17] Piel Addams sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:17] [DEBUG] Effective song level is [25] due to Effective Bard Level: [25] and Bonus Levels: [0]
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:17] Piel Addams is performing the song: Classic Chorus
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:19] Active Armor Class Bonuses:
+  Unknown Origin [+1 Dodge]: Permanent
+  Bard Song [+4 Dodge]: 9min
+  Bard Song [+3 Dodge vs. Undead]: 9min
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:21] Active Skill Increases:
+  Bard Song [+4 Universal]: 9min
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:23] Active Saving Throw Bonuses:
+  Bard Song [+3 Universal]: 9min
+  Bard Song [+2 Universal vs. Mind Spells]: 9min
+  Bard Song [+2 Universal vs. Death]: 9min
+  Bard Song [+3 Universal vs. Death]: 9min
+  Bard Song [+3 Universal vs. Fear]: 9min
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:24] Active Attack Bonus Increases:
+  Bard Song [+2]: 9min
+  Bard Song [+3 vs. Undead]: 9min
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:26] Active Damage Bonuses:
+  Bard Song [+3 Bludgeoning]: 9min
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:33] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:33] Cancelled Rest.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:33] Piel Addams: Welcome to the rest menu! Please make a selection.
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:34] Piel Addams: Rest
+[weasfgdhm,nmhngfdsea] Piel Addams: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:34] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:34] Rest: 2.5% (32.5%)
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:36] Rest: 2.5% (35.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:36] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:36] All Bard Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:36] All Curse Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:39] Piel Addams sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:39] [DEBUG] Base Curse Song Level: 20, gaining 0 bonus levels, capped at 30
+[CHAT WINDOW TEXT] [Tue Nov 24 17:26:39] Piel Addams is performing the song: Trapper's Tune
+[CHAT WINDOW TEXT] [Tue Nov 24 17:27:17] Piel Addams casting Mass Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 17:27:19] Piel Addams casts Mass Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 17:27:21] Active Haste Effects:
+  Unknown Origin: 2min, 59sec

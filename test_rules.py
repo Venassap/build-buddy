@@ -1082,6 +1082,48 @@ check("Raging Barbarian 30 with a battleaxe: +2 AB over not raging (sheet +33 ->
       barb(18, "Battleaxe", rage=True).weapon_attack()["ab"] - barb(18, "Battleaxe").weapon_attack()["ab"], 2)
 check("Barbarian Dodge goes in heavy armour", barb(18).barbarian_dodge(6), 0)
 
+# Bard page: song uses, cooldown, Song of the Heart, Lich Lyrics
+check("Song cooldown (the wiki's examples): Bard 30 6 min / 5 min; level 25 with Extra Music 3:15 / 2:15; level 20 3:30",
+      (CA.song_cooldown(30, set()), CA.song_cooldown(30, set(), True), CA.song_cooldown(25, {"Artist"}),
+       CA.song_cooldown(25, {"Extra Music"}, True), CA.song_cooldown(20, {"Skill Focus (Perform)", "Extra Music"})),
+      (360, 300, 195, 135, 210))
+check("Song uses: Bard 30 20; Bard 10 / Pale Master 20 16; Bard 3 at least 3; Extra Music +4",
+      (CA.song_charges({"Bard": 30}, set())[0], CA.song_charges({"Bard": 10, "Pale Master": 20}, set())[0],
+       CA.song_charges({"Bard": 3}, set())[0], CA.song_charges({"Bard": 30}, {"Extra Music"})[0]), (20, 16, 3, 24))
+check("Curse Song uses: Dirgesinger 2:3 (Bard 10 / Dirgesinger 20 = 6 + 13)",
+      CA.song_charges({"Bard": 10, "Dirgesinger": 20}, set(), True)[0], 19)
+check("Lich Lyrics DC: level 30, Cha mod 7, Perform 70 = 15 + 3 + 14", CA.lich_lyrics_dc(30, 7, 70), 32)
+
+import songs as SG
+
+
+class _It:
+    def __init__(self):
+        self.ac, self.ac_vs, self.vs, self.skills, self.saves_vs, self.notes = [], [], [], {}, [], []
+        self.saves = {"Fort": 0, "Ref": 0, "Will": 0}
+        self.regen = self.concealment = self.sr = 0
+        self.resist, self.dr, self.immunities, self.dmg_bonus, self.ab_bonus = [], [], [], [], 0
+
+
+def _sung(song, feats, level=30):
+    return SG.apply(_It(), song, level, set(feats), [], {"Spot": 5, "Listen": 5})
+
+
+a, h = _sung("Sentinel's Song", []), _sung("Sentinel's Song", ["Song of the Heart"])
+check("Song of the Heart: baseline +1 AB/saves/dodge, Sentinel's DR 5/+5 -> 6/+5, Spot +10 -> +11",
+      (h.ab_bonus - a.ab_bonus, h.saves["Will"] - a.saves["Will"], h.ac, h.dr, h.skills["Spot"]),
+      (1, 1, [("dodge", 6)], ["6/+5"], 11))
+a, h = _sung("Draconic Dirge", []), _sung("Draconic Dirge", ["Song of the Heart"])
+check("Song of the Heart: Draconic Dirge immunity 15% -> 20%, Fear save unchanged",
+      (h.immunities[0], [x for x in h.saves_vs if "Fear" in x] == [x for x in a.saves_vs if "Fear" in x]),
+      ("Fire 20%", True))
+a, h = _sung("Selfish Solo", []), _sung("Selfish Solo", ["Song of the Heart"])
+check("Song of the Heart: Selfish Solo's own rows get nothing (only the baseline)",
+      (h.regen == a.regen, h.dmg_bonus), (True, ["3 Bludgeoning", "3 Slashing"]))
+check("Song of the Heart: Classic Chorus gains +1 vs Mind and Death; Frostbound +1 cold damage",
+      (_sung("Classic Chorus", ["Song of the Heart"]).saves_vs, "1 Cold" in _sung("Frostbound Round", ["Song of the Heart"]).dmg_bonus),
+      (["+1 vs Mind", "+1 vs Death"], True))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

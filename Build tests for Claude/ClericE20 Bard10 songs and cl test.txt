@@ -1,0 +1,43 @@
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:08] Gert Milliams: Please select a song to use.
+[sadfghnfdsaadf] Gert Milliams: [Talk] Please select a song to use. 
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:11] Gert Milliams sings.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:11] [DEBUG] Effective song level is [23] due to Effective Bard Level: [23] and Bonus Levels: [0]
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:11] Gert Milliams is performing the song: Classic Chorus
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:13] Active Charisma Bonuses:
+  Eagle's Splendor [+7]: 17min
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:14] Active Skill Increases:
+  Bard Song [+3 Universal]: 2min, 14sec
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:15] Active Saving Throw Bonuses:
+  Bard Song [+3 Universal]: 2min, 13sec
+  Bard Song [+2 Universal vs. Mind Spells]: 2min, 13sec
+  Bard Song [+2 Universal vs. Death]: 2min, 13sec
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:16] Active Attack Bonus Increases:
+  Bard Song [+2]: 2min, 12sec
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:17] Active Damage Bonuses:
+  Bard Song [+3 Bludgeoning]: 2min, 11sec
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:19] Active Armor Class Bonuses:
+  Bard Song [+3 Dodge]: 2min, 10sec
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Cancelled Rest.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Gert Milliams: Welcome to the rest menu! Please make a selection.
+[sadfghnfdsaadf] Gert Milliams: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Gert Milliams: Rest
+[sadfghnfdsaadf] Gert Milliams: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Rest: 2.5% (2.5%)
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] You are exhausted.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:27] Sobriety: 5.0% (5.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:29] Rest: 2.5% (5.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:29] You are exhausted.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:29] Sobriety: 5.0% (10.0%)
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:29] Done resting.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:29] All Bard Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:29] All Curse Song charges have been restored.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:32] Gert Milliams casting Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:34] Gert Milliams casts Haste
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:34] DEBUG: Divine Power Inactive
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:34] DEBUG: Divine Favor Inactive
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:34] DEBUG: Evangelist Path detected, checking for refund
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:34] DEBUG: No refund.
+[CHAT WINDOW TEXT] [Tue Nov 24 18:43:35] Active Haste Effects:
+  Haste: 2min, 29sec

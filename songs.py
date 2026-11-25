@@ -112,11 +112,47 @@ SONGS = {
 }
 
 
+# Song of the Heart: "one dynamic tier" more - the table's SOTH column. Every number in a song gets +1 except
+# these (the column shows "-"), and these steps differ. ESF: Perform rows get it only where listed in SOTH_ESF.
+SOTH_BASELINE = {"AB": 1, "Bludgeoning": 1, "Saves": 1, "Dodge": 1, "Skills": 1}
+SOTH_NONE = {"Classic Chorus": {("dmg", "Bludgeoning"), ("saves", "")},
+             "Pilfering Poem": {("save_vs", "Traps")},
+             "Draconic Dirge": {("save_vs", "Fear")},
+             "Frostbound Round": {("resist", "Cold")},
+             "Selfish Solo": {"*"},
+             "Arcane Anthem": {("saves", ""), ("sr", "")},
+             "Deceptive Ditty": {("dodge", "")},
+             "Ranger's Round": {("skill", "Animal Empathy")}}
+SOTH_STEP = {"immune": 5, "conceal": 5, "speed": 5}
+SOTH_ESF = {"Selfish Solo": {("skill", "Search")}, "Lunar Lullaby": {("save_vs", "Mind")},
+            "Blacksmith's Ballad": {("save_vs", "Fire")}, "Slime's Serenade": {("resist", "Acid")}}
+# rows that are only there with Song of the Heart (the normal column says N/A)
+SOTH_EXTRA = {"Classic Chorus": [("save_vs", "Mind", "1-30:1"), ("save_vs", "Death", "1-30:1")],
+              "Frostbound Round": [("dmg", "Cold", "1-30:1")],
+              "Ranger's Round": [("effect", "Song of the Heart: +10% wilderness move speed", "")]}
+
+
+def _soth(song, kind, what, esf):
+    if esf:
+        return 1 if (kind, what) in SOTH_ESF.get(song, ()) else 0
+    none = SOTH_NONE.get(song, set())
+    if "*" in none or (kind, what) in none or kind == "effect":
+        return 0
+    return SOTH_STEP.get(kind, 1)
+
+
+def _soak(v):
+    """'3/+4' -> '4/+4' (Song of the Heart's '+1 Soak')."""
+    a, _, b = str(v).partition("/")
+    return f"{num(a) + 1}/{b}" if b else v
+
+
 def apply(it, song, level, feats, skill_names, ranks):
     """Fill buff item `it` with `song` at `level`. `ranks`: {skill: ranks} - a song's skill bonus needs ranks
     in that skill (in game: Spot / Listen / Sail +0 with no ranks)."""
     data = SONGS[song]
-    b = {k: num(at(v, level)) for k, v in BASELINE.items()}
+    soth = "Song of the Heart" in feats
+    b = {k: num(at(v, level)) + (SOTH_BASELINE[k] if soth else 0) for k, v in BASELINE.items()}
     ab = b["AB"]
     if b["Dodge"]:
         it.ac.append(("dodge", b["Dodge"]))
@@ -125,10 +161,18 @@ def apply(it, song, level, feats, skill_names, ranks):
             it.skills[s] = it.skills.get(s, 0) + b["Skills"]
     saves = b["Saves"]
     dmg = {"Bludgeoning": b["Bludgeoning"]}
-    fx = list(data["fx"]) + (list(data["esf"]) if "Epic Skill Focus (Perform)" in feats else [])
-    for kind, what, scale in fx:
+    esf = "Epic Skill Focus (Perform)" in feats
+    fx = [(k, w, sc, False) for k, w, sc in data["fx"]] + ([(k, w, sc, True) for k, w, sc in data["esf"]] if esf else []) \
+        + ([(k, w, sc, False) for k, w, sc in SOTH_EXTRA.get(song, [])] if soth else [])
+    for kind, what, scale, from_esf in fx:
         v = at(scale, level) if scale else None
         n = num(v)
+        if soth and (kind, what) not in [(k, w) for k, w, _ in SOTH_EXTRA.get(song, [])]:
+            up = _soth(song, kind, what, from_esf)
+            if up and kind == "dr":
+                v = _soak(v) if v else v
+            elif up:
+                n += up
         if kind == "dodge" and n:
             it.ac.append(("dodge", n))
         elif kind == "ac_vs" and n:
