@@ -1134,6 +1134,30 @@ class App:
         tot, parts = self.skill_totals[sel[0]]
         self.skill_why.configure(text=f"{sel[0]} {tot} = " + " + ".join(f"{w} {v}" for w, v in parts).replace("+ -", "- "))
 
+    def _draw_cavalier(self, n, block):
+        """Spirited Charge tier, mounts, bull rush (cavalier.py)."""
+        import cavalier as CV
+        cls = n.classes
+        cav = cls.get("Cavalier", 0)
+        t = CV.tier(cav)
+        race = (n.p.race() or {}).get("name", "")
+        armour = n.gear.armour_base() if hasattr(n, "gear") and n.gear.worn("Armour") else 0
+        lines = [("Spirited Charge", f"tier {[1, 4, 7, 10].index(t[0]) + 1}: mounted +{t[1]} AB, on foot +{t[2]} AB and "
+                                     f"+40% speed, non-cavalry weapons +{t[3]} AB; daze / stun / bull rush {t[4]:g} s")]
+        mt = CV.mount_tier(cls)
+        steed = CV.summon_mount(race, R.race_family(race) or "", cls, armour)
+        if steed:
+            lines.append(("Summon Mount", f"{steed} ({['', 'Common, 120%', 'Rare, 130%', 'Unique, 140%'][mt]} speed; "
+                                          f"{CV.armour_kind(armour)}); cooldown {CV.mount_cooldown(cav)} min"))
+        sp = CV.special_steed(race, cls, getattr(n.p.b, "alignment", None))
+        if sp:
+            lines.append(("Special Steed", sp))
+        if hasattr(n, "gear"):
+            lines.append(("Bull rush", f"{CV.bull_rush(n.mods['Str'], n.size, armour, cav)} vs the target's "
+                                       "Str mod + size + armour + 1d20"))
+        block("Cavalier", cav, lines, ["Spirited Charge damage is on each weapon (Gear / Numbers). "
+                                       "Cavalier rules from the wiki and its spreadsheet; not tested yet."])
+
     def _draw_casting(self, n, block):
         """Caster level per spellbook, the highest spell level each class can cast, and song levels."""
         cls, feats = n.classes, n.feats
@@ -1156,6 +1180,8 @@ class App:
             hard_mods = {a: R.mod(v) for a, v in n.hard.items()}
             block("Arcane Quiver level", aq, aq_parts, CA.arrows(aq, hard_mods) +
                   [f"Arrow recharge: {5 * max(0, hard_mods['Int'])}% faster (5% per hard Int modifier)."])
+        if cls.get("Cavalier"):
+            self._draw_cavalier(n, block)
         if cls.get("Bard") or "Bard Song" in feats:
             lvl, parts, _ = CA.song_level(cls, feats)
             rounds = CA.song_rounds(lvl, feats)

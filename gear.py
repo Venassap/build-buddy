@@ -41,7 +41,9 @@ def weapon_damage_type(name):
                     _DMG_TYPES[it["name"]] = names[it["weapon_type"]]
         except (OSError, ValueError, KeyError):
             _DMG_TYPES[""] = ""
-    return _DMG_TYPES.get(name, "Physical")
+    # the weapon table's names differ from the game's for a few ("*Pike", "Warmace", "Light Mace")
+    alias = {"Mace (Light Mace)": "Light Mace", "War Mace": "Warmace", "Lance (Small)": "Short Lance"}.get(name, name)
+    return _DMG_TYPES.get(alias) or _DMG_TYPES.get("*" + alias) or "Physical"
 
 
 def ammo_for(weapon_name):

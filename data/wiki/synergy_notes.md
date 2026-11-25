@@ -231,3 +231,19 @@ Epic Prowess is left off the character sheet with ranged weapons (shown unarmed)
 - Blackguard Bull's Strength stacks with the spell / potion (+5 + 4 = +9), inside the +12 ability cap
   (user, in game).
 - Not added: summons (pinned), poison DC, piety, Divine Synergy.
+
+## Cavalier page pass (2026-11-25) - cavalier.py
+- From the wiki page and the Cavalier Overhaul Spreadsheet v3.2 (Google Sheets, linked from the page), untested:
+  Spirited Charge damage = Cavalier levels x 4 (x 5 with a cavalry weapon) + other levels x 4 + Str mod x
+  (4, +1 slashing/piercing, +1 two-handed) + Dex mod at half that + dice (1d20 Lance/Spear); crit 150% (x2) /
+  175% (x3); AB +2/+3/+4/+5 mounted, +1/+2/+3 on foot, +1/+1/+2 non-cavalry weapons; daze/stun/bull rush
+  0.5-2 s; Size Matters (Light Flail, Spear exempt); bull rush Str mod + size + armour 0-3 + Cavalier level.
+  Matches every row of the spreadsheet's damage table.
+- Wiki conflict: the page's example "Cavalry Hammer at 30: 2d4 + 5 x 30" ignores Str and counts all 30 levels
+  x 5; the spreadsheet counts Cavalier levels x 5, the rest x 4, plus Str. We use the spreadsheet.
+- Unclear: momentum ("30% of charge damage at once, up to 60% over 2 seconds") - shown as full damage;
+  x4 crit assumed 200%; which races are "Underdark characters" for the Dreadsteed (guessed Drow, Duergar, Derro).
+- Mounts: Summon Mount by race / armour / arcane class and tier (Cavalier + Knight levels); Special Steeds
+  priority list; Summon Mount cooldown 12 min - 1 per Cavalier level.
+- Fixed on the way: Cavalier weapon proficiency now covers Pike; damage types for the weapon table's
+  renamed / starred weapons (Pike, War Mace, Light Mace, Naginata, Cavalry weapons...) were "Physical".

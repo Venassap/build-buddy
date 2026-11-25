@@ -1172,6 +1172,44 @@ check("Corrupt Weapon by Blackguard level (PGCC): +2 / +2 / +3 / +4 / +6",
 check("Corrupt Weapon damage: none at 6; Outsiders at 7; + Dragons at 12; + Good (Piercing on a battleaxe) at 16",
       [len(cw(n)[1]) for n in (6, 7, 12, 16)] + [cw(16)[1][-1]], [0, 1, 2, 3, "2d6 Piercing vs Good"])
 
+# Cavalier (wiki page + Cavalier Overhaul Spreadsheet v3.2, 2026-11-25)
+import cavalier as CV
+cd = lambda w, t, h, d=3.5: CV.charge_damage(4, 30, 13, 0, w, t, h, d)[0]
+check("Spirited Charge = the spreadsheet (level 30, Cavalier 4, Str +13): slash 189, two-handed 202, bludgeon 176, "
+      "cavalry slash 193, cavalry 2h bludgeon 193",
+      (cd("Longsword", "Slashing", False), cd("Greatsword", "Slashing", True), cd("Mace", "Bludgeoning", False),
+       cd("Cavalry Sword", "Slashing", False), cd("Heavy Flail", "Bludgeoning", True)), (189, 202, 176, 193, 193))
+check("...crits: x3 175% (189 -> 330), x2 150% (189 -> 283)", (int(189 * CV.crit_factor(3)), int(189 * CV.crit_factor(2))), (330, 283))
+check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180 as in the spreadsheet)",
+      (CV.charge_damage(10, 30, 0, 0, "Lance", "Piercing", False, 4.5)[1][-1], cd("Morningstar", "Bludgeoning/Piercing", False)),
+      (("1d20", 10.5), 180))
+check("Size Matters: a medium Cavalier can't charge with a short sword; Light Flail and Spear may",
+      (CV.size_ok("Short Sword", 2, 3), CV.size_ok("Spear", 2, 3), CV.size_ok("Light Flail", 2, 3), CV.size_ok("Lance", 3, 3)),
+      (False, True, True, True))
+check("Mounts: Human Cavalier 10 in heavy armour - Plated Destrier; light - Thoroughbred Courser; Cavalier 4 + clothing - Palfrey",
+      (CV.summon_mount("Human", "human", {"Cavalier": 10}, 8), CV.summon_mount("Human", "human", {"Cavalier": 10}, 3),
+       CV.summon_mount("Human", "human", {"Cavalier": 4}, 0)), ("Plated Destrier", "Thoroughbred Courser", "Saddled Palfrey"))
+check("Mounts: Shield Dwarf medium at Cavalier 7 - Saddled Boar; halfling - Riding Dog; Wizard / Cavalier 4 - Arcane Steed",
+      (CV.summon_mount("Shield Dwarf", "dwarf", {"Cavalier": 7}, 4), CV.summon_mount("Lightfoot Halfling", "halfling", {"Cavalier": 7}, 8),
+       CV.summon_mount("Human", "human", {"Cavalier": 4, "Wizard": 5}, 0)), ("Saddled Boar", "Riding Dog", "Arcane Steed"))
+check("Knight + Cavalier levels stack for the mount tier (Knight 5 / Cavalier 2 = tier 3)", CV.mount_tier({"Knight": 5, "Cavalier": 2}), 3)
+check("Special Steeds: LG Paladin 21 / Cavalier 5 - Plated White Charger; NE Blackguard 5 / Cavalier 7 - Armored Nightmare; "
+      "CE Barbarian / Blackguard / Cavalier 4 - Nightmare; Pale Master - Dreadsteed",
+      (CV.special_steed("Human", {"Paladin": 21, "Cavalier": 5}, "LG"), CV.special_steed("Human", {"Blackguard": 5, "Cavalier": 7}, "NE"),
+       CV.special_steed("Human", {"Barbarian": 5, "Blackguard": 6, "Cavalier": 4}, "CE"),
+       CV.special_steed("Elf", {"Pale Master": 5, "Cavalier": 4}, "NE")),
+      ("Plated White Charger", "Armored Nightmare", "Nightmare", "Dreadsteed"))
+check("Bull rush (spreadsheet example): Str 15 + medium 0 + heavy 3 + Cavalier 10 = 28", CV.bull_rush(15, 3, 8, 10), 28)
+cvb = bardb([("Fighter", 20), ("Cavalier", 10)])
+cvb.base.update({"Str": 18})
+cvb.gear = {"Main hand": {"name": "w", "base": "Pike", "text": ""}}
+cg = N.Geared(R.Planner(D, cvb), 30)
+check("Cavalier 10 with a Pike: proficient, Spirited Charge on the weapon, fear immunity",
+      (cg.proficient(G.weapons()["Pike"]), any(x.startswith("Spirited Charge (mounted, 12 s): +5 AB") for x in cg.weapon_attack()["extra"]),
+       any("Immune to Fear (Cavalier" in x for x in cg.saves_vs())), (True, True, True))
+check("Weapon damage types for the starred / renamed weapons", [G.weapon_damage_type(x) for x in ("Pike", "War Mace", "Mace (Light Mace)")],
+      ["Piercing", "Bludgeoning", "Bludgeoning"])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

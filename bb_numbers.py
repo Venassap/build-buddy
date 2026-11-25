@@ -424,13 +424,35 @@ class Geared(Numbers):
             out.insert(0, f"+{asn // 2} vs Poison (Assassin)")
         if self.barbarian_traps():
             out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
-        if self.has("Aura of Courage") and self.classes.get("Blackguard", 0) >= 9:
-            out.insert(0, "Immune to Fear (Blackguard Fearless)")
+        who = " / ".join(c for c in ("Blackguard", "Cavalier") if self.classes.get(c, 0) >= 2)
+        if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in ("Blackguard", "Cavalier")):
+            out.insert(0, f"Immune to Fear ({who} Fearless)")
         else:
             fl = max([n for n in (2, 4, 6) if self.has(f"Fearless +{n}")] or [0])
             if fl:
-                out.insert(0, f"+{fl} vs Fear (Blackguard Fearless)")
+                out.insert(0, f"+{fl} vs Fear ({who} Fearless)")
         return out
+
+    def spirited_charge(self, w, two_handed):
+        """Lines for the weapon: the Cavalier's Spirited Charge (cavalier.py)."""
+        import cavalier as CV
+        cav = self.classes.get("Cavalier", 0)
+        t = CV.tier(cav)
+        name = w["name"]
+        ranged = set(w["groups"]) <= {"Missile", "Thrown"}
+        if not CV.size_ok(name, w["size"], self.size) and not ranged:
+            return [f"Spirited Charge: not with this weapon (smaller than you; only Light Flail and Spear may be)"]
+        m = re.match(r"(\d+)d(\d+)", w.get("damage", "") or "")
+        dice = int(m.group(1)) * (int(m.group(2)) + 1) / 2 if m else 0
+        dmg, _ = CV.charge_damage(cav, self.level, self.mods["Str"], self.mods["Dex"], name,
+                                  self.G.weapon_damage_type(name), two_handed, dice)
+        crit = int(dmg * CV.crit_factor(w.get("mult", 2)))
+        ab = t[1] if name in CV.CAV_WEAPONS else t[3]
+        kind = self.G.weapon_damage_type(name)
+        cc = "stun and bull rush" if "Bludgeoning" in kind else "daze"
+        return [f"Spirited Charge (mounted, 12 s): +{ab} AB{' (non-cavalry weapon)' if name not in CV.CAV_WEAPONS else ''}"
+                f"{', -2 ranged' if ranged else ''}; about {dmg} damage at full momentum, {crit} on a crit; "
+                f"{cc} {t[4]:g} s (wiki + spreadsheet, untested)"]
 
     SMITE_CLASSES = ("Paladin", "Divine Champion", "Blackguard", "Harper Paragon", "Zhentarim Enforcer")
 
@@ -655,6 +677,9 @@ class Geared(Numbers):
                 return True
         if any(c.lower() in prof for c in self.classes):
             return True
+        import cavalier
+        if w.get("name") in cavalier.CAV_WEAPONS and "weapon proficiency (cavalier)" in owned:
+            return True
         if any(f"weapon proficiency ({c.lower()})" in owned for c in self.classes):
             if any(c.lower() in prof for c in ("druid", "monk", "rogue", "wizard") if f"weapon proficiency ({c})" in owned):
                 return True
@@ -867,6 +892,8 @@ class Geared(Numbers):
             + ([rage_line] if rage_line else []) \
             + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
+        if self.has("Spirited Charge") and self.classes.get("Cavalier"):
+            extra += self.spirited_charge(w, two_handed)
         smite = self.divine_smite() if not ranged else None
         if smite:
             sab, sdmg, tier, uses, every = smite
