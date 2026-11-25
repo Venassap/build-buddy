@@ -1181,7 +1181,8 @@ check("Spirited Charge = the spreadsheet (level 30, Cavalier 4, Str +13): slash 
        cd("Cavalry Sword", "Slashing", False), cd("Heavy Flail", "Bludgeoning", True)), (189, 202, 176, 193, 193))
 # in game (user, 2026-11-25, Fighter 20 / Cavalier 10): "Charge Crit Multiplier is: 150" (hammer, x3), 125 (sword,
 # x2); a devastating sword charge 108 -> 135
-check("Devastating charge (in game): x3 150%, x2 125% (108 -> 135)", (CV.crit_factor(3), int(108 * CV.crit_factor(2))), (1.5, 135))
+check("Devastating charge (in game): x3 150%, x2 125% (108 -> 135); with Increased Multiplier x2 -> 150%, x3 -> 175% (spreadsheet)",
+      (CV.crit_factor(3), int(108 * CV.crit_factor(2)), CV.crit_factor(4)), (1.5, 135, 1.75))
 check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180 as in the spreadsheet)",
       (CV.charge_damage(10, 30, 0, 0, "Lance", "Piercing", False, 4.5)[1][-1], cd("Morningstar", "Bludgeoning/Piercing", False)),
       (("1d20", 10.5), 180))

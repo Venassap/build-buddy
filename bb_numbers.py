@@ -447,7 +447,7 @@ class Geared(Numbers):
         dmg, _ = CV.charge_damage(cav, self.level, self.mods["Str"], self.mods["Dex"], name,
                                   self.G.weapon_damage_type(name), two_handed, dice)
         lo, hi = (int(dmg * m) for m in CV.MOMENTUM)
-        crit = int(hi * CV.crit_factor(w.get("mult", 2)))
+        crit = int(hi * CV.crit_factor(w.get("mult", 2) + (1 if self.has("Increased Multiplier") and name in CV.CAV_WEAPONS else 0)))
         ab = t[1] if name in CV.CAV_WEAPONS else t[3]
         kind = self.G.weapon_damage_type(name)
         cc = "stun and bull rush" if "Bludgeoning" in kind else "daze"

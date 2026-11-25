@@ -251,7 +251,10 @@ Epic Prowess is left off the character sheet with ranged weapons (shown unarmed)
 ### Cavalier charge test 1 (user, 2026-11-25; Human Fighter 20 / Cavalier 10, Str 27 on the sheet = hard 25 + 2
 Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Build tests for Claude")
 - Debug lines: "Charge Str Multiplier" 4 hammer / 5 sword (matches); "Charge Crit Multiplier" 150 hammer (x3),
-  125 sword (x2) - the spreadsheet's 175 / 150 are wrong. A "devastating charge" is the charge crit: 108 -> 135.
+  125 sword (x2): 100% + 25% per multiplier step. The spreadsheet isn't wrong: its tabs are "Dev WM 5 / WM 7"
+  (Weapon Master builds, Increased Multiplier +1 step; its header row says 125% for a plain weapon).
+  A "devastating charge" is the charge crit: 108 -> 135. Test 5: it's its own roll - two attack crits gave a
+  normal charge, a normal hit gave the devastating one.
 - "Before recalculation" (full charge): hammer 172-178 = 170 + 2d4; sword 181-183 (base 177-179 + 2d3).
   Our formula gives 162 + 2d4 and 170 + 2d3: about 8 short. Fits: (hard Str mod 7, constant 142), (sheet mod 8,
   constant 138) or (mod 9, constant 134); not settled. Next test: Bull's Strength potion (sheet Str up, hard

@@ -40,9 +40,11 @@ def charge_damage(cav, char_level, str_mod, dex_mod, weapon, dmg_type, two_hande
 
 
 def crit_factor(mult):
-    """A "devastating charge" (the charge's critical, no confirmation roll). In game (debug line "Charge Crit
-    Multiplier"): x2 weapons 125%, x3 150% - not the spreadsheet's 150% / 175%. x4 assumed 175%."""
-    return {2: 1.25, 3: 1.5, 4: 1.75}.get(mult, 1.25)
+    """A "devastating charge" (the charge's own critical: its own roll in the weapon's threat range, no
+    confirmation, not tied to the attack's crit). 100% + 25% per multiplier step above x1: x2 125%, x3 150%
+    (in game, debug "Charge Crit Multiplier"); x4 175%. The spreadsheet's 150% / 175% rows are Weapon Master
+    builds, whose Increased Multiplier adds one step (its header row says 125% for a plain weapon)."""
+    return 1 + 0.25 * (max(2, mult) - 1)
 
 
 # In game the full charge damage ("before recalculation") lands at 30% (hit at once) up to about 60% (after
