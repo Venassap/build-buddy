@@ -68,6 +68,13 @@ class Numbers:
         return name in self.feats
 
     # ------------------------------------------------------------ hit points
+    def scroll_lore(self):
+        """(Lore for using scrolls, Bardic Knowledge part) - only half of Bardic Knowledge's Lore bonus counts for
+        scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)."""
+        total, parts = self.skill("Lore")
+        bk = sum(v for w, v in parts if w.startswith("Bardic Knowledge"))
+        return total - bk + bk // 2, bk
+
     def hp(self):
         parts = []
         dice = 0

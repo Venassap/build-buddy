@@ -1193,6 +1193,9 @@ class App:
                   [f"Arrow recharge: {5 * max(0, hard_mods['Int'])}% faster (5% per hard Int modifier)."])
         if cls.get("Cavalier"):
             self._draw_cavalier(n, block)
+        sl, bk = n.scroll_lore()
+        if bk:
+            block("Lore for scrolls", sl, [("Lore", sl + bk - bk // 2), ("Bardic Knowledge counts half", -(bk - bk // 2))])
         dd = cls.get("Dragon Disciple", 0)
         if dd:
             lines = []

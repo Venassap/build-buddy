@@ -396,3 +396,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   stacks with Barkskin and everything (user) - now its own AC line. Climb 12 = Str only on the sheet; the climb skill's
   own panel says 41 = 12 + Dex -1 + 30 hit dice (Arelith's climb checks use Str and Dex, plus Winged). Effects show "Subrace and Profession" 5% immunity to acid, cold,
   fire, electrical, and no "Immunity to Cold" feat for a silver - asked. AC 22 naked vs Build Buddy's 20 - asked.
+- Lore for scrolls (user, Sythoril): Lore 41, scrolls 38 = Lore - Bardic Knowledge 5 + 5 / 2 (wiki Bard page:
+  half the Bardic Knowledge bonus counts). Added as "Lore for scrolls" in the Casting panel.

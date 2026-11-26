@@ -1442,6 +1442,12 @@ check("Sythoril's HP: Bard 5 d6 + Paladin 6 d10 + DD 19 (d6/d8/d10/d12) + Con 60
 bk = N.Buffed(ddp, 30, state={"active": ["Barkskin (spell)"], "cl": 30})
 check("Draconic armour stacks with Barkskin (user)", [w for w, v in bk.ac()[1] if "Dragon Disciple" in w or "Natural" in w].__len__(), 2)
 
+# Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
+lb = bardb([("Bard", 5), ("Fighter", 25)])
+lb.skills = {"Lore": 20}
+ln = N.Numbers(R.Planner(D, lb), 30)
+check("Lore for scrolls: Bardic Knowledge 5 counts as 2", ln.skill("Lore")[0] - ln.scroll_lore()[0], 3)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
