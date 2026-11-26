@@ -1484,9 +1484,8 @@ nk = N.Numbers(R.Planner(D, bb_), 30)
 check("Bear Druid 30, naked (PGCC): Str / Dex / Con 14 / 10 / 14, HP 300", (nk.ab["Str"], nk.ab["Dex"], nk.ab["Con"], nk.hp()[0]),
       (14, 10, 14, 300))
 bs_ = N.Buffed(R.Planner(D, bb_), 30, state={"active": ["Totem shape"]})
-check("Bear totem shape (PGCC): 42 / 38 / 42, HP 720; AC 46 on the sheet = Build Buddy's 44 + the 2 dodge over the cap",
-      (bs_.ab["Str"], bs_.ab["Dex"], bs_.ab["Con"], bs_.ac()[0] - sum(v for w, v in bs_.ac()[1] if w.startswith("Dodge cap")), bs_.hp()[0]),
-      (42, 38, 42, 46, 720))
+check("Bear totem shape (PGCC): 42 / 38 / 42, HP 720, AC 46 (in combat too: no dodge cap at 20)",
+      (bs_.ab["Str"], bs_.ab["Dex"], bs_.ab["Con"], bs_.ac()[0], bs_.hp()[0]), (42, 38, 42, 46, 720))
 # PGCC (user, 2026-11-26): Druid 30, Str / Dex / Con 14, naked: the Monolithic shapes' sheets
 mb = bardb([("Druid", 30)])
 mb.base.update({"Str": 14, "Dex": 14, "Con": 14, "Wis": 18})

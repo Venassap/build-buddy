@@ -1207,8 +1207,7 @@ class App:
             lines = [("Totem", f"{totem}: Str, Dex, Con -4; {desc}" if totem else "none (a Totem Druid's bargain: optional)")]
             if totem and shapes.totem_shape(cls["Druid"]):
                 s, ac, hp = shapes.totem_shape(cls["Druid"])
-                lines.append(("Totem shape", f"Str / Dex / Con {s}, +{ac} dodge AC" + (" (20 count in combat)" if ac > 20 else "")
-                                             + f", {hp} temporary HP (Buffs)"))
+                lines.append(("Totem shape", f"Str / Dex / Con {s}, +{ac} dodge AC, {hp} temporary HP (Buffs)"))
             block("Druid", cls["Druid"], lines, ["Shapes are in Buffs: Totem, Elemental (Huge 16, Elder 20, Monolithic 28 "
                                                  "pure Druid) and Plant (Epic Plant Shape)."])
             t = self.num_text

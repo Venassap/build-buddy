@@ -422,5 +422,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   unarmed (1-3 + Str) on the sheet.
 - Totem Druid, PGCC (user): fresh Druid 30, Bear, Str / Dex / Con 14: naked 14 / 10 / 14 (hard 10 + the Bear's soft
   +4 on Str and Con), HP 300. Totem shape: 42 / 38 / 42 (38 + Bear +4), HP 720 + 110 temporary, AB +36, AC 46 =
-  10 + Dex 14 + dodge 22 - the sheet doesn't cap dodge at 20; Build Buddy shows 44 with a "Dodge cap" line
-  (combat cap, wiki), now labelled that the sheet shows the full dodge.
+  10 + Dex 14 + dodge 22. In combat too: attacks missed on 44 and 45, hit on 46. So there's no dodge cap of 20 on
+  Arelith (the wiki's "caps at 20" and the base game's cap are wrong here) - removed from Build Buddy.

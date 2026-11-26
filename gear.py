@@ -57,7 +57,10 @@ def created_ammo(kind, level):
     return f"{kind} ({tier})", (f"Damage Bonus: {AMMO_DAMAGE[kind]} {dmg} Damage" if dmg else "")
 SHIELDS = {"Small Shield": 1, "Large Shield": 2, "Tower Shield": 3}
 SPECIAL_OFFHAND = ("Swordbreaker", "Main Gauche")       # Parry still works (half) with these in the off-hand
-ABILITY_CAP, SKILL_CAP, SAVE_CAP, DODGE_CAP = 12, 50, 20, 20
+ABILITY_CAP, SKILL_CAP, SAVE_CAP = 12, 50, 20
+# no dodge AC cap on Arelith: a Bear totem shape's 22 dodge all counts in combat (user, 2026-11-26: misses on 44,
+# hits on 46) - the base game's cap of 20 was wrong here
+DODGE_CAP = 99
 # NWN max Dex by armour base AC (Arelith's studded leather 3 -> 4 and padded 1 -> 8 matched the PGCC)
 MAX_DEX = {0: 99, 1: 8, 2: 6, 3: 4, 4: 4, 5: 2, 6: 1, 7: 1, 8: 1}
 # NWN arcane spell failure by armour base AC, and by shield (Arelith's studded leather 3 -> 20% matched)
