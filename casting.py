@@ -24,8 +24,9 @@ WIZARD_EPIC = {21: 3, 22: 3, 23: 3, 24: 3, 25: 3, 26: 3, 27: 3, 28: 2, 29: 1, 30
 
 # highest spell level by class level (Wizard-like, Sorcerer-like, Bard-like, half casters); others unknown
 SPELL_LEVEL = {"Wizard": lambda n: min(9, (n + 1) // 2), "Cleric": lambda n: min(9, (n + 1) // 2),
-               "Druid": lambda n: min(9, (n + 1) // 2), "Sorcerer": lambda n: min(9, n // 2),
-               "Favored Soul": lambda n: min(9, n // 2),
+               "Druid": lambda n: min(9, (n + 1) // 2),
+               # Sorcerer / Favored Soul: level 1 spells from class level 1 (wiki tables; n // 2 gave none at 1)
+               "Sorcerer": lambda n: max(1, min(9, n // 2)), "Favored Soul": lambda n: max(1, min(9, n // 2)),
                "Bard": lambda n: 0 if n < 2 else min(6, (n + 2) // 3),
                "Ranger": lambda n: max(0, min(4, (n - 1) // 3)),
                "Paladin": lambda n: max(0, min(4, (n - 1) // 3)),

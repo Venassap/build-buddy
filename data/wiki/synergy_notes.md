@@ -453,3 +453,14 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   1), fire damage not resisted, "Healed 3 hit points" (regeneration 3). So each path resists its own element only.
   Water = cold confirmed (user: a wizard's Ray of Frost was largely resisted; water elementals only deal physical).
   Air = electrical and Earth = acid by their spells (user agrees; Air could also be sonic - untested).
+
+## Favored Soul page pass (2026-11-26)
+- Already in: all-high saves, proficiencies, Cha casting, CL synergy with Cleric (2/3), no Divine Might / Shield.
+- Fixed: Sorcerer and Favored Soul at class level 1 showed no spells above cantrips (n // 2) - both cast level 1
+  spells from level 1 (wiki tables).
+- Added: feat energy resistances in Numbers "Other": Resist X Energy 5/- (the Favored Soul's free ones at 4 / 8 /
+  12 / 16 / 20: fire, cold, electrical, acid, sonic) and Epic Energy Resistance 10/- a tier; the epic one
+  supersedes (wiki). Favored Soul levels now count for Cleric Path progression (wiki Cleric page): the Path's
+  feats come at effective Cleric (Cleric + FS) levels.
+- Open: the Druid test's Epic Energy Resistance (Fire) I showed as "Damage Immunity Increased" on the sheet - is
+  it resistance 10 (game text) or immunity on Arelith? Epic Dispel Resistance +3 at 21 (pinned with dispels).

@@ -376,11 +376,19 @@ class Planner:
             picked = {f for lv in self.b.levels[:level] for f in lv["feats"].values()}
             if gsf and esf and gsf["id"] in picked:      # Dirgesinger page: free Epic Spell Focus at 10
                 out.append(esf["id"])
-        if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
-            path = self.cleric_path(level)     # the Path's own feats at Cleric levels (wiki Cleric page)
+        if cid is not None and self.d.classes[cid]["name"] in ("Cleric", "Favored Soul") and self.cleric_path(level):
+            # the Path's own feats by effective Cleric level: Favored Soul levels count towards Path progression
+            # (wiki Cleric page); grants below the Path's level (3) come with the Path
+            path = self.cleric_path(level)
+            ids = [self.d.class_by_name[k]["id"] for k in ("Cleric", "Favored Soul") if k in self.d.class_by_name]
+            eff = sum(self.classes_up_to(level).get(i, 0) for i in ids)
+            before = sum(self.classes_up_to(level - 1).get(i, 0) for i in ids) if level > 1 else 0
+            first = self.cleric_path(level - 1) is None if level > 1 else True
             for at, names in (PATH_GRANTS.get(path) or {}).items():
-                if at == n or (at <= 3 and n == 3):
+                if before < at <= eff or (first and at <= eff):
                     out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
+        if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
+            path = self.cleric_path(level)
             if path == "Path of the Cloistered" and n == 3:
                 crafty = sum(1 for d in ("Magic", "Knowledge", "Forge") if d in self.b.domains)
                 # PGCC (user, 2026-11-26): Knowledge gave Craft Wand; Knowledge + Magic Craft Wand and Brew Potion

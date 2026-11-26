@@ -1559,6 +1559,17 @@ check("Elementalist 30, Water path (PGCC): saves 16/10/16, AC 15, cold (not fire
 check("Elementalist highest spell level: 1 at 1, 2 at 4, 5 at 10, 9 at 18",
       [CA.SPELL_LEVEL["Elementalist"](n) for n in (1, 4, 10, 18)], [1, 2, 5, 9])
 
+# Favored Soul (wiki page, 2026-11-26)
+check("Sorcerer 1 and Favored Soul 1 cast level 1 spells (were cantrips only)",
+      (CA.SPELL_LEVEL["Sorcerer"](1), CA.SPELL_LEVEL["Favored Soul"](1), CA.SPELL_LEVEL["Favored Soul"](4)), (1, 1, 2))
+fsb = bardb([("Favored Soul", 30)])
+check("Favored Soul 20: Resist Energy 5/- to all five elements",
+      sorted(N.Geared(R.Planner(D, fsb), 30).feat_resistances()), sorted(f"{e} 5/- (Resist {e} Energy)" for e in ("Acid", "Cold", "Electrical", "Fire", "Sonic")))
+wfs = bardb([("Cleric", 6), ("Favored Soul", 24)])
+wfs.levels[2]["feats"]["bonus"] = D.feat_by_name["Path of the Warpriest"]["id"]
+check("Favored Soul levels count for Path progression: Warpriest Cleric 6 / FS 12 gets Improved Combat Casting (18)",
+      "Improved Combat Casting" in {D.feat_name(f) for f in R.Planner(D, wfs).owned_before(19)}, True)
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}
