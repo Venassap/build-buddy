@@ -436,4 +436,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   10/16/26), Safeguard I-III (10/15/20% physical immunity, SR 0/16/26), Aegis (6 x level temp HP).
 - Arctic Dwarf and Derro (not on the wiki's list, dwarves in the class table): allowed (user - award races, not worth
   an award to test). Aegis "total class level" = Earthkin Defender levels (user).
-- Untested: all of it.
+- PGCC (user, 2026-11-26), Gold Dwarf Fighter 10 / ED 20 with Iron Stance: stance +2 AB, +4 dodge, +4 saves, 80
+  temporary HP (4 x 20) - matches. The damage reduction shows as 13/+20 (soak 13, +20 weapons get through), not
+  13/-: fixed. Magebane, Banner, Safeguard, Aegis still untested.

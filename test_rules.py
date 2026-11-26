@@ -1525,6 +1525,15 @@ ds = [x for x in N.Buffed(R.Planner(D, edb), 30, state={"active": ["Defensive St
 check("Defensive Stance at 20: +1 AB, +2 dodge, +2 saves, 40 temp HP", (ds.ab_bonus, ds.ac, ds.saves["Will"], ds.temp_hp),
       (1, [("dodge", 2)], 2, "40"))
 
+# PGCC (user, 2026-11-26): Gold Dwarf Fighter 10 / Earthkin Defender 20, Iron Stance: AB 33 -> 35, AC 13 -> 17,
+# saves 22/11/14 -> 26/15/18, HP 480 + 80 temporary; DR shown as 13/+20
+rg = bardb([("Fighter", 10), ("Earthkin Defender", 20)])
+rg.race = D.race_by_name["Gold Dwarf"]["id"]
+rg.levels[2]["feats"]["general"] = D.feat_by_name["Iron Stance"]["id"]
+ist = [x for x in N.Buffed(R.Planner(D, rg), 30, state={"active": ["Defensive Stance"]}).buff_items if x.name == "Defensive Stance"][0]
+check("Iron Stance at Earthkin Defender 20 (PGCC): +2 AB, +4 dodge, +4 saves, 80 temp HP",
+      (ist.ab_bonus, ist.ac, ist.saves["Fort"], ist.temp_hp), (2, [("dodge", 4)], 4, "80"))
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}
