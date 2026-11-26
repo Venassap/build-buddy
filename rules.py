@@ -616,9 +616,14 @@ class Planner:
         k = self.d.classes[cid]
         r = self.race() or {}
         per = max(1, k["skill_points"] + mod(self.abilities(level)["Int"])) + (r.get("extra_skill_points") or 0)
-        if k["name"] == "Cleric":          # Paths: Seeker +2, Cloistered +1 skill points per Cleric level from the
-            path = self.cleric_path(level)  # Path (level 3) on - untested which levels count
-            per += {"Path of the Seeker": 2, "Path of the Cloistered": 1}.get(path, 0)
+        if k["name"] == "Cleric":
+            # Paths: Seeker +2, Cloistered +1 skill points per Cleric level. PGCC (user, 2026-11-26), Cloistered,
+            # Int +0: levels 1-3 16 / 20 / 24 (the Path is picked after the skill window at 3), 4: 33 (+9), 5: 38
+            # (+5). So it starts at Cleric 4, which also gets a one-time 4 x the bonus (level 1's x4, it seems)
+            bonus = {"Path of the Seeker": 2, "Path of the Cloistered": 1}.get(self.cleric_path(level), 0)
+            n = self.classes_up_to(level).get(cid, 0)
+            if bonus and n >= 4:
+                per += bonus + (4 * bonus if n == 4 else 0)
         return per * (r.get("first_level_skill_mult") or 4) if level == 1 else per
 
     def skill_points_total(self):

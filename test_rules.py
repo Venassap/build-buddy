@@ -1319,8 +1319,14 @@ check("Warpriest 12: Weapon Specialization for its Weapon Focus", N.Numbers(R.Pl
 check("Evangelist: Bard Song and Curse Song at 6, Inspiring Minstrel at 20",
       all(x in owned(pathb("Path of the Evangelist")) for x in ("Bard Song", "Curse Song", "Inspiring Minstrel")), True)
 sp = lambda path: sum(R.Planner(D, pathb(path)).skill_points_at(lv) for lv in range(1, 31))
-check("Skill points: Seeker +2 and Cloistered +1 per Cleric level from 3 (28 levels)",
-      (sp("Path of the Seeker") - sp("Path of the Cleric"), sp("Path of the Cloistered") - sp("Path of the Cleric")), (56, 28))
+check("Skill points: Cloistered from Cleric 4 (+1 a level, +4 once at 4): 27 + 4 = 31 more by 30; Seeker 2 x that = 62",
+      (sp("Path of the Seeker") - sp("Path of the Cleric"), sp("Path of the Cloistered") - sp("Path of the Cleric")), (62, 31))
+hob = pathb("Path of the Cloistered")
+hob.race = D.race_by_name["Half-Orc"]["id"]
+hob.base.update({"Int": 10})
+hp_ = R.Planner(D, hob)
+check("PGCC (Half-Orc Cloistered, Int +0): 16 / 20 / 24 / 33 / 38 skill points at levels 1-5",
+      [sum(hp_.skill_points_at(x) for x in range(1, lv + 1)) for lv in range(1, 6)], [16, 20, 24, 33, 38])
 sb = pathb("Path of the Seeker")
 sb.skills = {"Search": 10}
 check("Seeker 18: +4 Search", [v for w, v in N.Numbers(R.Planner(D, sb), 30).skill("Search")[1] if "Seeker" in w], [4])

@@ -325,8 +325,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Combat Casting (6), Weapon Specialization for each Weapon Focus (12), Improved Combat Casting (18), Divine
   Synergy (21); Seeker Uncanny Dodge I (12), +2 Spot/Hide/Move Silently, +4 Open Lock/Disable Trap/Search (18);
   Evangelist Bard Song + Curse Song (6), Inspiring Minstrel (20); Healer Respite (23).
-- Skill points: Seeker +2 (game text), Cloistered +1 (wiki only) per Cleric level, counted from Cleric 3. Untested:
-  do levels 1-2 count retroactively, and does the Cloistered bonus exist?
+- Skill points, PGCC (user): Half-Orc Cloistered, Int +0: 16 / 20 / 24 / 33 / 38 at levels 1-5. The Path is picked
+  after the level 3 skill window, so the bonus starts at Cleric 4 (+1 a level) and Cleric 4 also gets a one-time
+  +4 (looks like level 1's x4). Seeker (+2) assumed to work the same way (+2 a level, +8 once) - untested.
 - Cloistered crafting, PGCC (user): Knowledge gave Craft Wand; Knowledge + Magic gave Craft Wand and Brew Potion
   (the wiki is right, the game's text is the wrong way round).
 - Conflict: Warpriest Ranger synergy: game text 2/3, wiki 1/3 - can't test; user: assume the wiki.
