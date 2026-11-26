@@ -1214,9 +1214,11 @@ class App:
             block("Curse Song level", clvl, cparts,
                   ["The game's debug line shows only the Bard part; the curse acts at this level (tested).",
                    f"{cuses} uses (" + ", ".join(f"{w} {v}" for w, v in cuparts) + "), one back every "
-                   + CA.mins(CA.song_cooldown(clvl, feats, curse=True)),
+                   + CA.mins(CA.song_cooldown(clvl, feats, curse=True, classes=cls)),
                    f"Lich Lyrics DC {CA.lich_lyrics_dc(clvl, R.mod(n.ab['Cha']), perform)} "
-                   f"(level / 2 + Cha modifier / 2 + Perform {perform} / 5)"] + cbonus)
+                   f"(level / 2 + Cha modifier / 2 + Perform {perform} / 5)"] + cbonus
+                  + ([f"Memento Mori: +{cls['Dirgesinger']}d4 Entropy on every target ({cls['Dirgesinger']}d6 vs undead)"]
+                     if cls.get("Dirgesinger", 0) >= 2 else []))
 
     def draw_numbers(self, p=None):
         p = p or R.Planner(self.data, self.build)

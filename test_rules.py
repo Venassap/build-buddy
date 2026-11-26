@@ -1383,6 +1383,24 @@ check("Commoner 3 / Fighter: Fighter can't be taken with Commoner",
       any("can't be taken with Commoner" in x.text for x in cprobs([("Commoner", 3), ("Fighter", 1)])), True)
 check("Commoner: no confusing 'server-checked requirement' line", any("server-checked" in x.text for x in cprobs([("Commoner", 30)])), False)
 
+# Dirgesinger (wiki page, 2026-11-26)
+check("Curse Song cooldown, Bard 20 / Dirgesinger 10 at level 30: 5 min - 60 s - 36 s = 3:24",
+      CA.song_cooldown(30, set(), True, {"Bard": 20, "Dirgesinger": 10}), 204)
+check("Bard caster level: Bard 15 / Dirgesinger 5 / Assassin 10 = 15 + 5 + 5",
+      CA.caster_level("Bard", {"Bard": 15, "Dirgesinger": 5, "Assassin": 10}, set())[0], 25)
+dgb = bardb([("Bard", 20), ("Dirgesinger", 10)])
+dgb.skills = {"Perform": 33}
+for i, f in ((2, "Spell Focus (Necromancy)"), (5, "Greater Spell Focus (Necromancy)")):
+    dgb.levels[i]["feats"]["general"] = D.feat_by_name[f]["id"]
+check("Dirgesinger 10 with Greater Spell Focus (Necromancy): Epic Spell Focus free",
+      "Epic Spell Focus (Necromancy)" in {D.feat_name(f) for f in R.Planner(D, dgb).owned_all()}, True)
+me = buff(dgb, "Bard Song: Classic Chorus")
+check("Macabre Eulogy III (Dirgesinger 9+): Bard Song +3 AC and AB vs undead, +3 vs fear and death",
+      (("Undead", "dodge", 3) in me.ac_vs, "Attack +3 vs Undead (Macabre Eulogy)" in me.vs, "+3 vs Death (Macabre Eulogy)" in me.saves_vs),
+      (True, True, True))
+hv = buff(dgb, "Dirge of Harvest")
+check("Dirge of Harvest at Dirgesinger 10: regeneration 5, +3 magic damage", (hv.regen, hv.dmg_bonus), (5, ["3 Magical"]))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

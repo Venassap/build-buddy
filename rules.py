@@ -342,6 +342,12 @@ class Planner:
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] == "Dirgesinger" and n == 10:
+            gsf = self.d.feat_by_name.get("Greater Spell Focus (Necromancy)")
+            esf = self.d.feat_by_name.get("Epic Spell Focus (Necromancy)")
+            picked = {f for lv in self.b.levels[:level] for f in lv["feats"].values()}
+            if gsf and esf and gsf["id"] in picked:      # Dirgesinger page: free Epic Spell Focus at 10
+                out.append(esf["id"])
         if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
             path = self.cleric_path(level)     # the Path's own feats at Cleric levels (wiki Cleric page)
             for at, names in (PATH_GRANTS.get(path) or {}).items():

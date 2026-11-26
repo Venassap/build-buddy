@@ -91,8 +91,8 @@ def caster_level(cls, classes, feats):
         elif path == "Evangelist":
             if c.get("Bard"):
                 parts.append((f"Bard {c['Bard']} / 2 (Evangelist)", c["Bard"] // 2))
-            if c.get("Dirgesinger"):
-                parts.append(("Dirgesinger (Evangelist)", 1))
+            if c.get("Dirgesinger"):       # Dirgesinger page: +1 caster level per level, as for Bard (untested)
+                parts.append((f"Dirgesinger {c['Dirgesinger']} (Evangelist)", c["Dirgesinger"]))
         hp = c.get("Harper Priest", 0)
         if hp:
             parts.append((f"Harper Priest {hp} (+1 each level)", hp))
@@ -104,6 +104,8 @@ def caster_level(cls, classes, feats):
             parts.append((f"Dirgesinger {c['Dirgesinger']} (full)", c["Dirgesinger"]))
         if c.get("Cleric") and _path(feats) == "Evangelist":
             parts.append((f"Cleric {c['Cleric']} / 2 (Evangelist)", c["Cleric"] // 2))
+        if c.get("Assassin") and c.get("Dirgesinger"):   # Bard synergy table: Assassin 1:2 with Dirgesinger
+            parts.append((f"Assassin {c['Assassin']} / 2 (with Dirgesinger)", c["Assassin"] // 2))
         dd = c.get("Dragon Disciple", 0)
         if dd and n >= dd + 4:
             parts.append((f"Dragon Disciple {dd} / 2 (needs 4 more Bard levels)", dd // 2))
@@ -257,14 +259,18 @@ def song_charges(classes, feats, curse=False):
 COOLDOWN_FEATS = ("Extra Music", "Skill Focus (Perform)", "Artist")
 
 
-def song_cooldown(level, feats, curse=False):
+def song_cooldown(level, feats, curse=False, classes=None):
     """Seconds to get one song use back (Bard page "Song Cooldown"): 7.5 minutes, -15 s at effective song level
     5, 10, 15, 20, 25 and 28, -3 minutes with Extra Music, Skill Focus (Perform) or Artist (one counts), Curse
     Song 1 minute faster. The wiki's examples: Bard 30 6 min / 5 min; level 25 with a feat 3:15 / 2:15."""
     s = 450 - 15 * sum(1 for x in (5, 10, 15, 20, 25, 28) if level >= x)
     if any(f in feats for f in COOLDOWN_FEATS):
         s -= 180
-    return s - (60 if curse else 0)
+    s -= 60 if curse else 0
+    dg = (classes or {}).get("Dirgesinger", 0)
+    if curse and dg:       # Dirgesinger page: -1 round per Dirgesinger level, -1 more per level from Nocturne
+        s -= 6 * dg + 6 * max(0, dg - 4)      # Crescendo (Dirgesinger 5) on
+    return max(0, s)
 
 
 def mins(seconds):

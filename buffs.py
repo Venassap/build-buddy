@@ -131,6 +131,8 @@ BUFFS = {
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
+    "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
+    "Dirge of Reprisal": ("Class and feats", None, "Dirge of Reprisal"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
     "Expertise": ("Combat modes", "expertise", "Expertise"),
@@ -213,6 +215,10 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "One-handed (-twohand off)":
         return "Bastard Sword, Katana, Spear, War Mace, Cavalry weapons: 1 x Str, not 1.5 x, with an empty off hand"
+    if name == "Dirge of Harvest":
+        return "Dirgesinger: vampiric regeneration and magic damage for the party, 1 turn"
+    if name == "Dirge of Reprisal":
+        return "Dirgesinger: spectral thorns (damage shield) and spell absorption, 1 turn"
     if name == "Divine Wrath":
         return "Divine Champion: AB, damage, saves, DR and regeneration by class level (5 / 10 / 15 / 20)"
     if name == "Bull's Strength (Blackguard)":
@@ -647,6 +653,14 @@ def items(state, nums):
             _knight(n, it, nums, feats)
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
+        elif n == "Dirge of Harvest":          # Dirgesinger page / the feat text
+            dg = nums.classes.get("Dirgesinger", 0)
+            it.regen = max(it.regen, dg // 2)
+            it.dmg_bonus = [f"{1 + dg // 5} Magical"]
+            it.notes.append(f"vampiric regeneration {dg // 2}; on cast {1 + 2 * dg}d6 Entropy to enemies, part healed back")
+        elif n == "Dirge of Reprisal":
+            dg = nums.classes.get("Dirgesinger", 0)
+            it.notes.append(f"attackers take 1d4 + {dg} magic damage; absorbs the next spell cast on you within 3 rounds")
         elif n == "Divine Wrath":
             _wrath(it, nums, feats)
         elif n == "Divine Might":

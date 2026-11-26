@@ -360,3 +360,17 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Not added: XP rules (no kill or writ XP, +20 XP per game hour, x10 first-craft adventure XP), 4 trade skill
   points a level (2 extra, kept through Specialist) - Build Buddy doesn't plan trade skills. Harper / Zhentarim
   with Commoner need a DM application, so Build Buddy refuses them.
+
+## Dirgesinger page pass (2026-11-26)
+- Already in (tested): Bard Song 1:2 / Curse Song 1:1, Bard caster level 1:1, song uses (Bard 1:3, Curse 2:3),
+  Assassin 2:3 song levels with Dirgesinger; Curse Song and Skill Focus (Perform) granted at 1, Inspiring Minstrel
+  at 10 (class data); requirements Lore 5, Intimidate 5, Iron Will, Curse Song or SF Perform.
+- Added: Curse Song cooldown -1 round per Dirgesinger level, -1 more per level from Nocturne Crescendo (5);
+  Bard caster level + Assassin / 2 with Dirgesinger (synergy table); Evangelist caster level + Dirgesinger levels
+  (was a flat +1; the page says it works as for Bard - untested); Macabre Eulogy I-III on every Bard Song (+1 AC
+  and AB vs undead, +1 vs fear and death per tier); free Epic Spell Focus (Necromancy) at 10 with Greater; Dirge
+  of Harvest (regen DG/2, +1 + DG/5 magic damage) and Dirge of Reprisal (thorns 1d4 + DG) buffs; Memento Mori
+  (+1d4 Entropy per DG level, d6 vs undead) on the Curse Song block.
+- Conflict: Assassin song charges - Bard synergy table 1:2, Dirgesinger page 2/3 (we keep 1:2).
+- Not added: the enemy dirges (Woe, Damnation, Terror), Danse Macabre, Echo, Requiem, Ghastly Resonance,
+  Misericorde, Dirge of Awakening; Harbinger + Herald of the Grave caster level (with the Harbinger pass).

@@ -219,6 +219,11 @@ def apply(it, song, level, feats, skill_names, ranks):
         elif kind == "effect":
             it.notes.append(what)
     it.ab_bonus = ab
+    me = sum(1 for r in ("I", "II", "III") if f"Macabre Eulogy {r}" in feats)
+    if me:                  # Dirgesinger 3 / 6 / 9: +1 each to AC and AB vs undead, saves vs fear and death
+        it.ac_vs.append(("Undead", "dodge", me))
+        it.vs.append(f"Attack +{me} vs Undead (Macabre Eulogy)")
+        it.saves_vs += [f"+{me} vs Fear (Macabre Eulogy)", f"+{me} vs Death (Macabre Eulogy)"]
     for k in ("Fort", "Ref", "Will"):
         it.saves[k] += saves
     it.dmg_bonus = [f"{v} {k}" for k, v in dmg.items() if v]
