@@ -90,6 +90,9 @@ class Numbers:
             for f, bonus in SAVE_FEATS.items():
                 if bonus[i] and self.has(f):
                     parts.append((f, bonus[i]))
+            dc = self.classes.get("Divine Champion", 0)
+            if dc >= 2 and self.has("Sacred Defense"):     # +1 to all saves per 2 Divine Champion levels
+                parts.append((f"Sacred Defense (Divine Champion {dc} / 2)", dc // 2))
             grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f)]
             if grace and self.mods["Cha"] > 0:       # the same bonus: having both counts once
                 parts.append((" / ".join(grace) + " (Cha)", self.mods["Cha"]))
@@ -476,6 +479,13 @@ class Geared(Numbers):
                 f"{', -2 ranged' if ranged else ''}; full charge about {dmg}, landing as {lo} (hit at once) to {hi} "
                 f"(with momentum), {crit} on a devastating charge; {cc} {t[4]:g} s; every {CV.COOLDOWN} s"]
 
+    def divine_champion_ab(self):
+        """Arelith's Divine Champion: +1 AB per 5 class levels with melee weapons, 2 less with hard Cha under 20,
+        1 less under 24, never below 0 (wiki Champion of Torm page)."""
+        dc = self.classes.get("Divine Champion", 0)
+        cha = self.hard["Cha"]
+        return max(0, dc // 5 - (2 if cha < 20 else 1 if cha < 24 else 0))
+
     SMITE_CLASSES = ("Paladin", "Divine Champion", "Blackguard", "Harper Paragon", "Zhentarim Enforcer")
 
     def divine_smite(self):
@@ -812,6 +822,9 @@ class Geared(Numbers):
                     parts.append((f"Hidden Danger (Assassin {asn}" + (", less the Rogue specialty" if rs else "") + ")", hd))
         if self.has("Method: Signature Weapon"):
             parts.append(("Signature Weapon (if this is it)", 1))
+        dcab = self.divine_champion_ab() if not set(w["groups"]) <= {"Missile", "Thrown"} else 0
+        if dcab:
+            parts.append(("Divine Champion melee bonus (hard Cha)", dcab))
         # double weapons (Double Axe, Two-Bladed Sword, Quarterstaff, Hookhammer...) are dual-wielded, never
         # two-handed for Str (user, 2026-11-22)
         two_handed = w["size"] > self.size and not w["double"] and not set(w["groups"]) <= {"Missile", "Thrown"}

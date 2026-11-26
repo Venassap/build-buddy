@@ -1242,6 +1242,23 @@ check("...with a shield: +8; a Longsword never: +8", (th("Cavalry Hammer", off="
 check("Large race, large weapon (Half-Giant, Greatsword): two-handed mode, 1.5 x Str", th("Greatsword", race="Stone Half-Giant") > 8, True)
 check("Dwarven Waraxe: dwarves only (Shield Dwarf +12, Human +8)", (th("Dwarven Waraxe", race="Shield Dwarf"), th("Dwarven Waraxe")), (12, 8))
 
+# Divine Champion (Champion of Torm) wiki page
+def dcb(cha=16, lvls=20):
+    b = bardb([("Fighter", 30 - lvls), ("Divine Champion", lvls)])
+    b.base.update({"Cha": cha, "Con": 16, "Str": 16})
+    b.gear = {"Main hand": {"name": "w", "base": "Longsword", "text": ""}}
+    return N.Geared(R.Planner(D, b), 30)
+
+
+check("Sacred Defense: Divine Champion 20 +10 to every save",
+      [v for s in dcb().saves() for w, v in s[2] if "Sacred Defense" in w], [10, 10, 10])
+check("Melee bonus: Divine Champion 20 with hard Cha 16 / 20 / 24: +2 / +3 / +4",
+      [dcb(c).divine_champion_ab() for c in (16, 20, 24)], [2, 3, 4])
+check("...on the longsword's AB", [v for w, v in dcb(24).weapon_attack()["parts"] if "Divine Champion" in w], [4])
+dw = [x for x in N.Buffed(R.Planner(D, dcb().p.b), 30, state={"active": ["Divine Wrath"]}).buff_items if x.name == "Divine Wrath"][0]
+check("Divine Wrath at 20: +4 AB / damage / saves / regeneration, DR 15/+5", (dw.ab_bonus, dw.dmg_bonus, dw.saves["Will"], dw.regen, dw.dr),
+      (4, ["4 Divine"], 4, 4, ["15/+5"]))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

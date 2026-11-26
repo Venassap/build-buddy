@@ -285,3 +285,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Releveled Ranger 30 with Epic Prowess, buffed (Str mod 15): sheet 47 = 25 + 15 + 1 + Aid 1 + Blade Thirst 5,
   log 48 (+1 two-handed). With a one-handed weapon sheet and log match. The user once saw the sheet include the
   +1, so: always in the log, the sheet sometimes leaves it out.
+
+## Divine Champion (Champion of Torm) page pass (2026-11-26; saved copy of 2026-11-21, Chrome was offline)
+- Added: Sacred Defense +1 all saves per 2 levels (+10 at 20); melee weapon AB +1 per 5 levels, -2 with hard
+  Cha under 20, -1 under 24, min 0; Divine Wrath buff (5/10/15/20: +1..+4 AB, damage, saves, regeneration;
+  DR 5/+3, 5/+3, 10/+4, 15/+5; duration 3 + level/2 + Cha mod rounds; cooldown 50 - 2 per hard Con mod rounds;
+  Divine Might from 15). Divine Smite was already in (shared with Paladin / Blackguard).
+- Already checked: the Weapon Focus (melee or unarmed) requirement. Any alignment on Arelith.
+- Not added: Domain feat at 10 (-domain: one domain's passives, CL 10 + levels), Lay on Hands (10 min cooldown).
+- Open: is the melee AB on the character sheet? Does Sacred Defense show on the sheet? Damage type of Divine
+  Wrath's damage (shown as Divine - guess).

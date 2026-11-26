@@ -130,6 +130,7 @@ BUFFS = {
     "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
+    "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
     "Expertise": ("Combat modes", "expertise", "Expertise"),
@@ -199,6 +200,8 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "One-handed (-twohand off)":
         return "Bastard Sword, Katana, Spear, War Mace, Cavalry weapons: 1 x Str, not 1.5 x, with an empty off hand"
+    if name == "Divine Wrath":
+        return "Divine Champion: AB, damage, saves, DR and regeneration by class level (5 / 10 / 15 / 20)"
     if name == "Bull's Strength (Blackguard)":
         return "+4 Str, self only (and your first summon); stacks with the spell / potion"
     if name == "Aura of Despair (on enemies)":
@@ -337,6 +340,27 @@ def _song(it, nums, feats, song):
         return
     SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
     it.notes.insert(0, f"sung at {why}")
+
+
+def _wrath(it, nums, feats):
+    """Divine Wrath, Arelith (wiki Champion of Torm page and the feat text): at Divine Champion 5 / 10 / 15 / 20
+    +1 / 2 / 3 / 4 AB, damage, saves and regeneration; DR 5/+3, 5/+3, 10/+4, 15/+5. Lasts 3 + level / 2 + Cha
+    modifier rounds; 50-round cooldown, 2 less per hard Con modifier. From 15 it also applies Divine Might."""
+    dc = nums.classes.get("Divine Champion", 0)
+    tier = min(4, dc // 5)
+    if not tier:
+        return
+    it.ab_bonus = tier
+    it.dmg_bonus = [f"{tier} Divine"]
+    for k in ("Fort", "Ref", "Will"):
+        it.saves[k] += tier
+    it.regen = max(it.regen, tier)
+    it.dr.append({1: "5/+3", 2: "5/+3", 3: "10/+4", 4: "15/+5"}[tier])
+    rounds = 3 + dc // 2 + max(0, nums.mods["Cha"])
+    cd = max(0, 50 - 2 * max(0, (nums.hard["Con"] - 10) // 2))
+    it.notes.append(f"lasts {rounds} rounds, cooldown {cd} rounds; a melee crit adds 2 s (3 s with 20/x3 weapons)")
+    if dc >= 15:
+        it.notes.append("also applies Divine Might (if you have it and the piety)")
 
 
 def _rage(it, nums, feats):
@@ -591,6 +615,8 @@ def items(state, nums):
             _knight(n, it, nums, feats)
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
+        elif n == "Divine Wrath":
+            _wrath(it, nums, feats)
         elif n == "Divine Might":
             it.dmg_bonus = [f"{max(0, nums.mods['Cha'])} Divine (Cha)"]
         elif n == "Power Attack":
