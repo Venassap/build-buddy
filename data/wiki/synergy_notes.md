@@ -347,5 +347,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Not added (no build numbers): domain power spells, languages (6 Cleric levels; Storm 18, Sun 12, Ooze 24,
   Undeath 18), turn undead, summon streams / tiers, healing / inflict scaling, Lifeline / Soul Shackle, Death
   Armor, Elemental Swarm types, crafting points (Forge +10, Knowledge / Magic +5), Luck resources.
-- Open: War domain "Deafening Clang: improved damage progression" (how much?); Strength domain Bull's Strength
-  number; domain powers need the spell's innate level x 2 Cleric levels.
+- In game (user): Strength domain Bull's Strength caps at 7 / 9 / 10 with no focus / Greater / Epic Spell Focus
+  (Transmutation) = (5 + foci) x 1.5 rounded down; plain Spell Focus adds nothing. War domain Deafening Clang:
+  1d4 / 1d6 / 1d8 / 1d10 / 1d12 at CL 1 / 7 / 14 / 21 / 28. Both added.
+- Domain powers need the spell's innate level x 2 Cleric levels (not shown).

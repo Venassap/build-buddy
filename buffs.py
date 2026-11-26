@@ -157,15 +157,15 @@ def cleric_path(feats):
 
 
 def zoo_max(feats, nums=None, spell=None):
-    """The ability spells' cap (wiki Bull's Strength page): 5, x1.5 empowered (rounded down), +1 each for Greater
-    and Epic Spell Focus (Transmutation) and a Transmutation specialist. The Strength domain empowers Bull's
-    Strength (Strength domain page) - whether the foci are added before or after the x1.5 isn't known."""
-    base = 5
-    if nums is not None and spell == "Bull's Strength" and _domain(nums, "Strength"):
-        base = 7
+    """The ability spells' cap (wiki Bull's Strength page): 5, +1 each for Greater and Epic Spell Focus
+    (Transmutation) and a Transmutation specialist. The Strength domain empowers Bull's Strength: the whole cap
+    x 1.5, rounded down - in game (user, 2026-11-26) 7 with no focus, 9 with Greater, 10 with Epic."""
     spec = nums is not None and getattr(nums.p.b, "school", None) == "Transmutation" and nums.classes.get("Wizard")
-    return base + ("Greater Spell Focus (Transmutation)" in feats) + ("Epic Spell Focus (Transmutation)" in feats) + \
+    cap = 5 + ("Greater Spell Focus (Transmutation)" in feats) + ("Epic Spell Focus (Transmutation)" in feats) + \
         (1 if spec else 0)
+    if nums is not None and spell == "Bull's Strength" and _domain(nums, "Strength"):
+        cap = cap * 3 // 2
+    return cap
 
 
 def _domain(nums, name):
@@ -609,7 +609,10 @@ def items(state, nums):
             ab, dmg = _hd_table(nums.level)
             it.weapon_attack, it.dmg_bonus = ab, [f"{dmg} Fire"]
         elif n == "Deafening Clang":
-            it.dmg_bonus = ["1d4 Sonic" if cl < 14 else "1d6 Sonic" if cl < 21 else "1d8 Sonic" if cl < 28 else "1d10 Sonic"]
+            if _domain(nums, "War"):     # War domain, in game (user, 2026-11-26): d4 / d6 / d8 / d10 / d12 at CL 1 / 7 / 14 / 21 / 28
+                it.dmg_bonus = [f"1d{4 + 2 * sum(1 for x in (7, 14, 21, 28) if cl >= x)} Sonic"]
+            else:
+                it.dmg_bonus = ["1d4 Sonic" if cl < 14 else "1d6 Sonic" if cl < 21 else "1d8 Sonic" if cl < 28 else "1d10 Sonic"]
         elif n == "Bull's Strength (Blackguard)":
             # wiki Blackguard page: always +4 Str (not 1d4+1); turns per CL, hours per CL from Blackguard 10.
             # Stacks with the spell or a potion (user, in game: +5 potion + 4 = +9), inside the +12 cap
@@ -661,7 +664,7 @@ def items(state, nums):
         elif n in ABILITY_SPELLS:
             it.abilities[ABILITY_SPELLS[n]] = zoo_max(feats, nums, n)
             if n == "Bull's Strength" and _domain(nums, "Strength"):
-                it.notes.append("Strength domain: empowered (cap 7 + foci; untested)")
+                it.notes.append("Strength domain: empowered, the cap x 1.5")
     for entry in state.get("custom", []):
         if entry.get("on", True) and (entry.get("text") or "").strip():
             out.append(custom_item(entry))

@@ -1342,6 +1342,10 @@ def domb(domains, feats=(), cleric=30, school=None):
     return b
 
 
+def buff_cl(b, name, cl):
+    return [x for x in N.Buffed(R.Planner(D, b), 30, state={"active": [name], "cl": cl}).buff_items if x.name == name][0]
+
+
 def buff(b, name):
     return [x for x in N.Buffed(R.Planner(D, b), 30, state={"active": [name]}).buff_items if x.name == name][0]
 
@@ -1352,9 +1356,15 @@ check("Shield: Force 1/-; Protection domain 3/-; Greater Spell Focus (Abjuration
       (buff(domb(["Sun", "War"]), "Shield").resist, buff(domb(["Protection", "War"]), "Shield").resist,
        buff(domb(["Sun", "War"], ["Spell Focus (Abjuration)", "Greater Spell Focus (Abjuration)"]), "Shield").resist),
       (["Force 1/-"], ["Force 3/-"], ["Force 6/-"]))
-check("Bull's Strength: 5; Strength domain 7 (empowered)",
-      (buff(domb(["Sun", "War"]), "Bull's Strength").abilities["Str"], buff(domb(["Strength", "War"]), "Bull's Strength").abilities["Str"]),
-      (5, 7))
+check("Bull's Strength: 5; Strength domain (the cap x 1.5, in game) 7, with Greater Spell Focus 9, with Epic 10",
+      (buff(domb(["Sun", "War"]), "Bull's Strength").abilities["Str"], buff(domb(["Strength", "War"]), "Bull's Strength").abilities["Str"],
+       buff(domb(["Strength", "War"], ["Spell Focus (Transmutation)", "Greater Spell Focus (Transmutation)"]), "Bull's Strength").abilities["Str"],
+       buff(domb(["Strength", "War"], ["Spell Focus (Transmutation)", "Greater Spell Focus (Transmutation)",
+                                       "Epic Spell Focus (Transmutation)"]), "Bull's Strength").abilities["Str"]),
+      (5, 7, 9, 10))
+check("War domain Deafening Clang (in game): 1d10 at CL 21, 1d12 at 28; others 1d8 / 1d10",
+      [buff_cl(domb(d), "Deafening Clang", c).dmg_bonus[0] for d in (["War", "Sun"], ["Sun", "Air"]) for c in (21, 28)],
+      ["1d10 Sonic", "1d12 Sonic", "1d8 Sonic", "1d10 Sonic"])
 g_ = N.Geared(R.Planner(D, domb(["Good", "Sun"])), 30)
 check("Good domain: Cleric 30 smites with Cleric levels (capped at 20), one charge, 1-minute cooldown",
       g_.divine_smite(), (3, 20, 0, 1, 1))
