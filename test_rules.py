@@ -1564,7 +1564,11 @@ check("Sorcerer 1 and Favored Soul 1 cast level 1 spells (were cantrips only)",
       (CA.SPELL_LEVEL["Sorcerer"](1), CA.SPELL_LEVEL["Favored Soul"](1), CA.SPELL_LEVEL["Favored Soul"](4)), (1, 1, 2))
 fsb = bardb([("Favored Soul", 30)])
 check("Favored Soul 20: Resist Energy 5/- to all five elements",
-      sorted(N.Geared(R.Planner(D, fsb), 30).feat_resistances()), sorted(f"{e} 5/- (Resist {e} Energy)" for e in ("Acid", "Cold", "Electrical", "Fire", "Sonic")))
+      sorted(N.Geared(R.Planner(D, fsb), 30).feat_resistances()), sorted(f"{e} 5/- (Resist {e} Energy 5)" for e in ("Acid", "Cold", "Electrical", "Fire", "Sonic")))
+fsb.levels[20]["feats"]["general"] = D.feat_by_name["Energy Resistance, Fire I"]["id"]
+check("Resist Fire Energy stacks with Epic Energy Resistance (user): Fire 15/-",
+      [x for x in N.Geared(R.Planner(D, fsb), 30).feat_resistances() if x.startswith("Fire")],
+      ["Fire 15/- (Resist Fire Energy 5 + Epic Energy Resistance 10)"])
 wfs = bardb([("Cleric", 6), ("Favored Soul", 24)])
 wfs.levels[2]["feats"]["bonus"] = D.feat_by_name["Path of the Warpriest"]["id"]
 check("Favored Soul levels count for Path progression: Warpriest Cleric 6 / FS 12 gets Improved Combat Casting (18)",

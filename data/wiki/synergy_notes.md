@@ -459,8 +459,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Fixed: Sorcerer and Favored Soul at class level 1 showed no spells above cantrips (n // 2) - both cast level 1
   spells from level 1 (wiki tables).
 - Added: feat energy resistances in Numbers "Other": Resist X Energy 5/- (the Favored Soul's free ones at 4 / 8 /
-  12 / 16 / 20: fire, cold, electrical, acid, sonic) and Epic Energy Resistance 10/- a tier; the epic one
-  supersedes (wiki). Favored Soul levels now count for Cleric Path progression (wiki Cleric page): the Path's
+  12 / 16 / 20: fire, cold, electrical, acid, sonic) and Epic Energy Resistance 10/- a tier - they stack
+  (user; the wiki says the epic one supersedes). Favored Soul levels now count for Cleric Path progression (wiki Cleric page): the Path's
   feats come at effective Cleric (Cleric + FS) levels.
 - Open: the Druid test's Epic Energy Resistance (Fire) I showed as "Damage Immunity Increased" on the sheet - is
   it resistance 10 (game text) or immunity on Arelith? Epic Dispel Resistance +3 at 21 (pinned with dispels).
