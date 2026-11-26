@@ -451,3 +451,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user, 2026-11-26), Elementalist 30: Fire path saves 20/14/20 and AC 14 (deflection 4 + dodge 1), an elder fire
   elemental's fire damage fully absorbed by "Damage Resistance"; Water path saves 16/10/16, AC 15 (natural 5 + dodge
   1), fire damage not resisted, "Healed 3 hit points" (regeneration 3). So each path resists its own element only.
+  Water = cold confirmed (user: a wizard's Ray of Frost was largely resisted; water elementals only deal physical).
+  Air = electrical and Earth = acid by their spells (user agrees; Air could also be sonic - untested).

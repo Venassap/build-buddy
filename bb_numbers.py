@@ -189,6 +189,7 @@ class Numbers:
         return v
 
     # Elementalist paths (wiki Elementalist page): tiers at 5 / 10 / 15 / 20; energy resistance to the path's element
+    # (in game: Fire resists fire, Water cold - Ray of Frost resisted; Air electrical and Earth acid by their spells)
     INVOKER_ELEMENT = {"Fire": "Fire", "Air": "Electrical", "Earth": "Acid", "Water": "Cold"}
     INVOKER_PATHS = {
         "Fire": [dict(saves=1, defl=1), dict(saves=2, defl=2, immune="Sleep"),
