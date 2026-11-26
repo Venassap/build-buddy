@@ -268,8 +268,8 @@ def song_cooldown(level, feats, curse=False, classes=None):
         s -= 180
     s -= 60 if curse else 0
     dg = (classes or {}).get("Dirgesinger", 0)
-    if curse and dg:       # Dirgesinger page: -1 round per Dirgesinger level, -1 more per level from Nocturne
-        s -= 6 * dg + 6 * max(0, dg - 4)      # Crescendo (Dirgesinger 5) on
+    if curse and dg:       # Dirgesinger page: -1 round per Dirgesinger level, -1 more per level after Nocturne
+        s -= 6 * dg + 6 * max(0, dg - 5)      # Crescendo (5). In game (user): Bard 20 / DG 10 with SF Perform 30 s
     return max(0, s)
 
 

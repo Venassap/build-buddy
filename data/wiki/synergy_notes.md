@@ -365,7 +365,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Already in (tested): Bard Song 1:2 / Curse Song 1:1, Bard caster level 1:1, song uses (Bard 1:3, Curse 2:3),
   Assassin 2:3 song levels with Dirgesinger; Curse Song and Skill Focus (Perform) granted at 1, Inspiring Minstrel
   at 10 (class data); requirements Lore 5, Intimidate 5, Iron Will, Curse Song or SF Perform.
-- Added: Curse Song cooldown -1 round per Dirgesinger level, -1 more per level from Nocturne Crescendo (5);
+- Added: Curse Song cooldown -1 round per Dirgesinger level, -1 more per level after Nocturne Crescendo (6-10) -
+  in game (user): Bard 20 / DG 10 with SF Perform: Bard Song 3:15 (level 25), Curse Song 30 s (level 30);
   Bard caster level + Assassin / 2 with Dirgesinger (synergy table); Evangelist caster level + Dirgesinger levels
   (was a flat +1; the page says it works as for Bard - untested); Macabre Eulogy I-III on every Bard Song (+1 AC
   and AB vs undead, +1 vs fear and death per tier); free Epic Spell Focus (Necromancy) at 10 with Greater; Dirge

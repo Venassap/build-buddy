@@ -1384,8 +1384,11 @@ check("Commoner 3 / Fighter: Fighter can't be taken with Commoner",
 check("Commoner: no confusing 'server-checked requirement' line", any("server-checked" in x.text for x in cprobs([("Commoner", 30)])), False)
 
 # Dirgesinger (wiki page, 2026-11-26)
-check("Curse Song cooldown, Bard 20 / Dirgesinger 10 at level 30: 5 min - 60 s - 36 s = 3:24",
-      CA.song_cooldown(30, set(), True, {"Bard": 20, "Dirgesinger": 10}), 204)
+# in game (user, 2026-11-26): Bard 20 / Dirgesinger 10 with Skill Focus (Perform): Bard Song (level 25) 3:15,
+# Curse Song (level 30) 30 s
+check("Song cooldowns, Bard 20 / Dirgesinger 10 with Skill Focus (Perform): Bard Song 3:15, Curse Song 30 s (in game)",
+      (CA.song_cooldown(25, {"Skill Focus (Perform)"}), CA.song_cooldown(30, {"Skill Focus (Perform)"}, True, {"Bard": 20, "Dirgesinger": 10})),
+      (195, 30))
 check("Bard caster level: Bard 15 / Dirgesinger 5 / Assassin 10 = 15 + 5 + 5",
       CA.caster_level("Bard", {"Bard": 15, "Dirgesinger": 5, "Assassin": 10}, set())[0], 25)
 dgb = bardb([("Bard", 20), ("Dirgesinger", 10)])
