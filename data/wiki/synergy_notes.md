@@ -393,6 +393,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Not modelled: the bloodline (breath element, immunity) - not saved in builds yet.
 - Sythoril (user, 2026-11-26; Human LG Bard 5 / Paladin 6 / DD 19, silver bloodline): HP 362 matches the new hit
   dice exactly; AB +34 unarmed = BAB 21 + Str 12 + Epic Prowess 1 (Str 34 hard incl. DD +8). Draconic armour
-  stacks with Barkskin and everything (user) - now its own AC line. Climb 12 = Str only: Winged Character's
-  bonus isn't on the sheet (moved to a note). Effects show "Subrace and Profession" 5% immunity to acid, cold,
+  stacks with Barkskin and everything (user) - now its own AC line. Climb 12 = Str only on the sheet; the climb skill's
+  own panel says 41 = 12 + Dex -1 + 30 hit dice (Arelith's climb checks use Str and Dex, plus Winged). Effects show "Subrace and Profession" 5% immunity to acid, cold,
   fire, electrical, and no "Immunity to Cold" feat for a silver - asked. AC 22 naked vs Build Buddy's 20 - asked.

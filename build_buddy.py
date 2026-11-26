@@ -1200,8 +1200,10 @@ class App:
                 lines.append(("Dragon Breath", f"{15 * dd + dd}-{15 * dd + 4 * dd} damage ({dd} x 15 + {dd}d4), "
                                                f"DC {10 + dd + n.mods['Cha']} (10 + level + Cha modifier); every 10 min"))
             lines.append(("Draconic armour", f"+{R.rdd_natural_ac(dd)} AC (stacks with Barkskin and everything)"))
-            if dd >= 9:
-                lines.append(("Winged", f"+{n.level} to climbing (Arelith's climb checks; not on the sheet's Climb)"))
+            if dd >= 9:          # Sythoril (user): sheet Climb 12, "Your current skill is: 41" = 12 + Dex -1 + 30
+                climb = n.skill("Climb")[0] + n.mods["Dex"] + n.level
+                lines.append(("Winged", f"climbing at {climb} in Arelith's climb checks (Climb {n.skill('Climb')[0]} + Dex "
+                                        f"{n.mods['Dex']:+d} + {n.level} hit dice; the sheet shows only the Climb)"))
             if dd >= 10:
                 lines.append(("Half-dragon", "immune to your bloodline's element, paralysis and sleep; darkvision"))
             block("Dragon Disciple", dd, lines,
