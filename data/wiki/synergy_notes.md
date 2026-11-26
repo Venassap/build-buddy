@@ -311,6 +311,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   (0, 0, +1, +2: DC/5 - 2 for hard Cha under 20). Confirmed, and it is on the sheet.
 - Saves 12: 13/8/6 and 17: 19/14/11 match (Sacred Defense on the sheet). Level 25: 25/19/17 showed the epic save
   bug - epic +1 saves come at even levels (22, 24 ...), Build Buddy had odd (21, 23 ...). Fixed.
-- Level 30: Reflex 25 matches; Fort 35 and Will 28 are 4 more than Build Buddy's 31 / 24 - asked the user
-  (Epic Fortitude / Epic Will?).
+- Level 30: 35 / 25 / 28 match - Loris has Iron Will, Epic Fortitude and Epic Will (user): 19 + Con 2 + Sacred
+  Defense 10 + 4 = 35; 15 + 10 = 25; 11 + Wis 1 + 10 + 2 + 4 = 28.
 - Divine Wrath adds Divine damage (user).

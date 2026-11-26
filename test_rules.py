@@ -1285,6 +1285,8 @@ check("Divine Champion sheets: AB +18 / +22 / +30 / +33 at 12 / 17 / 25 / 30 (me
       [lw(lv, s)[0] for lv, s in ((12, 20), (17, 19), (25, 20), (30, 20))], [18, 22, 30, 33])
 check("Epic saves come at even levels: base 16 / 12 / 8 at 25 (sheet 25 / 19 / 17 with Con 2, Sacred Defense 7, Iron Will)",
       lw(25, 20)[1], (16, 12, 8))
+check("Level 30 saves 35 / 25 / 28 = base 19 / 15 / 11 + Con 2 / Dex 0 / Wis 1 + Sacred Defense 10 + Iron Will 2, "
+      "Epic Fortitude 4, Epic Will 4", tuple(x + y + 10 + z for x, y, z in zip(lw(30, 20)[1], (2, 0, 1), (4, 0, 6))), (35, 25, 28))
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
