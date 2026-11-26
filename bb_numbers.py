@@ -654,7 +654,7 @@ class Geared(Numbers):
         parts.append((f"Dex (armour max {md})", md) if dex > md else ("Dex", dex))
         if size_mod(self.p):
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", size_mod(self.p)))
-        by_type = {"armour": [], "shield": [], "deflection": [], "natural": [], "dodge": []}
+        by_type = {"armour": [], "shield": [], "deflection": [], "natural": [], "dodge": [], "shape": []}
         for it in items:
             for t, v in it.ac:
                 by_type[t].append((v, it.name or it.slot))
@@ -726,6 +726,8 @@ class Geared(Numbers):
         total_dodge = sum(v for v, _ in dodge)
         if total_dodge > self.G.DODGE_CAP:
             parts.append((f"Dodge cap (+{self.G.DODGE_CAP})", self.G.DODGE_CAP - total_dodge))
+        for v, w in by_type["shape"]:         # a Druid shape's AC: outside the dodge cap (in game)
+            parts.append((f"Shape AC ({w}, outside the dodge cap)", v))
         t = 0 if self.mounted() else min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
         if t:
             parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))

@@ -378,7 +378,7 @@ def _shape(it, nums, n):
             return
         s, ac, hp = ts
         it.shape_abil = {"Str": s, "Dex": s, "Con": s}
-        it.ac.append(("dodge", ac))           # the sheet shows it all (PGCC: Druid 30 bear AC 46 = 10 + 14 + 22)
+        it.ac.append(("shape", ac))           # outside the dodge cap (PGCC: Druid 30 bear AC 46 = 10 + 14 + 22, in combat too)
         it.temp_hp = str(hp)
         # the wiki says only 20 dodge counts; in game all 22 did (attacks missed on 44, hit on 46 - user)
         it.notes.append("all AC from items becomes one deflection bonus; attacks unarmed")
@@ -398,7 +398,7 @@ def _shape(it, nums, n):
         imm, vul = SHAPES.PLANT_COMMON
         s, d, c = s + 2, d + 2, c + 2
     it.shape_abil = {"Str": s, "Dex": d, "Con": c}
-    it.ac.append(("dodge", ac))
+    it.ac.append(("shape", ac))         # like the totem shape: outside the dodge cap (assumed)
     it.regen = max(it.regen, regen)
     it.immunities += [f"{k} {v}%" for k, v in imm.items()]
     it.vulnerable += [f"{k} {v}%" for k, v in vul.items()]

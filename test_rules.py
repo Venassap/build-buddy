@@ -1474,7 +1474,7 @@ check("Raven totem: +2 Int (hard), +10 Lore", (N.Numbers(R.Planner(D, drb), 30).
 ts = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Totem shape"]})
 check("Totem shape at Druid 30: Str / Dex / Con 38, +22 dodge as the sheet shows it, 110 temp HP",
       (ts.ab["Str"], [x for x in ts.buff_items if x.name == "Totem shape"][0].ac, [x for x in ts.buff_items if x.name == "Totem shape"][0].temp_hp),
-      (38, [("dodge", 22)], "110"))
+      (38, [("shape", 22)], "110"))
 # PGCC (user, 2026-11-26): fresh Druid 30, Bear totem, Str / Dex / Con 14: naked 14 / 10 / 14 (hard 10 + Bear's soft
 # +4), HP 300; totem shape 42 / 38 / 42, AC 46, HP 720 (+110 temporary), AB +36
 bb_ = bardb([("Druid", 30)])
@@ -1484,7 +1484,7 @@ nk = N.Numbers(R.Planner(D, bb_), 30)
 check("Bear Druid 30, naked (PGCC): Str / Dex / Con 14 / 10 / 14, HP 300", (nk.ab["Str"], nk.ab["Dex"], nk.ab["Con"], nk.hp()[0]),
       (14, 10, 14, 300))
 bs_ = N.Buffed(R.Planner(D, bb_), 30, state={"active": ["Totem shape"]})
-check("Bear totem shape (PGCC): 42 / 38 / 42, HP 720, AC 46 (in combat too: no dodge cap at 20)",
+check("Bear totem shape (PGCC): 42 / 38 / 42, HP 720, AC 46 (in combat too: the shape's AC is outside the dodge cap)",
       (bs_.ab["Str"], bs_.ab["Dex"], bs_.ab["Con"], bs_.ac()[0], bs_.hp()[0]), (42, 38, 42, 46, 720))
 # PGCC (user, 2026-11-26): Druid 30, Str / Dex / Con 14, naked: the Monolithic shapes' sheets
 mb = bardb([("Druid", 30)])
@@ -1496,6 +1496,20 @@ for shape, want in (("Fire", (38, 32, 34, 30, 600)), ("Water", (36, 26, 30, 29, 
 es = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Elemental shape: Earth (Monolithic)"]})
 check("Monolithic Earth: Str 50, Dex 10, +15 dodge, +3 AB",
       (es.ab["Str"], es.ab["Dex"], [x for x in es.buff_items if x.name.startswith("Elemental")][0].ab_bonus), (50, 10, 3))
+
+# dodge cap 20 (PGCC, user 2026-11-26): Paladin 6 / Bard 24, Haste + boots +1 + Bard +1 + song +3 = 9 dodge, AC 21;
+# + Divine Shield +14 = 23 dodge -> AC 32 (capped at 20), not 35
+dc = bardb([("Paladin", 6), ("Bard", 24)])
+dc.gear = {"Boots": {"name": "b", "base": None, "text": "Armor Bonus: +1 (AC Dodge Modifier)"}}
+dn = N.Buffed(R.Planner(D, dc), 30, state={"active": ["Haste"]})
+d1 = dn.ac()[0]
+dc.gear["Amulet"] = {"name": "a", "base": None, "text": "+14 Dodge AC"}
+dn2 = N.Buffed(R.Planner(D, dc), 30, state={"active": ["Haste"]})
+check("Dodge caps at 20: Haste 4 + boots 1 + Bard 1 = 6, + 14 adds 14 (exactly 20)",
+      (dn2.ac()[0] - d1, any(w.startswith("Dodge cap") for w, v in dn2.ac()[1])), (14, False))
+dc.gear["Ring 1"] = {"name": "r", "base": None, "text": "+5 Dodge AC"}
+dn3 = N.Buffed(R.Planner(D, dc), 30, state={"active": ["Haste"]})
+check("...and 5 more dodge adds nothing", dn3.ac()[0] - dn2.ac()[0], 0)
 
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
