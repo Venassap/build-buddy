@@ -349,8 +349,9 @@ class Planner:
                     out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
             if path == "Path of the Cloistered" and n == 3:
                 crafty = sum(1 for d in ("Magic", "Knowledge", "Forge") if d in self.b.domains)
-                # the game's feat text: one of them gives Brew Potion, two Craft Wand (the wiki says the reverse)
-                for x in (["Brew Potion"] if crafty >= 1 else []) + (["Craft Wand"] if crafty >= 2 else []):
+                # PGCC (user, 2026-11-26): Knowledge gave Craft Wand; Knowledge + Magic Craft Wand and Brew Potion
+                # (the wiki is right, the game's feat text has them the other way round)
+                for x in (["Craft Wand"] if crafty >= 1 else []) + (["Brew Potion"] if crafty >= 2 else []):
                     if x in self.d.feat_by_name:
                         out.append(self.d.feat_by_name[x]["id"])
         if cid is not None:

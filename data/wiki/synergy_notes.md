@@ -327,7 +327,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Evangelist Bard Song + Curse Song (6), Inspiring Minstrel (20); Healer Respite (23).
 - Skill points: Seeker +2 (game text), Cloistered +1 (wiki only) per Cleric level, counted from Cleric 3. Untested:
   do levels 1-2 count retroactively, and does the Cloistered bonus exist?
-- Conflicts: Cloistered crafting - game text: one of Magic/Knowledge/Forge gives Brew Potion, two give Craft
-  Wand; the wiki says the reverse (we follow the game). Warpriest Ranger synergy: game text 2/3, wiki 1/3.
+- Cloistered crafting, PGCC (user): Knowledge gave Craft Wand; Knowledge + Magic gave Craft Wand and Brew Potion
+  (the wiki is right, the game's text is the wrong way round).
+- Conflict: Warpriest Ranger synergy: game text 2/3, wiki 1/3 - can't test; user: assume the wiki.
 - Not added: spell DC changes (Cloistered +1/+2 domain, Evangelist +2 enchantment, Seeker +2 divination /
   illusion, Warpriest -3 all) - Build Buddy doesn't show spell DCs yet; spontaneous spells; refunds.

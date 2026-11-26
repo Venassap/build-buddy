@@ -1307,6 +1307,8 @@ check("Cloistered: simple weapons and light armour (the game's text leaves them 
       "Greater Spell Penetration; Magic + Knowledge: Brew Potion and Craft Wand",
       all(x in o for x in ("Weapon Proficiency (simple)", "Armor Proficiency (light)", "Scribe Scroll", "Spell Penetration",
                            "Greater Spell Penetration", "Brew Potion", "Craft Wand")), True)
+check("Cloistered with Knowledge only: Craft Wand, no Brew Potion (PGCC)",
+      ("Craft Wand" in (o1 := owned(pathb("Path of the Cloistered", domains=("Knowledge", "Sun")))), "Brew Potion" in o1), (True, False))
 check("Healer: simple weapons", "Weapon Proficiency (simple)" in owned(pathb("Path of the Healer")), True)
 o = owned(pathb("Path of the Warpriest"))
 check("Warpriest: Divine Smite, Combat Casting, Improved Combat Casting, Divine Synergy",
