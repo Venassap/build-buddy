@@ -1515,6 +1515,16 @@ dc.gear["Ring 1"] = {"name": "r", "base": None, "text": "+5 Dodge AC"}
 dn3 = N.Buffed(R.Planner(D, dc), 30, state={"active": ["Haste"]})
 check("...and 5 more dodge adds nothing", dn3.ac()[0] - dn2.ac()[0], 0)
 
+# Earthkin Defender (wiki Dwarven Defender page, 2026-11-26)
+edb = bardb([("Fighter", 10), ("Earthkin Defender", 20)])
+edb.race = D.race_by_name["Shield Dwarf"]["id"]
+eg = N.Geared(R.Planner(D, edb), 30)
+check("Earthkin Defender DR: 8/- at 10, 13/- at 20", (N.Geared(R.Planner(D, bardb([("Fighter", 20), ("Earthkin Defender", 10)])), 30).earthkin_dr(),
+      eg.earthkin_dr()), (8, 13))
+ds = [x for x in N.Buffed(R.Planner(D, edb), 30, state={"active": ["Defensive Stance"]}).buff_items if x.name == "Defensive Stance"][0]
+check("Defensive Stance at 20: +1 AB, +2 dodge, +2 saves, 40 temp HP", (ds.ab_bonus, ds.ac, ds.saves["Will"], ds.temp_hp),
+      (1, [("dodge", 2)], 2, "40"))
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

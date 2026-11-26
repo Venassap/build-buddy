@@ -188,6 +188,12 @@ class Numbers:
                 v += 1
         return v
 
+    def earthkin_dr(self):
+        """Earthkin Defender (wiki Dwarven Defender page): Earthkin Resilience 1/- per 2 levels, Class Power +3 at 10
+        (8/- at 10, 13/- at 20)."""
+        ed = self.classes.get("Earthkin Defender", 0)
+        return ed // 2 + (3 if ed >= 10 else 0)
+
     def barbarian_dr(self):
         """The Barbarian's damage reduction (table): 1/- at 11, +1 at 14, 17, 20, 23, 26, 29."""
         bb = self.classes.get("Barbarian", 0)
@@ -556,7 +562,8 @@ class Geared(Numbers):
         return total, parts
 
     def spell_resistance(self):
-        return max([(it.sr, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
+        mb = [(16 + self.classes.get("Earthkin Defender", 0), "Magebane")] if self.has("Magebane") else []
+        return max([(it.sr, it.name or it.slot) for it in self.gear.all_items()] + mb + [(0, "")])
 
     def gear_problems(self):
         """[(kind, text)] for items this build can't use, and the UMD it would need."""

@@ -426,3 +426,14 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   (PGCC, user: Paladin 6 / Bard 24, 9 dodge AC 21, + Divine Shield 14 -> AC 32 not 35). So the shape's AC isn't
   ordinary dodge: Build Buddy keeps the cap and counts Druid shape AC outside it. Confirmed: Bear shape + Haste
   potion = AC 50 (46 + 4) - the shape's AC and the other dodge don't share the cap.
+
+## Dwarven Defender page pass = Earthkin Defender (2026-11-26)
+- Already in (class data): d12, requirements (dwarf / gnome / halfling base races, Toughness, BAB 7; no Dodge needed),
+  granted Dodge (1), Evasion (9), Armor Skin (15), the class feat pool as bonus-only feats.
+- Added: damage reduction 1/- per 2 levels + 3 at 10 (8/- at 10, 13/- at 20) in Numbers "Other"; Magebane SR 16 +
+  level; buffs: Defensive Stance (+1 AB, +2 dodge, +2 saves, 2 x level temp HP; Iron Stance +2 / +4 / +4 / 4 x;
+  Mounting Resistance +3 / +6 / +9 regeneration in stance), Banner I-III (+1/2/3 AB, saves, damage, skills; SR
+  10/16/26), Safeguard I-III (10/15/20% physical immunity, SR 0/16/26), Aegis (6 x level temp HP).
+- Unclear: the wiki lists dwarf (shield, gold, wild, duergar) - Arctic Dwarf and Derro aren't listed but count as
+  dwarves in the class table; Aegis "total class level" (taken as Earthkin Defender levels).
+- Untested: all of it.

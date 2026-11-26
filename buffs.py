@@ -132,6 +132,10 @@ BUFFS = {
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
     "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
+    "Defensive Stance": ("Class and feats", None, "Defensive Stance"),
+    "Banner (Earthkin Defender)": ("Class and feats", "banner", "Banner"),
+    "Safeguard": ("Class and feats", None, "Safeguard"),
+    "Aegis": ("Class and feats", None, "Aegis"),
     "Dirge of Reprisal": ("Class and feats", None, "Dirge of Reprisal"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
@@ -221,6 +225,14 @@ def describe(name, cl, level, feats=()):
         return f"+{zoo_max(feats)} (stacked casts)"
     if name == "One-handed (-twohand off)":
         return "Bastard Sword, Katana, Spear, War Mace, Cavalry weapons: 1 x Str, not 1.5 x, with an empty off hand"
+    if name == "Defensive Stance":
+        return "Earthkin Defender: AB, dodge AC, saves, temp HP (Iron Stance doubles them)"
+    if name == "Banner (Earthkin Defender)":
+        return "Earthkin Defender: AB, saves, SR, skills, damage, speed for 60 s"
+    if name == "Safeguard":
+        return "Earthkin Defender: physical immunity and SR for 30 s"
+    if name == "Aegis":
+        return "Earthkin Defender: temp HP 6 x levels for 30 s"
     if name == "Dirge of Harvest":
         return "Dirgesinger: vampiric regeneration and magic damage for the party, 1 turn"
     if name == "Dirge of Reprisal":
@@ -365,6 +377,40 @@ def _song(it, nums, feats, song):
         return
     SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
     it.notes.insert(0, f"sung at {why}")
+
+
+def _earthkin(n, it, nums, feats):
+    """Earthkin Defender abilities (wiki Dwarven Defender page, 2026-11-26). Untested."""
+    ed = nums.classes.get("Earthkin Defender", 0)
+    tier = lambda base: 3 if f"Greater {base}" in feats else 2 if f"Improved {base}" in feats else 1 if base in feats else 0
+    if n == "Defensive Stance":
+        iron = "Iron Stance" in feats
+        it.ab_bonus = 2 if iron else 1
+        it.ac.append(("dodge", 4 if iron else 2))
+        for k in ("Fort", "Ref", "Will"):
+            it.saves[k] += 4 if iron else 2
+        it.temp_hp = str((4 if iron else 2) * ed)
+        mr = tier("Mounting Resistance")
+        if mr:
+            it.regen = max(it.regen, 3 * mr)
+        it.notes.append(f"lasts {2 * ed} turns; slower movement" + (" (Iron Stance)" if iron else ""))
+    elif n == "Banner (Earthkin Defender)":
+        t = tier("Banner") or 1
+        it.ab_bonus = t
+        for k in ("Fort", "Ref", "Will"):
+            it.saves[k] += t
+        it.sr = (10, 16, 26)[t - 1]
+        it.dmg_bonus = [f"{t} physical"]
+        it.notes.append(f"+{t} to all skills, +{(10, 20, 40)[t - 1]}% movement speed, while near the banner (60 s)")
+    elif n == "Safeguard":
+        t = tier("Safeguard") or 1
+        it.immunities += [f"{x} {(10, 15, 20)[t - 1]}%" for x in ("Bludgeoning", "Piercing", "Slashing")]
+        if t > 1:
+            it.sr = (0, 16, 26)[t - 1]
+        it.notes.append("30 s, 2-minute cooldown, also on allies")
+    elif n == "Aegis":
+        it.temp_hp = str(6 * ed)
+        it.notes.append("30 s, also on allies; the wiki says 'total class level' - taken as Earthkin Defender levels")
 
 
 def _shape(it, nums, n):
@@ -700,6 +746,8 @@ def items(state, nums):
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
             _shape(it, nums, n)
+        elif n in ("Defensive Stance", "Banner (Earthkin Defender)", "Safeguard", "Aegis"):
+            _earthkin(n, it, nums, feats)
         elif n == "Dirge of Harvest":          # Dirgesinger page / the feat text
             dg = nums.classes.get("Dirgesinger", 0)
             it.regen = max(it.regen, dg // 2)
