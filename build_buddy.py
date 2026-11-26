@@ -1193,6 +1193,18 @@ class App:
                   [f"Arrow recharge: {5 * max(0, hard_mods['Int'])}% faster (5% per hard Int modifier)."])
         if cls.get("Cavalier"):
             self._draw_cavalier(n, block)
+        dd = cls.get("Dragon Disciple", 0)
+        if dd:
+            lines = []
+            if dd >= 3:
+                lines.append(("Dragon Breath", f"{15 * dd + dd}-{15 * dd + 4 * dd} damage ({dd} x 15 + {dd}d4), "
+                                               f"DC {10 + dd + n.mods['Cha']} (10 + level + Cha modifier); every 10 min"))
+            lines.append(("Natural AC", f"+{R.rdd_natural_ac(dd)}"))
+            if dd >= 10:
+                lines.append(("Half-dragon", "immune to your bloodline's element, paralysis and sleep; darkvision"))
+            block("Dragon Disciple", dd, lines,
+                  ["Needs a Major Award at creation (Kobolds: 30 RPB and an NPC in the Underdark instead).",
+                   "Pick your bloodline (-path) before level 2. 9+ levels must be kept on a relevel."])
         if cls.get("Bard") or "Bard Song" in feats:
             lvl, parts, _ = CA.song_level(cls, feats)
             rounds = CA.song_rounds(lvl, feats)

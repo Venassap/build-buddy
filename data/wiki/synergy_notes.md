@@ -380,3 +380,14 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   picked on the DG 10 level itself counts. The releveled character's ESF without GSF was a relevel leftover.
 - Not added: the enemy dirges (Woe, Damnation, Terror), Danse Macabre, Echo, Requiem, Ghastly Resonance,
   Misericorde, Dirge of Awakening; Harbinger + Herald of the Grave caster level (with the Harbinger pass).
+
+## Dragon Disciple page pass (2026-11-26)
+- Already in: Sorcerer CL + DD/2, Bard CL + DD/2 with 4 more Bard levels, song level / uses synergies; the
+  requirements (Lore 8, Bard or Sorcerer, arcane spells) from the class table.
+- Added: hard ability increases (Str +2 at 2, +2 at 4, +4 at 10; Con +2 at 7; Int +2 at 9; Cha +2 at 10) - Build
+  Buddy had none; hit die by DD level (d6, d8 from 4, d10 from 6, d12 epic: 6/18/26/34/44/84/96/204 as the wiki);
+  natural AC +1/+2/+3/+4/+5/+6 at 1/5/8/10/15/20 (best natural counts, so not with Barkskin - untested; the wiki
+  column says "AC (other)"); Winged Character Climb + hit dice; a Dragon Disciple block (breath damage
+  15 x level + level d4, DC 10 + level + Cha mod, 10-minute cooldown; half-dragon immunities at 10; Major
+  Award / Kobold note; bloodline and relevel notes).
+- Not modelled: the bloodline (breath element, immunity) - not saved in builds yet.

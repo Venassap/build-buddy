@@ -72,9 +72,12 @@ class Numbers:
         parts = []
         dice = 0
         for lv in range(1, self.level + 1):
-            cid, _ = self.p.class_level_at(lv)
+            cid, n = self.p.class_level_at(lv)
             if cid is not None:
-                dice += self.d.classes[cid]["hit_die"]
+                if self.d.classes[cid]["name"] == "Dragon Disciple":   # d6 / d8 at 4 / d10 at 6 / d12 epic
+                    dice += R.rdd_hit_die(n)
+                else:
+                    dice += self.d.classes[cid]["hit_die"]
         parts.append(("Hit dice (maximum every level)", dice))
         parts.append((f"Con {self.mods['Con']:+d} x {self.level}", self.mods["Con"] * self.level))
         if self.has("Toughness"):
@@ -217,6 +220,8 @@ class Numbers:
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", size_mod(self.p)))
         if self.has("Armor Skin"):
             parts.append(("Armor Skin (natural)", 2))
+        if R.rdd_natural_ac(self.classes.get("Dragon Disciple", 0)):
+            parts.append(("Dragon Disciple draconic armour (natural)", R.rdd_natural_ac(self.classes["Dragon Disciple"])))
         if self.has("Secret Knowledge of Dodge Trick"):
             parts.append(("Dodge Trick (dodge)", 1))
         if self.bard_dodge():
@@ -326,6 +331,8 @@ class Numbers:
                 parts.append((f, b))
         if self.has("Path of the Seeker") and self.classes.get("Cleric", 0) >= 18 and name in R.SEEKER_SKILLS:
             parts.append(("Seeker path (Cleric 18)", R.SEEKER_SKILLS[name]))
+        if name == "Climb" and self.has("Winged Character"):
+            parts.append((f"Winged Character (+1 per hit die)", self.level))
         if name == "Lore":
             lm = self.classes.get("Loremaster", 0)
             if lm:
@@ -622,6 +629,8 @@ class Geared(Numbers):
         for it in items:
             for t, v in it.ac:
                 by_type[t].append((v, it.name or it.slot))
+        if R.rdd_natural_ac(self.classes.get("Dragon Disciple", 0)):   # natural: the best one counts (untested)
+            by_type["natural"].append((R.rdd_natural_ac(self.classes["Dragon Disciple"]), "Dragon Disciple draconic armour"))
         if g.worn("Armour"):
             base = g.armour_base() or 0
             enh = max(by_type["armour"] + [(0, "")])

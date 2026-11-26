@@ -1424,6 +1424,19 @@ check("Macabre Eulogy III (Dirgesinger 9+): Bard Song +3 AC and AB vs undead, +3
 hv = buff(dgb, "Dirge of Harvest")
 check("Dirge of Harvest at Dirgesinger 10: regeneration 5, +3 magic damage", (hv.regen, hv.dmg_bonus), (5, ["3 Magical"]))
 
+# Dragon Disciple (wiki page, 2026-11-26)
+ddb = bardb([("Sorcerer", 10), ("Dragon Disciple", 20)])
+ddb.base.update({"Str": 10, "Con": 10, "Int": 10, "Cha": 16})
+ddp = R.Planner(D, ddb)
+check("Dragon Disciple 10 hard abilities: Str +8, Con +2, Int +2, Cha +2", (lambda a: (a["Str"], a["Con"], a["Int"]))(ddp.abilities(20)),
+      (18, 12, 12))
+check("Dragon Disciple HP by the wiki table: 6 18 26 34 44 84, epic d12 (96 at 11, 204 at 20)",
+      [sum(R.rdd_hit_die(n) for n in range(1, k + 1)) for k in (1, 3, 4, 5, 6, 10, 11, 20)], [6, 18, 26, 34, 44, 84, 96, 204])
+check("Dragon Disciple natural AC: +1 / +2 / +3 / +4 / +5 / +6 at 1 / 5 / 8 / 10 / 15 / 20",
+      [R.rdd_natural_ac(n) for n in (1, 5, 8, 10, 15, 20)], [1, 2, 3, 4, 5, 6])
+check("...on the naked AC", [v for w, v in N.Numbers(ddp, 30).ac()[1] if "Dragon Disciple" in w], [6])
+check("Winged Character (Dragon Disciple 9): Climb + hit dice", [v for w, v in N.Numbers(ddp, 30).skill("Climb")[1] if "Winged" in w], [30])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

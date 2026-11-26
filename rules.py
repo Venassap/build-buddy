@@ -91,6 +91,18 @@ PATH_GRANTS = {
 SEEKER_SKILLS = {"Spot": 2, "Hide": 2, "Move Silently": 2, "Open Lock": 4, "Disable Trap": 4, "Search": 4}
 
 
+# Dragon Disciple (wiki page): hard ability increases by class level, hit die by class level, natural AC
+RDD_ABILITIES = {2: {"Str": 2}, 4: {"Str": 2}, 7: {"Con": 2}, 9: {"Int": 2}, 10: {"Str": 4, "Cha": 2}}
+
+
+def rdd_hit_die(n):
+    return 6 if n <= 3 else 8 if n <= 5 else 10 if n <= 10 else 12
+
+
+def rdd_natural_ac(n):
+    return sum(1 for x in (1, 5, 8, 10, 15, 20) if n >= x)
+
+
 def race_family(race_name):
     for fam, names in RACE_FAMILY.items():
         if race_name in names:
@@ -316,6 +328,11 @@ class Planner:
         """Hard scores at character level `level` (increases and Great/Legendary Ability
         taken up to and including that level)."""
         out = self.start_abilities()
+        dd = self.classes_up_to(level).get(self.d.class_by_name.get("Dragon Disciple", {}).get("id"), 0)
+        for at, gains in RDD_ABILITIES.items():        # Dragon Disciple's hard ability increases (wiki table)
+            if dd >= at:
+                for a, v in gains.items():
+                    out[a] += v
         for i, lv in enumerate(self.b.levels[:level]):
             if lv.get("increase") in out and (i + 1) in ABILITY_INCREASE_LEVELS:
                 out[lv["increase"]] += 1
