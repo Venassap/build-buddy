@@ -391,3 +391,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   15 x level + level d4, DC 10 + level + Cha mod, 10-minute cooldown; half-dragon immunities at 10; Major
   Award / Kobold note; bloodline and relevel notes).
 - Not modelled: the bloodline (breath element, immunity) - not saved in builds yet.
+- Sythoril (user, 2026-11-26; Human LG Bard 5 / Paladin 6 / DD 19, silver bloodline): HP 362 matches the new hit
+  dice exactly; AB +34 unarmed = BAB 21 + Str 12 + Epic Prowess 1 (Str 34 hard incl. DD +8). Draconic armour
+  stacks with Barkskin and everything (user) - now its own AC line. Climb 12 = Str only: Winged Character's
+  bonus isn't on the sheet (moved to a note). Effects show "Subrace and Profession" 5% immunity to acid, cold,
+  fire, electrical, and no "Immunity to Cold" feat for a silver - asked. AC 22 naked vs Build Buddy's 20 - asked.

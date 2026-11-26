@@ -1435,7 +1435,12 @@ check("Dragon Disciple HP by the wiki table: 6 18 26 34 44 84, epic d12 (96 at 1
 check("Dragon Disciple natural AC: +1 / +2 / +3 / +4 / +5 / +6 at 1 / 5 / 8 / 10 / 15 / 20",
       [R.rdd_natural_ac(n) for n in (1, 5, 8, 10, 15, 20)], [1, 2, 3, 4, 5, 6])
 check("...on the naked AC", [v for w, v in N.Numbers(ddp, 30).ac()[1] if "Dragon Disciple" in w], [6])
-check("Winged Character (Dragon Disciple 9): Climb + hit dice", [v for w, v in N.Numbers(ddp, 30).skill("Climb")[1] if "Winged" in w], [30])
+check("Winged Character: nothing on the sheet's Climb (Sythoril: Climb 12 = Str 12)", [v for w, v in N.Numbers(ddp, 30).skill("Climb")[1] if "Winged" in w], [])
+# Sythoril (user, 2026-11-26): Human Bard 5 / Paladin 6 / Dragon Disciple 19, Con 14, Epic Toughness I: HP 362
+check("Sythoril's HP: Bard 5 d6 + Paladin 6 d10 + DD 19 (d6/d8/d10/d12) + Con 60 + Epic Toughness 20 = 362",
+      5 * 6 + 6 * 10 + sum(R.rdd_hit_die(k) for k in range(1, 20)) + 60 + 20, 362)
+bk = N.Buffed(ddp, 30, state={"active": ["Barkskin (spell)"], "cl": 30})
+check("Draconic armour stacks with Barkskin (user)", [w for w, v in bk.ac()[1] if "Dragon Disciple" in w or "Natural" in w].__len__(), 2)
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
