@@ -417,6 +417,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user, 2026-11-26), Druid 30, Str / Dex / Con 14, naked: all four Monolithic shapes match - Str / Dex / Con
   replaced, AC 10 + Dex + the shape's dodge (Fire 30, Water 29, Earth 25, Air 43 with its Haste), HP and saves
   follow the new Con / Dex. The +3 AB isn't in the sheet's AB (Fire +34 = BAB 20 + Str 14; Air +39 = 20 + Dex 19
-  via Weapon Finesse unarmed) - an "Attack Increased" effect, probably in combat only. The shape attacks show as
+  via Weapon Finesse unarmed) - an "Attack Increased" effect; the combat log has it
+  (Air: sheet +39/+34/+29, log +42/+37/+32/+27 with the shape's Haste) - confirmed. The shape attacks show as
   unarmed (1-3 + Str) on the sheet.
 - Still untested: the Totem Druid.
