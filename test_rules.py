@@ -1442,6 +1442,19 @@ check("Sythoril's HP: Bard 5 d6 + Paladin 6 d10 + DD 19 (d6/d8/d10/d12) + Con 60
 bk = N.Buffed(ddp, 30, state={"active": ["Barkskin (spell)"], "cl": 30})
 check("Draconic armour stacks with Barkskin (user)", [w for w, v in bk.ac()[1] if "Dragon Disciple" in w or "Natural" in w].__len__(), 2)
 
+# Sythoril (user, 2026-11-26): Gift of Hardiness shows as 5% fire / cold / electrical / acid; AC 22 unarmed =
+# 10 + Dex -1 + draconic armour 5 + Armor Skin 2 + Tumble 6
+sy = R.Build()
+sy.race, sy.alignment = D.race_by_name["Human"]["id"], "LG"
+sy.gifts = ["Gift of Might", "Gift of Confidence", "Gift of Hardiness"]
+for i, c in enumerate(["Bard"] * 5 + ["Paladin"] * 6 + ["Dragon Disciple"] * 19):
+    sy.levels[i]["class"] = D.class_by_name[c]["id"]
+sy.levels[20]["feats"]["general"] = D.feat_by_name["Armor Skin"]["id"]
+sy.skills = {"Tumble": 31}
+sg = N.Geared(R.Planner(D, sy), 30)
+check("Sythoril: AC 22 unarmed; Gift of Hardiness 5% to four elements",
+      (sg.ac()[0], sorted(x.split(" (")[0] for x in sg.immunities())), (22, ["Acid 5%", "Cold 5%", "Electrical 5%", "Fire 5%"]))
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

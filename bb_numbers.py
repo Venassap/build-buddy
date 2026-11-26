@@ -595,7 +595,12 @@ class Geared(Numbers):
         return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
 
     def immunities(self):
-        return [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.immunities]
+        out = []
+        for g in self.p.b.gifts:              # e.g. Gift of Hardiness: 5% fire, cold, electrical, acid
+            for gg in self.d.gifts.get("gifts", []):
+                if gg["name"] == g:
+                    out += [f"{t} {v}% ({g})" for t, v in (gg.get("immunity") or {}).items()]
+        return out + [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.immunities]
 
     # ------------------------------------------------------------ AC with gear
     def fighter_item_bonus(self, kind):
