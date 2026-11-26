@@ -219,14 +219,20 @@ def song_with_bonus(song, classes, feats, curse=False):
 
 def song_charges(classes, feats, curse=False):
     """(uses, [(why, amount)]) - Bard Song / Curse Song uses, from the Bard page's synergy table: each class's
-    levels at its ratio (rounded down per class), at least 3, Extra Music +4. In game: Bard 20 / Pale Master 10 has 18 Bard and Curse Song uses."""
+    levels at its ratio, added up with the fractions and rounded down once at the end; at least 3, Extra Music
+    +4. In game: Bard 20 / Pale Master 10 has 18 and 18; Bard 8 / Dirgesinger 10 / Assassin 12 has 14 and 18
+    (14.67 and 18.00 - rounding each class down would give 17 Curse Song uses)."""
+    from fractions import Fraction
     c = classes
-    parts = []
+    parts, exact = [], []
 
     def add(k, a, b, why=""):
         x = c.get(k, 0)
-        if x and x * a // b:
-            parts.append((f"{k} {x}" + (f" x {a}/{b}" if a > 1 else f" / {b}" if b > 1 else "") + why, x * a // b))
+        if x:
+            v = Fraction(x * a, b)
+            exact.append(v)
+            parts.append((f"{k} {x}" + (f" x {a}/{b}" if a > 1 else f" / {b}" if b > 1 else "") + why,
+                          int(v) if v.denominator == 1 else round(float(v), 2)))
     add("Bard", 2, 3)
     add("Dirgesinger", 2 if curse else 1, 3)
     if _path(feats) == "Evangelist":
@@ -246,7 +252,8 @@ def song_charges(classes, feats, curse=False):
     lm = c.get("Loremaster", 0)
     if lm >= 4:
         parts.append((f"Loremaster {lm}", 1 if lm == 4 else 2))
-    total = sum(v for _, v in parts)
+        exact.append(Fraction(1 if lm == 4 else 2))
+    total = int(sum(exact))
     if total < 3:
         parts.append(("At least 3", 3 - total))
         total = 3

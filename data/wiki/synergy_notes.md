@@ -372,6 +372,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   and AB vs undead, +1 vs fear and death per tier); free Epic Spell Focus (Necromancy) at 10 with Greater; Dirge
   of Harvest (regen DG/2, +1 + DG/5 magic damage) and Dirge of Reprisal (thorns 1d4 + DG) buffs; Memento Mori
   (+1d4 Entropy per DG level, d6 vs undead) on the Curse Song block.
-- Conflict: Assassin song charges - Bard synergy table 1:2, Dirgesinger page 2/3 (we keep 1:2).
+- Song uses, in game (user, Bard 8 / Dirgesinger 10 / Assassin 12): 14 Bard Song, 18 Curse Song. Assassin counts
+  1:2 (the Bard table is right, not the Dirgesinger page's 2/3), and the game adds the fractions and rounds down
+  once at the end (14.67 -> 14, 18.00 -> 18; per-class rounding gave 17). Fixed.
+- That character also has Epic Spell Focus (Necromancy) without Greater Spell Focus (Necromancy) - asked the user.
 - Not added: the enemy dirges (Woe, Damnation, Terror), Danse Macabre, Echo, Requiem, Ghastly Resonance,
   Misericorde, Dirge of Awakening; Harbinger + Herald of the Grave caster level (with the Harbinger pass).
