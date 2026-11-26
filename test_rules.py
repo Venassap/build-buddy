@@ -1542,6 +1542,20 @@ pi = [x for x in eg_.gear.all_items() if x.slot == "Class"][0]
 check("Elementalist 30, Fire path IV: fire resistance 30/-, +4 saves, +4 deflection, +1 dodge, +5 Leadership / Intimidate",
       (pi.resist, pi.saves["Will"], ("deflection", 4) in pi.ac, ("dodge", 1) in pi.ac, pi.skills), (["Fire 30/-"], 4, True, True,
       {"Leadership": 5, "Intimidate": 5}))
+# PGCC (user, 2026-11-26): Human Elementalist 30, Con 21 / Dex 8 / Wis 8 - Fire path: saves 20/14/20, AC 14, fire
+# damage absorbed by resistance; Water path: saves 16/10/16, AC 15, fire damage not resisted, regenerates 3
+def elp(path):
+    b = bardb([("Elementalist", 30)])
+    b.base.update({"Con": 21, "Dex": 8, "Wis": 8})
+    b.levels[4]["feats"]["bonus"] = D.feat_by_name[f"Invoker Path: {path}"]["id"]
+    g = N.Geared(R.Planner(D, b), 30)
+    it = [x for x in g.gear.all_items() if x.slot == "Class"][0]
+    return tuple(x[1] for x in g.saves()), g.ac()[0], it.resist, it.regen
+
+
+check("Elementalist 30, Fire path (PGCC): saves 20/14/20, AC 14, fire resistance 30", elp("Fire")[:3], ((20, 14, 20), 14, ["Fire 30/-"]))
+check("Elementalist 30, Water path (PGCC): saves 16/10/16, AC 15, cold (not fire) resistance, regeneration 3", elp("Water"),
+      ((16, 10, 16), 15, ["Cold 30/-"], 3))
 check("Elementalist highest spell level: 1 at 1, 2 at 4, 5 at 10, 9 at 18",
       [CA.SPELL_LEVEL["Elementalist"](n) for n in (1, 4, 10, 18)], [1, 2, 5, 9])
 

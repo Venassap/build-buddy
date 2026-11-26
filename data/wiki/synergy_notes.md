@@ -448,4 +448,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Sail, dodge; the dodge not with Monk levels) - as a "class item" in Numbers, like gear.
 - Not modelled: Focus (the mana-like pool), theme spell discounts, Overcharge, Elemental Hammer / Annihilation
   damage, the free elemental summon stream, spell components.
-- Untested: which element the energy resistance is (assumed the path's own), all values.
+- PGCC (user, 2026-11-26), Elementalist 30: Fire path saves 20/14/20 and AC 14 (deflection 4 + dodge 1), an elder fire
+  elemental's fire damage fully absorbed by "Damage Resistance"; Water path saves 16/10/16, AC 15 (natural 5 + dodge
+  1), fire damage not resisted, "Healed 3 hit points" (regeneration 3). So each path resists its own element only.
