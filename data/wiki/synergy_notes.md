@@ -333,3 +333,19 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Conflict: Warpriest Ranger synergy: game text 2/3, wiki 1/3 - can't test; user: assume the wiki.
 - Not added: spell DC changes (Cloistered +1/+2 domain, Evangelist +2 enchantment, Seeker +2 divination /
   illusion, Warpriest -3 all) - Build Buddy doesn't show spell DCs yet; spontaneous spells; refunds.
+
+## Domains pass (2026-11-26; 34 domains, the live category matches the saved pages)
+- Already in: domain skill bonuses (Air, Animal, Healing, Knowledge, Magic, Storm, Strength, Travel, Trickery,
+  Vermin, Water), War martial proficiency, the granted "Domain Power" feats, Sun / Moon Bless Weapon buffs.
+- Added: Earth - Stoneskin empowered (DR 15/+5, absorbs 150); Protection - Shield's Force DR at least 3/- (Shield
+  now shows Force 1/- / 3/- SF / 6/- GSF / 12/- ESF / 16/- ESF Abjuration specialist, wiki Shield page);
+  Strength - Bull's Strength empowered (cap 7 + foci; the order of x1.5 and foci is unknown); ability spell cap
+  +1 for a Transmutation specialist (wiki Bull's Strength page); Good / Evil / Law / Chaos - Cleric levels count
+  for Divine Smite, and the domain power is one smite charge with its own 1-minute cooldown even without the
+  feat; Forge - proficient with all hammers (Light Hammer, Warhammer, Cavalry Hammer, Colossal Hammer, Maul,
+  Hookhammer).
+- Not added (no build numbers): domain power spells, languages (6 Cleric levels; Storm 18, Sun 12, Ooze 24,
+  Undeath 18), turn undead, summon streams / tiers, healing / inflict scaling, Lifeline / Soul Shackle, Death
+  Armor, Elemental Swarm types, crafting points (Forge +10, Knowledge / Magic +5), Luck resources.
+- Open: War domain "Deafening Clang: improved damage progression" (how much?); Strength domain Bull's Strength
+  number; domain powers need the spell's innate level x 2 Cleric levels.

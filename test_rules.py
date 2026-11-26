@@ -1331,6 +1331,37 @@ sb = pathb("Path of the Seeker")
 sb.skills = {"Search": 10}
 check("Seeker 18: +4 Search", [v for w, v in N.Numbers(R.Planner(D, sb), 30).skill("Search")[1] if "Seeker" in w], [4])
 
+# domains (wiki domain pages, 2026-11-26)
+def domb(domains, feats=(), cleric=30, school=None):
+    b = bardb([("Cleric", cleric)] + ([("Fighter", 30 - cleric)] if cleric < 30 else []))
+    b.domains, b.school = list(domains), school
+    b.base.update({"Cha": 16})
+    for i, f in enumerate(feats):
+        b.levels[[0, 2, 5, 8, 11, 14][i]]["feats"]["general"] = D.feat_by_name[f]["id"]
+    b.gear = {"Main hand": {"name": "w", "base": "Warhammer", "text": ""}}
+    return b
+
+
+def buff(b, name):
+    return [x for x in N.Buffed(R.Planner(D, b), 30, state={"active": [name]}).buff_items if x.name == name][0]
+
+
+check("Earth domain Stoneskin: DR 15/+5 (empowered); without Earth 10/+5",
+      (buff(domb(["Earth", "Sun"]), "Stoneskin").dr, buff(domb(["Sun", "War"]), "Stoneskin").dr), (["15/+5"], ["10/+5"]))
+check("Shield: Force 1/-; Protection domain 3/-; Greater Spell Focus (Abjuration) 6/-",
+      (buff(domb(["Sun", "War"]), "Shield").resist, buff(domb(["Protection", "War"]), "Shield").resist,
+       buff(domb(["Sun", "War"], ["Spell Focus (Abjuration)", "Greater Spell Focus (Abjuration)"]), "Shield").resist),
+      (["Force 1/-"], ["Force 3/-"], ["Force 6/-"]))
+check("Bull's Strength: 5; Strength domain 7 (empowered)",
+      (buff(domb(["Sun", "War"]), "Bull's Strength").abilities["Str"], buff(domb(["Strength", "War"]), "Bull's Strength").abilities["Str"]),
+      (5, 7))
+g_ = N.Geared(R.Planner(D, domb(["Good", "Sun"])), 30)
+check("Good domain: Cleric 30 smites with Cleric levels (capped at 20), one charge, 1-minute cooldown",
+      g_.divine_smite(), (3, 20, 0, 1, 1))
+check("Forge domain: proficient with hammers (Warhammer, Maul)",
+      (g_.proficient(G.weapons()["Warhammer"]), N.Geared(R.Planner(D, domb(["Forge", "Sun"])), 30).proficient(G.weapons()["Maul"])),
+      (False, True))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

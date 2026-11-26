@@ -500,9 +500,14 @@ class Geared(Numbers):
         combined Paladin / Divine Champion / Blackguard / Harper Paragon / Zhentarim Enforcer levels (at most 20)
         x (1 + Great Smiting tier / 2), not rounded; 1 use saved (3 with Extra Smiting), one back every 3 minutes
         (1.5 with Extra Smiting). Full damage only vs the opposite alignment."""
-        if not self.has("Divine Smite"):
+        smite_domain = self.classes.get("Cleric") and \
+            [d for d in ("Good", "Evil", "Law", "Chaos") if d in (getattr(self.p.b, "domains", None) or [])]
+        if not self.has("Divine Smite") and not smite_domain:
             return None
-        lv = min(20, sum(self.classes.get(c, 0) for c in self.SMITE_CLASSES))
+        lv = min(20, sum(self.classes.get(c, 0) for c in self.SMITE_CLASSES) +
+                 (self.classes.get("Cleric", 0) if smite_domain else 0))   # domain pages: Cleric levels count
+        if not self.has("Divine Smite"):     # only the domain power: one charge, its own 1-minute cooldown
+            return max(0, self.mods["Cha"]), lv, 0, 1, 1
         tier = sum(1 for r in ("I", "II", "III", "IV") if self.has(f"Great Smiting {r}"))
         dmg = lv * (1 + tier / 2)
         extra = self.has("Extra Smiting")
@@ -719,6 +724,9 @@ class Geared(Numbers):
         import cavalier
         if w.get("name") in cavalier.CAV_WEAPONS and "weapon proficiency (cavalier)" in owned:
             return True
+        if ("Hammer" in w.get("name", "") or w.get("name") == "Maul") and self.classes.get("Cleric") and \
+                "Forge" in (getattr(self.p.b, "domains", None) or []):
+            return True                      # Forge domain: "all varieties of hammers"
         if any(f"weapon proficiency ({c.lower()})" in owned for c in self.classes):
             if any(c.lower() in prof for c in ("druid", "monk", "rogue", "wizard") if f"weapon proficiency ({c})" in owned):
                 return True

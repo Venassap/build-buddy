@@ -156,8 +156,21 @@ def cleric_path(feats):
     return "Pathless"
 
 
-def zoo_max(feats):
-    return 5 + ("Greater Spell Focus (Transmutation)" in feats) + ("Epic Spell Focus (Transmutation)" in feats)
+def zoo_max(feats, nums=None, spell=None):
+    """The ability spells' cap (wiki Bull's Strength page): 5, x1.5 empowered (rounded down), +1 each for Greater
+    and Epic Spell Focus (Transmutation) and a Transmutation specialist. The Strength domain empowers Bull's
+    Strength (Strength domain page) - whether the foci are added before or after the x1.5 isn't known."""
+    base = 5
+    if nums is not None and spell == "Bull's Strength" and _domain(nums, "Strength"):
+        base = 7
+    spec = nums is not None and getattr(nums.p.b, "school", None) == "Transmutation" and nums.classes.get("Wizard")
+    return base + ("Greater Spell Focus (Transmutation)" in feats) + ("Epic Spell Focus (Transmutation)" in feats) + \
+        (1 if spec else 0)
+
+
+def _domain(nums, name):
+    """Does this (self-casting) Cleric have the domain? Domains need Cleric levels."""
+    return bool(nums.classes.get("Cleric")) and name in (getattr(nums.p.b, "domains", None) or [])
 
 
 def describe(name, cl, level, feats=()):
@@ -482,8 +495,24 @@ def items(state, nums):
             it.ac += [("deflection", 5), ("armour", 5), ("natural", 5), ("dodge", 5)]
         elif n == "Shield":
             it.ac.append(("deflection", 4))
+            # Force damage reduction (wiki Shield page): 1/-, Spell Focus (Abjuration) 3/-, Greater 6/-, Epic 12/-,
+            # Epic as an Abjuration specialist 16/-; the Protection domain raises the minimum to 3/-
+            f = 1
+            if "Spell Focus (Abjuration)" in feats:
+                f = 3
+            if "Greater Spell Focus (Abjuration)" in feats:
+                f = 6
+            if "Epic Spell Focus (Abjuration)" in feats:
+                f = 16 if getattr(nums.p.b, "school", None) == "Abjuration" and nums.classes.get("Wizard") else 12
+            if _domain(nums, "Protection"):
+                f = max(f, 3)
+            it.resist.append(f"Force {f}/-")
         elif n == "Stoneskin":
-            it.dr.append("10/+5")
+            if _domain(nums, "Earth"):        # Earth domain: empowered, damage reduction x1.5
+                it.dr.append("15/+5")
+                it.notes.append("Earth domain: empowered (x1.5), absorbs up to 150")
+            else:
+                it.dr.append("10/+5")
         elif n in ("Improved Invisibility", "Displacement"):
             it.concealment = 50
         elif n == "Tenser's Transformation":
@@ -630,7 +659,9 @@ def items(state, nums):
             it.ab_bonus = -10
             it.ac.append(("dodge", 10))
         elif n in ABILITY_SPELLS:
-            it.abilities[ABILITY_SPELLS[n]] = zoo_max(feats)
+            it.abilities[ABILITY_SPELLS[n]] = zoo_max(feats, nums, n)
+            if n == "Bull's Strength" and _domain(nums, "Strength"):
+                it.notes.append("Strength domain: empowered (cap 7 + foci; untested)")
     for entry in state.get("custom", []):
         if entry.get("on", True) and (entry.get("text") or "").strip():
             out.append(custom_item(entry))
