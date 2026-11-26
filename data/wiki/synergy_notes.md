@@ -282,3 +282,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Two-handed +1 AB (wiki Weapons page): true two-handed weapons only, not -twohand mode or double weapons. It is
   in the combat log but not on the sheet: Ranger 27 / Rogue 3 (Vrigdish Bamug), Heavenly Fire buffed: sheet
   +47, log +48. The old Ranger 30 Beastmaster record (+48 sheet) fits the same way.
+- Releveled Ranger 30 with Epic Prowess, buffed (Str mod 15): sheet 47 = 25 + 15 + 1 + Aid 1 + Blade Thirst 5,
+  log 48 (+1 two-handed). With a one-handed weapon sheet and log match. The user once saw the sheet include the
+  +1, so: always in the log, the sheet sometimes leaves it out.

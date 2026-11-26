@@ -816,7 +816,7 @@ class Geared(Numbers):
         # two-handed for Str (user, 2026-11-22)
         two_handed = w["size"] > self.size and not w["double"] and not set(w["groups"]) <= {"Missile", "Thrown"}
         if two_handed:      # Arelith (wiki Weapons page; user: on the sheet and in the combat rolls). Not for
-            parts.append(("Two-handed weapon (Arelith; in the combat log, not on the sheet)", 1))
+            parts.append(("Two-handed weapon (Arelith; always in the combat log, often not on the sheet)", 1))
         if w["double"]:
             other, dual = w, True
         else:
@@ -911,7 +911,7 @@ class Geared(Numbers):
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{w['mult']}" + (f" (+{massive} massive)" if massive else "")
         if two_handed:
-            notes.append("Two-handed for your size: +1 AB (Arelith) - the combat log has it, the character sheet doesn't.")
+            notes.append("Two-handed for your size: +1 AB (Arelith) - always in the combat log; the character sheet often leaves it out.")
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \
