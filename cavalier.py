@@ -71,8 +71,20 @@ REALLY_EVIL = {"Cleric": 1, "Blackguard": 10, "Divine Champion": 10, "Favored So
                "Knight": 7, "Warlock": 21}
 GOOD_CLASS = ("Cleric", "Divine Champion", "Favored Soul", "Knight", "Liberator", "Paladin")
 REALLY_GOOD = {"Cleric": 1, "Divine Champion": 10, "Favored Soul": 1, "Knight": 7, "Liberator": 10, "Paladin": 21}
-# "Underdark character" on the wiki - which races count is our guess (ask the user)
-UNDERDARK = ("Drow", "Duergar", "Derro")
+# "Underdark character" on the wiki: the user's best guess (2026-11-26) - races that start in Andunor with
+# Undercommon and no surface start. Halflings / gnomes (Svirfneblin) and Hobgoblins have their own mount first.
+UNDERDARK = ("Svirfneblin", "Gloaming", "Bugbear", "Drow", "Duergar", "Goblin", "Grodd Goblin", "Hobgoblin", "Kobold",
+             "Gnoll", "Orog", "Ogre", "Minotaur", "Imp", "Troglodyte", "Derro")
+# can't ride at all (wiki Riding page "Custom Races and Mounts"); goblins only on a Cavalier's / Knight's own mount
+NO_RIDE = ("Firbolg", "Gnoll", "Half-Giant", "Imp", "Kenku", "Kobold", "Minotaur", "Ogre", "Troglodyte")
+ALL_MOUNTS = ("Saddled Palfrey", "Courser", "Thoroughbred Courser", "Destrier", "Plated Destrier", "Riding Dog",
+              "White Wolf", "Red Wolf", "Wild Horse", "Deer", "Worg", "Dreadsteed", "Boar", "Saddled Boar",
+              "Armored Boar", "Arcane Steed", "Enhanced Arcane Steed", "White Charger", "Plated White Charger",
+              "Saddled Nightmare", "Armored Nightmare", "Nightmare", "Grey Hound", "White Hound", "Black Hound")
+
+
+def cant_ride(race):
+    return any(x in race for x in NO_RIDE)
 
 
 def mount_tier(classes):
@@ -92,6 +104,8 @@ def summon_mount(race, family, classes, armour_base):
     t, kind = mount_tier(classes), armour_kind(armour_base)
     if not t:
         return None
+    if cant_ride(race):
+        return "none - this race can't ride"
     if t >= 2 and any(classes.get(c) for c in ARCANE_MOUNT):
         return "Enhanced Arcane Steed" if t == 3 else "Arcane Steed"
     if family in ("halfling", "gnome") or "Halfling" in race or "Gnome" in race:

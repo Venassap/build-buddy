@@ -1145,18 +1145,29 @@ class App:
         lines = [("Spirited Charge", f"tier {[1, 4, 7, 10].index(t[0]) + 1}: mounted +{t[1]} AB, on foot +{t[2]} AB and "
                                      f"+40% speed, non-cavalry weapons +{t[3]} AB; daze / stun / bull rush {t[4]:g} s")]
         mt = CV.mount_tier(cls)
+        ov = getattr(n.p.b, "overrides", None) or {}
         steed = CV.summon_mount(race, R.race_family(race) or "", cls, armour)
         if steed:
-            lines.append(("Summon Mount", f"{steed} ({['', 'Common, 120%', 'Rare, 130%', 'Unique, 140%'][mt]} speed; "
-                                          f"{CV.armour_kind(armour)}); cooldown {CV.mount_cooldown(cav)} min"))
+            shown = ov.get("mount") or steed
+            lines.append(("Summon Mount", f"{shown} ({['', 'Common, 120%', 'Rare, 130%', 'Unique, 140%'][mt]} speed; "
+                                          f"{CV.armour_kind(armour)}); cooldown {CV.mount_cooldown(cav)} min"
+                                          + (f" - your pick (Build Buddy: {steed})" if ov.get("mount") else "")))
         sp = CV.special_steed(race, cls, getattr(n.p.b, "alignment", None))
-        if sp:
-            lines.append(("Special Steed", sp))
+        if sp or ov.get("special_steed"):
+            shown = ov.get("special_steed") or sp
+            lines.append(("Special Steed", shown + (f" - your pick (Build Buddy: {sp or 'none'})"
+                                                    if ov.get("special_steed") else "")))
         if hasattr(n, "gear"):
             lines.append(("Bull rush", f"{CV.bull_rush(n.mods['Str'], n.size, armour, cav)} vs the target's "
                                        "Str mod + size + armour + 1d20"))
         block("Cavalier", cav, lines, ["Spirited Charge damage is on each weapon (Gear / Numbers). "
-                                       "Cavalier rules from the wiki and its spreadsheet; not tested yet."])
+                                       "Charge damage tested in game; mounts from the wiki."])
+        t = self.num_text
+        t.tag_configure("steedlink", foreground=ACCENT, underline=True)
+        t.tag_bind("steedlink", "<Button-1>", lambda e: SteedPicker(self))
+        t.tag_bind("steedlink", "<Enter>", lambda e: t.configure(cursor="hand2"))
+        t.tag_bind("steedlink", "<Leave>", lambda e: t.configure(cursor=""))
+        t.insert("end", "   Wrong steed? Pick your own...\n\n", "steedlink")
 
     def _draw_casting(self, n, block):
         """Caster level per spellbook, the highest spell level each class can cast, and song levels."""
@@ -1573,6 +1584,37 @@ class Dialog(tk.Toplevel):
         self.transient(app.root)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
+
+
+class SteedPicker(Dialog):
+    """Correct Build Buddy's mount: the Summon Mount steed and the Special Steed (saved in the build)."""
+
+    def __init__(self, app):
+        import cavalier as CV
+        super().__init__(app, "Your steed", "440x200")
+        ov = app.build.overrides
+        auto = "(Build Buddy's choice)"
+        self.vars = {}
+        for i, (key, label) in enumerate((("mount", "Summon Mount"), ("special_steed", "Special Steed"))):
+            app.label(self, label, DIM).grid(row=i, column=0, sticky="w", padx=12, pady=10)
+            v = tk.StringVar(value=ov.get(key) or auto)
+            ttk.Combobox(self, textvariable=v, values=(auto,) + CV.ALL_MOUNTS, state="readonly", width=28,
+                         height=26).grid(row=i, column=1, sticky="we", padx=12, pady=10)
+            self.vars[key] = v
+        app.label(self, "Mounts can be missing from the wiki: pick what the game gives you.", DIM).grid(
+            row=2, column=0, columnspan=2, sticky="w", padx=12)
+        ttk.Button(self, text="Save", command=self.save).grid(row=3, column=1, sticky="e", padx=12, pady=12)
+        self.columnconfigure(1, weight=1)
+
+    def save(self):
+        for key, v in self.vars.items():
+            val = v.get()
+            if val.startswith("("):
+                self.app.build.overrides.pop(key, None)
+            else:
+                self.app.build.overrides[key] = val
+        self.destroy()
+        self.app.mark_dirty()
 
 
 class FeatPicker(Dialog):

@@ -169,13 +169,14 @@ class Build:
         self.status = "Free"                # Free / Slave / Outcast (slaves: Fort +1, Will -1)
         self.gear = {}                      # slot -> {"name", "base", "text"} (see gear.py)
         self.buffs = {}                     # {"active": [buff names], "cl": caster level, "potions": {abil: n}}
+        self.overrides = {}                 # the user's corrections, e.g. {"mount": "Destrier"}
 
     def to_json(self):
         return {"format": "Build Buddy build", "version": 1, "name": self.name, "race": self.race,
                 "gifts": self.gifts, "base_abilities": self.base, "levels": self.levels,
                 "skills": self.skills, "notes": self.notes, "alignment": self.alignment, "deity": self.deity,
                 "domains": self.domains, "school": self.school, "status": self.status,
-                "gear": self.gear, "buffs": self.buffs}
+                "gear": self.gear, "buffs": self.buffs, "overrides": self.overrides}
 
     @classmethod
     def from_json(cls, d):
@@ -196,6 +197,7 @@ class Build:
         b.status = d.get("status") or "Free"
         b.gear = dict(d.get("gear") or {})
         b.buffs = dict(d.get("buffs") or {})
+        b.overrides = dict(d.get("overrides") or {})
         return b
 
 

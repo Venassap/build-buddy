@@ -295,3 +295,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Not added: Domain feat at 10 (-domain: one domain's passives, CL 10 + levels), Lay on Hands (10 min cooldown).
 - Open: is the melee AB on the character sheet? Does Sacred Defense show on the sheet? Damage type of Divine
   Wrath's damage (shown as Divine - guess).
+
+### Mounts follow-up (user, 2026-11-26)
+- Underdark races for the Dreadsteed: the user's list (Andunor start, Undercommon, no surface start) - Svirfneblin,
+  Gloaming, Bugbear, Drow, Duergar, Goblins, Hobgoblin, Kobold, Gnoll, Orog, Ogre, Minotaur, Imp, Troglodyte,
+  Derro. Races that can't ride (Riding page) now get "none - this race can't ride".
+- Arcane Steed: a Wizard / AA (ex-Knight) on a summoned steed had 0% arcane spell failure without Mounted
+  Combat, but so did an ex-Knight Barbarian's mount - PGCC may keep old effects. Doesn't matter much: summoning
+  classes grant Mounted Combat.
+- New: "Wrong steed? Pick your own..." in the Cavalier block; saved in the build as overrides {"mount",
+  "special_steed"} - a general place for the user's corrections.

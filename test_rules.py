@@ -1259,6 +1259,14 @@ dw = [x for x in N.Buffed(R.Planner(D, dcb().p.b), 30, state={"active": ["Divine
 check("Divine Wrath at 20: +4 AB / damage / saves / regeneration, DR 15/+5", (dw.ab_bonus, dw.dmg_bonus, dw.saves["Will"], dw.regen, dw.dr),
       (4, ["4 Divine"], 4, 4, ["15/+5"]))
 
+check("Underdark races (user's list): Drow / Bugbear Cavalier - Dreadsteed; Svirfneblin - Riding Dog (gnome first); "
+      "Ogre - can't ride", (CV.summon_mount("Drow", "elf", {"Cavalier": 7}, 8), CV.summon_mount("Bugbear", "", {"Cavalier": 7}, 8),
+                            CV.summon_mount("Svirfneblin", "gnome", {"Cavalier": 7}, 8), CV.summon_mount("Ogre", "", {"Cavalier": 7}, 8)),
+      ("Dreadsteed", "Dreadsteed", "Riding Dog", "none - this race can't ride"))
+ob = R.Build()
+ob.overrides = {"mount": "Destrier"}
+check("A steed override is saved with the build", R.Build.from_json(json.loads(json.dumps(ob.to_json()))).overrides, {"mount": "Destrier"})
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
