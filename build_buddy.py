@@ -1132,7 +1132,9 @@ class App:
             self.skill_why.configure(text="")
             return
         tot, parts = self.skill_totals[sel[0]]
-        self.skill_why.configure(text=f"{sel[0]} {tot} = " + " + ".join(f"{w} {v}" for w, v in parts).replace("+ -", "- "))
+        use = ARELITH_SKILL_USES.get(sel[0])
+        self.skill_why.configure(text=f"{sel[0]} {tot} = " + " + ".join(f"{w} {v}" for w, v in parts).replace("+ -", "- ")
+                                 + (f"\nOn Arelith: {use}" if use else ""))
 
     def _draw_cavalier(self, n, block):
         """Spirited Charge tier, mounts, bull rush (cavalier.py)."""
@@ -1637,6 +1639,15 @@ class BloodlinePicker(Dialog):
             self.app.build.overrides["dd_bloodline"] = v
         self.destroy()
         self.app.mark_dirty()
+
+
+# what a skill does on Arelith beyond the sheet (the game's skill panels, double-clicked; user, 2026-11-26)
+ARELITH_SKILL_USES = {
+    "Bluff": "your disguise skill (Arelith's disguises are Bluff against Spot).",
+    "Spot": "also your skill for breaking disguises.",
+    "Lore": "also for using scrolls - Bardic Knowledge counts only half there (see Lore for scrolls in Numbers).",
+    "Climb": "Arelith's climb checks add your Dex modifier too (and +1 per hit die with Winged Character).",
+}
 
 
 class SteedPicker(Dialog):

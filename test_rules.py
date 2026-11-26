@@ -1466,6 +1466,13 @@ lb.skills = {"Lore": 20}
 ln = N.Numbers(R.Planner(D, lb), 30)
 check("Lore for scrolls: Bardic Knowledge 5 counts as 2", ln.skill("Lore")[0] - ln.scroll_lore()[0], 3)
 
+# the app module itself loads (a syntax slip in build_buddy.py isn't caught by the rule tests otherwise)
+try:
+    import build_buddy as _BB
+    check("build_buddy.py loads", hasattr(_BB, "App") and isinstance(_BB.ARELITH_SKILL_USES, dict), True)
+except Exception as _e:
+    check(f"build_buddy.py loads ({_e!r})", False, True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
