@@ -1372,6 +1372,17 @@ check("Forge domain: proficient with hammers (Warhammer, Maul)",
       (g_.proficient(G.weapons()["Warhammer"]), N.Geared(R.Planner(D, domb(["Forge", "Sun"])), 30).proficient(G.weapons()["Maul"])),
       (False, True))
 
+# Commoner (wiki page): level 1 only, then only Specialist
+def cprobs(split):
+    return [x for x in R.Planner(D, bardb(split)).problems() if x.kind == "error" or "Commoner" in x.text]
+
+
+check("Fighter 1 / Commoner: 'Commoner must be your level 1 class'",
+      any("must be your level 1 class" in x.text for x in cprobs([("Fighter", 3), ("Commoner", 3)])), True)
+check("Commoner 3 / Fighter: Fighter can't be taken with Commoner",
+      any("can't be taken with Commoner" in x.text for x in cprobs([("Commoner", 3), ("Fighter", 1)])), True)
+check("Commoner: no confusing 'server-checked requirement' line", any("server-checked" in x.text for x in cprobs([("Commoner", 30)])), False)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

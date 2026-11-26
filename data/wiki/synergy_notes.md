@@ -351,3 +351,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   (Transmutation) = (5 + foci) x 1.5 rounded down; plain Spell Focus adds nothing. War domain Deafening Clang:
   1d4 / 1d6 / 1d8 / 1d10 / 1d12 at CL 1 / 7 / 14 / 21 / 28. Both added.
 - Domain powers need the spell's innate level x 2 Cleric levels (not shown).
+
+## Commoner page pass (2026-11-26)
+- Added: "Commoner must be your level 1 class" error (the game's tables don't say it). The other direction was
+  already right: every other class is refused with Commoner, except Specialist (needs its own Skill Focus).
+- Hidden: Commoner's "server-checked requirement (CLASS_TYPE_FIGHTER)" info line - it's the module's switch
+  for the class (2da_allowcom), mislabelled in the table.
+- Not added: XP rules (no kill or writ XP, +20 XP per game hour, x10 first-craft adventure XP), 4 trade skill
+  points a level (2 extra, kept through Specialist) - Build Buddy doesn't plan trade skills. Harper / Zhentarim
+  with Commoner need a DM application, so Build Buddy refuses them.

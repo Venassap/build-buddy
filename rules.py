@@ -1025,6 +1025,9 @@ class Planner:
         before = self.classes_up_to(level - 1) if level > 1 else {}
         class_or, races = [], []
         cname = lambda i: self.d.classes.get(i, {}).get("name", f"class {i}")
+        if name == "Commoner" and level > 1:      # wiki Commoner page: "must be taken at level 1"
+            out.append(Problem(level, "error", "Commoner must be your level 1 class (only Specialist can be added "
+                                               "later; Harper / Zhentarim classes by DM application).", "class"))
         for r in k.get("requires", []):
             t, a, bb = r.get("type"), r.get("a"), r.get("b")
             try:
@@ -1059,8 +1062,9 @@ class Planner:
                     out.append(Problem(level, "error", f"{name} needs {need} ranks of {sk} first.", "class"))
             elif t == "VAR":
                 label = r.get("label") or ""
-                if label == "ScriptVar":
+                if label == "ScriptVar" or r.get("a") == "2da_allowcom":
                     continue        # the module's on/off switch for the class, not a player requirement
+                                    # (Commoner's switch is mislabelled CLASS_TYPE_FIGHTER in its table)
                 if label == "IntelligenceCheck":      # Loremaster: base Intelligence 16 (wiki)
                     have = self.abilities(level - 1 if level > 1 else 1)["Int"]
                     if have < 16:
