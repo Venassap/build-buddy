@@ -1534,6 +1534,17 @@ ist = [x for x in N.Buffed(R.Planner(D, rg), 30, state={"active": ["Defensive St
 check("Iron Stance at Earthkin Defender 20 (PGCC): +2 AB, +4 dodge, +4 saves, 80 temp HP",
       (ist.ab_bonus, ist.ac, ist.saves["Fort"], ist.temp_hp), (2, [("dodge", 4)], 4, "80"))
 
+# Elementalist paths (wiki page, 2026-11-26)
+elb = bardb([("Elementalist", 30)])
+elb.levels[4]["feats"]["bonus"] = D.feat_by_name["Invoker Path: Fire"]["id"]
+eg_ = N.Geared(R.Planner(D, elb), 30)
+pi = [x for x in eg_.gear.all_items() if x.slot == "Class"][0]
+check("Elementalist 30, Fire path IV: fire resistance 30/-, +4 saves, +4 deflection, +1 dodge, +5 Leadership / Intimidate",
+      (pi.resist, pi.saves["Will"], ("deflection", 4) in pi.ac, ("dodge", 1) in pi.ac, pi.skills), (["Fire 30/-"], 4, True, True,
+      {"Leadership": 5, "Intimidate": 5}))
+check("Elementalist highest spell level: 1 at 1, 2 at 4, 5 at 10, 9 at 18",
+      [CA.SPELL_LEVEL["Elementalist"](n) for n in (1, 4, 10, 18)], [1, 2, 5, 9])
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

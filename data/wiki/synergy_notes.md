@@ -439,3 +439,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user, 2026-11-26), Gold Dwarf Fighter 10 / ED 20 with Iron Stance: stance +2 AB, +4 dodge, +4 saves, 80
   temporary HP (4 x 20) - matches. The damage reduction shows as 13/+20 (soak 13, +20 weapons get through), not
   13/-: fixed. Magebane, Banner, Safeguard, Aegis still untested.
+
+## Elementalist page pass (2026-11-26)
+- Added: highest spell level (1 at 1, 2 at 4, +1 every 2 levels: 9 at 18); the four Invoker Paths' passives by tier
+  at 5 / 10 / 15 / 20 (energy resistance 10/10/20/30 to the path's element - fire / electrical / acid / cold - taken
+  as that element; Fire saves + deflection, Leadership / Intimidate, dodge; Air ranged concealment and speed, dodge,
+  Climb; Earth DR 2..5/+5, poison immunity, piercing / slashing 5%, Discipline; Water regeneration, natural AC 2/3/5,
+  Sail, dodge; the dodge not with Monk levels) - as a "class item" in Numbers, like gear.
+- Not modelled: Focus (the mana-like pool), theme spell discounts, Overcharge, Elemental Hammer / Annihilation
+  damage, the free elemental summon stream, spell components.
+- Untested: which element the energy resistance is (assumed the path's own), all values.

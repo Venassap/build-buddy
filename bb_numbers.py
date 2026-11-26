@@ -188,6 +188,53 @@ class Numbers:
                 v += 1
         return v
 
+    # Elementalist paths (wiki Elementalist page): tiers at 5 / 10 / 15 / 20; energy resistance to the path's element
+    INVOKER_ELEMENT = {"Fire": "Fire", "Air": "Electrical", "Earth": "Acid", "Water": "Cold"}
+    INVOKER_PATHS = {
+        "Fire": [dict(saves=1, defl=1), dict(saves=2, defl=2, immune="Sleep"),
+                 dict(saves=3, defl=3, immune="Sleep", skills={"Leadership": 5}, dodge=1),
+                 dict(saves=4, defl=4, immune="Sleep", skills={"Leadership": 5, "Intimidate": 5}, dodge=1)],
+        "Air": [dict(conceal=20), dict(conceal=30, speed=10), dict(conceal=40, speed=20, dodge=2, skills={"Climb": 6}),
+                dict(conceal=50, speed=30, dodge=3, skills={"Climb": 10})],
+        "Earth": [dict(dr="2/+5"), dict(dr="3/+5", immune="Poison"),
+                  dict(dr="4/+5", immune="Poison", phys={"Piercing": 5}, skills={"Discipline": 6}),
+                  dict(dr="5/+5", immune="Poison", phys={"Piercing": 5, "Slashing": 5}, skills={"Discipline": 10})],
+        "Water": [dict(regen=1), dict(regen=1, natural=2), dict(regen=2, natural=3, skills={"Sail": 6}, dodge=1),
+                  dict(regen=3, natural=5, skills={"Sail": 10}, dodge=1)],
+    }
+
+    def class_items(self):
+        """Pseudo-items for class passives (shown like gear in Numbers)."""
+        out = []
+        el = self.classes.get("Elementalist", 0)
+        path = next((p for p in self.INVOKER_PATHS if self.has(f"Invoker Path: {p}")), None)
+        if el >= 5 and path:
+            tier = (1 if el >= 5 else 0) + (el >= 10) + (el >= 15) + (el >= 20)
+            t = self.INVOKER_PATHS[path][tier - 1]
+            it = self.G.Item("Class", "", f"Elementalist {path} path {'I' * tier if tier < 4 else 'IV'}")
+            it.resist.append(f"{self.INVOKER_ELEMENT[path]} {(10, 10, 20, 30)[tier - 1]}/-")
+            for k in ("Fort", "Ref", "Will"):
+                it.saves[k] += t.get("saves", 0)
+            if t.get("defl"):
+                it.ac.append(("deflection", t["defl"]))
+            if t.get("natural"):
+                it.ac.append(("natural", t["natural"]))
+            if t.get("dodge") and not self.classes.get("Monk"):
+                it.ac.append(("dodge", t["dodge"]))
+            if t.get("dr"):
+                it.dr.append(t["dr"])
+            it.regen = t.get("regen", 0)
+            it.skills = dict(t.get("skills", {}))
+            it.immunities += [f"{k} {v}%" for k, v in t.get("phys", {}).items()]
+            if t.get("immune"):
+                it.notes.append(f"immune to {t['immune'].lower()}")
+            if t.get("conceal"):
+                it.notes.append(f"{t['conceal']}% concealment vs ranged attacks")
+            if t.get("speed"):
+                it.notes.append(f"+{t['speed']}% movement speed")
+            out.append(it)
+        return out
+
     def earthkin_dr(self):
         """Earthkin Defender (wiki Dwarven Defender page): Earthkin Resilience 1/- per 2 levels, Class Power +3 at 10
         (8/- at 10, 13/- at 20)."""
@@ -420,6 +467,9 @@ class Geared(Numbers):
         self.G = G
         self.gear = gear or G.Gear(planner.d, planner.b.gear)
         super().__init__(planner, level)
+        cls_items = self.class_items()
+        if cls_items:                          # class passives that read like item properties (Elementalist paths)
+            self.gear = _GearAndBuffs(self.gear, cls_items)
         # items needing a higher level than this one aren't worn yet
         self.too_low = []
         items = dict(self.gear.items)
