@@ -387,7 +387,8 @@ def _shape(it, nums, n):
     if n.startswith("Elemental shape: "):
         lvl, s, d, c, ac, atk, imm, vul, regen, extra = SHAPES.ELEMENTAL[n[17:]]
         if "Monolithic" in n:
-            it.ab_bonus = 3
+            it.ab_bonus = 3      # PGCC (user): not in the sheet's AB (Fire +34 = BAB 20 + Str 14); an "Attack Increased" effect
+            it.notes.append("+3 AB: an 'Attack Increased' effect, not shown in the sheet's AB")
             if set(nums.classes) != {"Druid"}:
                 it.notes.append("Monolithic shapes are for pure Druids")
         if dr < lvl:

@@ -1475,6 +1475,13 @@ ts = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Totem shape"]})
 check("Totem shape at Druid 30: Str / Dex / Con 38, +20 dodge (22 counts up to 20), 110 temp HP",
       (ts.ab["Str"], [x for x in ts.buff_items if x.name == "Totem shape"][0].ac, [x for x in ts.buff_items if x.name == "Totem shape"][0].temp_hp),
       (38, [("dodge", 20)], "110"))
+# PGCC (user, 2026-11-26): Druid 30, Str / Dex / Con 14, naked: the Monolithic shapes' sheets
+mb = bardb([("Druid", 30)])
+mb.base.update({"Str": 14, "Dex": 14, "Con": 14, "Wis": 18})
+for shape, want in (("Fire", (38, 32, 34, 30, 600)), ("Water", (36, 26, 30, 29, 540)), ("Earth", (50, 10, 34, 25, 600)),
+                    ("Air", (26, 48, 26, 43, 480))):
+    mn = N.Buffed(R.Planner(D, mb), 30, state={"active": [f"Elemental shape: {shape} (Monolithic)"] + (["Haste"] if shape == "Air" else [])})
+    check(f"Monolithic {shape} (PGCC): Str / Dex / Con, AC, HP", (mn.ab["Str"], mn.ab["Dex"], mn.ab["Con"], mn.ac()[0], mn.hp()[0]), want)
 es = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Elemental shape: Earth (Monolithic)"]})
 check("Monolithic Earth: Str 50, Dex 10, +15 dodge, +3 AB",
       (es.ab["Str"], es.ab["Dex"], [x for x in es.buff_items if x.name.startswith("Elemental")][0].ab_bonus), (50, 10, 3))

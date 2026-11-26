@@ -414,4 +414,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Not modelled: spell slots (+1 per level, like Clerics - Build Buddy doesn't count slots), totem item merging
   (only the highest of each property counts), AC from items becoming one deflection bonus in totem shape,
   polymorph's +10 Bluff / Perform (noted on the shape buffs), the animal companion.
-- Untested: all of it.
+- PGCC (user, 2026-11-26), Druid 30, Str / Dex / Con 14, naked: all four Monolithic shapes match - Str / Dex / Con
+  replaced, AC 10 + Dex + the shape's dodge (Fire 30, Water 29, Earth 25, Air 43 with its Haste), HP and saves
+  follow the new Con / Dex. The +3 AB isn't in the sheet's AB (Fire +34 = BAB 20 + Str 14; Air +39 = 20 + Dex 19
+  via Weapon Finesse unarmed) - an "Attack Increased" effect, probably in combat only. The shape attacks show as
+  unarmed (1-3 + Str) on the sheet.
+- Still untested: the Totem Druid.
