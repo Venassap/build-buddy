@@ -466,3 +466,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   feats come at effective Cleric (Cleric + FS) levels.
 - Open: the Druid test's Epic Energy Resistance (Fire) I showed as "Damage Immunity Increased" on the sheet - is
   it resistance 10 (game text) or immunity on Arelith? Epic Dispel Resistance +3 at 21 (pinned with dispels).
+
+- % damage immunities from different sources always stack (user, 2026-11-26): Numbers now adds an "Immunity total"
+  line per damage type (capped at 100%) when more than one source gives the same type.

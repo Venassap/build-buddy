@@ -1345,7 +1345,8 @@ class App:
                        if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
             extra = ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
                 ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + n.saves_vs() + \
-                ["Immunity: " + x for x in n.immunities()]
+                ["Immunity: " + x for x in n.immunities()] +                 [f"Immunity total: " + ", ".join(f"{k} {v}%" for k, v in sorted(n.immunity_totals().items()))
+                 for _ in [0] if len(n.immunities()) > len(n.immunity_totals())]
             if extra:
                 block("Other", "", [], extra)
         t.configure(state="disabled")

@@ -1570,6 +1570,12 @@ wfs.levels[2]["feats"]["bonus"] = D.feat_by_name["Path of the Warpriest"]["id"]
 check("Favored Soul levels count for Path progression: Warpriest Cleric 6 / FS 12 gets Improved Combat Casting (18)",
       "Improved Combat Casting" in {D.feat_name(f) for f in R.Planner(D, wfs).owned_before(19)}, True)
 
+# % immunities from different sources stack (user): Gift of Hardiness 5% + a 10% fire item = 15%
+hb_ = bardb([("Fighter", 30)])
+hb_.gifts = ["Gift of Hardiness"]
+hb_.gear = {"Cloak": {"name": "c", "base": None, "text": "Damage Immunity: Fire 10% Immunity Bonus"}}
+check("Fire immunity total: 5% gift + 10% cloak = 15%", N.Geared(R.Planner(D, hb_), 30).immunity_totals().get("Fire"), 15)
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

@@ -692,6 +692,16 @@ class Geared(Numbers):
                     out += [f"{t} {v}% ({g})" for t, v in (gg.get("immunity") or {}).items()]
         return out + [f"{x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.immunities]
 
+    def immunity_totals(self):
+        """{damage type: total %} - % damage immunities from different sources always stack (user, 2026-11-26),
+        at most 100."""
+        tot = {}
+        for x in self.immunities():
+            m = re.match(r"(\w+) (\d+)%", x)
+            if m:
+                tot[m.group(1)] = min(100, tot.get(m.group(1), 0) + int(m.group(2)))
+        return tot
+
     # ------------------------------------------------------------ AC with gear
     def fighter_item_bonus(self, kind):
         """Fighter's temporary AC on worn items (wiki table): armour 5/26/28, shield 10/24/28, helmet 15/25/28."""
