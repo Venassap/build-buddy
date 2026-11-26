@@ -434,6 +434,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   level; buffs: Defensive Stance (+1 AB, +2 dodge, +2 saves, 2 x level temp HP; Iron Stance +2 / +4 / +4 / 4 x;
   Mounting Resistance +3 / +6 / +9 regeneration in stance), Banner I-III (+1/2/3 AB, saves, damage, skills; SR
   10/16/26), Safeguard I-III (10/15/20% physical immunity, SR 0/16/26), Aegis (6 x level temp HP).
-- Unclear: the wiki lists dwarf (shield, gold, wild, duergar) - Arctic Dwarf and Derro aren't listed but count as
-  dwarves in the class table; Aegis "total class level" (taken as Earthkin Defender levels).
+- Arctic Dwarf and Derro (not on the wiki's list, dwarves in the class table): allowed (user - award races, not worth
+  an award to test). Aegis "total class level" = Earthkin Defender levels (user).
 - Untested: all of it.

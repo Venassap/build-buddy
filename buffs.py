@@ -410,7 +410,7 @@ def _earthkin(n, it, nums, feats):
         it.notes.append("30 s, 2-minute cooldown, also on allies")
     elif n == "Aegis":
         it.temp_hp = str(6 * ed)
-        it.notes.append("30 s, also on allies; the wiki says 'total class level' - taken as Earthkin Defender levels")
+        it.notes.append("30 s, also on allies")     # "total class level" = Earthkin Defender levels (user)
 
 
 def _shape(it, nums, n):
