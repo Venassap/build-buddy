@@ -1,0 +1,64 @@
+"""Arelith's Druid shapes and totems (wiki Druid page, read 2026-11-26).
+
+A shape replaces Str / Dex / Con with its own (item bonuses still add on top), gives dodge AC and its own attack.
+Not tested in game yet.
+"""
+
+# name: (Druid level, Str, Dex, Con, dodge AC, attack, {immunity: %}, {vulnerability: %}, regen, extras)
+ELEMENTAL = {
+    "Fire (Huge)": (16, 24, 20, 16, 11, "2d8 + 4 bludgeoning + 2d8 fire", {"Fire": 100}, {"Cold": 50}, 0, []),
+    "Water (Huge)": (16, 24, 22, 19, 10, "2d8 + 3 bludgeoning + 2d6 cold", {"Acid": 50, "Fire": 100}, {"Electrical": 50}, 2, []),
+    "Earth (Huge)": (16, 36, 10, 22, 7, "2d10 + 13 bludgeoning", {"Slashing": 5, "Piercing": 5}, {"Sonic": 50}, 0, ["Large"]),
+    "Air (Huge)": (16, 19, 28, 19, 12, "2d6 + 4 bludgeoning + 2d6 sonic", {}, {"Cold": 50}, 0, []),
+    "Fire (Elder)": (20, 28, 26, 26, 13, "2d8 + 5 bludgeoning + 2d2 fire",
+                     {"Fire": 100, "Bludgeoning": 10, "Piercing": 10, "Slashing": 10}, {"Cold": 100}, 0, []),
+    "Water (Elder)": (20, 30, 22, 26, 10, "2d8 + 8 bludgeoning + 2d8 cold",
+                      {"Acid": 50, "Fire": 100, "Slashing": 10, "Piercing": 10}, {"Electrical": 100}, 3, []),
+    "Earth (Elder)": (20, 40, 10, 30, 10, "2d12 + 15 bludgeoning", {"Slashing": 10, "Piercing": 10}, {"Sonic": 100}, 0,
+                      ["Large", "DR 5/-", "knockdown immunity"]),
+    "Air (Elder)": (20, 26, 38, 22, 13, "2d6 + 8 bludgeoning + 2d6 sonic", {}, {"Cold": 100}, 0, ["Huge"]),
+    # Monolithic: pure Druid 28, +3 AB
+    "Fire (Monolithic)": (28, 38, 32, 34, 9, "2d8 + 10 bludgeoning + 20 fire",
+                          {"Fire": 100, "Bludgeoning": 25, "Piercing": 25, "Slashing": 25}, {"Cold": 100}, 0,
+                          ["DR 5/-", "aura of fire"]),
+    "Water (Monolithic)": (28, 36, 26, 30, 11, "2d10 + 13 bludgeoning + 15 cold",
+                           {"Acid": 50, "Fire": 100, "Slashing": 25, "Piercing": 25}, {"Electrical": 100}, 4,
+                           ["aura: 2d10 cold"]),
+    "Earth (Monolithic)": (28, 50, 10, 34, 15, "2d12 + 20 bludgeoning", {"Slashing": 25, "Piercing": 25}, {"Sonic": 150}, 0,
+                           ["knockdown immunity", "damage resistance 10/- bludgeoning, slashing, piercing", "Knockdown feat"]),
+    "Air (Monolithic)": (28, 26, 48, 26, 10, "2d6 + 8 bludgeoning + 2d10 sonic", {"Magical": 10}, {"Cold": 100}, 0,
+                         ["Haste (+4 dodge)", "aura: DC 14 Will or stunned 1 round"]),
+}
+
+# Epic Plant Shape (21, Wis 25): all Large, dodge +20, regen 3, the staff gives +2 soft Str / Dex / Con
+PLANT_COMMON = ({"Cold": 50, "Piercing": 25, "Slashing": 25}, {"Bludgeoning": 10, "Fire": 25})
+PLANT = {
+    "Shambling Mound": (38, 24, 26, "magic staff +5 AB, 2d10 bludgeoning", []),
+    "Deep Fungal Shambler": (36, 20, 20, "magic staff +4 AB, 2d6 bludgeoning/slashing, poison 1d2 Con (DC 26)",
+                             ["3d6 sneak attack", "darkvision", "+12 Hide and Move Silently"]),
+    "Fungal Shambler": (46, 16, 24, "magic staff +5 AB, 2d10 bludgeoning/slashing", []),
+}
+
+# Totem Druid: the totem shape by Druid level - Str = Dex = Con, dodge AC (counts up to 20), temp HP
+TOTEM_SHAPE = [(26, 38, 22, 110), (24, 36, 20, 100), (22, 34, 18, 90), (20, 32, 16, 80), (18, 30, 14, 70),
+               (16, 28, 12, 60), (14, 26, 10, 50), (12, 24, 8, 40), (10, 22, 6, 30), (8, 20, 4, 20), (5, 18, 2, 10)]
+
+
+def totem_shape(druid):
+    return next(((s, ac, hp) for lvl, s, ac, hp in TOTEM_SHAPE if druid >= lvl), None)
+
+
+# the totems' boons: mental abilities hard, physical soft (count toward the +12 cap, not feat requirements)
+TOTEMS = {
+    "Wolf": {"soft": {"Str": 2, "Dex": 2}, "skills": {"Spot": 2, "Hide": 2, "Move Silently": 2}},
+    "Panther": {"soft": {"Dex": 4}, "skills": {"Hide": 4, "Move Silently": 4}},
+    "Spider": {"hard": {"Int": 2}, "notes": ["immune to poison and paralysis"]},
+    "Parrot": {"hard": {"Cha": 4}, "skills": {"Perform": 8}},
+    "Eagle": {"hard": {"Cha": 2}, "skills": {"Spot": 12}},
+    "Bear": {"soft": {"Str": 4, "Con": 4}},
+    "Raven": {"hard": {"Int": 2}, "skills": {"Listen": 8, "Lore": 10}, "notes": ["+5 to understanding languages"]},
+    "Bat": {"skills": {"Listen": 12}, "notes": ["Amplify 5 uses a day"]},
+    "Rat": {"hard": {"Int": 4}, "notes": ["immune to disease"]},
+    "Snake": {"soft": {"Dex": 2}, "hard": {"Cha": 2}, "notes": ["immune to disease and poison"]},
+}
+TOTEM_LOSS = {"Str": -4, "Dex": -4, "Con": -4}     # the bargain: permanent, hard

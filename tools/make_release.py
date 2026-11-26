@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "casting.py", "songs.py", "cavalier.py", "importer.py", "shortcuts.py",
+FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "casting.py", "songs.py", "cavalier.py", "shapes.py", "importer.py", "shortcuts.py",
          "build_buddy_logo.png", "build_buddy.ico",
          "Build Buddy - How to use.txt",
          "data/classes.json", "data/feats.json", "data/base_items.json", "data/skills.json", "data/race_feats.json", "data/recipes.json",

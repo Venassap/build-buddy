@@ -402,3 +402,16 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Numbers "Other" (immunities, saves vs, DR) now shows without gear too.
 - Lore for scrolls (user, Sythoril): Lore 41, scrolls 38 = Lore - Bardic Knowledge 5 + 5 / 2 (wiki Bard page:
   half the Bardic Knowledge bonus counts). Added as "Lore for scrolls" in the Casting panel.
+
+## Druid page pass (2026-11-26) - shapes.py
+- Already in: alignment (any neutral), nature deity rules, no Pale Master; Blood Lust / Call of the Wild feats.
+- Fixed: Trackless Step's +4 Hide / Move Silently was counted always - it's wilderness-only (situational).
+- Added: Totem Druid (a totem picker in the Druid block, saved as overrides "totem"): -4 hard Str / Dex / Con,
+  the totem's boons (Int / Wis / Cha hard, Str / Dex / Con soft, skills, immunities); a "Druid shapes" buff group:
+  Totem shape by Druid level (Str = Dex = Con 18 ... 38, dodge 2 ... 22 counted up to 20, temp HP 10 ... 110),
+  the 12 Elemental shapes (Huge 16, Elder 20, Monolithic 28 pure Druid +3 AB) and the 3 Plant shapes (Epic Plant
+  Shape: dodge 20, regen 3, +2 soft from the staff). A shape replaces Str / Dex / Con; item soft bonuses still add.
+- Not modelled: spell slots (+1 per level, like Clerics - Build Buddy doesn't count slots), totem item merging
+  (only the highest of each property counts), AC from items becoming one deflection bonus in totem shape,
+  polymorph's +10 Bluff / Perform (noted on the shape buffs), the animal companion.
+- Untested: all of it.

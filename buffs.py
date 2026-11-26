@@ -40,7 +40,7 @@ import re
 import gear as G
 
 GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen", "Class and feats", "Bard Song",
-          "Combat modes")
+          "Combat modes", "Druid shapes")
 # Ioun stones and the Skleens that copy them (wiki recipe tables, 2026-11-24): the same bonus; an Ioun stone is only
 # usable by these classes (or UMD 15), a Skleen by anyone. One at a time.
 IOUN = {  # name: (what it gives, (kind, value), Ioun stone classes, Skleen colour)
@@ -148,6 +148,12 @@ for _c, (_what, _, _, _sk) in IOUN.items():
 import songs as SONGS
 for _n in SONGS.SONGS:                      # one Bard Song at a time (the last one ticked counts)
     BUFFS[f"Bard Song: {_n}"] = ("Bard Song", "bard song", "Bard Song")
+import shapes as SHAPES
+BUFFS["Totem shape"] = ("Druid shapes", "shape", "Wild Shape")
+for _n in SHAPES.ELEMENTAL:
+    BUFFS[f"Elemental shape: {_n}"] = ("Druid shapes", "shape", "Elemental Shape")
+for _n in SHAPES.PLANT:
+    BUFFS[f"Plant shape: {_n}"] = ("Druid shapes", "shape", "Epic Plant Shape")
 RENAMED = {"Barkskin": "Barkskin (spell)", "Flame Weapon": "Elemental Weapon"}     # older saved builds
 
 
@@ -359,6 +365,45 @@ def _song(it, nums, feats, song):
         return
     SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
     it.notes.insert(0, f"sung at {why}")
+
+
+def _shape(it, nums, n):
+    """Druid shapes (wiki Druid page): Str / Dex / Con replaced, dodge AC, the shape's attack and defences."""
+    dr = nums.classes.get("Druid", 0)
+    it.notes.append("polymorphed: +10 Bluff / Perform; Ki Barrier off; no epic spells; armour / helmet / shield merged")
+    if n == "Totem shape":
+        ts = SHAPES.totem_shape(dr)
+        if not ts:
+            it.notes.append("needs Druid 5")
+            return
+        s, ac, hp = ts
+        it.shape_abil = {"Str": s, "Dex": s, "Con": s}
+        it.ac.append(("dodge", min(ac, 20)))
+        it.temp_hp = str(hp)
+        if ac > 20:
+            it.notes.append(f"dodge AC {ac} counts only up to 20")
+        it.notes.append("all AC from items becomes one deflection bonus; attacks unarmed")
+        return
+    if n.startswith("Elemental shape: "):
+        lvl, s, d, c, ac, atk, imm, vul, regen, extra = SHAPES.ELEMENTAL[n[17:]]
+        if "Monolithic" in n:
+            it.ab_bonus = 3
+            if set(nums.classes) != {"Druid"}:
+                it.notes.append("Monolithic shapes are for pure Druids")
+        if dr < lvl:
+            it.notes.append(f"needs Druid {lvl}")
+    else:
+        s, d, c, atk, extra = SHAPES.PLANT[n[13:]]
+        ac, regen = 20, 3
+        imm, vul = SHAPES.PLANT_COMMON
+        s, d, c = s + 2, d + 2, c + 2
+    it.shape_abil = {"Str": s, "Dex": d, "Con": c}
+    it.ac.append(("dodge", ac))
+    it.regen = max(it.regen, regen)
+    it.immunities += [f"{k} {v}%" for k, v in imm.items()]
+    it.vulnerable += [f"{k} {v}%" for k, v in vul.items()]
+    it.notes.append(f"attack: {atk}")
+    it.notes += extra
 
 
 def _wrath(it, nums, feats):
@@ -653,6 +698,8 @@ def items(state, nums):
             _knight(n, it, nums, feats)
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
+        elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
+            _shape(it, nums, n)
         elif n == "Dirge of Harvest":          # Dirgesinger page / the feat text
             dg = nums.classes.get("Dirgesinger", 0)
             it.regen = max(it.regen, dg // 2)

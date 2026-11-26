@@ -135,6 +135,7 @@ class Item:
         self.ab_bonus, self.dmg_bonus, self.weapon_enh, self.weapon_keen = 0, [], 0, False
         self.bab_fighter, self.str_to, self.temp_hp = False, 0, None
         self.raise_abil = None       # Divine Power: (("Str", "Dex"), "18or2") etc.
+        self.shape_abil = None       # a Druid shape: {"Str": 38, ...} replaces the score
         self.weapon_massive = ""     # Keen Edge's massive criticals
         self.sure_strike = 0         # "Sure Striking +4": beats DR up to +4, no AB
         self.weapon_attack = 0       # an AB put on the weapon (Keen Edge, Elemental Weapon, Darkfire): like Attack Bonus

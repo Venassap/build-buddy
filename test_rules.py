@@ -1460,6 +1460,25 @@ sy.overrides = {}
 check("Sythoril: AC 22 unarmed; Gift of Hardiness 5% to four elements",
       (sg.ac()[0], sorted(x.split(" (")[0] for x in sg.immunities())), (22, ["Acid 5%", "Cold 5%", "Electrical 5%", "Fire 5%"]))
 
+# Druid (wiki page, 2026-11-26)
+drb = bardb([("Druid", 30)])
+drb.base.update({"Str": 14, "Dex": 14, "Con": 14, "Wis": 18})
+check("Trackless Step isn't counted (wilderness only)", [w for w, v in N.Numbers(R.Planner(D, drb), 30).skill("Hide")[1] if "Trackless" in w], [])
+drb.overrides = {"totem": "Bear"}
+tn = N.Numbers(R.Planner(D, drb), 30)
+check("Bear totem: hard Str / Dex / Con -4 (14 -> 10); +4 soft Str and Con", (tn.hard["Str"], tn.hard["Dex"], tn.soft["Str"], tn.soft["Con"]),
+      (10, 10, 4, 4))
+drb.overrides = {"totem": "Raven"}
+check("Raven totem: +2 Int (hard), +10 Lore", (N.Numbers(R.Planner(D, drb), 30).hard["Int"] - 8,
+      [v for w, v in N.Numbers(R.Planner(D, drb), 30).skill("Lore")[1] if "totem" in w]), (2, [10]))
+ts = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Totem shape"]})
+check("Totem shape at Druid 30: Str / Dex / Con 38, +20 dodge (22 counts up to 20), 110 temp HP",
+      (ts.ab["Str"], [x for x in ts.buff_items if x.name == "Totem shape"][0].ac, [x for x in ts.buff_items if x.name == "Totem shape"][0].temp_hp),
+      (38, [("dodge", 20)], "110"))
+es = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Elemental shape: Earth (Monolithic)"]})
+check("Monolithic Earth: Str 50, Dex 10, +15 dodge, +3 AB",
+      (es.ab["Str"], es.ab["Dex"], [x for x in es.buff_items if x.name.startswith("Elemental")][0].ab_bonus), (50, 10, 3))
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

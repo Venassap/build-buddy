@@ -18,6 +18,7 @@ SKILL_ALIASES = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap",
                  "sleight of hand": "Sleight-of-hand"}
 # feats whose skill bonus isn't (fully) written as "+N bonus to X checks" in their description
 SKILL_FEATS = {
+    "Trackless Step": {},          # +4 Hide / Move Silently only in wilderness areas (situational)
     "Method: Skirmish Maneuver": {"Hide": 2, "Move Silently": 2},
     "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
     "Courteous Magocracy": {"Lore": 2, "Spellcraft": 2},
@@ -54,6 +55,12 @@ class Numbers:
         self._skill_parse = {}
 
     def class_soft_abilities(self):
+        out = self._class_soft_abilities()
+        for a, v in self.totem_boon().get("soft", {}).items():      # totem boons: physical ones are soft
+            out[a] = out.get(a, 0) + v
+        return out
+
+    def _class_soft_abilities(self):
         """Soft ability bonuses from class levels (count toward the +12 cap). Fighter (wiki table):
         +1 at 10 and 20, to Str unless base Dex is higher."""
         out = {}
@@ -68,6 +75,11 @@ class Numbers:
         return name in self.feats
 
     # ------------------------------------------------------------ hit points
+    def totem_boon(self):
+        import shapes
+        t = (getattr(self.p.b, "overrides", None) or {}).get("totem")
+        return shapes.TOTEMS.get(t, {}) if t and self.classes.get("Druid") else {}
+
     def scroll_lore(self):
         """(Lore for using scrolls, Bardic Knowledge part) - only half of Bardic Knowledge's Lore bonus counts for
         scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)."""
@@ -338,6 +350,9 @@ class Numbers:
                 parts.append((f, b))
         if self.has("Path of the Seeker") and self.classes.get("Cleric", 0) >= 18 and name in R.SEEKER_SKILLS:
             parts.append(("Seeker path (Cleric 18)", R.SEEKER_SKILLS[name]))
+        tb = self.totem_boon().get("skills", {}).get(name)
+        if tb:
+            parts.append((f"{self.p.b.overrides['totem']} totem", tb))
         if name == "Lore":
             lm = self.classes.get("Loremaster", 0)
             if lm:
@@ -418,7 +433,7 @@ class Geared(Numbers):
         # soft ability bonuses: class (Fighter) + gear, at most +12 over the hard score
         self.soft_parts = {a: [] for a in R.ABILITIES}
         for a, v in self.soft.items():
-            self.soft_parts[a].append(("Fighter levels", v))
+            self.soft_parts[a].append(("Fighter levels / totem" if self.totem_boon() else "Fighter levels", v))
         for it in self.gear.all_items():
             for a, v in it.abilities.items():
                 self.soft_parts[a].append((it.name or it.slot, v))
@@ -595,7 +610,8 @@ class Geared(Numbers):
         return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
 
     def immunities(self):
-        out = []
+        out = [f"{x} ({self.p.b.overrides['totem']} totem)" for x in self.totem_boon().get("notes", [])
+               if x.startswith("immune")]
         blood = (getattr(self.p.b, "overrides", None) or {}).get("dd_bloodline")
         if self.classes.get("Dragon Disciple", 0) >= 10 and blood:
             out.append(f"{R.RDD_BLOODLINES[blood]} 100% (Dragon Disciple, {blood.lower()} bloodline)")
@@ -1046,6 +1062,9 @@ class Buffed(Geared):
                     self.soft[a] = self.soft.get(a, 0) + gain
                     self.soft_parts[a].append((it.name, gain))
                     self.ab[a] = cur + gain
+        for it in self.buff_items:                    # a Druid shape replaces Str / Dex / Con; item bonuses still add
+            for a, v in (getattr(it, "shape_abil", None) or {}).items():
+                self.ab[a] = v + self.soft.get(a, 0)
         self.mods = {a: R.mod(v) for a, v in self.ab.items()}
 
     def mounted(self):

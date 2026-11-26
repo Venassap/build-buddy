@@ -1198,6 +1198,25 @@ class App:
         sl, bk = n.scroll_lore()
         if bk:
             block("Lore for scrolls", sl, [("Lore", sl + bk - bk // 2), ("Bardic Knowledge counts half", -(bk - bk // 2))])
+        if cls.get("Druid"):
+            import shapes
+            totem = (getattr(n.p.b, "overrides", None) or {}).get("totem")
+            boon = shapes.TOTEMS.get(totem, {})
+            desc = ", ".join([f"{k} {v:+d}" for k, v in list(boon.get("hard", {}).items()) + list(boon.get("soft", {}).items())]
+                             + [f"{k} +{v}" for k, v in boon.get("skills", {}).items()] + boon.get("notes", []))
+            lines = [("Totem", f"{totem}: Str, Dex, Con -4; {desc}" if totem else "none (a Totem Druid's bargain: optional)")]
+            if totem and shapes.totem_shape(cls["Druid"]):
+                s, ac, hp = shapes.totem_shape(cls["Druid"])
+                lines.append(("Totem shape", f"Str / Dex / Con {s}, +{min(ac, 20)} dodge AC, {hp} temporary HP (Buffs)"))
+            block("Druid", cls["Druid"], lines, ["Shapes are in Buffs: Totem, Elemental (Huge 16, Elder 20, Monolithic 28 "
+                                                 "pure Druid) and Plant (Epic Plant Shape)."])
+            t = self.num_text
+            t.tag_configure("totemlink", foreground=ACCENT, underline=True)
+            t.tag_bind("totemlink", "<Button-1>", lambda e: ChoicePicker(
+                self, "Totem animal", "totem", ["(none)"] + list(shapes.TOTEMS)))
+            t.tag_bind("totemlink", "<Enter>", lambda e: t.configure(cursor="hand2"))
+            t.tag_bind("totemlink", "<Leave>", lambda e: t.configure(cursor=""))
+            t.insert("end", "   " + ("Change totem..." if totem else "Totem Druid? Pick your totem...") + "\n\n", "totemlink")
         dd = cls.get("Dragon Disciple", 0)
         if dd:
             blood = (getattr(n.p.b, "overrides", None) or {}).get("dd_bloodline")
@@ -1619,6 +1638,28 @@ class Dialog(tk.Toplevel):
         self.transient(app.root)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
+
+
+class ChoicePicker(Dialog):
+    """Pick one value for build.overrides[key] (the first option clears it)."""
+
+    def __init__(self, app, title, key, options):
+        super().__init__(app, title, "380x150")
+        self.key, self.options = key, options
+        app.label(self, title, DIM).grid(row=0, column=0, sticky="w", padx=12, pady=12)
+        self.var = tk.StringVar(value=app.build.overrides.get(key) or options[0])
+        ttk.Combobox(self, textvariable=self.var, state="readonly", width=22, height=14,
+                     values=options).grid(row=0, column=1, padx=12, pady=12)
+        ttk.Button(self, text="Save", command=self.save).grid(row=1, column=1, sticky="e", padx=12, pady=12)
+
+    def save(self):
+        v = self.var.get()
+        if v == self.options[0]:
+            self.app.build.overrides.pop(self.key, None)
+        else:
+            self.app.build.overrides[self.key] = v
+        self.destroy()
+        self.app.mark_dirty()
 
 
 class BloodlinePicker(Dialog):

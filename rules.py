@@ -334,6 +334,11 @@ class Planner:
         """Hard scores at character level `level` (increases and Great/Legendary Ability
         taken up to and including that level)."""
         out = self.start_abilities()
+        totem = (getattr(self.b, "overrides", None) or {}).get("totem")
+        if totem and self.classes_up_to(MAX_LEVEL).get(self.d.class_by_name.get("Druid", {}).get("id")):
+            import shapes                       # Totem Druid: -4 Str / Dex / Con, the totem's mental boons (hard)
+            for a, v in list(shapes.TOTEM_LOSS.items()) + list(shapes.TOTEMS[totem].get("hard", {}).items()):
+                out[a] += v
         dd = self.classes_up_to(level).get(self.d.class_by_name.get("Dragon Disciple", {}).get("id"), 0)
         for at, gains in RDD_ABILITIES.items():        # Dragon Disciple's hard ability increases (wiki table)
             if dd >= at:
