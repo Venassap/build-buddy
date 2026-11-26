@@ -1400,6 +1400,23 @@ for i, f in ((2, "Spell Focus (Necromancy)"), (5, "Greater Spell Focus (Necroman
     dgb.levels[i]["feats"]["general"] = D.feat_by_name[f]["id"]
 check("Dirgesinger 10 with Greater Spell Focus (Necromancy): Epic Spell Focus free",
       "Epic Spell Focus (Necromancy)" in {D.feat_name(f) for f in R.Planner(D, dgb).owned_all()}, True)
+# PGCC, fresh characters (user, 2026-11-26): Bard 3 / Dirgesinger 10 - no grant without the foci, none with only
+# Spell Focus (Necromancy), granted with Greater; and Greater picked on the Dirgesinger 10 level itself counts
+def esf(split, picks):
+    b = bardb(split)
+    for lv, f in picks:
+        b.levels[lv - 1]["feats"]["general"] = D.feat_by_name[f]["id"]
+    p = R.Planner(D, b)
+    return "Epic Spell Focus (Necromancy)" in {D.feat_name(f) for f in p.owned_before(p.last_level() + 1)}
+
+
+check("Bard 3 / Dirgesinger 10: no foci - no Epic Spell Focus (Necromancy); only Spell Focus - none; with Greater - yes",
+      (esf([("Bard", 3), ("Dirgesinger", 10)], []),
+       esf([("Bard", 3), ("Dirgesinger", 10)], [(3, "Spell Focus (Necromancy)")]),
+       esf([("Bard", 3), ("Dirgesinger", 10)], [(3, "Spell Focus (Necromancy)"), (6, "Greater Spell Focus (Necromancy)")])),
+      (False, False, True))
+check("Greater Spell Focus (Necromancy) picked on the Dirgesinger 10 level (30) still gives it",
+      esf([("Bard", 20), ("Dirgesinger", 10)], [(3, "Spell Focus (Necromancy)"), (30, "Greater Spell Focus (Necromancy)")]), True)
 me = buff(dgb, "Bard Song: Classic Chorus")
 check("Macabre Eulogy III (Dirgesinger 9+): Bard Song +3 AC and AB vs undead, +3 vs fear and death",
       (("Undead", "dodge", 3) in me.ac_vs, "Attack +3 vs Undead (Macabre Eulogy)" in me.vs, "+3 vs Death (Macabre Eulogy)" in me.saves_vs),

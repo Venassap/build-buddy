@@ -375,6 +375,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Song uses, in game (user, Bard 8 / Dirgesinger 10 / Assassin 12): 14 Bard Song, 18 Curse Song. Assassin counts
   1:2 (the Bard table is right, not the Dirgesinger page's 2/3), and the game adds the fractions and rounds down
   once at the end (14.67 -> 14, 18.00 -> 18; per-class rounding gave 17). Fixed.
-- That character also has Epic Spell Focus (Necromancy) without Greater Spell Focus (Necromancy) - asked the user.
+- Free Epic Spell Focus (Necromancy), fresh PGCC characters (user): granted at Dirgesinger 10 only with Greater
+  Spell Focus (Necromancy) - none with no foci or only Spell Focus; a pre-epic Bard 3 / DG 10 gets it too; Greater
+  picked on the DG 10 level itself counts. The releveled character's ESF without GSF was a relevel leftover.
 - Not added: the enemy dirges (Woe, Damnation, Terror), Danse Macabre, Echo, Requiem, Ghastly Resonance,
   Misericorde, Dirge of Awakening; Harbinger + Herald of the Grave caster level (with the Harbinger pass).
