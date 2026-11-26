@@ -214,7 +214,7 @@ check("Ranger geared HP", g.hp()[0], 500)
 check("Ranger geared saves", tuple(x[1] for x in g.saves()), (23, 11, 16))
 check("Ranger spell resistance", g.spell_resistance()[0], 26)
 wa = g.weapon_attack()
-check("Ranger greataxe attack (no WF: two-handed, not one-handed edged)", wa["seq"], "+43/+38/+33/+28")
+check("Ranger greataxe attack (no WF: two-handed, not one-handed edged; +1 two-handed)", wa["seq"], "+44/+39/+34/+29")
 check("Ranger greataxe damage (Str x 1.5)", wa["damage"], "3d4 +19")
 check("Ranger greataxe critical (Keen, no Improved Critical)", wa["crit"].split(" (")[0], "19-20 / x3")
 check("Shorthand '+1 AC, Str, Con' on boots", (G.Item("Boots", "+1 AC, Str, Con").ac, G.Item("Boots", "+1 AC, Str, Con").abilities),
@@ -400,7 +400,11 @@ def show(label, b, want):
     check(f"{label} buffed Str/Dex/Con/Int/Wis", tuple(n.ab[a] for a in ("Str", "Dex", "Con", "Int", "Wis")),
           tuple(want["abilities"][a][0] for a in ("Str", "Dex", "Con", "Int", "Wis")))
     wa = n.weapon_attack()
-    check(f"{label} buffed attack", wa["seq"], want["attack"].split()[0].rstrip(","))
+    # the sheet leaves out what Build Buddy marks "not on the sheet" (two-handed +1: in the log only - user, Ranger
+    # 27 / Rogue 3 with Heavenly Fire: sheet +47, log +48)
+    off = sum(v for w, v in wa["parts"] if "not on the sheet" in w)
+    sheet = "/".join(f"+{int(x) - off}" for x in wa["seq"].replace("+", "").split("/"))
+    check(f"{label} buffed attack (as the sheet shows it)", sheet, want["attack"].split()[0].rstrip(","))
     return n, wa
 
 
@@ -1180,16 +1184,18 @@ check("Spirited Charge = the spreadsheet for other weapons (level 30, Cavalier 4
       (189, 202, 176))
 # in game (user, 2026-11-25): Fighter 20 / Cavalier 10, Str mod +8, Dex +0 - full charge ("before recalculation")
 # Cavalry Hammer 172-178, Cavalry Sword 181-183, Longsword 163-166; hammer with Str +11 (Bull's Strength) 191
-fc = lambda w, t, s, d: CV.charge_damage(10, 30, s, 0, w, t, False, d)[0]
+fc = lambda w, t, s, d, th=True: CV.charge_damage(10, 30, s, 0, w, t, False, d, twohand_mode=th and w != "Longsword")[0]
 check("Full charge vs the game (average dice): hammer 175 (172-178), sword 182 (181-183), longsword 165 (163-166), "
       "hammer at Str +11 190 (191 seen)",
       (fc("Cavalry Hammer", "Bludgeoning", 8, 5), fc("Cavalry Sword", "Slashing", 8, 4), fc("Longsword", "Slashing", 8, 4.5),
        fc("Cavalry Hammer", "Bludgeoning", 11, 5)), (175, 182, 165, 190))
+check("...with a shield (no two-handed mode): hammer 167 (165-169 in game, the spreadsheet exactly)",
+      fc("Cavalry Hammer", "Bludgeoning", 8, 5, th=False), 167)
 check("Devastating charge (in game): x3 150%, x2 125% (108 -> 135); with Increased Multiplier x2 -> 150%, x3 -> 175% (spreadsheet)",
       (CV.crit_factor(3), int(108 * CV.crit_factor(2)), CV.crit_factor(4)), (1.5, 135, 1.75))
-check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180 + Str 13)",
+check("Lance and Spear charge with 1d20; Bludgeoning/Piercing counts as bludgeoning (Morningstar, a cavalry weapon: 180)",
       (CV.charge_damage(10, 30, 0, 0, "Lance", "Piercing", False, 4.5)[1][-1], cd("Morningstar", "Bludgeoning/Piercing", False)),
-      (("1d20", 10.5), 193))
+      (("1d20", 10.5), 180))
 check("Size Matters: a medium Cavalier can't charge with a short sword; Light Flail and Spear may",
       (CV.size_ok("Short Sword", 2, 3), CV.size_ok("Spear", 2, 3), CV.size_ok("Light Flail", 2, 3), CV.size_ok("Lance", 3, 3)),
       (False, True, True, True))

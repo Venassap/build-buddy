@@ -1,0 +1,208 @@
+[fsdfssdfsdffds] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:33] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:35] Ando Marriin: Barbarian.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Barbarian. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:35] Summoned Barbarian.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:35] Barbarian's level = 30
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:35] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:40] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:40] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:41] Ando Marriin : Initiative Roll : 9 : (9 + 0 = 9)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:44] Barbarian attacks Ando Marriin : *hit* : (19 + 43 = 62)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:44] Barbarian damages Ando Marriin: 23 (16 Physical 7 Fire)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:44] Barbarian attacks Ando Marriin : *hit* : (4 + 38 = 42)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:45] Barbarian damages Ando Marriin: 26 (19 Physical 7 Fire)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:45] Ando Marriin attacks Barbarian : *hit* : (17 + 40 = 57)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Ando Marriin damages Barbarian: 5 (5 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Charge Damage before recalculation is: 169
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Charge Damage after recalculation is: 100
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:46] Ando Marriin damages Barbarian: 93 (93 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:52] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:52] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:53] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:53] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:53] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:55] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] Cancelled Rest.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] Ando Marriin: Welcome to the rest menu! Please make a selection.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] Cancelled Rest.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:56] Ando Marriin: Welcome to the rest menu! Please make a selection.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:57] Ando Marriin: Rest
+[fsdfssdfsdffds] Ando Marriin: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:57] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:57] Summon Mount is once again available for use.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:57] *Summon Mount Available*
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:58] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:55:59] Done resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:05] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:05] Ando Marriin: Class Builds.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:05] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:06] Ando Marriin: Barbarian.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Barbarian. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:06] Summoned Barbarian.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:06] Barbarian's level = 30
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:06] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:08] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:08] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:09] Ando Marriin : Initiative Roll : 13 : (13 + 0 = 13)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Ando Marriin attacks Barbarian : *critical hit* : (20 + 40 = 60 : Threat Roll: 6 + 40 = 46)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Ando Marriin damages Barbarian: 30 (30 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Charge Damage before recalculation is: 166
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Charge Damage after recalculation is: 98
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:12] Ando Marriin damages Barbarian: 91 (91 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:18] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:19] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:19] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:20] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:21] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:21] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:22] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:23] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:23] Cancelled Rest.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:23] Ando Marriin: Welcome to the rest menu! Please make a selection.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:24] Ando Marriin: Rest
+[fsdfssdfsdffds] Ando Marriin: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:24] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:26] Done resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:32] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:33] Ando Marriin: Class Builds.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:33] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:33] Ando Marriin: Barbarian.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Barbarian. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:33] Summoned Barbarian.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:33] Barbarian's level = 30
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:33] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:34] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:34] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:35] Ando Marriin : Initiative Roll : 3 : (3 + 0 = 3)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:39] Barbarian attacks Ando Marriin : *hit* : (17 + 43 = 60)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:39] Barbarian damages Ando Marriin: 24 (18 Physical 6 Cold)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:39] Barbarian attacks Ando Marriin : *hit* : (5 + 38 = 43)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:40] Barbarian damages Ando Marriin: 23 (17 Physical 6 Cold)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:40] Ando Marriin attacks Barbarian : *critical hit* : (20 + 40 = 60 : Threat Roll: 8 + 40 = 48)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Ando Marriin damages Barbarian: 30 (30 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Charge Damage before recalculation is: 165
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Charge Damage after recalculation is: 98
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:41] Ando Marriin damages Barbarian: 91 (91 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:49] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:50] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:51] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:52] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:52] Cancelled Rest.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:52] Ando Marriin: Welcome to the rest menu! Please make a selection.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:52] Ando Marriin: Rest
+[fsdfssdfsdffds] Ando Marriin: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:52] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:52] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:54] Done resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Ando Marriin: Class Builds.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Ando Marriin: Barbarian.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Barbarian. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Summoned Barbarian.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Barbarian's level = 30
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:58] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:59] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:56:59] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:01] Ando Marriin : Initiative Roll : 6 : (6 + 0 = 6)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:02] Barbarian: Someone help me!
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:02] Barbarian: I drink your blood!
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:04] Barbarian attacks Ando Marriin : *hit* : (8 + 43 = 51)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:05] Barbarian damages Ando Marriin: 27 (16 Physical 11 Acid)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:05] Barbarian attacks Ando Marriin : *hit* : (19 + 38 = 57)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:05] Barbarian damages Ando Marriin: 22 (15 Physical 7 Acid)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:05] Ando Marriin attacks Barbarian : *hit* : (14 + 40 = 54)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Ando Marriin damages Barbarian: 4 (4 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Charge Damage before recalculation is: 168
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Charge Damage after recalculation is: 100
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:06] Ando Marriin damages Barbarian: 93 (93 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:12] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:13] You cannot rest so soon after exerting yourself.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:17] You have 12 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:23] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:23] Cancelled Rest.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:23] Ando Marriin: Welcome to the rest menu! Please make a selection.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Welcome to the rest menu! Please make a selection. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:23] You have 6 seconds left on your Spirited Charge cooldown timer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:24] Ando Marriin: Rest
+[fsdfssdfsdffds] Ando Marriin: [Talk] <c   >Rest</c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:24] Resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:26] Done resting.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:30] Orb of Summoning: What type of opponent would you like to summon?  
+Orb of Summoning: [Talk] What type of opponent would you like to summon? <c > </c> 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:30] Ando Marriin: Class Builds.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Class Builds. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:30] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:31] Ando Marriin: Barbarian.
+[fsdfssdfsdffds] Ando Marriin: [Talk] Barbarian. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:31] Summoned Barbarian.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:31] Barbarian's level = 30
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:31] Orb of Summoning: Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level.
+Orb of Summoning: [Talk] Select a PC Class Build opponent to summon. The opponent's skill will be adjusted for the summoner's level. 
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:31] DEBUG MSG: This is a cavalry weapon.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:31] Spirited Charge has a timer of 30 seconds. You may not use Spirited Charge again for this period of time.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:33] Ando Marriin : Initiative Roll : 14 : (14 + 0 = 14)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:36] Ando Marriin attacks Barbarian : *miss* : (1 + 40 = 41)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:37] Attack Of Opportunity : Barbarian attacks Ando Marriin : *hit* : (16 + 43 = 59)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:37] Barbarian damages Ando Marriin: 20 (17 Physical 3 Magical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:37] Barbarian attacks Ando Marriin : *hit* : (4 + 38 = 42)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:37] Barbarian damages Ando Marriin: 29 (19 Physical 10 Magical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Ando Marriin attacks Barbarian : *hit* : (13 + 35 = 48)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Ando Marriin damages Barbarian: 5 (5 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] DEBUG: Detected weapon type is Cavalry Hammer
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Charge Crit Multiplier is: 150
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Charge Str Multiplier is: 4
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Charge Damage before recalculation is: 166
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Charge Damage after recalculation is: 98
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] You charged with a Cavalry Hammer.
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Barbarian : Damage Reduction absorbs 7 damage
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:39] Ando Marriin damages Barbarian: 91 (91 Physical)
+[CHAT WINDOW TEXT] [Thu Nov 26 15:57:49] You have 12 seconds left on your Spirited Charge cooldown timer.

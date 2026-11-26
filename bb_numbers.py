@@ -465,7 +465,8 @@ class Geared(Numbers):
         m = re.match(r"(\d+)d(\d+)", w.get("damage", "") or "")
         dice = int(m.group(1)) * (int(m.group(2)) + 1) / 2 if m else 0
         dmg, _ = CV.charge_damage(cav, self.level, self.mods["Str"], self.mods["Dex"], name,
-                                  self.G.weapon_damage_type(name), two_handed, dice)
+                                  self.G.weapon_damage_type(name), two_handed, dice,
+                                  twohand_mode=not two_handed and self.twohand_mode(w))
         lo, hi = (int(dmg * m) for m in CV.MOMENTUM)
         crit = int(hi * CV.crit_factor(w.get("mult", 2) + (1 if self.has("Increased Multiplier") and name in CV.CAV_WEAPONS else 0)))
         ab = t[1] if name in CV.CAV_WEAPONS else t[3]
@@ -814,6 +815,8 @@ class Geared(Numbers):
         # double weapons (Double Axe, Two-Bladed Sword, Quarterstaff, Hookhammer...) are dual-wielded, never
         # two-handed for Str (user, 2026-11-22)
         two_handed = w["size"] > self.size and not w["double"] and not set(w["groups"]) <= {"Missile", "Thrown"}
+        if two_handed:      # Arelith (wiki Weapons page; user: on the sheet and in the combat rolls). Not for
+            parts.append(("Two-handed weapon (Arelith; in the combat log, not on the sheet)", 1))
         if w["double"]:
             other, dual = w, True
         else:
@@ -908,8 +911,7 @@ class Geared(Numbers):
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{w['mult']}" + (f" (+{massive} massive)" if massive else "")
         if two_handed:
-            notes.append("Two-handed for your size. Arelith: +1 AB for weapons truly held two-handed (wiki Weapons "
-                         "page) - not counted above: the character sheets we matched don't show it; untested in a log.")
+            notes.append("Two-handed for your size: +1 AB (Arelith) - the combat log has it, the character sheet doesn't.")
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \

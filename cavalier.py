@@ -19,7 +19,7 @@ def tier(cav):
     return (t,) + TIERS[t] if t else None
 
 
-def charge_damage(cav, char_level, str_mod, dex_mod, weapon, dmg_type, two_handed, dice_avg):
+def charge_damage(cav, char_level, str_mod, dex_mod, weapon, dmg_type, two_handed, dice_avg, twohand_mode=False):
     """(average charge damage, [(why, amount)]) at full momentum, as the spreadsheet works it out:
     Cavalier levels x 4 (x 5 with a cavalry weapon) + other levels x 4 + Str modifier x (4, +1 slashing or
     piercing, +1 two-handed) + Dex modifier at half that rate + the weapon's dice (1d20 for Lance and Spear).
@@ -33,10 +33,11 @@ def charge_damage(cav, char_level, str_mod, dex_mod, weapon, dmg_type, two_hande
         parts.append((f"other levels {char_level - cav} x 4", (char_level - cav) * 4))
     parts.append((f"Str {str_mod:+d} x {sm}" + (" (slashing/piercing" if sp else " (") +
                   (", two-handed)" if two_handed else ")").replace(" ()", ""), str_mod * sm))
-    if cav_weapon:
-        # in game (Fighter 20 / Cavalier 10, 26 charges): cavalry weapons get the Str modifier once more on top
-        # of the spreadsheet (Longsword = the spreadsheet exactly). "4 + Str / 2" fits the logs too - untested apart.
-        parts.append((f"Str {str_mod:+d} again (cavalry weapon, in game)", str_mod))
+    if twohand_mode:
+        # in game (Fighter 20 / Cavalier 10, 31 charges): a one-handed weapon held in both hands by Arelith's
+        # two-handed mode (empty off hand) adds the Str modifier once more. Cavalry Hammer with a shield: 165-169 =
+        # the spreadsheet exactly; without: 172-178. The Longsword (can't be two-handed) = the spreadsheet.
+        parts.append((f"Str {str_mod:+d} again (two-handed mode, in game)", str_mod))
     if dex_mod:
         parts.append((f"Dex {dex_mod:+d} x {sm / 2:g}", dex_mod * sm / 2))
     parts.append(("1d20" if weapon in D20_WEAPONS else "weapon dice", 10.5 if weapon in D20_WEAPONS else dice_avg))

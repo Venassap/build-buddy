@@ -274,3 +274,11 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   weapons are held in both hands (-twohand toggles it; wiki Weapons page: Bastard Sword, Cavalry Axe/Hammer/Sword,
   Katana, Spear, War Mace, Dwarven Waraxe for dwarves), 1.5 x Str, no +1 AB. -twohand off: hammer +8, sword +10.
   Added. Open: does the cavalry charge's extra Str come from two-handed mode? (charge with -twohand off)
+
+### Two-handing and the charge (user, 2026-11-26)
+- Test 8: Cavalry Hammer with a shield (no two-handed mode), 5 charges: full charge 165-169 = the spreadsheet
+  exactly (164-170). So the extra Str on cavalry charges comes from two-handed mode (empty off hand), not from
+  being a cavalry weapon. Rule used: two-handed mode adds the Str modifier once more to the charge.
+- Two-handed +1 AB (wiki Weapons page): true two-handed weapons only, not -twohand mode or double weapons. It is
+  in the combat log but not on the sheet: Ranger 27 / Rogue 3 (Vrigdish Bamug), Heavenly Fire buffed: sheet
+  +47, log +48. The old Ranger 30 Beastmaster record (+48 sheet) fits the same way.
