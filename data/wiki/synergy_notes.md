@@ -314,3 +314,20 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Level 30: 35 / 25 / 28 match - Loris has Iron Will, Epic Fortitude and Epic Will (user): 19 + Con 2 + Sacred
   Defense 10 + 4 = 35; 15 + 10 = 25; 11 + Wis 1 + 10 + 2 + 4 = 28.
 - Divine Wrath adds Divine damage (user).
+
+## Cleric page pass (2026-11-26) - the Paths
+- Already in: each Path's Divine Power / Divine Favor (buffs.py), Seeker / Warpriest / Evangelist caster levels and
+  song levels (tested), Seeker Improved Sneak Attack dice, proficiencies read from the Path feat texts.
+- Fixed: the game's Cloistered text has no proficiency lines and the Healer's says "limited to simple" - Build
+  Buddy gave them nothing. Now Cloistered simple + light armour, Healer simple (wiki).
+- Added (rules.PATH_GRANTS, by Cleric level): Cloistered Scribe Scroll (3), Spell Penetration (6), Greater Spell
+  Penetration (18), Brew Potion / Craft Wand from Magic, Knowledge, Forge domains; Warpriest Divine Smite (3),
+  Combat Casting (6), Weapon Specialization for each Weapon Focus (12), Improved Combat Casting (18), Divine
+  Synergy (21); Seeker Uncanny Dodge I (12), +2 Spot/Hide/Move Silently, +4 Open Lock/Disable Trap/Search (18);
+  Evangelist Bard Song + Curse Song (6), Inspiring Minstrel (20); Healer Respite (23).
+- Skill points: Seeker +2 (game text), Cloistered +1 (wiki only) per Cleric level, counted from Cleric 3. Untested:
+  do levels 1-2 count retroactively, and does the Cloistered bonus exist?
+- Conflicts: Cloistered crafting - game text: one of Magic/Knowledge/Forge gives Brew Potion, two give Craft
+  Wand; the wiki says the reverse (we follow the game). Warpriest Ranger synergy: game text 2/3, wiki 1/3.
+- Not added: spell DC changes (Cloistered +1/+2 domain, Evangelist +2 enchantment, Seeker +2 divination /
+  illusion, Warpriest -3 all) - Build Buddy doesn't show spell DCs yet; spontaneous spells; refunds.

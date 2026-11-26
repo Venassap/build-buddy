@@ -77,6 +77,20 @@ def alignment_allowed(k, align):
     return bool(hit) if k.get("align_invert") else not hit
 
 
+# what each Cleric Path grants by Cleric level (wiki Cleric page and the game's feat texts, 2026-11-26)
+PATH_GRANTS = {
+    "Path of the Cleric": {},
+    "Path of the Cloistered": {3: ["Scribe Scroll"], 6: ["Spell Penetration"], 18: ["Greater Spell Penetration"]},
+    "Path of the Warpriest": {3: ["Divine Smite"], 6: ["Combat Casting"], 18: ["Improved Combat Casting"],
+                              21: ["Divine Synergy"]},
+    "Path of the Seeker": {12: ["Uncanny Dodge I"]},
+    "Path of the Evangelist": {6: ["Bard Song", "Curse Song"], 20: ["Inspiring Minstrel"]},
+    "Path of the Healer": {23: ["Respite"]},
+    "Path of the Defiler": {},
+}
+SEEKER_SKILLS = {"Spot": 2, "Hide": 2, "Move Silently": 2, "Open Lock": 4, "Disable Trap": 4, "Search": 4}
+
+
 def race_family(race_name):
     for fam, names in RACE_FAMILY.items():
         if race_name in names:
@@ -315,10 +329,30 @@ class Planner:
         return out
 
     # ------------------------------------------------------------ feats
+    def cleric_path(self, level=MAX_LEVEL):
+        """The Cleric Path picked at or before `level`, or None."""
+        for lv in range(1, min(level, MAX_LEVEL) + 1):
+            for fid in self.b.levels[lv - 1]["feats"].values():
+                name = self.d.feat_name(fid)
+                if name in PATH_GRANTS:
+                    return name
+        return None
+
     def granted_at(self, level):
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
+            path = self.cleric_path(level)     # the Path's own feats at Cleric levels (wiki Cleric page)
+            for at, names in (PATH_GRANTS.get(path) or {}).items():
+                if at == n or (at <= 3 and n == 3):
+                    out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
+            if path == "Path of the Cloistered" and n == 3:
+                crafty = sum(1 for d in ("Magic", "Knowledge", "Forge") if d in self.b.domains)
+                # the game's feat text: one of them gives Brew Potion, two Craft Wand (the wiki says the reverse)
+                for x in (["Brew Potion"] if crafty >= 1 else []) + (["Craft Wand"] if crafty >= 2 else []):
+                    if x in self.d.feat_by_name:
+                        out.append(self.d.feat_by_name[x]["id"])
         if cid is not None:
             for x in self.d.classes[cid]["feats"]:
                 if x["how"] == "granted" and x["level"] == n:
@@ -392,6 +426,10 @@ class Planner:
         text = f["description"]
         if f["name"] == "Path of the Cleric":
             text += "\nWeapon Proficiency: Simple\nArmor Proficiency: Light, Medium, Heavy, Shield"
+        elif f["name"] == "Path of the Cloistered":       # the game's text leaves these out (wiki Cleric page)
+            text += "\nWeapon Proficiency: Simple\nArmor Proficiency: Light"
+        elif f["name"] == "Path of the Healer":           # "limited to simple" (wiki: Simple)
+            text += "\nWeapon Proficiency: Simple"
         out = []
         for kind, items in re.findall(r"(Weapon|Armor) Proficiency:\s*([^\n.]+)", text):
             for it in re.split(r",\s*|\s+and\s+", items):
@@ -577,6 +615,9 @@ class Planner:
         k = self.d.classes[cid]
         r = self.race() or {}
         per = max(1, k["skill_points"] + mod(self.abilities(level)["Int"])) + (r.get("extra_skill_points") or 0)
+        if k["name"] == "Cleric":          # Paths: Seeker +2, Cloistered +1 skill points per Cleric level from the
+            path = self.cleric_path(level)  # Path (level 3) on - untested which levels count
+            per += {"Path of the Seeker": 2, "Path of the Cloistered": 1}.get(path, 0)
         return per * (r.get("first_level_skill_mult") or 4) if level == 1 else per
 
     def skill_points_total(self):

@@ -1288,6 +1288,41 @@ check("Epic saves come at even levels: base 16 / 12 / 8 at 25 (sheet 25 / 19 / 1
 check("Level 30 saves 35 / 25 / 28 = base 19 / 15 / 11 + Con 2 / Dex 0 / Wis 1 + Sacred Defense 10 + Iron Will 2, "
       "Epic Fortitude 4, Epic Will 4", tuple(x + y + 10 + z for x, y, z in zip(lw(30, 20)[1], (2, 0, 1), (4, 0, 6))), (35, 25, 28))
 
+# Cleric Paths: what they grant (wiki Cleric page + the game's feat texts, 2026-11-26)
+def pathb(path, cleric=30, wf=None, domains=()):
+    b = bardb([("Cleric", cleric)] + ([("Fighter", 30 - cleric)] if cleric < 30 else []))
+    b.domains = list(domains)
+    b.levels[2]["feats"]["bonus"] = D.feat_by_name[path]["id"]
+    if wf:
+        b.levels[0]["feats"]["general"] = D.feat_by_name[wf]["id"]
+    return b
+
+
+def owned(b):
+    return {D.feat_name(f) for f in R.Planner(D, b).owned_all()}
+
+
+o = owned(pathb("Path of the Cloistered", domains=("Magic", "Knowledge")))
+check("Cloistered: simple weapons and light armour (the game's text leaves them out), Scribe Scroll, Spell Penetration, "
+      "Greater Spell Penetration; Magic + Knowledge: Brew Potion and Craft Wand",
+      all(x in o for x in ("Weapon Proficiency (simple)", "Armor Proficiency (light)", "Scribe Scroll", "Spell Penetration",
+                           "Greater Spell Penetration", "Brew Potion", "Craft Wand")), True)
+check("Healer: simple weapons", "Weapon Proficiency (simple)" in owned(pathb("Path of the Healer")), True)
+o = owned(pathb("Path of the Warpriest"))
+check("Warpriest: Divine Smite, Combat Casting, Improved Combat Casting, Divine Synergy",
+      all(x in o for x in ("Divine Smite", "Combat Casting", "Improved Combat Casting", "Divine Synergy")), True)
+check("Warpriest 11: no Improved Combat Casting yet", "Improved Combat Casting" in owned(pathb("Path of the Warpriest", 11)), False)
+wb = pathb("Path of the Warpriest", 12, wf="Weapon Focus (One-Handed Edged)")
+check("Warpriest 12: Weapon Specialization for its Weapon Focus", N.Numbers(R.Planner(D, wb), 30).has("Weapon Specialization (One-Handed Edged)"), True)
+check("Evangelist: Bard Song and Curse Song at 6, Inspiring Minstrel at 20",
+      all(x in owned(pathb("Path of the Evangelist")) for x in ("Bard Song", "Curse Song", "Inspiring Minstrel")), True)
+sp = lambda path: sum(R.Planner(D, pathb(path)).skill_points_at(lv) for lv in range(1, 31))
+check("Skill points: Seeker +2 and Cloistered +1 per Cleric level from 3 (28 levels)",
+      (sp("Path of the Seeker") - sp("Path of the Cleric"), sp("Path of the Cloistered") - sp("Path of the Cleric")), (56, 28))
+sb = pathb("Path of the Seeker")
+sb.skills = {"Search": 10}
+check("Seeker 18: +4 Search", [v for w, v in N.Numbers(R.Planner(D, sb), 30).skill("Search")[1] if "Seeker" in w], [4])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

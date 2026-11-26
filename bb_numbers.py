@@ -42,6 +42,11 @@ class Numbers:
         self.level = level or planner.last_level() or 1
         self.hard = planner.abilities(self.level)
         self.feats = {self.d.feat_name(f) for f in planner.owned_before(self.level + 1)}
+        # Warpriest: Weapon Specialization for every Weapon Focus at Cleric 12 (wiki Cleric page)
+        if "Path of the Warpriest" in self.feats and planner.classes_up_to(self.level).get(
+                planner.d.class_by_name["Cleric"]["id"], 0) >= 12:
+            self.feats |= {f.replace("Weapon Focus", "Weapon Specialization") for f in self.feats
+                           if f.startswith("Weapon Focus (")}
         self.classes = {self.d.classes[c]["name"]: n for c, n in planner.classes_up_to(self.level).items()}
         self.soft = self.class_soft_abilities()
         self.ab = {a: v + self.soft.get(a, 0) for a, v in self.hard.items()}
@@ -319,6 +324,8 @@ class Numbers:
             b = self._parse_skill_bonus(f).get(name)
             if b:
                 parts.append((f, b))
+        if self.has("Path of the Seeker") and self.classes.get("Cleric", 0) >= 18 and name in R.SEEKER_SKILLS:
+            parts.append(("Seeker path (Cleric 18)", R.SEEKER_SKILLS[name]))
         if name == "Lore":
             lm = self.classes.get("Loremaster", 0)
             if lm:
