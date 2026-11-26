@@ -424,4 +424,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   +4 on Str and Con), HP 300. Totem shape: 42 / 38 / 42 (38 + Bear +4), HP 720 + 110 temporary, AB +36, AC 46 =
   10 + Dex 14 + dodge 22. In combat too: attacks missed on 44 and 45, hit on 46. But there IS a dodge cap of 20
   (PGCC, user: Paladin 6 / Bard 24, 9 dodge AC 21, + Divine Shield 14 -> AC 32 not 35). So the shape's AC isn't
-  ordinary dodge: Build Buddy keeps the cap and counts Druid shape AC outside it.
+  ordinary dodge: Build Buddy keeps the cap and counts Druid shape AC outside it. Confirmed: Bear shape + Haste
+  potion = AC 50 (46 + 4) - the shape's AC and the other dodge don't share the cap.

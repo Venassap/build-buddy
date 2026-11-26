@@ -1497,6 +1497,10 @@ es = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Elemental shape: Earth (
 check("Monolithic Earth: Str 50, Dex 10, +15 dodge, +3 AB",
       (es.ab["Str"], es.ab["Dex"], [x for x in es.buff_items if x.name.startswith("Elemental")][0].ab_bonus), (50, 10, 3))
 
+bh_ = N.Buffed(R.Planner(D, bb_), 30, state={"active": ["Totem shape", "Haste"]})
+check("Bear totem shape + Haste (PGCC): AC 50 - the shape's 22 sits outside the dodge cap, Haste adds its 4",
+      bh_.ac()[0], 50)
+
 # dodge cap 20 (PGCC, user 2026-11-26): Paladin 6 / Bard 24, Haste + boots +1 + Bard +1 + song +3 = 9 dodge, AC 21;
 # + Divine Shield +14 = 23 dodge -> AC 32 (capped at 20), not 35
 dc = bardb([("Paladin", 6), ("Bard", 24)])
