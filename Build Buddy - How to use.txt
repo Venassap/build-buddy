@@ -1,12 +1,32 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 0.1.7)
+                         (Alpha 1.0.0)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.0.0
+  Class by class through the Arelith wiki, Arcane Archer to Cleric,
+  with the unclear rules tested on PGCC characters.
+  - Arcane Archer: Arcane Quiver, Enchant Arrow, extra Wizard slots.
+  - Assassin, Barbarian, Bard, Blackguard and Divine Champion: their
+    Arelith passives and buffs (Hidden Danger, Rage, song uses and
+    cooldown, Song of the Heart, Corrupt Weapon, Divine Wrath...).
+  - Cavalier: Spirited Charge damage on each weapon (checked against 31
+    logged charges), mount tier, steed and special steed - and a
+    "Wrong steed? Pick your own..." link, saved with the build.
+  - Cleric Paths: their proficiencies, bonus feats, skill points and
+    Seeker skills; domains that change Stoneskin, Shield, Bull's
+    Strength, Deafening Clang, Divine Smite and hammer proficiency.
+  - Two-handed mode (empty off hand: 1.5 x Str for Bastard Sword,
+    Katana, Spear, War Mace, Cavalry weapons...), with a "-twohand off"
+    toggle in Buffs; +1 AB for true two-handed weapons.
+  - Class requirements now checked in full (not-with classes, races,
+    spell levels); size bonuses for small and large races.
+  - Fixed: epic save bonuses come at levels 22, 24 ... (not 21, 23 ...).
 
 WHAT'S NEW IN 0.1.7
   - Buffs: Ioun stones / Skleens (one at a time): +2 to an ability, or
@@ -16,22 +36,6 @@ WHAT'S NEW IN 0.1.7
     (songs without Bard Song, feat buffs without the feat; spells all
     still show); "Ticked only" lists what's on; click a group's name to
     open or close it, and its header shows what's ticked in it.
-
-WHAT'S NEW IN 0.1.6
-  - Numbers: your CASTER LEVEL for each spellbook, with how it adds up
-    (Warpriest, Seeker, Evangelist, Favored Soul, Bard with Pale Master
-    or Dirgesinger, Sorcerer with Dragon Disciple, Wizard epic levels,
-    Arcane Archer...). Checked on test characters in game: where the
-    wiki and the game disagree, Build Buddy follows the game.
-  - Numbers: the highest spell level each class can cast, from its level
-    and its casting ability (a level N spell needs 10 + N).
-  - Numbers: your Bard Song and Curse Song levels, and how long songs
-    last. Buffs use your caster level when the box is left empty.
-  - Buffs: all 18 Bard Songs, at your song level (with the song's own
-    class, e.g. Knight for Sentinel's Song), limited by your Perform,
-    plus what Epic Skill Focus: Perform adds. One song at a time.
-  - Pale Master: +1 dodge AC at level 1 and every 4th level.
-  - Numbers "Other" also lists damage reduction.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
