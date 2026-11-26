@@ -725,7 +725,7 @@ class Geared(Numbers):
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)
         if total_dodge > self.G.DODGE_CAP:
-            parts.append((f"Dodge cap (+{self.G.DODGE_CAP})", self.G.DODGE_CAP - total_dodge))
+            parts.append((f"Dodge cap (+{self.G.DODGE_CAP} in combat; the sheet shows the full dodge)", self.G.DODGE_CAP - total_dodge))
         t = 0 if self.mounted() else min(TUMBLE_AC_MAX, self.tumble_ranks() // 5)
         if t:
             parts.append((f"Tumble ({self.tumble_ranks()} ranks / 5, max {TUMBLE_AC_MAX})", t))

@@ -1472,9 +1472,21 @@ drb.overrides = {"totem": "Raven"}
 check("Raven totem: +2 Int (hard), +10 Lore", (N.Numbers(R.Planner(D, drb), 30).hard["Int"] - 8,
       [v for w, v in N.Numbers(R.Planner(D, drb), 30).skill("Lore")[1] if "totem" in w]), (2, [10]))
 ts = N.Buffed(R.Planner(D, drb), 30, state={"active": ["Totem shape"]})
-check("Totem shape at Druid 30: Str / Dex / Con 38, +20 dodge (22 counts up to 20), 110 temp HP",
+check("Totem shape at Druid 30: Str / Dex / Con 38, +22 dodge as the sheet shows it, 110 temp HP",
       (ts.ab["Str"], [x for x in ts.buff_items if x.name == "Totem shape"][0].ac, [x for x in ts.buff_items if x.name == "Totem shape"][0].temp_hp),
-      (38, [("dodge", 20)], "110"))
+      (38, [("dodge", 22)], "110"))
+# PGCC (user, 2026-11-26): fresh Druid 30, Bear totem, Str / Dex / Con 14: naked 14 / 10 / 14 (hard 10 + Bear's soft
+# +4), HP 300; totem shape 42 / 38 / 42, AC 46, HP 720 (+110 temporary), AB +36
+bb_ = bardb([("Druid", 30)])
+bb_.base.update({"Str": 14, "Dex": 14, "Con": 14})
+bb_.overrides = {"totem": "Bear"}
+nk = N.Numbers(R.Planner(D, bb_), 30)
+check("Bear Druid 30, naked (PGCC): Str / Dex / Con 14 / 10 / 14, HP 300", (nk.ab["Str"], nk.ab["Dex"], nk.ab["Con"], nk.hp()[0]),
+      (14, 10, 14, 300))
+bs_ = N.Buffed(R.Planner(D, bb_), 30, state={"active": ["Totem shape"]})
+check("Bear totem shape (PGCC): 42 / 38 / 42, HP 720; AC 46 on the sheet = Build Buddy's 44 + the 2 dodge over the cap",
+      (bs_.ab["Str"], bs_.ab["Dex"], bs_.ab["Con"], bs_.ac()[0] - sum(v for w, v in bs_.ac()[1] if w.startswith("Dodge cap")), bs_.hp()[0]),
+      (42, 38, 42, 46, 720))
 # PGCC (user, 2026-11-26): Druid 30, Str / Dex / Con 14, naked: the Monolithic shapes' sheets
 mb = bardb([("Druid", 30)])
 mb.base.update({"Str": 14, "Dex": 14, "Con": 14, "Wis": 18})

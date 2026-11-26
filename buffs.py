@@ -378,10 +378,10 @@ def _shape(it, nums, n):
             return
         s, ac, hp = ts
         it.shape_abil = {"Str": s, "Dex": s, "Con": s}
-        it.ac.append(("dodge", min(ac, 20)))
+        it.ac.append(("dodge", ac))           # the sheet shows it all (PGCC: Druid 30 bear AC 46 = 10 + 14 + 22)
         it.temp_hp = str(hp)
         if ac > 20:
-            it.notes.append(f"dodge AC {ac} counts only up to 20")
+            it.notes.append(f"dodge AC {ac} on the sheet, but only 20 counts in combat (wiki) unless your dodge is lowered")
         it.notes.append("all AC from items becomes one deflection bonus; attacks unarmed")
         return
     if n.startswith("Elemental shape: "):

@@ -420,4 +420,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   via Weapon Finesse unarmed) - an "Attack Increased" effect; the combat log has it
   (Air: sheet +39/+34/+29, log +42/+37/+32/+27 with the shape's Haste) - confirmed. The shape attacks show as
   unarmed (1-3 + Str) on the sheet.
-- Still untested: the Totem Druid.
+- Totem Druid, PGCC (user): fresh Druid 30, Bear, Str / Dex / Con 14: naked 14 / 10 / 14 (hard 10 + the Bear's soft
+  +4 on Str and Con), HP 300. Totem shape: 42 / 38 / 42 (38 + Bear +4), HP 720 + 110 temporary, AB +36, AC 46 =
+  10 + Dex 14 + dodge 22 - the sheet doesn't cap dodge at 20; Build Buddy shows 44 with a "Dodge cap" line
+  (combat cap, wiki), now labelled that the sheet shows the full dodge.
