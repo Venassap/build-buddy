@@ -1267,6 +1267,25 @@ ob = R.Build()
 ob.overrides = {"mount": "Destrier"}
 check("A steed override is saved with the build", R.Build.from_json(json.loads(json.dumps(ob.to_json()))).overrides, {"mount": "Destrier"})
 
+# Divine Champion on PGCC (user, 2026-11-26): Human LE Fighter 7 / DC 10 / Fighter 3 / DC 10, hard Cha 14, bronze
+# battleaxe, WF (One-Handed Edged); sheet = combat log
+def lw(lv, str_):
+    order = ["Fighter"] * 7 + ["Divine Champion"] * 10 + ["Fighter"] * 3 + ["Divine Champion"] * 10
+    b = R.Build()
+    b.race = D.race_by_name["Human"]["id"]
+    for i, c in enumerate(order):
+        b.levels[i]["class"] = D.class_by_name[c]["id"]
+    b.base.update({"Str": 18, "Dex": 10, "Con": 14, "Int": 10, "Wis": 8, "Cha": 14})
+    p = R.Planner(D, b)
+    g = N.Geared(p, lv)
+    return p.bab(lv) + R.mod(str_) + 1 + g.divine_champion_ab(), p.base_saves(lv)
+
+
+check("Divine Champion sheets: AB +18 / +22 / +30 / +33 at 12 / 17 / 25 / 30 (melee bonus +1 at DC 15, +2 at 20 with Cha 14)",
+      [lw(lv, s)[0] for lv, s in ((12, 20), (17, 19), (25, 20), (30, 20))], [18, 22, 30, 33])
+check("Epic saves come at even levels: base 16 / 12 / 8 at 25 (sheet 25 / 19 / 17 with Con 2, Sacred Defense 7, Iron Will)",
+      lw(25, 20)[1], (16, 12, 8))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

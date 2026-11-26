@@ -305,3 +305,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   classes grant Mounted Combat.
 - New: "Wrong steed? Pick your own..." in the Cavalier block; saved in the build as overrides {"mount",
   "special_steed"} - a general place for the user's corrections.
+
+### Divine Champion on PGCC (user, 2026-11-26; Loris Wetter, Human LE, F7 / DC10 / F3 / DC10, hard Cha 14)
+- Sheet AB = combat log: +18 / +22 / +30 / +33 at 12 / 17 / 25 / 30 = BAB + Str + WF 1 + the melee bonus
+  (0, 0, +1, +2: DC/5 - 2 for hard Cha under 20). Confirmed, and it is on the sheet.
+- Saves 12: 13/8/6 and 17: 19/14/11 match (Sacred Defense on the sheet). Level 25: 25/19/17 showed the epic save
+  bug - epic +1 saves come at even levels (22, 24 ...), Build Buddy had odd (21, 23 ...). Fixed.
+- Level 30: Reflex 25 matches; Fort 35 and Will 28 are 4 more than Build Buddy's 31 / 24 - asked the user
+  (Epic Fortitude / Epic Will?).
+- Divine Wrath adds Divine damage (user).

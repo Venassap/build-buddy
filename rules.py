@@ -274,8 +274,8 @@ class Planner:
             t = self.d.classes[cid]["saves"]
             if n <= len(t):
                 f, r, w = f + t[n - 1][0], r + t[n - 1][1], w + t[n - 1][2]
-        if level > 20:
-            e = (level - 19) // 2
+        if level > 20:       # epic: +1 to all saves at 22, 24 ... 30 (user's PGCC sheet at 25: +2, not +3)
+            e = (level - 20) // 2
             f, r, w = f + e, r + e, w + e
         return f, r, w
 
