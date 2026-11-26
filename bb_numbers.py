@@ -596,6 +596,9 @@ class Geared(Numbers):
 
     def immunities(self):
         out = []
+        blood = (getattr(self.p.b, "overrides", None) or {}).get("dd_bloodline")
+        if self.classes.get("Dragon Disciple", 0) >= 10 and blood:
+            out.append(f"{R.RDD_BLOODLINES[blood]} 100% (Dragon Disciple, {blood.lower()} bloodline)")
         for g in self.p.b.gifts:              # e.g. Gift of Hardiness: 5% fire, cold, electrical, acid
             for gg in self.d.gifts.get("gifts", []):
                 if gg["name"] == g:

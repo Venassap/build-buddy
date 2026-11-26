@@ -1452,6 +1452,11 @@ for i, c in enumerate(["Bard"] * 5 + ["Paladin"] * 6 + ["Dragon Disciple"] * 19)
 sy.levels[20]["feats"]["general"] = D.feat_by_name["Armor Skin"]["id"]
 sy.skills = {"Tumble": 31}
 sg = N.Geared(R.Planner(D, sy), 30)
+sy.overrides = {"dd_bloodline": "Silver"}
+check("Silver bloodline at Dragon Disciple 10: immune to cold (in game), no 'Immunity to Fire' feat",
+      ("Cold 100% (Dragon Disciple, silver bloodline)" in N.Geared(R.Planner(D, sy), 30).immunities(),
+       "Immunity to Fire" in {D.feat_name(f) for f in R.Planner(D, sy).owned_all()}), (True, False))
+sy.overrides = {}
 check("Sythoril: AC 22 unarmed; Gift of Hardiness 5% to four elements",
       (sg.ac()[0], sorted(x.split(" (")[0] for x in sg.immunities())), (22, ["Acid 5%", "Cold 5%", "Electrical 5%", "Fire 5%"]))
 

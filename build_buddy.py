@@ -1198,9 +1198,12 @@ class App:
             block("Lore for scrolls", sl, [("Lore", sl + bk - bk // 2), ("Bardic Knowledge counts half", -(bk - bk // 2))])
         dd = cls.get("Dragon Disciple", 0)
         if dd:
-            lines = []
+            blood = (getattr(n.p.b, "overrides", None) or {}).get("dd_bloodline")
+            elem = R.RDD_BLOODLINES.get(blood, "")
+            lines = [("Bloodline", f"{blood} ({elem})" if blood else "not picked yet")]
             if dd >= 3:
-                lines.append(("Dragon Breath", f"{15 * dd + dd}-{15 * dd + 4 * dd} damage ({dd} x 15 + {dd}d4), "
+                lines.append(("Dragon Breath", f"{15 * dd + dd}-{15 * dd + 4 * dd} {elem + ' ' if elem else ''}damage "
+                                               f"({dd} x 15 + {dd}d4), "
                                                f"DC {10 + dd + n.mods['Cha']} (10 + level + Cha modifier); every 10 min"))
             lines.append(("Draconic armour", f"+{R.rdd_natural_ac(dd)} AC (stacks with Barkskin and everything)"))
             if dd >= 9:          # Sythoril (user): sheet Climb 12, "Your current skill is: 41" = 12 + Dex -1 + 30
@@ -1208,10 +1211,17 @@ class App:
                 lines.append(("Winged", f"climbing at {climb} in Arelith's climb checks (Climb {n.skill('Climb')[0]} + Dex "
                                         f"{n.mods['Dex']:+d} + {n.level} hit dice; the sheet shows only the Climb)"))
             if dd >= 10:
-                lines.append(("Half-dragon", "immune to your bloodline's element, paralysis and sleep; darkvision"))
+                lines.append(("Half-dragon", f"immune to {elem.lower() if elem else 'your bloodline element'}, "
+                                             "paralysis and sleep; darkvision"))
             block("Dragon Disciple", dd, lines,
                   ["Needs a Major Award at creation (Kobolds: 30 RPB and an NPC in the Underdark instead).",
                    "Pick your bloodline (-path) before level 2. 9+ levels must be kept on a relevel."])
+            t = self.num_text
+            t.tag_configure("bloodlink", foreground=ACCENT, underline=True)
+            t.tag_bind("bloodlink", "<Button-1>", lambda e: BloodlinePicker(self))
+            t.tag_bind("bloodlink", "<Enter>", lambda e: t.configure(cursor="hand2"))
+            t.tag_bind("bloodlink", "<Leave>", lambda e: t.configure(cursor=""))
+            t.insert("end", "   " + ("Change bloodline..." if blood else "Pick your bloodline...") + "\n\n", "bloodlink")
         if cls.get("Bard") or "Bard Song" in feats:
             lvl, parts, _ = CA.song_level(cls, feats)
             rounds = CA.song_rounds(lvl, feats)
@@ -1293,7 +1303,9 @@ class App:
         for name, total, parts in n.saves():
             block(name, total, parts)
         self._draw_casting(n, block)
-        if geared:
+        if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)
+            if not geared:
+                n = N.Geared(p, lv)
             sr = n.spell_resistance()
             cc = n.concealment()
             asf, asf_parts = n.spell_failure()
@@ -1605,6 +1617,26 @@ class Dialog(tk.Toplevel):
         self.transient(app.root)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
+
+
+class BloodlinePicker(Dialog):
+    """The Dragon Disciple's bloodline (-path): breath element and the immunity at 10, saved in the build."""
+
+    def __init__(self, app):
+        super().__init__(app, "Dragon bloodline", "380x150")
+        cur = app.build.overrides.get("dd_bloodline")
+        app.label(self, "Bloodline", DIM).grid(row=0, column=0, sticky="w", padx=12, pady=12)
+        self.var = tk.StringVar(value=f"{cur} ({R.RDD_BLOODLINES[cur]})" if cur else "")
+        ttk.Combobox(self, textvariable=self.var, state="readonly", width=22, height=12,
+                     values=[f"{k} ({v})" for k, v in R.RDD_BLOODLINES.items()]).grid(row=0, column=1, padx=12, pady=12)
+        ttk.Button(self, text="Save", command=self.save).grid(row=1, column=1, sticky="e", padx=12, pady=12)
+
+    def save(self):
+        v = self.var.get().split(" (")[0]
+        if v:
+            self.app.build.overrides["dd_bloodline"] = v
+        self.destroy()
+        self.app.mark_dirty()
 
 
 class SteedPicker(Dialog):

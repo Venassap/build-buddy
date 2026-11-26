@@ -397,6 +397,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   own panel says 41 = 12 + Dex -1 + 30 hit dice (Arelith's climb checks use Str and Dex, plus Winged). The 5% acid / cold / fire / electrical is his Gift of
   Hardiness (now listed in Numbers - gift immunities weren't shown). AC 22 unarmed = 10 + Dex -1 + draconic 5 +
   Armor Skin 2 + Tumble 6: matches. His feats have no "Immunity to Cold" (silver) nor the class table's "Immunity
-  to Fire" - asked whether the bloodline immunity exists.
+  to Fire", but he is immune to cold (user): a hidden effect. Added a bloodline picker (saved in the build's
+  overrides, "dd_bloodline"): breath element, 100% immunity at 10, and the fire feat only for fire bloodlines.
+- Numbers "Other" (immunities, saves vs, DR) now shows without gear too.
 - Lore for scrolls (user, Sythoril): Lore 41, scrolls 38 = Lore - Bardic Knowledge 5 + 5 / 2 (wiki Bard page:
   half the Bardic Knowledge bonus counts). Added as "Lore for scrolls" in the Casting panel.

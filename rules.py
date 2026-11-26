@@ -95,6 +95,12 @@ SEEKER_SKILLS = {"Spot": 2, "Hide": 2, "Move Silently": 2, "Open Lock": 4, "Disa
 RDD_ABILITIES = {2: {"Str": 2}, 4: {"Str": 2}, 7: {"Con": 2}, 9: {"Int": 2}, 10: {"Str": 4, "Cha": 2}}
 
 
+# the 10 bloodlines (wiki Dragon Disciple page): breath element and the immunity at 10 (Sythoril, silver: immune
+# to cold in game though no "Immunity to Cold" feat shows - it's a hidden effect)
+RDD_BLOODLINES = {"Gold": "Fire", "Silver": "Cold", "Bronze": "Electrical", "Copper": "Acid", "Brass": "Fire",
+                  "Red": "Fire", "Blue": "Electrical", "Green": "Acid", "Black": "Acid", "White": "Cold"}
+
+
 def rdd_hit_die(n):
     return 6 if n <= 3 else 8 if n <= 5 else 10 if n <= 10 else 12
 
@@ -393,6 +399,12 @@ class Planner:
                 gf = self.d.domains.get(dn, {}).get("granted_feat")
                 if gf is not None:
                     out.append(gf)
+        if cid is not None and self.d.classes[cid]["name"] == "Dragon Disciple" and n == 10:
+            # the class table's "Immunity to Fire" is the red default; other bloodlines don't get the feat
+            blood = (getattr(self.b, "overrides", None) or {}).get("dd_bloodline")
+            fire = self.d.feat_by_name.get("Immunity to Fire")
+            if blood and RDD_BLOODLINES.get(blood) != "Fire" and fire and fire["id"] in out:
+                out.remove(fire["id"])
         if cid is not None:                 # the wiki's "Automatically granted by: Druid 1, Ranger 4..."
             cname = self.d.classes[cid]["name"]
             for fname, c, at in self.d.auto.get("by_class", []):
