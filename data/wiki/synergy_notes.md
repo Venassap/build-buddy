@@ -464,8 +464,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   PGCC (user): a Favored Soul 8 with Gift of Hardiness hit by a fire elemental: "Damage Resistance absorbs 5" (Resist
   Fire Energy) and "Damage Immunity absorbs 1 point of Fire" (the gift's 5%) on the same hit - both apply. Favored Soul levels now count for Cleric Path progression (wiki Cleric page): the Path's
   feats come at effective Cleric (Cleric + FS) levels.
-- Open: the Druid test's Epic Energy Resistance (Fire) I showed as "Damage Immunity Increased" on the sheet - is
-  it resistance 10 (game text) or immunity on Arelith? Epic Dispel Resistance +3 at 21 (pinned with dispels).
+- Epic Energy Resistance (Fire) I is resistance 10/- (PGCC, user: the same Favored Soul at 24 - every fire hit fully
+  absorbed by "Damage Resistance" (1, 6, 4), the gift's 5% immunity still taking its point). Epic Dispel Resistance +3 at 21 (pinned with dispels).
 
 - % damage immunities from different sources always stack (user, 2026-11-26): Numbers now adds an "Immunity total"
   line per damage type (capped at 100%) when more than one source gives the same type.
