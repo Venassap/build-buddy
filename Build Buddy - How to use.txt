@@ -1,12 +1,34 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.0.0)
+                         (Alpha 1.0.1)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.0.1
+  The class-by-class pass continues: Commoner to Favored Soul, with the
+  unclear rules tested on PGCC characters.
+  - Commoner: must be your level 1 class.
+  - Dirgesinger: Curse Song recharge, Macabre Eulogy on Bard Songs,
+    Dirge of Harvest / Reprisal buffs, free Epic Spell Focus
+    (Necromancy); song uses now add up like the game's (14.67 -> 14).
+  - Dragon Disciple: hard ability boosts, rising hit dice, draconic
+    armour (stacks with everything), breath, climb with wings - and a
+    "Pick your bloodline..." link (breath element, immunity at 10).
+  - Druid: Totem Druid (pick your totem: -4 and the animal's boon), and
+    totem / elemental / plant shapes as buffs, matching PGCC sheets.
+    Trackless Step's +4 is wilderness-only, so no longer counted.
+  - Earthkin (Dwarven) Defender: damage reduction 13/+20, Defensive /
+    Iron Stance, Banner, Safeguard, Aegis, Magebane.
+  - Elementalist: spell levels and the four element paths.
+  - Favored Soul: Resist Energy feats, Path progression with Cleric.
+  - Numbers: gift and class immunities (with totals per type), feat
+    energy resistances, "Lore for scrolls"; the Other section now shows
+    without gear. Skills: what Bluff, Spot, Lore and Climb do on Arelith.
+  - Fixed: Sorcerers and Favored Souls get level 1 spells at level 1.
 
 WHAT'S NEW IN 1.0.0
   Class by class through the Arelith wiki, Arcane Archer to Cleric,
@@ -27,15 +49,6 @@ WHAT'S NEW IN 1.0.0
   - Class requirements now checked in full (not-with classes, races,
     spell levels); size bonuses for small and large races.
   - Fixed: epic save bonuses come at levels 22, 24 ... (not 21, 23 ...).
-
-WHAT'S NEW IN 0.1.7
-  - Buffs: Ioun stones / Skleens (one at a time): +2 to an ability, or
-    +1 shield AC. Each says whether your class (or UMD 15) can use the
-    Ioun stone, or to use the Skleen, which anyone can.
-  - Buffs list: a search box; "Usable only" hides buffs you can't have
-    (songs without Bard Song, feat buffs without the feat; spells all
-    still show); "Ticked only" lists what's on; click a group's name to
-    open or close it, and its header shows what's ticked in it.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
