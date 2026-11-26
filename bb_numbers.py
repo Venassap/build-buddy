@@ -669,17 +669,15 @@ class Geared(Numbers):
 
     def feat_resistances(self):
         """Energy resistance from feats: Resist X Energy +5 (the Favored Soul's free ones at 4 / 8 / 12 / 16 / 20),
-        Epic Energy Resistance +10 a tier (game text). They stack (user, 2026-11-26 - the wiki says the epic one
-        supersedes)."""
+        Epic Energy Resistance +10 a tier (game text); the epic one supersedes, they don't stack (wiki)."""
         out = []
         for el in ("Acid", "Cold", "Electrical", "Fire", "Sonic"):
             tiers = [i for i, r in enumerate(("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"), 1)
                      if self.has(f"Energy Resistance, {el} {r}")]
-            res = self.has(f"Resist {el} Energy")
-            total = 10 * max(tiers or [0]) + (5 if res else 0)
-            if total:
-                why = " + ".join(([f"Resist {el} Energy 5"] if res else []) + ([f"Epic Energy Resistance {10 * max(tiers)}"] if tiers else []))
-                out.append(f"{el} {total}/- ({why})")
+            if tiers:
+                out.append(f"{el} {10 * max(tiers)}/- (Epic Energy Resistance)")
+            elif self.has(f"Resist {el} Energy"):
+                out.append(f"{el} 5/- (Resist {el} Energy)")
         return out
 
     def immunities(self):
