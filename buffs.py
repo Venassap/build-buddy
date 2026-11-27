@@ -841,7 +841,8 @@ def items(state, nums):
                 it.dr.append(ev[2])
                 sd = nums.shadow_level()
                 it.skills = {"Hide": sd // 2, "Move Silently": sd // 2}
-                it.notes.append("One With Shadow doubled; turns off Divine Shield and Divine Might")
+                it.notes.append("+Shadowdancer level / 2 more Hide and Move Silently (Shadow Magic: with half your "
+                                "arcane levels); turns off Divine Shield and Divine Might")
         elif n == "Empty Body":
             bt = nums.monk_tier("Body") if hasattr(nums, "monk_tier") else 2
             it.concealment = {3: 50, 4: 50, 5: 57}.get(bt, 30)

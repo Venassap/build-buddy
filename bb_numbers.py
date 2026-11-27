@@ -928,11 +928,11 @@ class Numbers:
             for f, a in (("Exemplary Orator", "Wis"), ("Skilled Rhetorician", "Int")):
                 if self.has(f) and self.mods[a] > 0:
                     parts.append((f"{f} ({a}, at most Monk {mk})", min(self.mods[a], mk)))
-        # with Shadow Magic it uses the Shadow level (PGCC, user: Wizard 20 / Shadowdancer 10 Shadow Mage, Shadow Evade
-        # "[+10 Hide]" = One With Shadow doubled, so One With Shadow is +10, not +5)
-        sdl = self.shadow_level() if hasattr(self, "shadow_level") else self.classes.get("Shadowdancer", 0)
+        # One With Shadow: the real Shadowdancer level; Shadow Evade's extra uses the Shadow level (PGCC, user: Wizard 20
+        # / Shadowdancer 10 Shadow Mage, no ranks, Dex -1: Hide 4 = -1 + 5, with Shadow Evade 14 = -1 + 5 + 10)
+        sdl = self.classes.get("Shadowdancer", 0)
         if name in ("Hide", "Move Silently") and sdl >= 2 and self.has("One With Shadow"):
-            parts.append((f"One With Shadow (Shadowdancer level {sdl} / 2; x2 in Shadow Evade)", sdl // 2))
+            parts.append((f"One With Shadow (Shadowdancer {sdl} / 2)", sdl // 2))
         if name == "Discipline" and self.classes.get("Fighter", 0) >= 28:
             parts.append(("Fighter 28", 10))
         for a, b in SYNERGY:

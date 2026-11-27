@@ -718,4 +718,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Sorcerer / Spellsword with Greater Spell Focus (Abjuration: Endure Elements ... Transmutation: Burning Hands).
 - PGCC (user, Wizard 20 / Shadowdancer 10 Shadow Mage): Shadow Magic at Wizard 2; Shadow Evade "[50%]", "[14/+5]",
   "[+4 Dodge]", "[+10 Hide]", "[+10 Move Silently]" - the Shadowdancer-20 values, so the half-Wizard scaling is real,
-  and One With Shadow uses it too (+10, not +5). School CL / DC and inficasting: user confirms from play.
+  but One With Shadow itself doesn't: re-test (Dond Swift, same build, no skill ranks, Dex -1): Hide 4 = -1 + One
+  With Shadow 5 (real SD 10 / 2), with Shadow Evade Hide 14 = -1 + 5 + 10 (Evade's extra uses the Shadow level 20 /
+  2). School CL / DC and inficasting: user confirms from play.
