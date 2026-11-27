@@ -685,3 +685,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   levels) for every class, not only Barbarian; a Rogue block (combined level, stealth speed 10 / 20 / 30% (-10% with
   Monk levels), specialty AB, Lightly Armored cap, trap DC +1 per 5 levels, Blinding Speed cooldown 8 - 1 per 6
   combined levels incl. Swashbuckler, Shady Deals by Rogue level).
+- PGCC (user): Opportunist's +4 Hide / Move Silently / Sleight of Hand show on the sheet. Traps vs Uncanny Dodge: not
+  testable in PGCC. Shadowdancer can't be a first class (prestige), so no pure-Shadowdancer comparison.
+- For the Shadowdancer pass: the game's requirement text is Hide 10, Move Silently 8, Tumble 5 ranks, Dodge and
+  Mobility - OR the Shadow Mage class; classes.json only has a script variable (X1_AllowShadow) and BAB 2.
