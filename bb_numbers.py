@@ -48,7 +48,7 @@ class Numbers:
         self.p, self.d = planner, planner.d
         self.level = level or planner.last_level() or 1
         self.hard = planner.abilities(self.level)
-        self.feats = {self.d.feat_name(f) for f in planner.owned_before(self.level + 1)}
+        self.feats = {self.d.feat_name(f) for f in planner.owned_at(self.level)}
         # Warpriest: Weapon Specialization for every Weapon Focus at Cleric 12 (wiki Cleric page)
         if "Path of the Warpriest" in self.feats and planner.classes_up_to(self.level).get(
                 planner.d.class_by_name["Cleric"]["id"], 0) >= 12:

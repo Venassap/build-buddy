@@ -496,6 +496,17 @@ class Planner:
                     out.add(self.d.feat_by_name[other]["id"])
         return out
 
+    def owned_at(self, level):
+        """Feat ids a character of `level` has: grants and picks up to and including that level (owned_before(level
+        + 1) also counted the next level's grants - Numbers at 13 showed a feat granted at 14)."""
+        out = self.owned_before(level + 1)
+        if level < MAX_LEVEL:
+            earlier = set()
+            for lv in range(1, level + 1):
+                earlier.update(self.granted_at(lv))
+            out -= set(self.granted_at(level + 1)) - earlier
+        return out
+
     def scripted_grants(self, fid, auto=True):
         """Feats a picked feat gives through Arelith's scripts once the level-up is done, read from
         its description ("Weapon Proficiency: Simple", "Armor Proficiency: Light, Medium, Shield").

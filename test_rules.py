@@ -1638,6 +1638,8 @@ check("Rogue 9 / Harper Scout 5: Keen Sense at 10, Sharp Alertness at 14 (combin
 pr_ = bardb([("Rogue", 30)])
 check("Pure Rogue 30: Wary Alertness +5 Spot (replaces Sharp Alertness) - the old PGCC Rogue's unexplained +5",
       [v for w, v in N.Numbers(R.Planner(D, pr_), 30).skill("Spot")[1] if "Alertness" in w], [5])
+check("Numbers at level 13 don't count a feat granted at 14 (Sharp Alertness at Rogue 9 + Harper Scout 5)",
+      ("Sharp Alertness" in N.Numbers(R.Planner(D, hsb), 13).feats, "Sharp Alertness" in N.Numbers(R.Planner(D, hsb), 14).feats), (False, True))
 check("Harper Scout 5: +2d6 sneak attack", [v for w, v in N.Numbers(R.Planner(D, hsb), 30).sneak_dice()[1] if w == "Harper Scout"], [2])
 
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
