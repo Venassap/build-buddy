@@ -597,3 +597,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   +6 Sail; a Loremaster block in Casting: Scroll Mastery (+X CL, X x 10% not used), Wand Mastery (+1/1/2/2/3 CL,
   X x 5% charge kept), language points (1000 at 2 and 4, unteachable language at 5), the Artisan's crafting points.
 - Not modelled: Exploration XP, Gathering yields, the Greater Secrets' commands (ward, yoink, scry, teleport...).
+- PGCC (user): Fighter 6 / Loremaster 1 Will 3 -> Loremaster 2 + Inner Strength Will 6 (+1 class save, +2 Secret).
+  Explorer: Climb and Sail went up as expected on the sheet. The Artisan: PGCC shows crafting points 50/50 whatever
+  the build, so it can't be checked there; taken as the wiki says.
