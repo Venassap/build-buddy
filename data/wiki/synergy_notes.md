@@ -706,3 +706,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   "[50%]", "[14/+5]", "[+4 Dodge]", "[+10 Hide]", "[+10 Move Silently]" -> Hide 38 / MS 36. Sneak attacks with the
   Shadow out hit 64 on a non-crit (5d6 + 1d3 + 2 tops out at 35), so the Improved Sneak Attack near the Shadow is
   real; the exact dice (10d6 with Epic Shadowlord) weren't separable - the Shadow shares your name in the log.
+
+## Shadow Mage path pass (2026-11-27)
+- A Wizard (not Evoker) / Sorcerer path picked in game with -path, not a feat or class: saved in build.overrides
+  ["arcane_path"] = "Shadow Mage" (a "Shadow Mage path? Pick it..." link in the Casting panel).
+- Added: Shadow Magic free at Wizard / Sorcerer 2; checks (Wizard or Sorcerer levels, not good, no Druid, not an
+  Evoker, a Shadow Weave deity - else attune); caster level note (+2 CL and DC Illusion / Enchantment / Necromancy,
+  Evocation -6 CL and DC except Darkness / shadow spells, Transmutation -6 DC); Shadow Magic: the main arcane class
+  adds half its levels to the Shadowdancer level for Shadow Evade and the Shadow (max 20); a Shadow Mage's Shadow
+  gives no sneak dice (Shadow Magic without Dodge and Mobility: none either); Inficasting for every Wizard /
+  Sorcerer / Spellsword with Greater Spell Focus (Abjuration: Endure Elements ... Transmutation: Burning Hands).

@@ -64,6 +64,8 @@ class Numbers:
             self.feats |= {f.replace("Weapon Focus", "Weapon Specialization") for f in self.feats
                            if f.startswith("Weapon Focus (")}
         self.classes = {self.d.classes[c]["name"]: n for c, n in planner.classes_up_to(self.level).items()}
+        if (getattr(planner.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
+            self.feats.add("Path: Shadow Mage")      # the -path choice, saved in the build (not a game feat)
         self.soft = self.class_soft_abilities()
         self.ab = {a: v + self.soft.get(a, 0) for a, v in self.hard.items()}
         self.mods = {a: R.mod(v) for a, v in self.ab.items()}
@@ -408,9 +410,17 @@ class Numbers:
     SHADOW_EVADE = ((20, 50, 4, "14/+5"), (16, 50, 4, "12/+4"), (14, 40, 4, "12/+4"), (12, 30, 4, "10/+3"),
                     (10, 20, 4, "10/+3"), (8, 15, 3, "10/+2"), (6, 10, 2, "5/+2"), (4, 5, 1, "5/+1"))
 
+    def shadow_level(self):
+        """Shadowdancer level for Shadow Evade and the Shadow: with Shadow Magic the main arcane class adds half its
+        levels (the feat's text; the Shadow Mage page), at most 20."""
+        sd = self.classes.get("Shadowdancer", 0)
+        if sd and self.has("Shadow Magic"):
+            sd = min(20, sd + max(self.classes.get(k, 0) for k in ("Wizard", "Sorcerer", "Bard", "Spellsword")) // 2)
+        return sd
+
     def shadow_evade(self):
         """(concealment %, dodge AC, DR) by Shadowdancer level, or None (wiki table)."""
-        sd = self.classes.get("Shadowdancer", 0)
+        sd = self.shadow_level()
         return next(((c, d, r) for lv, c, d, r in self.SHADOW_EVADE if sd >= lv), None)
 
     def shadowdancer_lines(self):
@@ -427,9 +437,14 @@ class Numbers:
                                         "1 point every 3 rounds (free in Darkness); off with Divine Shield / Might (in Buffs)"))
         if sd >= 3:
             isa = (sd + 5 + (5 if es else 0)) // 3
-            out.append(("Manifest Shadow", f"undead, {sd + 5 + (5 if es else 0)} hit dice; you get {isa}d6 Improved "
-                                           "Sneak Attack within 16 m (-shadow_conduit passes it on: needs Dodge and "
-                                           "Mobility); 3 min cooldown"))
+            if self.has("Path: Shadow Mage"):
+                isa_txt = "no sneak dice from it (Shadow Mage: a caster level a Shadowdancer level instead)"
+            elif self.has("Shadow Magic") and not (self.has("Dodge") and self.has("Mobility")):
+                isa_txt = "no sneak dice from it until you have Dodge and Mobility (Shadow Magic)"
+            else:
+                isa_txt = f"you get {isa}d6 Improved Sneak Attack within 16 m (-shadow_conduit passes it on: needs Dodge and Mobility)"
+            out.append(("Manifest Shadow", f"undead, {self.shadow_level() + 5 + (5 if es else 0)} hit dice; {isa_txt}; "
+                                           "3 min cooldown"))
         if sd >= 6:
             out.append(("Shadow Jump", "2 min cooldown (45 s at higher levels); fails into lit areas"
                         + (f"; Shadow Displacement {max(1, 6 - (sd - 10) // 2)} min" if sd >= 10 else "")))

@@ -128,6 +128,16 @@ def caster_level(cls, classes, feats):
         _arcane_prestige(c, parts, notes, cls)
     elif cls in ARCANE:
         _arcane_prestige(c, parts, notes, cls)
+    if cls in ("Wizard", "Sorcerer") and "Path: Shadow Mage" in feats:
+        notes.append("Shadow Mage: +2 caster level and DC for Illusion, Enchantment and Necromancy; Evocation -6 caster "
+                     "level and DC (not Darkness / shadow spells); Transmutation -6 DC; no wild magic.")
+    if cls in ("Wizard", "Sorcerer", "Spellsword"):
+        infi = {"Abjuration": "Endure Elements", "Conjuration": "Melf's Acid Arrow", "Divination": "See Invisibility",
+                "Enchantment": "Blindness/Deafness", "Evocation": "Magic Missile", "Illusion": "Color Spray",
+                "Necromancy": "Ray of Enfeeblement", "Transmutation": "Burning Hands"}
+        got = [v for k, v in infi.items() if f"Greater Spell Focus ({k})" in feats]
+        if got:
+            notes.append("Inficasting (Greater Spell Focus): " + ", ".join(got) + " at will.")
     sd = c.get("Shadowdancer", 0)
     if sd and cls in ("Wizard", "Sorcerer", "Bard", "Spellsword"):
         main = max(("Wizard", "Sorcerer", "Bard", "Spellsword"), key=lambda k: c.get(k, 0))

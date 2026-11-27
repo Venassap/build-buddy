@@ -1943,6 +1943,28 @@ _smf = set(N.Numbers(R.Planner(D, smw), 20).feats) | {"Shadow Magic"}
 check("Shadow Magic: Shadowdancer levels add to the Wizard caster level",
       [v for w, v in CA.caster_level("Wizard", {"Wizard": 10, "Shadowdancer": 10}, _smf)[1] if "Shadowdancer" in w], [10])
 
+# Shadow Mage path pass (2026-11-27)
+smb = bardb([("Wizard", 10), ("Shadowdancer", 10), ("Wizard", 10)])
+smb.overrides = {"arcane_path": "Shadow Mage"}
+smb.alignment, smb.deity, smb.school = "NE", "Shar", "General"
+_smp = R.Planner(D, smb)
+check("Shadow Mage: Shadow Magic free at Wizard 2", "Shadow Magic" in [D.feats[f]["name"] for f in _smp.granted_at(2)], True)
+check("...so Shadowdancer needs no Dodge / Mobility / ranks", [p.text for p in _smp.problems() if p.text.startswith("Shadowdancer needs")], [])
+_smn = N.Geared(_smp, 30)
+check("...Shadowdancer 10 + Wizard 20 / 2 = Shadow Evade at 20: 50%, 14/+5", _smn.shadow_evade(), (50, 4, "14/+5"))
+check("...no sneak dice from the Shadow", "no sneak dice" in dict(_smn.shadowdancer_lines())["Manifest Shadow"], True)
+_cl = CA.caster_level("Wizard", _smn.classes, _smn.feats)
+check("...Wizard caster level 20 + Shadowdancer 10; the Shadow Mage school note",
+      ([v for w, v in _cl[1] if "Shadowdancer" in w], any("Shadow Mage: +2" in x for x in _cl[2])), ([10], True))
+smb.alignment, smb.deity, smb.school = "NG", "Tyr", "Evocation"
+_smt = [p.text for p in R.Planner(D, smb).problems()]
+check("Shadow Mage checks: not good, not an Evoker, a Shadow Weave deity",
+      [any(k in t for t in _smt) for k in ("can't be good", "Evoker", "Shadow Weave")], [True, True, True])
+smb.levels[3]["feats"]["general"] = D.feat_by_name["Greater Spell Focus (Illusion)"]["id"]
+check("Inficasting: GSF Illusion gives Color Spray",
+      any("Color Spray" in x for x in CA.caster_level("Wizard", N.Numbers(R.Planner(D, smb), 30).classes,
+                                                      N.Numbers(R.Planner(D, smb), 30).feats)[2]), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

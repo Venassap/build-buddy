@@ -421,6 +421,14 @@ class Planner:
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] in ("Wizard", "Sorcerer") and \
+                (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
+            ids = [self.d.class_by_name[k]["id"] for k in ("Wizard", "Sorcerer")]
+            now = sum(self.classes_up_to(level).get(i, 0) for i in ids)
+            sm = self.d.feat_by_name.get("Shadow Magic")
+            picked = {f for lv in self.b.levels[:level] for f in lv["feats"].values()}
+            if now == 2 and sm and sm["id"] not in picked:      # wiki Shadow Mage page: Shadow Magic free at 2
+                out.append(sm["id"])
         if cid is not None and self.d.classes[cid]["name"] == "Ranger":
             path = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
                          if self.d.feat_name(f) in RANGER_PATH_GRANTS), None)
@@ -1089,6 +1097,20 @@ class Planner:
                 if x in banned:
                     out.append(Problem(1, "error", f"{deity['Name']} bans the {x} domain: the game replaces it "
                                                    "with a random one.", "domains"))
+        if (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
+            # wiki Shadow Mage page: a Wizard (not an Evoker) or Sorcerer path; non-good; no Druid; a Shadow Weave deity
+            if not ({"Wizard", "Sorcerer"} & set(names)):
+                out.append(Problem(1, "error", "The Shadow Mage path needs Wizard or Sorcerer levels.", "class"))
+            if self.b.alignment and self.b.alignment[1] == "G":
+                out.append(Problem(1, "error", "A Shadow Mage can't be good.", "alignment"))
+            if "Druid" in names:
+                out.append(Problem(1, "error", "A Shadow Mage can't take Druid levels.", "class"))
+            if (self.b.school or "").startswith("Evoc"):
+                out.append(Problem(1, "error", "An Evoker can't be a Shadow Mage (Evocation is barred).", "school"))
+            dd = self.d.deities.get(self.b.deity) if self.b.deity else None
+            if dd is not None and not dd.get("ShadowMagic"):
+                out.append(Problem(1, "warning", f"{self.b.deity} doesn't grant the Shadow Weave: a Shadow Mage needs a "
+                                                 "Shadow Weave patron (or to attune to one) to cast.", "deity"))
         if "Wizard" in names and not self.b.school:
             out.append(Problem(1, "info", "Pick a Wizard school (General if none).", "school"))
         return out
