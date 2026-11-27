@@ -495,6 +495,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   curses); buffs: Weapon Hex: Mortality (+1 per 6 levels, max 5, path energy damage, Improved Weapon Hex massive
   1d12 / vampiric 2 / 4 / SR 26 at 26), Dark Claim Hex self-bonuses (Rust AC, Hallucination AB, Acedia saves +1 / +2),
   Death Knell (+2 AB / AC / saves), the path's Atrocity kill bonus.
-- Not added: Eternal Hunter sneak attack 1d6 per 6 levels, Misfortune Favor +2 saves, Eldritch / Lurker / Divine
-  extras (refunds, concealment 30%, synergies), Malady Shield's Shield force DR, Atrocities and curses on enemies.
+- Also added: Eternal Hunter sneak attack 1d6 per 6 levels (not with Blackguard's), Misfortune Favor +2 saves (not
+  with Cha to saves), Lurker 30% concealment.
+- Not added: refunds and synergies, Malady Shield's Shield force DR, Atrocities and curses on enemies.
 - Untested: all of it.

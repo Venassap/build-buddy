@@ -126,6 +126,8 @@ class Numbers:
             dc = self.classes.get("Divine Champion", 0)
             if dc >= 2 and self.has("Sacred Defense"):     # +1 to all saves per 2 Divine Champion levels
                 parts.append((f"Sacred Defense (Divine Champion {dc} / 2)", dc // 2))
+            if self.has("Misfortune Favor (Epic)") and not (self.has("Divine Grace") or self.has("Dark Blessing")):
+                parts.append(("Misfortune's Favor", 2))      # Harbinger; not with Cha-to-saves effects
             grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f)]
             if grace and self.mods["Cha"] > 0:       # the same bonus: having both counts once
                 parts.append((" / ".join(grace) + " (Cha)", self.mods["Cha"]))
@@ -154,6 +156,8 @@ class Numbers:
                 best[key] = max(best[key], int(m.group(2)))
             elif re.fullmatch(r"Improved Sneak Attack [IVX]+", f):
                 improved += 1
+        if "Eternal Hunter" in self.feats:        # Harbinger: 1d6 per 6 Harbinger levels, doesn't stack with Blackguard
+            best["Brutal Attack"] = max(best["Brutal Attack"], self.classes.get("Harbinger", 0) // 6)
         if "Cause of Vindication" in self.feats:
             vig = self.classes.get("Vigilante", 0)
             best["Brutal Attack"] = max(best["Brutal Attack"], sum(1 for x in self.VINDICATION_BRUTAL if vig >= x))
@@ -691,7 +695,8 @@ class Geared(Numbers):
         return total, parts
 
     def concealment(self):
-        return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + [(0, "")])
+        lurk = [(30, "Lurker in Darkness")] if self.has("Lurker in Darkness") else []
+        return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + lurk + [(0, "")])
 
     def feat_resistances(self):
         """Energy resistance from feats: Resist X Energy +5 (the Favored Soul's free ones at 4 / 8 / 12 / 16 / 20),

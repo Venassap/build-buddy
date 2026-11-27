@@ -1610,6 +1610,9 @@ check("Lurker in Darkness: +3 Hide (soft); Mortality Undone 10% physical; Accurs
        "+2 vs Curses (Accursed Will)" in hn.saves_vs()), ([3], True, True))
 wh = [x for x in N.Buffed(hp_, 30, state={"active": ["Weapon Hex: Mortality"]}).buff_items if x.name == "Weapon Hex: Mortality"][0]
 check("Weapon Hex: Mortality at Harbinger 30: +5, Dark Seraph 2d4 entropy", (wh.weapon_enh, wh.dmg_bonus), (5, ["2d4 Entropy"]))
+check("Lurker in Darkness: 30% concealment", hn.concealment(), (30, "Lurker in Darkness"))
+hbb.levels[21]["feats"]["bonus"] = D.feat_by_name["Eternal Hunter"]["id"]
+check("Eternal Hunter at Harbinger 30: 5d6 sneak attack", N.Geared(R.Planner(D, hbb), 30).sneak_dice()[0], 5)
 check("Harbinger spell levels: 1st at 4, 4th at 13", [CA.SPELL_LEVEL["Harbinger"](n) for n in (3, 4, 13, 30)], [0, 1, 4, 4])
 
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
