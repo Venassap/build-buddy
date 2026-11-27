@@ -1755,12 +1755,17 @@ _ln = N.Geared(R.Planner(D, lib), 30)
 check("Liberator: Chaotic Good only", [R.alignment_allowed(D.class_by_name["Liberator"], a) for a in ("CG", "NG", "CN")],
       [True, False, False])
 check("Liberator 20: Divine Smite damage from Liberator levels (20 x 1.5 with Great Smiting I)", _ln.divine_smite()[1], 30)
+# combat log (user, 2026-11-27, Kell Bross: Cha 8, CG vs a True Neutral bear): smite at 33 vs 34; 24 on a 1d8+5 hit and
+# 69 on a x3 crit both fit +15 = half of 30 (-40% one Good/Evil step, -10% one Law/Chaos step)
+lib.base["Cha"] = 8
+check("Divine Smite AB with Cha 8: -1 (a negative Cha counts)", N.Geared(R.Planner(D, lib), 30).divine_smite()[0], -1)
+lib.base["Cha"] = 10
 check("Liberator 9+: Aura of Courage = immune to Fear", any("Immune to Fear" in x for x in _ln.saves_vs())
       if hasattr(_ln, "saves_vs") else True, True)
 check("Signature Weapon Mastery: +5 Intimidate (replaces the +2)",
       [(w, v) for w, v in _ln.skill("Intimidate")[1] if "Signature" in w], [("Improved Method: Signature Weapon Mastery", 5)])
 check("Brawler at BAB 9+, naked: +2 unarmed attacks; Pugilist 1.5 x Str", [x.split(";")[0] for x in _ln.unarmed_notes()][:2],
-      ["Brawler: +2 unarmed attacks a round", "Pugilist: unarmed damage 1.5 x Str (+4)"])
+      ["Brawler: +2 unarmed attacks a round", "Pugilist: unarmed damage 1.5 x Str (+4"])
 lib.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 6\nMaximum Dexterity Bonus: 1"}}
 check("...in heavy armour: +1 (Pugilist keeps them only in light armour)",
       N.Geared(R.Planner(D, lib), 30).unarmed_notes()[0].split(";")[0], "Brawler: +1 unarmed attack a round (one lost to armour)")

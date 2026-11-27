@@ -388,8 +388,10 @@ class Numbers:
             out.append(f"Brawler: +{n} unarmed attack{'s' if n != 1 else ''} a round" +
                        (f" (one lost to {' and '.join(why)})" if why else "") + "; not while shapeshifted")
         if self.has("Pugilist"):
-            out.append(f"Pugilist: unarmed damage 1.5 x Str ({int(1.5 * max(0, self.mods['Str'])) + min(0, self.mods['Str']):+d}); light armour keeps the "
-                       "Brawler attacks")
+            sm = self.mods["Str"]
+            out.append(f"Pugilist: unarmed damage 1.5 x Str ({int(1.5 * max(0, sm)) + min(0, sm):+d}; the sheet shows "
+                       f"Str +{max(0, sm)} and the rest as +{int(1.5 * max(0, sm)) - max(0, sm)} Bludgeoning); "
+                       "light armour keeps the Brawler attacks")
         if self.has("Method: Signature Weapon"):
             out.append(f"Signature Weapon on gloves: +{self.signature_bonus()} AB and damage unarmed (gloves or "
                        "gauntlets worn)")
@@ -701,11 +703,12 @@ class Geared(Numbers):
         lv = min(20, sum(self.classes.get(c, 0) for c in self.SMITE_CLASSES) +
                  (self.classes.get("Cleric", 0) if smite_domain else 0))   # domain pages: Cleric levels count
         if not self.has("Divine Smite"):     # only the domain power: one charge, its own 1-minute cooldown
-            return max(0, self.mods["Cha"]), lv, 0, 1, 1
+            return self.mods["Cha"], lv, 0, 1, 1
         tier = sum(1 for r in ("I", "II", "III", "IV") if self.has(f"Great Smiting {r}"))
         dmg = lv * (1 + tier / 2)
         extra = self.has("Extra Smiting")
-        return max(0, self.mods["Cha"]), (int(dmg) if dmg == int(dmg) else dmg), tier, 3 if extra else 1, 1.5 if extra else 3
+        # combat log (user, 2026-11-27, Cha 8): smites at 33 against 34 for the first attack - a negative Cha counts
+        return self.mods["Cha"], (int(dmg) if dmg == int(dmg) else dmg), tier, 3 if extra else 1, 1.5 if extra else 3
 
     def skill(self, name):
         total, parts = super().skill(name)
@@ -1219,7 +1222,7 @@ class Geared(Numbers):
         smite = self.divine_smite() if not ranged else None
         if smite:
             sab, sdmg, tier, uses, every = smite
-            extra.append(f"Divine Smite: +{sab} AB (Cha), up to {sdmg} damage"
+            extra.append(f"Divine Smite: {sab:+d} AB (Cha), up to {sdmg} damage"
                          + (f" (Great Smiting {tier})" if tier else "")
                          + f"; full vs the opposite alignment, -40% per Good/Evil step and -10% per Law/Chaos step "
                          f"closer; {uses} use{'s' if uses > 1 else ''} saved, one back every {every:g} min")

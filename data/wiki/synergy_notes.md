@@ -568,3 +568,11 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   unarmed attack (+1 attack at BAB 4, +2 at 9, one lost in armour - light is fine with Pugilist - one with a shield;
   Pugilist 1.5 x Str).
 - Not modelled: Method feats' Gruesome Technique fear (DC 20 + Intimidate / 5), Grenadier, Hidden Persona; piety.
+- PGCC (user, Kell Bross: Fighter 10 / Liberator 20, CG, Str 20 buffed, Cha 8):
+  - Divine Smite vs a True Neutral Ancient Dire Bear: rolled at 33 against 34 for the first attack, so a negative Cha
+    modifier counts (fixed: it was floored at 0). Hit 24 = 1d8 + 5 + 15; x3 crit 69 = 3 x (1d8 + 5 + 15): +15 = half of
+    30, as the alignment rule says (-40% one Good/Evil step, -10% one Law/Chaos step). Liberator levels count.
+  - Signature Weapon Mastery on a battleaxe: sheet AB +34 -> +36, "+2 Physical Damage", Intimidate -1 -> 4 (+5).
+  - Pugilist: unarmed damage on the sheet is 1-3 + 5 and "+2 Bludgeoning Damage" (Str 5 x 1.5 = 7).
+  - Brawler: the sheet's unarmed sequence stays +31/+26/+21/+16 naked, in leather, full plate, plate + shield -
+    the extra attacks don't show there; a combat log would count them.
