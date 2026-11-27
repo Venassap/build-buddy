@@ -1632,6 +1632,24 @@ check("Harper Paragon 5, base Cha 8: +6 universal saves (2 at 1, 3, 5)",
 hpb.base.update({"Cha": 16})
 check("...base Cha 16 (non-Paladin): Divine Grace instead (+3)",
       [v for s in N.Numbers(R.Planner(D, hpb), 30).saves() for w, v in s[2] if "Harper Paragon" in w], [3, 3, 3])
+# PGCC (user, 2026-11-27): Human NG Fighter / Harper Paragon with Iron Will, saves at Paragon 1 / 3 / 5 - base Cha 8 and
+# 11 keep the +2s; base Cha 12 swaps them for Divine Grace at 5 (the Divine Grace feat appears)
+def hpgc(f, base):
+    b = R.Build()
+    b.race, b.alignment = D.race_by_name["Human"]["id"], "NG"
+    for i in range(f + 5):
+        b.levels[i]["class"] = D.class_by_name["Fighter" if i < f else "Harper Paragon"]["id"]
+    b.base.update(base)
+    b.levels[0]["feats"]["general"] = D.feat_by_name["Iron Will"]["id"]
+    return R.Planner(D, b)
+
+
+for f, base, want in ((9, {"Str": 18, "Dex": 10, "Con": 11, "Int": 14, "Wis": 11, "Cha": 8}, {1: (8, 7, 9), 3: (11, 10, 12), 5: (13, 13, 15)}),
+                      (7, {"Str": 18, "Dex": 10, "Con": 10, "Int": 13, "Wis": 10, "Cha": 11}, {1: (7, 6, 8), 3: (10, 9, 11), 5: (12, 12, 14)}),
+                      (5, {"Str": 18, "Dex": 10, "Con": 10, "Int": 12, "Wis": 10, "Cha": 12}, {1: (6, 5, 7), 3: (9, 8, 10), 5: (6, 6, 8)})):
+    pp_ = hpgc(f, base)
+    check(f"Harper Paragon saves, Fighter {f}, base Cha {base['Cha']} (PGCC): Paragon 1 / 3 / 5",
+          [tuple(x[1] for x in N.Numbers(pp_, f + k).saves()) for k in want], list(want.values()))
 hsb = bardb([("Rogue", 9), ("Harper Scout", 5), ("Rogue", 16)])
 ho_ = {D.feat_name(f) for f in R.Planner(D, hsb).owned_before(15)}
 check("Rogue 9 / Harper Scout 5: Keen Sense at 10, Sharp Alertness at 14 (combined)", ("Keen Sense" in ho_, "Sharp Alertness" in ho_), (True, True))

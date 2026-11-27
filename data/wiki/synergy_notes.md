@@ -509,7 +509,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   synergies), Master Harper song level / uses, Paragon smite levels, Scout with Rogue for Lightly Armored / specialty /
   stealth AB, granted feats from the class tables, Bardic Knowledge with Harper Scout levels.
 - Added: Harper Paragon +2 universal saves at 1, 3 and 5 (stacking, +6); at 5 a non-Paladin with base Cha 12+ gets
-  Divine Grace instead (the wiki's "base 11" read as 12+ - test); Harper Scout sneak attack +1d6 at 2 and 4 (stacking
+  Divine Grace instead - confirmed (PGCC, user: Fighter 9 / 7 / 5 with base Cha 8 / 11 / 12, saves at Paragon 1, 3, 5
+  all match; Cha 11 keeps +6, Cha 12 gets Divine Grace +1 and the feat shows); Harper Scout sneak attack +1d6 at 2 and 4 (stacking
   with a Rogue's untested); Keen Sense / Sharp Alertness / Wary Alertness at combined Rogue + Harper Scout / Zhentarim
   Operative 10 / 14 / 24 - for pure Rogues too: that's the old PGCC Rogue 25's unexplained +5 Spot / Listen (Wary
   Alertness, which replaces Sharp's +2).
