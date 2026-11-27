@@ -405,6 +405,41 @@ class Numbers:
                                        f"Loremaster's Knowledge) {lore} / 5); class recipes unlocked"))
         return out
 
+    SHADOW_EVADE = ((20, 50, 4, "14/+5"), (16, 50, 4, "12/+4"), (14, 40, 4, "12/+4"), (12, 30, 4, "10/+3"),
+                    (10, 20, 4, "10/+3"), (8, 15, 3, "10/+2"), (6, 10, 2, "5/+2"), (4, 5, 1, "5/+1"))
+
+    def shadow_evade(self):
+        """(concealment %, dodge AC, DR) by Shadowdancer level, or None (wiki table)."""
+        sd = self.classes.get("Shadowdancer", 0)
+        return next(((c, d, r) for lv, c, d, r in self.SHADOW_EVADE if sd >= lv), None)
+
+    def shadowdancer_lines(self):
+        sd = self.classes.get("Shadowdancer", 0)
+        if not sd:
+            return []
+        es = self.has("Epic Shadowlord")
+        pts = 1 + sd // 2 + max(self.mods["Cha"], self.mods["Int"]) + (5 if es else 0)
+        out = [("Shadow Points", f"{pts} (1 + Shadowdancer / 2 + best of Cha / Int" + (" + 5 Epic Shadowlord" if es else "")
+                + f"); full in 5 min, {15 * (sd // 4)}% faster, x1.5 in Darkness")]
+        ev = self.shadow_evade()
+        if ev:
+            out.append(("Shadow Evade", f"{ev[0]}% concealment, +{ev[1]} dodge AC, {ev[2]} DR, One With Shadow doubled; "
+                                        "1 point every 3 rounds (free in Darkness); off with Divine Shield / Might (in Buffs)"))
+        if sd >= 3:
+            isa = (sd + 5 + (5 if es else 0)) // 3
+            out.append(("Manifest Shadow", f"undead, {sd + 5 + (5 if es else 0)} hit dice; you get {isa}d6 Improved "
+                                           "Sneak Attack within 16 m (-shadow_conduit passes it on: needs Dodge and "
+                                           "Mobility); 3 min cooldown"))
+        if sd >= 6:
+            out.append(("Shadow Jump", "2 min cooldown (45 s at higher levels); fails into lit areas"
+                        + (f"; Shadow Displacement {max(1, 6 - (sd - 10) // 2)} min" if sd >= 10 else "")))
+        if self.has("Shadow Magic"):
+            mod = max(self.mods["Int"], self.mods["Cha"])
+            out.append(("Shadow Magic", f"shadow spells cost their level in Shadow Points; DC 5 + spell level + {sd} + "
+                                        f"synergy levels / 4 + {mod} (or hard Perform / 3); +2 per Illusion focus, "
+                                        "+2 in Darkness"))
+        return out
+
     def rogue_lines(self):
         """Rogue page: the "combined level" features (Rogue levels needed for most), traps, Shady Deals."""
         if not self.classes.get("Rogue"):
@@ -878,6 +913,9 @@ class Numbers:
             for f, a in (("Exemplary Orator", "Wis"), ("Skilled Rhetorician", "Int")):
                 if self.has(f) and self.mods[a] > 0:
                     parts.append((f"{f} ({a}, at most Monk {mk})", min(self.mods[a], mk)))
+        sdl = self.classes.get("Shadowdancer", 0)
+        if name in ("Hide", "Move Silently") and sdl >= 2 and self.has("One With Shadow"):
+            parts.append((f"One With Shadow (Shadowdancer {sdl} / 2; x2 in Shadow Evade)", sdl // 2))
         if name == "Discipline" and self.classes.get("Fighter", 0) >= 28:
             parts.append(("Fighter 28", 10))
         for a, b in SYNERGY:

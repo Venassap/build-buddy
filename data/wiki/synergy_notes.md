@@ -689,3 +689,14 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   testable in PGCC. Shadowdancer can't be a first class (prestige), so no pure-Shadowdancer comparison.
 - For the Shadowdancer pass: the game's requirement text is Hide 10, Move Silently 8, Tumble 5 ranks, Dodge and
   Mobility - OR the Shadow Mage class; classes.json only has a script variable (X1_AllowShadow) and BAB 2.
+
+## Shadowdancer page pass (2026-11-27)
+- Already in: d8, 8 skill points, grants table, bonus feats 13 / 16 / 19, Shadowdancer in the combined Rogue level
+  (Lightly Armored, specialty, stealth speed; not the stealth AB).
+- Added: the entry requirement (Dodge, Mobility, Hide 10, Move Silently 8, Tumble 5 - or the Shadow Magic feat;
+  the game's data only has a script switch); One With Shadow +1 Hide / Move Silently per 2 levels; a Shadow Evade
+  buff (5-50% concealment, +1..+4 dodge, 5/+1..14/+5 DR by level, One With Shadow doubled); Shadow Magic adds
+  Shadowdancer levels to the main arcane class's caster level; a Shadowdancer block (Shadow Points 1 + SD / 2 + best
+  of Cha / Int (+5 Epic Shadowlord), Manifest Shadow hit dice and Improved Sneak Attack (SD + 5 (+5 ES)) / 3 d6,
+  Shadow Jump / Displacement, Shadow Magic DC).
+- Shadow Mage (the next pass) is where Shadow Magic comes from (Shadow Mage 2).

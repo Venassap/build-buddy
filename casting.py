@@ -67,7 +67,7 @@ def _arcane_prestige(c, parts, notes, cls):
     hs = c.get("Harper Scout", 0)
     if hs:
         parts.append((f"Harper Scout {hs} (+1 at 1, 3, 5)", sum(1 for x in (1, 3, 5) if hs >= x)))
-    for k in ("Harper Paragon", "Zhentarim Operative", "Zhentarim Enforcer", "Zhentarim Naug-adar", "Shadowdancer"):
+    for k in ("Harper Paragon", "Zhentarim Operative", "Zhentarim Enforcer", "Zhentarim Naug-adar"):
         if c.get(k):
             notes.append(f"{k} levels may add caster levels too; not worked out yet.")
 
@@ -128,6 +128,15 @@ def caster_level(cls, classes, feats):
         _arcane_prestige(c, parts, notes, cls)
     elif cls in ARCANE:
         _arcane_prestige(c, parts, notes, cls)
+    sd = c.get("Shadowdancer", 0)
+    if sd and cls in ("Wizard", "Sorcerer", "Bard", "Spellsword"):
+        main = max(("Wizard", "Sorcerer", "Bard", "Spellsword"), key=lambda k: c.get(k, 0))
+        if "Shadow Magic" in feats and cls == main:
+            # wiki Shadowdancer page: with Shadow Magic, Shadowdancer levels count toward the primary caster level
+            # (no new spell slots or spells known)
+            parts.append((f"Shadowdancer {sd} (Shadow Magic)", sd))
+        elif "Shadow Magic" not in feats:
+            notes.append("Shadowdancer levels add caster levels only with the Shadow Magic feat.")
     if cls in DIVINE and cls != "Cleric" and c.get("Harper Priest"):
         parts.append((f"Harper Priest {c['Harper Priest']} (+1 each level)", c["Harper Priest"]))
     if cls == "Shaman" and len(c) > 1:

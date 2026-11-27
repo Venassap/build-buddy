@@ -131,6 +131,7 @@ BUFFS = {
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
     "Heroic Shield (you're a Knight 10's Ward)": ("Class and feats", None, None),
     "Empty Body": ("Class and feats", None, "Empty Body"),
+    "Shadow Evade": ("Class and feats", None, "Shadow Evade"),
     "Final Stand (Knight 10 path bonus)": ("Class and feats", None, "Final Stand"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
@@ -832,6 +833,15 @@ def items(state, nums):
         elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)",
                    "Heroic Shield (you're a Knight 10's Ward)", "Final Stand (Knight 10 path bonus)"):
             _knight(n, it, nums, feats)
+        elif n == "Shadow Evade":
+            ev = nums.shadow_evade() if hasattr(nums, "shadow_evade") else None
+            if ev:
+                it.concealment = ev[0]
+                it.ac.append(("dodge", ev[1]))
+                it.dr.append(ev[2])
+                sd = nums.classes.get("Shadowdancer", 0)
+                it.skills = {"Hide": sd // 2, "Move Silently": sd // 2}
+                it.notes.append("One With Shadow doubled; turns off Divine Shield and Divine Might")
         elif n == "Empty Body":
             bt = nums.monk_tier("Body") if hasattr(nums, "monk_tier") else 2
             it.concealment = {3: 50, 4: 50, 5: 57}.get(bt, 30)

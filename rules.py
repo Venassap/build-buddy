@@ -1234,6 +1234,18 @@ class Planner:
                     continue
                 out.append(Problem(level, "info", f"{name} also has a server-checked requirement "
                                                   f"({label or a}): see the wiki and the PGCC.", "class"))
+        if name == "Shadowdancer":
+            # the game's class text / wiki: Dodge, Mobility, Hide 10, Move Silently 8, Tumble 5 - OR the Shadow Magic
+            # feat (Shadow Mage 2); classes.json only has the script switch
+            if not any(self.d.feat_name(f) == "Shadow Magic" for f in owned):
+                miss = [f for f in ("Dodge", "Mobility") if not any(self.d.feat_name(x) == f for x in owned)]
+                for sk, need in (("Hide", 10), ("Move Silently", 8), ("Tumble", 5)):
+                    s = self.d.skill_by_name.get(sk)
+                    if s and (self.reachable_ranks(s["id"], level - 1) < need or self.b.skills.get(sk, 0) < need):
+                        miss.append(f"{need} ranks of {sk}")
+                if miss:
+                    out.append(Problem(level, "error", f"Shadowdancer needs {', '.join(miss)} first (or the Shadow "
+                                                       "Magic feat).", "class"))
         if class_or and not any(before.get(c) for c in class_or):
             out.append(Problem(level, "error", f"{name} needs levels in one of: " +
                                ", ".join(cname(c) for c in class_or) + ".", "class"))

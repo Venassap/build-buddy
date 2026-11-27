@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.shadowdancer_lines():
+            block("Shadowdancer", cls.get("Shadowdancer", 0), n.shadowdancer_lines(),
+                  ["One With Shadow is in Hide / Move Silently; Shadow Evade is in Buffs."])
         if n.rogue_lines():
             block("Rogue", cls.get("Rogue", 0), n.rogue_lines(),
                   ["Sneak attack, Lightly Armored AC, specialty AB and the leaving-stealth AB are in attacks and AC."])

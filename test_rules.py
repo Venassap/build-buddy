@@ -1923,6 +1923,26 @@ check("Rogue 3 / Shadowdancer 10: combined 13; Shadowdancer doesn't count for th
 check("Rogue 30 block: Blinding Speed not taken, Shady Deals up to Flashbang", "Flashbang" in dict(_rn.rogue_lines())["Shady Deals (-rogue)"], True)
 check("Rogue 11 (Uncanny Dodge III): +2 vs traps", "+2 Reflex vs Traps (Uncanny Dodge)" in N.Geared(R.Planner(D, bardb([("Rogue", 11)])), 11).saves_vs(), True)
 
+# Shadowdancer page pass (2026-11-27)
+sdb = bardb([("Rogue", 10), ("Shadowdancer", 20)])
+_sdp = lambda b: [p.text for p in R.Planner(D, b).problems() if p.text.startswith("Shadowdancer needs")]
+check("Shadowdancer without Dodge / Mobility / ranks: an error", bool(_sdp(sdb)), True)
+sdb.levels[0]["feats"]["general"] = D.feat_by_name["Dodge"]["id"]
+sdb.levels[2]["feats"]["general"] = D.feat_by_name["Mobility"]["id"]
+sdb.skills.update({"Hide": 13, "Move Silently": 13, "Tumble": 13})
+check("...with them: no error", _sdp(sdb), [])
+_sdn = N.Geared(R.Planner(D, sdb), 30)
+check("One With Shadow at Shadowdancer 20: +10 Hide", [v for w, v in _sdn.skill("Hide")[1] if w.startswith("One With")], [10])
+check("Shadow Evade at 20: 50% concealment, +4 dodge, 14/+5", _sdn.shadow_evade(), (50, 4, "14/+5"))
+_se = [it for it in N.Buffed(R.Planner(D, sdb), 30, state={"active": ["Shadow Evade"]}).buff_items if it.name == "Shadow Evade"][0]
+check("Shadow Evade buff: concealment 50, +10 Hide (One With Shadow doubled)", (_se.concealment, _se.skills["Hide"]), (50, 10))
+_sdl = dict(_sdn.shadowdancer_lines())
+check("Shadowdancer block: Manifest Shadow 8d6 Improved Sneak Attack ((20 + 5) / 3)", "8d6" in _sdl["Manifest Shadow"], True)
+smw = bardb([("Wizard", 10), ("Shadowdancer", 10)])
+_smf = set(N.Numbers(R.Planner(D, smw), 20).feats) | {"Shadow Magic"}
+check("Shadow Magic: Shadowdancer levels add to the Wizard caster level",
+      [v for w, v in CA.caster_level("Wizard", {"Wizard": 10, "Shadowdancer": 10}, _smf)[1] if "Shadowdancer" in w], [10])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
