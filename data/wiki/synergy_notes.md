@@ -662,3 +662,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Spell Focus (Necromancy) and Deathless Master Touch at 10; Mummy Dust at 13; Deathless Mastery at 15 - combat log
   "Immune to Critical Hits." AND "Immune to Sneak Attacks." (the wiki only says crits); Dragon Knight (Dracolich
   variant) at 16.
+
+## Ranger pass (2026-11-27; the Great Ranger Migration news post, 2026-11-05 - see ranger_migration_notes.md)
+- Already in (game data): path token at 2, Hunter's Mark at 6, specialization token at 12, Bladethirst, Companion
+  Training feats, Skirmisher's Dual-Wield as Two-Weapon Fighting + Ambidexterity in light armour, Blood Frenzy bleed.
+- Added: the path feats were never granted - Marksman Rapid Shot / Rapid Reload / Point Blank Shot (2), Called Shot
+  (9); Skirmisher Improved Two-Weapon Fighting (9), Dual Wield Mastery (28); Highlander Power Attack (2), Improved
+  Power Attack (9); Warden Alertness (9). Skirmisher dual-wielding shield AC 1 + FE / 2 (max 4; the highest shield AC
+  counts); Marksman +2 ranged damage at 24; a Ranger block (FE bonus = 1 + Ranger / 5, Hunter's Mark, path
+  features by level, the specialization).

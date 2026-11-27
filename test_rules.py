@@ -1889,6 +1889,27 @@ check("Necromancy CL note: Pale Master counts in full",
 pmb.alignment = "TN"
 check("A neutral Pale Master: a Normal award warning", any("Normal award" in p.text for p in R.Planner(D, pmb).problems()), True)
 
+# Ranger pass (2026-11-27; the Great Ranger Migration news post): path grants and numbers
+def rgr(path, lv=30, gear=None):
+    b = bardb([("Ranger", lv)])
+    b.levels[1]["feats"]["bonus"] = D.feat_by_name[f"Ranger Path: {path}"]["id"]
+    b.gear = gear or {}
+    return b
+_rg = lambda path: [D.feats[f]["name"] for lv in range(1, 31) for f in R.Planner(D, rgr(path)).granted_at(lv)]
+check("Marksman: Rapid Shot, Rapid Reload, Point Blank Shot at 2, Called Shot at 9",
+      [x in _rg("Marksman") for x in ("Rapid Shot", "Rapid Reload", "Point Blank Shot", "Called Shot")], [True] * 4)
+check("Skirmisher: Improved Two-Weapon Fighting at 9, Dual Wield Mastery at 28",
+      [x in _rg("Skirmisher") for x in ("Improved Two-Weapon Fighting", "Dual Wield Mastery")], [True, True])
+check("Highlander: Power Attack, Improved Power Attack", [x in _rg("Highlander") for x in ("Power Attack", "Improved Power Attack")], [True, True])
+check("Warden: Alertness at 9", "Alertness" in _rg("Warden"), True)
+_dw = {"Main hand": {"name": "a", "base": "Longsword", "text": ""}, "Off hand": {"name": "b", "base": "Short Sword", "text": ""}}
+_sk = N.Geared(R.Planner(D, rgr("Skirmisher", gear=_dw)), 30)
+check("Skirmisher 30 dual-wielding: shield AC 1 + FE 7 / 2 = 4 (max 4)", [v for w, v in _sk.ac()[1] if w.startswith("Skirmisher")], [4])
+_mm = N.Geared(R.Planner(D, rgr("Marksman", gear={"Main hand": {"name": "b", "base": "Longbow", "text": ""}})), 30)
+check("Marksman 24+: +2 ranged damage", [v for w, v in _mm.weapon_attack()["dparts"] if w.startswith("Marksman")], [2])
+check("Ranger block: FE bonus 7 at Ranger 30, Hunter's Mark 2d4", ("+7" in dict(_mm.ranger_lines())["Favored Enemy bonus"],
+      "2d4" in dict(_mm.ranger_lines())["Hunter's Mark"]), (True, True))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

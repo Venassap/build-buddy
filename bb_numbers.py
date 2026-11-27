@@ -395,6 +395,67 @@ class Numbers:
                                        f"Loremaster's Knowledge) {lore} / 5); class recipes unlocked"))
         return out
 
+    # ------------------------------------------------------------ Ranger (the Great Ranger Migration, 2026-11-05)
+    def ranger_path(self):
+        return next((p for p in ("Marksman", "Skirmisher", "Highlander", "Warden") if self.has(f"Ranger Path: {p}")), None)
+
+    def fe_bonus(self):
+        """Favored Enemy bonus: 1 + 1 per 5 Ranger levels (the base game's damage bonus; the rework's formulas use it)."""
+        r = self.classes.get("Ranger", 0)
+        return 1 + r // 5 if r else 0
+
+    def skirmisher_shield(self):
+        """Skirmisher, dual-wielding in light or no armour: +1 shield AC + 1 per (FE bonus / 2), at most 4."""
+        if self.ranger_path() != "Skirmisher" or not hasattr(self, "gear"):
+            return 0
+        g = self.gear
+        if not (g.weapon("Main hand") and g.worn("Off hand") and not g.shield()):
+            return 0
+        if (g.armour_base() or 0) > 3 if g.worn("Armour") else False:
+            return 0
+        return min(4, 1 + self.fe_bonus() // 2)
+
+    def ranger_lines(self):
+        r = self.classes.get("Ranger", 0)
+        if not r:
+            return []
+        path, fe = self.ranger_path(), self.fe_bonus()
+        spec = next((f[13:] for f in sorted(self.feats) if f.startswith("Ranger Spec: ")), None)
+        out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {r} / 5)")]
+        if r >= 6:
+            out.append(("Hunter's Mark", f"the marked target counts as a favored enemy; if it already is, +{2 if r >= 21 else 1}d4 damage"))
+        feats = {
+            "Marksman": [(16, "Shot on the Run: no ranged AB penalties while sprinting"),
+                         (21, "Manyshot: a second attack on a hit at -5 AB (2-round cooldown)"),
+                         (24, "+2 ranged damage"), (28, "Keen projectiles")],
+            "Skirmisher": [(2, f"dual-wielding (light / no armour): +{min(4, 1 + fe // 2)} shield AC (1 + FE / 2, max 4)"),
+                           (16, "Greater Two-Weapon Fighting: an off-hand attack at " + ("-5" if r >= 24 else "-10") +
+                            " after both hands hit"),
+                           (21, f"Relentless Motion: +{1 + fe // 3} dodge AC while sprinting")],
+            "Highlander": [(16, f"Power Attack Mastery (two-handed, Power Attack): AB penalty -{fe // (2 if r >= 28 else 3)}"
+                                f" less, {(2 if r >= 28 else 1) * fe}% physical immunity"),
+                           (21, "two-handed Power Attack: Blade Thirst heals x1.5"),
+                           (24, "Blade Thirst applies Massive Criticals (2d8)")],
+            "Warden": [(2, f"Field Equipment (one-handed + off-hand item): shield -{1 + fe // 3 + (1 if r >= 24 else 0)} AC "
+                           f"on the first enemy struck; torch fire counterattack {r // (2 if r >= 24 else 3)} + Con + FE, "
+                           f"-{1 + fe // 3} AB; lantern -{2 + fe // 2} stealth nearby"),
+                       (16, "Field Technique (shield knockdown while sprinting / torch +d6 / lantern double)"),
+                       (21, "Field Equipment lasts 3 rounds")],
+        }.get(path, [])
+        got = [t for lv, t in feats if r >= lv]
+        out.append(("Path", (f"{path}: " + "; ".join(got)) if path and got else (path or "pick one at Ranger 2")))
+        if r >= 12:
+            text = {"Wild-Stalker": "Hunter's Patience (up to FE stacks of d6 Brutal Attack on the marked target); "
+                                    f"Predator +{r // 10}d6 Improved Sneak Attack; poison scaling",
+                    "Foe-Slayer": f"bleeding {fe} vs the marked target (x1.5 at 4 Hunter's Focus stacks); Predator "
+                                  f"{fe // 2} + d4 bleeding biteback",
+                    "Horde-Breaker": "a free attack each round on a nearby enemy; Predator: Cleave"
+                                     + (" / Great Cleave" if r >= 24 else ""),
+                    "Beast-Master": "the companion gets half your FE and Bane bonuses, Pack Strike; Predator: companion "
+                                    f"{1 + r // 12} vampiric regeneration"}.get(spec, "pick one at Ranger 12")
+            out.append(("Specialization", f"{spec}: {text}" if spec else text))
+        return out
+
     # ------------------------------------------------------------ Paladin Oaths (wiki Paladin page)
     OATH_SKILL = {"Inquisition": "Spot", "Perseverance": "Heal", "Reckoning": "Concentration", "Vengeance": "Leadership",
                   "the Ancients": "Animal Empathy"}
@@ -1220,11 +1281,15 @@ class Geared(Numbers):
             shield_total, shield_what = max(by_type["shield"])
         pv, pwhy = self.parry_ac()
         kb, kwhy = self.ki_barrier(g.armour_base() or 0 if g.worn("Armour") else 0, bool(sh))
+        sk = self.skirmisher_shield()
+        if sk > max(kb, pv, shield_total):
+            kb, kwhy = sk, f"Skirmisher dual-wielding (1 + FE {self.fe_bonus()} / 2, max 4)"
         if kb > max(pv, shield_total):      # shield AC doesn't stack: the highest counts (wiki)
             parts.append((kwhy + " (shield)", kb))
             bt = self.monk_tier("Body")
-            notes.append("Ki Barrier vs touch attacks: " + ("all of it" if bt >= 3 else f"up to {self.classes.get('Monk', 0) // 2}")
-                         + "; Divine Shield's dodge AC is cut by it.")
+            if kwhy.startswith("Ki Barrier"):
+                notes.append("Ki Barrier vs touch attacks: " + ("all of it" if bt >= 3 else f"up to {self.classes.get('Monk', 0) // 2}")
+                             + "; Divine Shield's dodge AC is cut by it.")
         elif pv > shield_total:
             parts.append((pwhy, pv))
         elif shield_total:
@@ -1496,6 +1561,8 @@ class Geared(Numbers):
             dparts.append(("Str", sm))
         if self.has_group_feat("Weapon Specialization", w):
             dparts.append(("Weapon Specialization", 2))
+        if ranged and self.ranger_path() == "Marksman" and self.classes.get("Ranger", 0) >= 24:
+            dparts.append(("Marksman (Ranger 24)", 2))
         if self.has("Method: Signature Weapon"):
             dparts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
         if self.has_group_feat("Epic Weapon Specialization", w):

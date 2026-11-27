@@ -129,6 +129,14 @@ OATH_GRANTS = {
 }
 OATH_CLASSES = ("Paladin", "Harper Priest", "Harper Paragon")
 
+# Ranger Paths (the Great Ranger Migration news post, 2026-11-05): feats by Ranger level
+RANGER_PATH_GRANTS = {
+    "Ranger Path: Marksman": {2: ["Rapid Shot", "Rapid Reload", "Point Blank Shot"], 9: ["Called Shot"]},
+    "Ranger Path: Skirmisher": {9: ["Improved Two-Weapon Fighting"], 28: ["Dual Wield Mastery"]},
+    "Ranger Path: Highlander": {2: ["Power Attack"], 9: ["Improved Power Attack"]},
+    "Ranger Path: Warden": {9: ["Alertness"]},
+}
+
 # Harbinger Curse Empowerments (Rumors of War feats, wiki Harbinger page): feats they give, by Harbinger level
 # (0 = when taken)
 HARB_GRANTS = {
@@ -413,6 +421,14 @@ class Planner:
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] == "Ranger":
+            path = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
+                         if self.d.feat_name(f) in RANGER_PATH_GRANTS), None)
+            if path:
+                first = not any(self.d.feat_name(f) == path for lv in self.b.levels[:level - 1] for f in lv["feats"].values())
+                for at, names in RANGER_PATH_GRANTS[path].items():
+                    if at == n or (first and at <= n):
+                        out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
         if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level):
             oath = self.oath(level)
             ids = [self.d.class_by_name[k]["id"] for k in OATH_CLASSES if k in self.d.class_by_name]
