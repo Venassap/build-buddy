@@ -618,7 +618,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
     Master); Reflex 20 = 14 + 3 + Martial 3; Will 18; SR 29 = 10 + 15 + 2 x 2; Intimidate / Leadership / Bluff /
     Perform 3 (Cha -1 + Exemplary Orator 4); unarmed "+3 Physical" (Ki Strike) and "+1 Bludgeoning" (Pugilist).
   - Fortitude 15 = 14 + Con 1: Body's soft Fortitude (+1 a tier on the wiki) isn't there. Followed the game.
-  - Unarmed +26/+21/+16 = 20 + 3 + 3: Ki Strike +3 only; Martial Master's +2 doesn't add (no "Attack Increased" on
-    the sheet). Modelled as "the higher of the two counts".
+  - Unarmed: the sheet shows +26/+21/+16 (20 + 3 + Ki Strike 3), but the combat log rolls at +28 / +23: Martial
+    Master's +2 stacks, it just isn't on the sheet (like other soft AB before).
   - A Monk (robes only) can't equip leather armour or a shield: "You do not have the proficiencies required to
     equip that item". Build Buddy now flags armour / shield proficiency as an error for every class.

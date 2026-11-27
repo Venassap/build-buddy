@@ -1820,7 +1820,7 @@ check("Tiers: Master 4, Martial Ascension 5", [_mk.monk_tier(d) for d in ("Body"
 check("Soft saves: Martial Ascension +4, Mind Master +3, Spiritual Master +1 universal; Body's Fort not given (PGCC)",
       _mk.monk_saves(), (0 + 1, 4 + 1, 3 + 1))
 check("Ki Strike at Body Master: +3 unarmed", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Ki Strike")], [3])
-check("...Martial's +2 doesn't stack with it (PGCC: +26 = 20 + 3 + 3)", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Martial")], [])
+check("...and Martial Master's +2 on top (combat log +28; the sheet shows +26)", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Martial")], [2])
 check("Ki Barrier at Body Master: Wis + 1", [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"] + 1])
 check("Spirit Shield: 10 + 15 + 2 x 4 + 2 = 35", _mk.spirit_shield_sr(), 35)
 check("Flesh of Steel at Body Master: 15/+2, 10/+4, 5/+6; Mental Fortress Master 15/- psychic / sonic",

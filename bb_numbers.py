@@ -591,14 +591,14 @@ class Numbers:
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
         if fab and hasattr(self, "gear") and self.gear.worn("Gloves"):
             parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
-        # PGCC (user, 2026-11-27, Monk 30, Body and Martial Master): unarmed +26 = BAB 20 + Str 3 + 3, with +3 Physical
-        # damage - Ki Strike's +3; Martial's +2 doesn't add on top (non-stacking attack bonuses: the higher counts)
-        ks, ma = self.ki_strike(), self.martial_ab()
-        if ks >= ma and ks:
-            parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")"
-                          + (f"; Martial's +{ma} doesn't stack" if ma else ""), ks))
-        elif ma:
-            parts.append(("Martial discipline (Adept / Master)" + (f"; Ki Strike's +{ks} doesn't stack" if ks else ""), ma))
+        # PGCC (user, 2026-11-27, Monk 30, Body and Martial Master): the sheet shows +26 (BAB 20 + Str 3 + Ki Strike 3),
+        # the combat log rolls at +28 / +23 - Martial's +2 stacks but isn't on the character sheet
+        if self.ki_strike():
+            parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
+                          self.ki_strike()))
+        if self.martial_ab():
+            parts.append(("Martial discipline (Adept / Master; in the combat log, not on the character sheet)",
+                          self.martial_ab()))
         total = sum(v for _, v in parts)
         seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
         return total, parts, seq
