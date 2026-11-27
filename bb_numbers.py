@@ -18,6 +18,12 @@ SKILL_ALIASES = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap",
                  "sleight of hand": "Sleight-of-hand"}
 # feats whose skill bonus isn't (fully) written as "+N bonus to X checks" in their description
 SKILL_FEATS = {
+    # Harbinger Curse Empowerments: soft skill bonuses (wiki Harbinger page)
+    "Eldritch Patronage": {"Lore": 3, "Concentration": 3, "Spellcraft": 3},
+    "Lurker in Darkness": {"Hide": 3, "Move Silently": 3, "Spot": 3, "Listen": 3, "Disable Trap": 3, "Use Traps": 3},
+    "Divine Patronage": {"Bluff": 3, "Intimidate": 3, "Taunt": 3},
+    "Knight of Dragon Down": {"Leadership": 3, "Ride": 3, "Heal": 3},
+    "Herald of the Grave": {"Appraise": 3, "Sail": 3, "Search": 3},
     "Trackless Step": {},          # +4 Hide / Move Silently only in wilderness areas (situational)
     "Method: Skirmish Maneuver": {"Hide": 2, "Move Silently": 2},
     "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
@@ -520,6 +526,13 @@ class Geared(Numbers):
         asn = self.classes.get("Assassin", 0)
         if asn >= 2:
             out.insert(0, f"+{asn // 2} vs Poison (Assassin)")
+        hb = self.classes.get("Harbinger", 0)
+        if hb >= 3:
+            out.append(f"+{2 if hb >= 21 else 1} vs Curses (Accursed Will)")
+        if self.has("Herald of the Grave"):
+            out.append("+2 vs Mind-affecting (Herald of the Grave)")
+        if self.has("Malady Shield"):
+            out.append("+2 vs Death, Traps and Curses (Malady Shield)")
         if self.barbarian_traps():
             out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
         who = " / ".join(c for c in ("Blackguard", "Cavalier") if self.classes.get(c, 0) >= 2)
@@ -660,11 +673,20 @@ class Geared(Numbers):
         """The gear's spell failure, less the Bard's -20% on the armour and -20% on the shield (wiki Bard
         page; multiclass Bards from Bard 6). Never below 0."""
         total, parts = self.gear.spell_failure(self.feats)
+        # class reductions on the armour and the shield; they don't stack - the best one counts (Bard page)
+        red, who = 0, ""
         bard = self.classes.get("Bard", 0)
         if bard >= (1 if set(self.classes) == {"Bard"} else 6):
+            red, who = 20, "Bard"
+        harb = self.classes.get("Harbinger", 0)
+        if harb * 2 > self.level and red < 20:       # Harbinger: -20% with a majority of Harbinger levels
+            red, who = 20, "Harbinger"
+        if self.has("Cursed Armaments"):              # Harbinger Curse Empowerment: -50%
+            red, who = 50, "Cursed Armaments"
+        if red:
             for w, v in list(parts):
                 if v > 0 and (w.startswith("Armour (") or w.startswith("Shield (")):
-                    parts.append((f"Bard ({w.split(' ')[0].lower()} -20%)", -min(20, v)))
+                    parts.append((f"{who} ({w.split(' ')[0].lower()} -{red}%)", -min(red, v)))
             total = max(0, sum(v for _, v in parts))
         return total, parts
 
@@ -684,8 +706,26 @@ class Geared(Numbers):
                 out.append(f"{el} 5/- (Resist {el} Energy)")
         return out
 
+    def harbinger_immunities(self):
+        hb = self.classes.get("Harbinger", 0)
+        out = []
+        if self.has("Knight of Dragon Down"):
+            out += [f"{e} 10% (Knight of Dragon Down)" for e in ("Fire", "Cold", "Acid", "Electrical")]
+            if hb >= 21:
+                out.append("Negative 10% (Knight of Dragon Down)")
+        if self.has("Herald of the Grave") and hb >= 21:
+            out.append("Sonic 10% (Herald of the Grave)")
+        if self.has("Mortality Undone"):
+            v = 10 if hb >= 16 else 5
+            out += [f"{e} {v}% (Mortality Undone)" for e in ("Bludgeoning", "Piercing", "Slashing")]
+        if self.has("Malady Shield") and hb >= 7:
+            el = "Bleeding" if self.has("Dark Focus: Crimson Count(es)") else "Psychic" if self.has("Dark Focus: Cursed Razor") \
+                else "Entropy" if self.has("Dark Focus: Dark Seraph") else "your Dark Focus energy"
+            out.append(f"{el} {5 * (hb // 7)}% (Malady Shield)")
+        return out
+
     def immunities(self):
-        out = [f"{x} ({self.p.b.overrides['totem']} totem)" for x in self.totem_boon().get("notes", [])
+        out = self.harbinger_immunities() + [f"{x} ({self.p.b.overrides['totem']} totem)" for x in self.totem_boon().get("notes", [])
                if x.startswith("immune")]
         blood = (getattr(self.p.b, "overrides", None) or {}).get("dd_bloodline")
         if self.classes.get("Dragon Disciple", 0) >= 10 and blood:

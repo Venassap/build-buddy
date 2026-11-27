@@ -30,6 +30,7 @@ SPELL_LEVEL = {"Wizard": lambda n: min(9, (n + 1) // 2), "Cleric": lambda n: min
                "Bard": lambda n: 0 if n < 2 else min(6, (n + 2) // 3),
                "Ranger": lambda n: max(0, min(4, (n - 1) // 3)),
                "Paladin": lambda n: max(0, min(4, (n - 1) // 3)),
+               "Harbinger": lambda n: max(0, min(4, (n - 1) // 3)),     # wiki table: 1st at 4 ... 4th at 13
                # Elementalist (wiki table): level 1 spells at 1, 2nd at 4, then one more spell level every 2 levels
                "Elementalist": lambda n: max(1, min(9, n // 2))}
 

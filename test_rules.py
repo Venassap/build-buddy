@@ -1595,6 +1595,23 @@ pf.gear["Off hand"] = {"name": "s", "base": "Small Shield", "text": ""}
 pg = N.Geared(R.Planner(D, pf), 30)
 check("...with a small shield: shield 1 + Fighter 3 = 4, no Parry", [v for w, v in pg.ac()[1] if w.startswith(("Shield", "Parry"))], [4])
 
+# Harbinger (wiki page, 2026-11-27)
+hbb = bardb([("Harbinger", 30)])
+for lv, f in ((6, "Lurker in Darkness"), (11, "Cursed Armaments"), (16, "Mortality Undone"), (5, "Dark Focus: Dark Seraph")):
+    hbb.levels[lv - 1]["feats"]["bonus"] = D.feat_by_name[f]["id"]
+hp_ = R.Planner(D, hbb)
+ho = {D.feat_name(f) for f in hp_.owned_all()}
+check("Harbinger Curse Empowerments give their feats: Lurker (Uncanny Dodge I and II), Cursed Armaments (heavy armour), "
+      "Mortality Undone (Epic Toughness I at 23, II at 28)",
+      all(x in ho for x in ("Uncanny Dodge I", "Uncanny Dodge II", "Armor Proficiency (heavy)", "Epic Toughness I", "Epic Toughness II")), True)
+hn = N.Geared(hp_, 30)
+check("Lurker in Darkness: +3 Hide (soft); Mortality Undone 10% physical; Accursed Will +2 vs curses",
+      ([v for w, v in hn.skill("Hide")[1] if "Lurker" in w], "Slashing 10% (Mortality Undone)" in hn.immunities(),
+       "+2 vs Curses (Accursed Will)" in hn.saves_vs()), ([3], True, True))
+wh = [x for x in N.Buffed(hp_, 30, state={"active": ["Weapon Hex: Mortality"]}).buff_items if x.name == "Weapon Hex: Mortality"][0]
+check("Weapon Hex: Mortality at Harbinger 30: +5, Dark Seraph 2d4 entropy", (wh.weapon_enh, wh.dmg_bonus), (5, ["2d4 Entropy"]))
+check("Harbinger spell levels: 1st at 4, 4th at 13", [CA.SPELL_LEVEL["Harbinger"](n) for n in (3, 4, 13, 30)], [0, 1, 4, 4])
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

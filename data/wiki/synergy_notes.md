@@ -479,3 +479,22 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Parry + Fighter (PGCC, user): Fighter 30, Parry 33, battleaxe, empty off hand: "Parry Bonus +9 Shield" = 33 / 5 +
   the Fighter's shield bonus 3. With a small shield: +4 (shield 1 + Fighter 3 on it), Parry off. So the Fighter shield
   AC goes onto Parry when there's no shield - fixed.
+
+## Harbinger page pass (2026-11-27)
+- Already in (class data): requirements (non-good, not with Elementalist / Hemomancer), d8, full BAB, grants (Dark
+  Claim, Hex of Rust, Accursed Will, Weapon Hex, Mobility, Darkvision, Auto Silent I...); Herald of the Grave's curse
+  song synergy (casting.py).
+- Added: spell levels (1st at 4 ... 4th at 13, like a Paladin); spell failure -20% on armour and shield with a
+  majority of Harbinger levels, -50% with Cursed Armaments (class reductions don't stack - the best counts);
+  Accursed Will +1 / +2 (21) vs curses; Curse Empowerments: soft skills (+3s), granted feats (Lurker Uncanny Dodge I /
+  Trackless Step, epic UD II + Hidden Persona; Divine Patronage Turn Undead, Dark Blessing at 26; Eternal Hunter
+  Fearless +4, epic Keen Sense; Knight of Dragon Down Mounted Combat; Herald of the Grave SF Perform, epic Extra
+  Music; Mortality Undone ET I at 23, ET II at 28; Cursed Armaments heavy armour + exotic; Misfortune Favor Evasion),
+  immunities (Dragon Down 10% elements, epic 10% negative; Herald epic 10% sonic; Mortality Undone 5% / 10% at 16
+  physical; Malady Shield 5% per 7 levels of the path's energy), saves vs (Herald +2 mind, Malady +2 death / traps /
+  curses); buffs: Weapon Hex: Mortality (+1 per 6 levels, max 5, path energy damage, Improved Weapon Hex massive
+  1d12 / vampiric 2 / 4 / SR 26 at 26), Dark Claim Hex self-bonuses (Rust AC, Hallucination AB, Acedia saves +1 / +2),
+  Death Knell (+2 AB / AC / saves), the path's Atrocity kill bonus.
+- Not added: Eternal Hunter sneak attack 1d6 per 6 levels, Misfortune Favor +2 saves, Eldritch / Lurker / Divine
+  extras (refunds, concealment 30%, synergies), Malady Shield's Shield force DR, Atrocities and curses on enemies.
+- Untested: all of it.

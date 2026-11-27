@@ -109,6 +109,21 @@ def rdd_natural_ac(n):
     return sum(1 for x in (1, 5, 8, 10, 15, 20) if n >= x)
 
 
+# Harbinger Curse Empowerments (Rumors of War feats, wiki Harbinger page): feats they give, by Harbinger level
+# (0 = when taken)
+HARB_GRANTS = {
+    "Eldritch Patronage": {21: ["Improved Combat Casting"]},
+    "Lurker in Darkness": {0: ["Uncanny Dodge I", "Trackless Step"], 21: ["Uncanny Dodge II", "Method: Hidden Persona"]},
+    "Divine Patronage": {0: ["Turn Undead"], 26: ["Dark Blessing"]},
+    "Eternal Hunter": {0: ["Fearless +4"], 21: ["Keen Sense"]},
+    "Knight of Dragon Down": {0: ["Mounted Combat"]},
+    "Herald of the Grave": {0: ["Skill Focus (Perform)"], 21: ["Extra Music"]},
+    "Mortality Undone": {23: ["Epic Toughness I"], 28: ["Epic Toughness II"]},
+    "Cursed Armaments": {0: ["Armor Proficiency (heavy)", "Weapon Proficiency (exotic)"]},
+    "Misfortune Favor (Epic)": {0: ["Evasion"]},
+}
+
+
 def race_family(race_name):
     for fam, names in RACE_FAMILY.items():
         if race_name in names:
@@ -370,6 +385,12 @@ class Planner:
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] == "Harbinger":
+            for lv in range(1, level + 1):                 # Curse Empowerments picked by now
+                for fid in self.b.levels[lv - 1]["feats"].values():
+                    for at, names in HARB_GRANTS.get(self.d.feat_name(fid), {}).items():
+                        if (lv == level and at <= n) or (lv < level and at == n):
+                            out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
         if cid is not None and self.d.classes[cid]["name"] == "Dirgesinger" and n == 10:
             gsf = self.d.feat_by_name.get("Greater Spell Focus (Necromancy)")
             esf = self.d.feat_by_name.get("Epic Spell Focus (Necromancy)")

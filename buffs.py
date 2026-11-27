@@ -133,6 +133,10 @@ BUFFS = {
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
     "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
     "Defensive Stance": ("Class and feats", None, "Defensive Stance"),
+    "Weapon Hex: Mortality": ("Class and feats", "weapon enhancement", "Weapon Hex: Mortality"),
+    "Dark Claim on your target (Hex bonuses)": ("Class and feats", None, "Dark Claim"),
+    "Death Knell (Improved Dark Claim kill)": ("Class and feats", None, "Improved Dark Claim (Epic)"),
+    "Atrocity kill bonus (Harbinger path)": ("Class and feats", None, "Atrocity Strike"),
     "Epic Second Wind (HP 25-50%)": ("Class and feats", "second wind", "Epic Second Wind"),
     "Epic Second Wind (HP under 25%)": ("Class and feats", "second wind", "Epic Second Wind"),
     "Banner (Earthkin Defender)": ("Class and feats", "banner", "Banner"),
@@ -379,6 +383,58 @@ def _song(it, nums, feats, song):
         return
     SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
     it.notes.insert(0, f"sung at {why}")
+
+
+def _harbinger(n, it, nums, feats):
+    """Harbinger abilities (wiki Harbinger page, 2026-11-27). Untested."""
+    hb = nums.classes.get("Harbinger", 0)
+    epic = hb >= 21
+    path = "Crimson" if "Dark Focus: Crimson Count(es)" in feats else "Razor" if "Dark Focus: Cursed Razor" in feats \
+        else "Seraph" if "Dark Focus: Dark Seraph" in feats else None
+    if n == "Weapon Hex: Mortality":
+        it.weapon_enh = max(1, min(5, hb // 6))
+        dmg = {"Crimson": ["2d4 Bleeding" if epic else "1d6 Bleeding"],
+               "Razor": ["1d6 Psychic", "1d6 Cold"] if epic else ["1d4 Psychic", "1d4 Cold"],
+               "Seraph": ["2d4 Entropy" if epic else "1d6 Entropy"]}.get(path, [])
+        it.dmg_bonus = dmg
+        if "Improved Weapon Hex" in feats:
+            it.weapon_massive = "1d12"
+            it.vampiric = 4 if epic else 2
+            if hb >= 26:
+                it.sr = 26
+            it.notes.append("Improved Weapon Hex: the weapon's damage dice one step up")
+        if "Knight of Dragon Down" in feats and epic:
+            it.notes.append("1d6 magical vs dragons, outsiders, aberrations, giants")
+        it.notes.append("the path's energy doesn't stack with a temporary essence")
+    elif n == "Dark Claim on your target (Hex bonuses)":
+        v = 2 if epic else 1
+        if "Hex of Rust" in feats:
+            it.ac.append(("dodge", v))
+        if "Hex of Hallucination" in feats:
+            it.ab_bonus = v
+        if "Hex of Acedia" in feats:
+            for k in ("Fort", "Ref", "Will"):
+                it.saves[k] += v
+        it.notes.append(f"while your Dark Claim is up (Hex of Rust AC, Hallucination AB, Acedia saves and skills: +{v})")
+    elif n == "Death Knell (Improved Dark Claim kill)":
+        it.ab_bonus = 2
+        it.ac.append(("dodge", 2))
+        for k in ("Fort", "Ref", "Will"):
+            it.saves[k] += 2
+        it.notes.append("for rounds equal to the slain creature's HD")
+    elif n == "Atrocity kill bonus (Harbinger path)":
+        if path == "Razor":
+            it.ac.append(("dodge", 2))
+            for k in ("Fort", "Ref", "Will"):
+                it.saves[k] += 2
+            it.skills = {"Discipline": 4, "Concentration": 4}
+        elif path == "Seraph":
+            it.ab_bonus, it.dmg_bonus = 2, ["2 physical"]
+            it.skills = {"Discipline": 4}
+            it.notes.append("+14% movement speed")
+        elif path == "Crimson":
+            it.notes.append("healed by the target's HD and damage reduction for 2 turns (DR 11/+6 at HD 27+)")
+        it.notes.append("2 turns after an Atrocity kills your claimed target")
 
 
 def _earthkin(n, it, nums, feats):
@@ -754,6 +810,9 @@ def items(state, nums):
             fi, con = nums.classes.get("Fighter", 0), max(0, nums.mods["Con"])
             it.notes.append(f"heals {'100' if v == 2 else '75'}% of Second Wind ({fi * con} HP), regeneration "
                             f"{5 if v == 2 else 10} for 5 rounds")
+        elif n in ("Weapon Hex: Mortality", "Dark Claim on your target (Hex bonuses)", "Death Knell (Improved Dark Claim kill)",
+                   "Atrocity kill bonus (Harbinger path)"):
+            _harbinger(n, it, nums, feats)
         elif n in ("Defensive Stance", "Banner (Earthkin Defender)", "Safeguard", "Aegis"):
             _earthkin(n, it, nums, feats)
         elif n == "Dirge of Harvest":          # Dirgesinger page / the feat text
