@@ -11,6 +11,9 @@ SAVE_FEATS = {  # feat: (Fort, Ref, Will)
     "Epic Fortitude": (4, 0, 0), "Epic Reflexes": (0, 4, 0), "Epic Will": (0, 0, 4),
     "Luck of Heroes": (1, 1, 1), "Lucky": (1, 1, 1), "Strong Soul": (1, 0, 1), "Bullheaded": (0, 0, 1),
     "Snake Blood": (0, 1, 0),
+    # wiki Loremaster page: the lesser Secrets
+    "Secret Knowledge of True Stamina": (2, 0, 0), "Secret Knowledge of Avoidance": (0, 2, 0),
+    "Secret Knowledge of Inner Strength": (0, 0, 2),
 }
 STATUS_SAVES = {"Slave": (1, 0, -1)}     # Andunor slave status (user's PGCC test)
 SKILL_ALIASES = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap", "set trap": "Use Traps",
@@ -26,6 +29,7 @@ SKILL_FEATS = {
     "Herald of the Grave": {"Appraise": 3, "Sail": 3, "Search": 3},
     "Trackless Step": {},          # +4 Hide / Move Silently only in wilderness areas (situational)
     "Method: Skirmish Maneuver": {"Hide": 2, "Move Silently": 2},
+    "Secret Knowledge of the Explorer": {"Climb": 12, "Sail": 6},       # wiki Loremaster page
     # wiki Liberator page: with the Signature Weapon in hand, +2 Intimidate (Mastery: +5)
     "Method: Signature Weapon": {"Intimidate": 2},
     "Improved Method: Signature Weapon Mastery": {"Intimidate": 5},
@@ -360,6 +364,27 @@ class Numbers:
     def fighter_bab(self):
         """A fighter's BAB at this level (Divine Power, Tenser's)."""
         return min(self.level, 20) + (max(0, self.level - 19) // 2)
+
+    def loremaster_lines(self):
+        """Loremaster (wiki page): Scroll Mastery +X caster level on scrolls, X x 10% not used up; Wand Mastery +1 / 1 /
+        2 / 2 / 3 caster level on wands and rods, X x 5% charge kept; 1000 language points at 2 and 4, an unteachable
+        bonus language at 5; Secret of the Artisan: (Lore ranks + Skill Focus + Epic Skill Focus + base Int mod +
+        Loremaster's Knowledge) / 5 crafting points."""
+        lm = min(5, self.classes.get("Loremaster", 0))
+        if not lm:
+            return []
+        out = [("Scroll Mastery", f"{['I', 'II', 'III', 'IV', 'V'][lm - 1]}: scrolls +{lm} caster level, {10 * lm}% chance "
+                                  "not used up"),
+               ("Wand Mastery", f"wands and rods +{(1, 1, 2, 2, 3)[lm - 1]} caster level, {5 * lm}% chance to keep the "
+                                "charge")]
+        if lm >= 2:
+            out.append(("Bonus language points", f"{1000 * (lm >= 2) + 1000 * (lm >= 4)}" +
+                        (" + an unteachable bonus language (-bonus_language)" if lm >= 5 else "")))
+        if self.has("Secret Knowledge of the Artisan"):
+            lore = self.p.b.skills.get("Lore", 0) + (5 if self.has("Skill Focus (Lore)") else 0) +                 (10 if self.has("Epic Skill Focus (Lore)") else 0) + R.mod(self.hard["Int"]) + 2 * lm
+            out.append(("The Artisan", f"+{lore // 5} crafting points ((Lore ranks, Skill Focuses, base Int mod, "
+                                       f"Loremaster's Knowledge) {lore} / 5); class recipes unlocked"))
+        return out
 
     def signature_bonus(self):
         """Method: Signature Weapon +1 AB / damage, +2 with Improved Method: Signature Weapon Mastery (wiki Liberator

@@ -588,3 +588,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   - Open: Brawler's extra attacks are "Haste APR" in the debug line - whether real Haste adds one more is untested.
   - Brawler + Haste (Potion of Speed, +33 unarmed, naked): 33/28/23/18/33/28/23 each round - Haste stacks with the two
     "Haste APR" and its attack comes after them, 5 lower again (so 7 attacks).
+
+## Loremaster page pass (2026-11-27)
+- Already in: base Int 16 / Lore 8 / Skill Focus: Lore, d6, 8 skill points, class skills, Secret Knowledge bonus feats
+  (Greater Secrets need Loremaster 4), Loremaster's Knowledge (+2 Lore a level, scrolls too), caster level +1 at 3, 4
+  and 5 (counts vs dispels), Health +30 HP, Weapon Trick +1 AB, Dodge Trick +1 dodge AC.
+- Added: Inner Strength / True Stamina / Avoidance +2 Will / Fort / Ref (they were missing); Explorer +12 Climb,
+  +6 Sail; a Loremaster block in Casting: Scroll Mastery (+X CL, X x 10% not used), Wand Mastery (+1/1/2/2/3 CL,
+  X x 5% charge kept), language points (1000 at 2 and 4, unteachable language at 5), the Artisan's crafting points.
+- Not modelled: Exploration XP, Gathering yields, the Greater Secrets' commands (ward, yoink, scry, teleport...).

@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.loremaster_lines():
+            block("Loremaster", cls.get("Loremaster", 0), n.loremaster_lines(),
+                  ["Caster level +1 at Loremaster 3, 4 and 5 is in the caster level above (it counts vs dispels too)."])
         sl, bk = n.scroll_lore()
         if bk:
             block("Lore for scrolls", sl, [("Lore", sl + bk - bk // 2), ("Bardic Knowledge counts half", -(bk - bk // 2))])

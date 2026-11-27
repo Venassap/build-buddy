@@ -1777,6 +1777,26 @@ _wa = N.Geared(R.Planner(D, lib), 30).weapon_attack()
 check("Signature Weapon Mastery on a weapon: +2 AB and +2 damage",
       ([v for w, v in _wa["parts"] if "Signature" in w], [v for w, v in _wa["dparts"] if "Signature" in w]), ([2], [2]))
 
+# Loremaster page pass (2026-11-27)
+lmb = bardb([("Wizard", 25), ("Loremaster", 5)])
+lmb.base["Int"] = 16
+_sk = lambda name: D.feat_by_name[name]["id"]
+lmb.levels[26]["feats"]["bonus"] = _sk("Secret Knowledge of Inner Strength")
+lmb.levels[27]["feats"]["bonus"] = _sk("Secret Knowledge of the Explorer")
+lmb.levels[28]["feats"]["bonus"] = _sk("Secret Knowledge of the Artisan")
+lmb.skills["Lore"] = 33
+_lm = N.Numbers(R.Planner(D, lmb), 30)
+check("Secret Knowledge of Inner Strength: +2 Will", [v for w, v in _lm.saves()[2][2] if "Inner Strength" in w], [2])
+check("Secret Knowledge of the Explorer: +12 Climb, +6 Sail",
+      ([v for w, v in _lm.skill("Climb")[1] if "Explorer" in w], [v for w, v in _lm.skill("Sail")[1] if "Explorer" in w]), ([12], [6]))
+_ll = dict(_lm.loremaster_lines())
+check("Loremaster 5: scrolls +5 CL / 50%, wands +3 CL / 25%, 2000 language points",
+      ("+5 caster level, 50%" in _ll["Scroll Mastery"], "+3 caster level, 25%" in _ll["Wand Mastery"],
+       _ll["Bonus language points"].startswith("2000")), (True, True, True))
+_art = 33 + (5 if _lm.has("Skill Focus (Lore)") else 0) + R.mod(_lm.hard["Int"]) + 10
+check("The Artisan: (Lore ranks + Skill Focus + base Int mod + 2 x Loremaster) / 5 crafting points",
+      _ll["The Artisan"].startswith(f"+{_art // 5} crafting"), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
