@@ -556,4 +556,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   1.5 for the path's own ability, Heroic Shield 5), Fear DC 10 + Knight + best of Leadership / Intimidate / 3 with its
   penalties (-1, -2 at 8, doubled for Vanguard 7; 5% spell failure per 4 levels), Final Stand healing.
 - User: Rallying Cry is instant and can't be dispelled (all Knight abilities are extraordinary).
-- Game data grants Weapon Finesse at Knight 1 - not on the wiki; to check in PGCC.
+- PGCC (user): Knight 1 does grant Weapon Finesse (feat list of a wizard's first Knight level), as the game data says.
+- PGCC (user): Fighter 3 / Knight 4, Leadership 9, Intimidate 4: Fear DC 17 = 10 + 4 + 9 / 3 (totals, not ranks);
+  'Knight Fear has a timer of 3 minutes' (no Vanguard). Heroic Shield: user knows it works, not measured.
