@@ -675,3 +675,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   (+4 shield AC, the cap); daggers +30/+25 both hands (25 + 6 - 2 + Dual Wield Mastery 1). Favored enemy (Bard) hits
   9-11 after 5 DR with a 1d4 dagger and Str 0, crit 16 = 2 x 8: FE bonus +7 = 1 + 30 / 5, confirmed. Marksman longbow:
   no bonus at Ranger 23, "+2 Piercing Damage" at 24.
+
+## Rogue page pass (2026-11-27)
+- Already in: d8, 10 skill points, Weapon Finesse at 2, sneak dice, Keen Sense / Sharp / Wary Alertness with Harper
+  Scout / Zhentarim Operative 1:1, stealth AB (Rogue / HS / ZO only), Lightly Armored and specialty weapons by
+  combined level (Rogue levels needed; Seeker removes Lightly Armored), Skill Mastery +4.
+- Added: Opportunist +4 Hide / Move Silently / Sleight of Hand (the feat text says "competence bonus to", which the
+  reader missed) and its +4 AB on AoO note; Uncanny Dodge Reflex vs traps (II +1 ... VI+ +5, +1 per 3 epic Rogue
+  levels) for every class, not only Barbarian; a Rogue block (combined level, stealth speed 10 / 20 / 30% (-10% with
+  Monk levels), specialty AB, Lightly Armored cap, trap DC +1 per 5 levels, Blinding Speed cooldown 8 - 1 per 6
+  combined levels incl. Swashbuckler, Shady Deals by Rogue level).

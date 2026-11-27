@@ -1044,7 +1044,7 @@ check("No Rogue levels: no combined bonuses, full Hidden Danger +4",
 check("Hidden Danger not with a rapier (medium)", [w for w, v in asn([("Assassin", 20), ("Fighter", 10)], "Rapier").weapon_attack()["parts"]
                                                    if w.startswith("Hidden Danger")], [])
 check("Hidden Danger with a sling", any(w.startswith("Hidden Danger") for w, v in asn([("Assassin", 20), ("Fighter", 10)], "Sling").weapon_attack()["parts"]), True)
-check("Assassin 20: +10 vs Poison", asn([("Assassin", 20), ("Fighter", 10)]).saves_vs()[0], "+10 vs Poison (Assassin)")
+check("Assassin 20: +10 vs Poison", "+10 vs Poison (Assassin)" in asn([("Assassin", 20), ("Fighter", 10)]).saves_vs(), True)
 check("Elf Assassin 7+: Improved Keen Sense +2 Spot", any("Improved Keen Sense" in w for w, v in asn([("Assassin", 20), ("Fighter", 10)], race="Moon Elf").skill("Spot")[1]), True)
 check("Human Assassin: no Improved Keen Sense", any("Improved Keen Sense" in w for w, v in asn([("Assassin", 20), ("Fighter", 10)]).skill("Spot")[1]), False)
 la = asn([("Rogue", 6), ("Assassin", 3), ("Fighter", 21)], armour=3, dex=9)
@@ -1909,6 +1909,19 @@ _mm = N.Geared(R.Planner(D, rgr("Marksman", gear={"Main hand": {"name": "b", "ba
 check("Marksman 24+: +2 ranged damage", [v for w, v in _mm.weapon_attack()["dparts"] if w.startswith("Marksman")], [2])
 check("Ranger block: FE bonus 7 at Ranger 30, Hunter's Mark 2d4", ("+7" in dict(_mm.ranger_lines())["Favored Enemy bonus"],
       "2d4" in dict(_mm.ranger_lines())["Hunter's Mark"]), (True, True))
+
+# Rogue page pass (2026-11-27)
+rgb = bardb([("Rogue", 30)])
+rgb.levels[6]["feats"]["bonus"] = D.feat_by_name["Opportunist"]["id"]
+_rn = N.Geared(R.Planner(D, rgb), 30)
+check("Opportunist: +4 Hide, Move Silently, Sleight of Hand", [[v for w, v in _rn.skill(s)[1] if w == "Opportunist"]
+      for s in ("Hide", "Move Silently", "Sleight-of-hand")], [[4]] * 3)
+check("Uncanny Dodge VI+ at Rogue 30: +5 + (30 - 20) / 3 = +8 Reflex vs traps", "+8 Reflex vs Traps (Uncanny Dodge)" in _rn.saves_vs(), True)
+_rl = dict(N.Geared(R.Planner(D, bardb([("Rogue", 3), ("Shadowdancer", 10), ("Fighter", 17)])), 30).rogue_lines())
+check("Rogue 3 / Shadowdancer 10: combined 13; Shadowdancer doesn't count for the stealth AB", (_rl["Combined level"][:2],
+      "leaving stealth" in _rl["Stealth"]), ("13", False))
+check("Rogue 30 block: Blinding Speed not taken, Shady Deals up to Flashbang", "Flashbang" in dict(_rn.rogue_lines())["Shady Deals (-rogue)"], True)
+check("Rogue 11 (Uncanny Dodge III): +2 vs traps", "+2 Reflex vs Traps (Uncanny Dodge)" in N.Geared(R.Planner(D, bardb([("Rogue", 11)])), 11).saves_vs(), True)
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

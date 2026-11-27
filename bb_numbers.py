@@ -34,6 +34,7 @@ SKILL_FEATS = {
     "Method: Signature Weapon": {"Intimidate": 2},
     "Improved Method: Signature Weapon Mastery": {"Intimidate": 5},
     "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
+    "Opportunist": {"Hide": 4, "Move Silently": 4, "Sleight-of-hand": 4},     # wiki Rogue page (+4 AB on AoO too)
     "Courteous Magocracy": {"Lore": 2, "Spellcraft": 2},
     # every Enchantment Spell Focus feat: +2 soft Bluff, Leadership, Perform (wiki Feat changes)
     "Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
@@ -301,6 +302,15 @@ class Numbers:
         bb = self.classes.get("Barbarian", 0)
         return sum(1 for x in (5, 10, 13, 16, 19, 22, 25, 28) if bb >= x)
 
+    def uncanny_traps(self):
+        """Reflex vs traps from Uncanny Dodge (wiki Rogue page): II +1 ... VI+ +5, then +1 every three epic levels
+        (Rogue 23 / 26 / 29); a Barbarian's own table if higher."""
+        tiers = ("II", "III", "IV", "V", "VI+")
+        t = max([i + 1 for i, r in enumerate(tiers) if self.has(f"Uncanny Dodge {r}")] or [0])
+        if t == 5:
+            t += max(0, self.classes.get("Rogue", 0) - 20) // 3
+        return max(t, self.barbarian_traps())
+
     def improved_keen_sense(self):
         """Assassin page: Keen Senses from the race AND a class (Assassin 7, Ranger 10, Rogue 10, Vigilante Cause of
         Vigilance 18) gives Improved Keen Sense, +2 Spot and Listen."""
@@ -393,6 +403,39 @@ class Numbers:
             lore = self.p.b.skills.get("Lore", 0) + (5 if self.has("Skill Focus (Lore)") else 0) +                 (10 if self.has("Epic Skill Focus (Lore)") else 0) + R.mod(self.hard["Int"]) + 2 * lm
             out.append(("The Artisan", f"+{lore // 5} crafting points ((Lore ranks, Skill Focuses, base Int mod, "
                                        f"Loremaster's Knowledge) {lore} / 5); class recipes unlocked"))
+        return out
+
+    def rogue_lines(self):
+        """Rogue page: the "combined level" features (Rogue levels needed for most), traps, Shady Deals."""
+        if not self.classes.get("Rogue"):
+            return []
+        comb = self.rogue_combined()
+        ab = self.rogue_combined(("Rogue", "Harper Scout", "Zhentarim Operative"))
+        speed = 30 if comb >= 24 else 20 if comb >= 20 else 10 if comb >= 16 else 0
+        if speed and self.classes.get("Monk"):
+            speed -= 10
+        out = [("Combined level", f"{comb} (Rogue, Assassin, Harper Scout, Invisible Blade, Shadowdancer, Zhentarim "
+                                  "Operative - Rogue levels needed)")]
+        out.append(("Stealth", (f"{speed}% less stealth speed penalty" if speed else "no speed bonus yet (16 / 20 / 24)")
+                    + (f"; leaving stealth +{2 if ab >= 24 else 1} AB for 1 round (Rogue / Harper Scout / Zhentarim "
+                       f"Operative {ab})" if ab >= 18 else "")))
+        out.append(("Specialty weapons", f"+{(comb >= 19) + (comb >= 24)} AB with finesse weapons (counts for DR); "
+                                         "+1 at 19, +2 at 24"))
+        out.append(("Lightly Armored", f"Dex lost to a light armour's cap comes back as armour AC, up to {max(1, comb // 4)}"
+                    + (" - removed by the Seeker path" if self.has("Path of the Seeker") else "")))
+        traps = sum(self.classes.get(k, 0) for k in ("Rogue", "Assassin", "Harper Scout", "Zhentarim Operative")) // 5
+        out.append(("Traps you set", f"+{traps} save DC (1 per 5 Rogue / Assassin / Harper Scout / Zhentarim levels)"))
+        if self.has("Blinding Speed"):
+            bs = sum(self.classes.get(k, 0) for k in ("Rogue", "Assassin", "Harper Scout", "Invisible Blade", "Shadowdancer",
+                                                       "Swashbuckler", "Zhentarim Operative"))
+            out.append(("Blinding Speed", f"{max(0, 8 - bs // 6)} turn cooldown (8, -1 per 6 combined levels incl. "
+                                          "Swashbuckler)"))
+        r = self.classes["Rogue"]
+        deals = [n for lv, n in ((12, "Smoke Screen"), (14, "Exploding Holy Flask"), (16, "Dust of Silence"),
+                                 (18, "Disjunction Shard"), (20, "Mirror Dust"), (22, "Beholder Dust"),
+                                 (24, "Paralytic Caltrops, Flashbang")) if r >= lv]
+        if deals:
+            out.append(("Shady Deals (-rogue)", ", ".join(deals) + " (using grenades needs Method: Grenadier Basics)"))
         return out
 
     # ------------------------------------------------------------ Ranger (the Great Ranger Migration, 2026-11-05)
@@ -949,8 +992,9 @@ class Geared(Numbers):
             out.append("Immune to Critical Hits and Sneak Attacks (Deathless Mastery, Pale Master 15)")
         if self.has("Purity of Body"):
             out.append("Immune to non-magical Disease (Purity of Body)")
-        if self.barbarian_traps():
-            out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
+        if self.uncanny_traps():
+            out.insert(0, f"+{self.uncanny_traps()} Reflex vs Traps (" +
+                       ("Barbarian" if self.uncanny_traps() == self.barbarian_traps() else "Uncanny Dodge") + ")")
         fear = ("Paladin", "Blackguard", "Cavalier", "Liberator")
         who = " / ".join(c for c in fear if self.classes.get(c, 0) >= 2)
         if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in fear):
@@ -1517,6 +1561,8 @@ class Geared(Numbers):
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
                           size_mod(self.p)))
         # conditional bonuses the character sheet leaves out (user, 2026-11-25)
+        if not ranged and self.has("Opportunist"):
+            notes.append("Opportunist: +4 AB on attacks of opportunity.")
         if ranged and self.has("Point Blank Shot"):
             notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
         # Rogue page: at combined level 24, +2 AB for 1 round after leaving stealth (5-round cooldown); only Rogue,

@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.rogue_lines():
+            block("Rogue", cls.get("Rogue", 0), n.rogue_lines(),
+                  ["Sneak attack, Lightly Armored AC, specialty AB and the leaving-stealth AB are in attacks and AC."])
         if n.ranger_lines():
             block("Ranger", cls.get("Ranger", 0), n.ranger_lines(),
                   ["The Great Ranger Migration (news post, 2026-11-05). Skirmisher shield AC is in AC; Marksman +2 in damage."])
