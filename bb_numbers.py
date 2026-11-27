@@ -289,6 +289,10 @@ class Numbers:
                 it.regen = 1
                 it.notes.append("immune to disease")
             out.append(it)
+        if self.spellsword_path() == "Arcane Marauder" and R.mod(self.hard["Int"]) > 0:
+            it = self.G.Item("Class", "", "Arcane Marauder")
+            it.resist.append(f"Physical {min(5, R.mod(self.hard['Int']))}/-")
+            out.append(it)
         if el >= 5 and path:
             tier = (1 if el >= 5 else 0) + (el >= 10) + (el >= 15) + (el >= 20)
             t = self.INVOKER_PATHS[path][tier - 1]
@@ -455,6 +459,92 @@ class Numbers:
                      (7, "drow warrior, lizardfolk whipmaster, kobold commando"), (10, "dire tiger, medusa, mindflayer"),
                      (11, "epic harpy, gargoyle, minotaur"), (15, "epic basilisk, drider, manticore"),
                      (17, "epic drow warrior, lizardfolk whipmaster, kobold commando"))
+
+    # ---- Spellsword (wiki Spellsword page)
+    def spellsword_path(self):
+        return next((p for p in ("Abjurant Champion", "Arcane Marauder", "Bladesinger") if self.has(f"Path of the {p}")), None)
+
+    def bladesinger_ok(self):
+        """None without the path; else True when lightly armoured with a longsword or rapier and an empty off hand."""
+        if self.spellsword_path() != "Bladesinger":
+            return None
+        g = getattr(self, "gear", None)
+        if g is None:
+            return True
+        w = g.weapon("Main hand")
+        base = (g.armour_base() or 0) if g.worn("Armour") else 0
+        light = base <= 3 or any("counts as light" in x.lower() for x in g.items["Armour"].notes) if g.worn("Armour") else True
+        return bool(light and w and w["name"] in ("Longsword", "Rapier") and not g.worn("Off hand"))
+
+    def weave_affinity(self):
+        """(attribute, bonus): +1 a 7 Spellsword levels, at most the hard Int modifier, on the primary attribute -
+        Str: AB and damage, Dex: AB and dodge AC. Off with Monk levels. (Primary = the higher hard score: assumed.)"""
+        ss = self.classes.get("Spellsword", 0)
+        if not ss or self.classes.get("Monk"):
+            return None, 0
+        v = min(ss // 7, max(0, R.mod(self.hard["Int"])))
+        return ("Str" if self.hard["Str"] >= self.hard["Dex"] else "Dex"), v
+
+    def imbue_tier(self, steps):
+        """The imbue / strike tier: by Spellsword level (1-5, 6-10, ...) and by hard Int (13, 14, ...), the lower."""
+        ss = self.classes.get("Spellsword", 0)
+        by_lv = min(5, (ss - 1) // 5) if ss else -1
+        by_int = min(5, self.hard["Int"] - steps)
+        return min(by_lv, by_int)
+
+    def spellsword_lines(self):
+        ss = self.classes.get("Spellsword", 0)
+        if not ss:
+            return []
+        hi, si = R.mod(self.hard["Int"]), self.mods["Int"]
+        path = self.spellsword_path()
+        attr, wa = self.weave_affinity()
+        out = [("Weave Affinity", f"+{wa} AB and {'damage' if attr == 'Str' else 'dodge AC'} ({attr} primary; 1 per 7 levels, "
+                                  f"at most hard Int mod {hi})" if attr else "off (Monk levels)")]
+        if path == "Arcane Marauder":
+            out[0] = (out[0][0], out[0][1] + "; only with a two-handed weapon (Arcane Marauder)")
+        t = self.imbue_tier(13)
+        dmg = ("1d4 + 1", "1d6 + 1", "1d8 + 1", "2d4 + 2", "2d6 + 2", "2d8 + 2")
+        out.append(("Imbue Weapon", f"weapon +{ss // 6} AB, {dmg[t] if t >= 0 else 'no damage (hard Int 13)'} of the element; "
+                                    f"{1 + (path == 'Abjurant Champion') + self.has('Two-Weapon Fighting')} a day (in Buffs)"))
+        if ss >= 6:
+            st = self.imbue_tier(13)       # 6-10 & Int 14: tier 1 ... 26-30 & Int 18: tier 5
+            sdmg = ("+2", "+2d2", "+2d4", "+2d6", "+2d8")
+            out.append(("Elemental Strike", (f"{sdmg[st - 1]} elemental (x1.5 with the matching imbue)" if st >= 1 else
+                                             "+2 at level 6 needs hard Int 14") +
+                        f"; DC {10 + ss // 2 + si} (+5 with the matching imbue)" +
+                        ("; Greater at 16: acid / cold / lightning / fire / negative effects" if ss >= 16 else "")))
+        if ss >= 11 and path != "Arcane Marauder":
+            at = self.imbue_tier(14)
+            arm = {2: "5% / 2/-", 3: "10% / 5/-", 4: "20% / 10/-", 5: "30% / 15/-"}
+            lv_t = 2 + (ss >= 15) + (ss >= 20) + (ss >= 25)
+            int_t = 2 + (self.hard["Int"] >= 16) + (self.hard["Int"] >= 17) + (self.hard["Int"] >= 18) if self.hard["Int"] >= 15 else 1
+            out.append(("Imbue Armor", f"armour +{ss // 6} AC; {arm.get(min(lv_t, int_t), 'nothing (hard Int 15)')} immunity / "
+                                       "resistance to the element (in Buffs)" +
+                        (f"; Greater (26): attackers take {hi} of it, plus the element's extra" if ss >= 26 else "")))
+        if ss >= 26 and path != "Abjurant Champion":
+            md = ("2", "2d2", "2d4", "2d6", "2d8")
+            mi = min(4, self.hard["Int"] - 14)
+            out.append(("Elemental Maelstrom", f"whirlwind + hard Int {hi} to hit, {md[mi] if mi >= 0 else 'no'} elemental to "
+                                               f"everyone nearby; DC {15 + ss // 2 + si}; 1 a minute"))
+        extra = [t for lv, t in ((26, "+3 CL vs dispels"), (27, "a bonus attack a round (not with Monk levels)"),
+                                 (28, "breaches take 1 fewer ward")) if ss >= lv]
+        if extra:
+            out.append(("Epic", "; ".join(extra)))
+        if 5 * ss >= 4 * self.level:
+            out.append(("80% Spellsword", "True Strike from your spellbook: +1 attack a round; Blackstaff DC as Elemental "
+                                         "Strike; Mordenkainen's Disjunction weaker"))
+        if path == "Abjurant Champion":
+            out.append(("Abjurant Champion", f"imbue a shield: +{1 + ss // 8} shield AC, DR 5/+{min(4, hi + 1)}; no Maelstrom; "
+                                             "Elemental Strike has spell failure"))
+        elif path == "Arcane Marauder":
+            out.append(("Arcane Marauder", f"physical resistance {min(5, max(0, hi))}/-; Weapon Specialization at 14, Epic at "
+                                           "28 (pick them for its weapon); no Imbue Armor"))
+        elif path == "Bladesinger":
+            out.append(("Bladesinger", f"light armour, longsword / rapier, empty off hand: +{min(6, 3 + min(max(0, hi), ss // 8))} "
+                                       "shield AC, +10% speed, spell failure reduction kept"))
+        out.append(("Spells", "no 9th-level spells, epic spells or Epic Spell Focus; components for 7th / 8th"))
+        return out
 
     def specialist_lines(self):
         """Specialist (wiki page): epic-only, bonus feats 3 / 6 / 9 (Skill Focus / Epic Skill Focus); with Commoner
@@ -1316,6 +1406,9 @@ class Geared(Numbers):
         harb = self.classes.get("Harbinger", 0)
         if harb * 2 > self.level and red < 20:       # Harbinger: -20% with a majority of Harbinger levels
             red, who = 20, "Harbinger"
+        ss = self.classes.get("Spellsword", 0)
+        if ss >= (1 if set(self.classes) == {"Spellsword"} else 6) and red < 20 and self.bladesinger_ok() is not False:
+            red, who = 20, "Spellsword"              # wiki Spellsword page (Bladesinger: only in its stance)
         if self.has("Cursed Armaments"):              # Harbinger Curse Empowerment: -50%
             red, who = 50, "Cursed Armaments"
         if red:
@@ -1459,6 +1552,11 @@ class Geared(Numbers):
         sk = self.skirmisher_shield()
         if sk > max(kb, pv, shield_total):
             kb, kwhy = sk, f"Skirmisher dual-wielding (1 + FE {self.fe_bonus()} / 2, max 4)"
+        if self.bladesinger_ok():
+            ss, hi = self.classes.get("Spellsword", 0), max(0, R.mod(self.hard["Int"]))
+            bs = 0 if self.classes.get("Monk") else min(6, 3 + min(hi, ss // 8))
+            if bs > max(kb, pv, shield_total):
+                kb, kwhy = bs, "Bladesinger (3 + hard Int mod, up to Spellsword / 8; max 6)"
         if kb > max(pv, shield_total):      # shield AC doesn't stack: the highest counts (wiki)
             parts.append((kwhy + " (shield)", kb))
             bt = self.monk_tier("Body")
@@ -1498,6 +1596,9 @@ class Geared(Numbers):
         bd = self.barbarian_dodge(self.gear.armour_base() if self.gear.worn("Armour") else 0)
         if bd:
             dodge.append((bd, "Barbarian Dodge, capped by hard Con"))
+        wa_attr, wa = self.weave_affinity()
+        if wa and wa_attr == "Dex" and self.spellsword_path() != "Arcane Marauder":
+            dodge.append((wa, "Weave Affinity (Dex)"))
         for v, w in dodge:
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)
@@ -1658,6 +1759,11 @@ class Geared(Numbers):
             parts.append(("Paladin Oath (passive)", self.oath_ab()))
         if self.shaman_ab():
             parts.append(("Shaman majority: lost pre-epic BAB back (soft)", self.shaman_ab()))
+        wa_attr, wa = self.weave_affinity()
+        if wa and self.spellsword_path() == "Arcane Marauder" and not (w["size"] > self.size and not w["double"]):
+            wa = 0
+        if wa:
+            parts.append((f"Weave Affinity ({wa_attr})", wa))
         dcab = self.divine_champion_ab() if not set(w["groups"]) <= {"Missile", "Thrown"} else 0
         if dcab:
             parts.append(("Divine Champion melee bonus (hard Cha)", dcab))
@@ -1740,6 +1846,10 @@ class Geared(Numbers):
             dparts.append(("Str", sm))
         if self.has_group_feat("Weapon Specialization", w):
             dparts.append(("Weapon Specialization", 2))
+        wa_attr, wa = self.weave_affinity()
+        if wa and wa_attr == "Str" and not (self.spellsword_path() == "Arcane Marauder" and
+                                            not (w["size"] > self.size and not w["double"])):
+            dparts.append(("Weave Affinity (Str)", wa))
         if ranged and self.ranger_path() == "Marksman" and self.classes.get("Ranger", 0) >= 24:
             dparts.append(("Marksman (Ranger 24)", 2))
         if self.has("Method: Signature Weapon"):

@@ -138,6 +138,15 @@ RANGER_PATH_GRANTS = {
     "Ranger Path: Warden": {9: ["Alertness"]},
 }
 
+# Spellsword paths (wiki Spellsword page): feats by Spellsword level (12 = with the path)
+SPELLSWORD_PATH_GRANTS = {
+    "Path of the Abjurant Champion": {14: ["Automatic Still Spell I"], 21: ["Automatic Still Spell II"],
+                                      28: ["Epic Spell Focus (Abjuration)"]},
+    "Path of the Arcane Marauder": {21: ["Power Attack"]},       # + Weapon Specialization 14, Epic WS 28 (its weapon)
+    "Path of the Bladesinger": {12: ["Deflect Arrows"], 14: ["Automatic Quicken Spell I"], 21: ["Automatic Quicken Spell II"],
+                                28: ["Ki Critical", "Weapon of Choice (longsword)", "Weapon of Choice (rapier)"]},
+}
+
 # Harbinger Curse Empowerments (Rumors of War feats, wiki Harbinger page): feats they give, by Harbinger level
 # (0 = when taken)
 HARB_GRANTS = {
@@ -430,6 +439,14 @@ class Planner:
             picked = {f for lv in self.b.levels[:level] for f in lv["feats"].values()}
             if now == 2 and sm and sm["id"] not in picked:      # wiki Shadow Mage page: Shadow Magic free at 2
                 out.append(sm["id"])
+        if cid is not None and self.d.classes[cid]["name"] == "Spellsword":
+            path = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
+                         if self.d.feat_name(f) in SPELLSWORD_PATH_GRANTS), None)
+            if path:
+                first = not any(self.d.feat_name(f) == path for lv in self.b.levels[:level - 1] for f in lv["feats"].values())
+                for at, names in SPELLSWORD_PATH_GRANTS[path].items():
+                    if at == n or (first and at <= n):
+                        out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
         if cid is not None and self.d.classes[cid]["name"] in ("Ranger", "Shaman"):
             # the Ranger level for the path: + 2/3 of Shaman levels (wiki Shaman page; PGCC, user 2026-11-27: Shaman 21 /
             # Ranger 3 Skirmisher had Improved and Greater Two-Weapon Fighting and Woodland Stride - Ranger 17)

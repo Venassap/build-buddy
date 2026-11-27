@@ -761,3 +761,18 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   BAB / saves. Added: the 20-character-levels requirement; a Specialist block (bonus feats, Commoner Tradeworker:
   4 trade skill points a level, Specialist levels too).
 - PGCC (user): Climb shows as "(Class skill)" at a Specialist level-up - the files are right, the wiki's "except climb" is old.
+
+## Spellsword page pass (2026-11-27)
+- Already in (game data): d8, Int spells to 8th, proficiencies, Imbue Weapon 1, Elemental Strike 6, Uncanny Dodge 10,
+  Imbue Armor + path token 11, Combat Casting 12, Improved Combat Casting 24, Maelstrom (Whirlwind feats) 26, bonus
+  feats 6 / 12 / 18 / 23 / 26 / 29; Arcane Flux and inficasting notes.
+- Added: spell failure -20% on armour and shield (pure, or 6+ levels; not stacking with Bard / Harbinger;
+  Bladesinger only in its stance); Weave Affinity (+1 a 7 levels, max hard Int mod: Str primary AB + damage, Dex AB +
+  dodge; off with Monk levels; Arcane Marauder only two-handed) - "primary" taken as the higher hard Str / Dex
+  (assumed); Imbue Weapon / Imbue Armor buffs by element (weapon +1 AB a 6 levels, 1d4+1 ... 2d8+2 by level and hard
+  Int; armour +1 AC a 6 levels, 5-30% / 2-15/- by level and Int, Greater at 26: retaliation, cold +1 dodge, fire +1
+  AB, electrical +20% speed, negative regeneration); path feats (Abjurant: Auto Still I / II, ESF Abjuration;
+  Marauder: Power Attack 21; Bladesinger: Deflect Arrows, Auto Quicken I / II, Ki Critical, Weapon of Choice longsword /
+  rapier); Bladesinger shield AC 3 + min(hard Int mod, SS / 8), max 6; Marauder physical resistance hard Int mod
+  (max 5/-); a Spellsword block (Elemental Strike damage / DC, Maelstrom, epic features, 80% Spellsword perks, paths).
+- Marauder's Weapon Specialization (14) / Epic (28) aren't granted automatically (which weapon is the player's).

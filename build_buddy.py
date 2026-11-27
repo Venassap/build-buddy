@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.spellsword_lines():
+            block("Spellsword", cls.get("Spellsword", 0), n.spellsword_lines(),
+                  ["Weave Affinity, Bladesinger shield AC and spell failure are in AB / AC; imbues are in Buffs."])
         if n.specialist_lines():
             block("Specialist", cls.get("Specialist", 0), n.specialist_lines(), ["Every skill is a class skill."])
         if n.sorcerer_lines():

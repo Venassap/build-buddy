@@ -132,6 +132,17 @@ BUFFS = {
     "Heroic Shield (you're a Knight 10's Ward)": ("Class and feats", None, None),
     "Empty Body": ("Class and feats", None, "Empty Body"),
     "Shadow Evade": ("Class and feats", None, "Shadow Evade"),
+    "Imbue Weapon: Fire": ("Class and feats", "imbue weapon", "Imbue Weapon"),
+    "Imbue Weapon: Cold": ("Class and feats", "imbue weapon", "Imbue Weapon"),
+    "Imbue Weapon: Acid": ("Class and feats", "imbue weapon", "Imbue Weapon"),
+    "Imbue Weapon: Electrical": ("Class and feats", "imbue weapon", "Imbue Weapon"),
+    "Imbue Weapon: Negative": ("Class and feats", "imbue weapon", "Imbue Weapon"),
+    "Imbue Weapon: Magical": ("Class and feats", "imbue weapon", "Imbue Weapon"),
+    "Imbue Armor: Fire": ("Class and feats", "imbue armor", "Imbue Armor"),
+    "Imbue Armor: Cold": ("Class and feats", "imbue armor", "Imbue Armor"),
+    "Imbue Armor: Acid": ("Class and feats", "imbue armor", "Imbue Armor"),
+    "Imbue Armor: Electrical": ("Class and feats", "imbue armor", "Imbue Armor"),
+    "Imbue Armor: Negative": ("Class and feats", "imbue armor", "Imbue Armor"),
     "Final Stand (Knight 10 path bonus)": ("Class and feats", None, "Final Stand"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
@@ -833,6 +844,36 @@ def items(state, nums):
         elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)",
                    "Heroic Shield (you're a Knight 10's Ward)", "Final Stand (Knight 10 path bonus)"):
             _knight(n, it, nums, feats)
+        elif n.startswith("Imbue Weapon: ") and hasattr(nums, "imbue_tier"):
+            # wiki Spellsword page: weapon +1 AB a 6 Spellsword levels; damage by level and hard Int (24 h)
+            ss = nums.classes.get("Spellsword", 0)
+            it.weapon_attack = ss // 6
+            t = nums.imbue_tier(13)
+            if t >= 0:
+                it.dmg_bonus = [f"{('1d4+1', '1d6+1', '1d8+1', '2d4+2', '2d6+2', '2d8+2')[t]} {n[14:]}"]
+            it.notes.append("melee weapons only (not gloves); shared damage types with essences: the higher counts")
+        elif n.startswith("Imbue Armor: ") and hasattr(nums, "imbue_tier"):
+            ss, el = nums.classes.get("Spellsword", 0), n[13:]
+            if ss // 6:
+                it.ac.append(("armour", ss // 6))
+            hi = nums.hard["Int"]
+            lv_t = (ss >= 10) + (ss >= 15) + (ss >= 20) + (ss >= 25)
+            int_t = (hi >= 15) + (hi >= 16) + (hi >= 17) + (hi >= 18)
+            t = min(lv_t, int_t)
+            if t:
+                it.immunities.append(f"{el} {(5, 10, 20, 30)[t - 1]}%")
+                it.resist.append(f"{el} {(2, 5, 10, 15)[t - 1]}/-")
+            if ss >= 26:
+                m = max(0, (hi - 10) // 2)
+                it.notes.append(f"Greater Imbue Armor: attackers take {m} {el.lower()}" + (" + 1d8" if el == "Acid" else ""))
+                if el == "Cold":
+                    it.ac.append(("dodge", 1))
+                elif el == "Fire":
+                    it.ab_bonus = 1
+                elif el == "Electrical":
+                    it.notes.append("+20% movement speed")
+                elif el == "Negative":
+                    it.regen = max(it.regen, min(5, m))
         elif n == "Shadow Evade":
             ev = nums.shadow_evade() if hasattr(nums, "shadow_evade") else None
             if ev:

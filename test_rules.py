@@ -2012,6 +2012,37 @@ check("...at 21: fine", any("20 character levels" in p.text for p in R.Planner(D
 check("Commoner 21 / Specialist 9: 120 trade skill points", "120 from levels" in
       dict(N.Numbers(R.Planner(D, bardb([("Commoner", 21), ("Specialist", 9)])), 30).specialist_lines())["Tradeworker"], True)
 
+# Spellsword page pass (2026-11-27)
+ssb = bardb([("Spellsword", 30)])
+ssb.base.update({"Int": 18, "Str": 16, "Dex": 12})
+ssb.gear = {"Main hand": {"name": "s", "base": "Longsword", "text": ""}}
+_ssp = R.Planner(D, ssb)
+_ssn = N.Geared(_ssp, 30)
+check("Weave Affinity, Str primary, Spellsword 30, hard Int 18+: +4 AB and damage",
+      ([v for w, v in _ssn.weapon_attack()["parts"] if w.startswith("Weave")], [v for w, v in _ssn.weapon_attack()["dparts"] if w.startswith("Weave")]),
+      ([4], [4]))
+_ssl = dict(_ssn.spellsword_lines())
+check("Imbue Weapon 30 / Int 18+: +5 AB, 2d8 + 2; Elemental Strike +2d8", ("+5 AB, 2d8 + 2" in _ssl["Imbue Weapon"],
+      _ssl["Elemental Strike"].startswith("+2d8")), (True, True))
+_iw = [it for it in N.Buffed(_ssp, 30, state={"active": ["Imbue Weapon: Fire", "Imbue Armor: Cold"]}).buff_items]
+check("Imbue buffs: weapon +5 / 2d8+2 Fire; armour Cold 30% / 15/-, +1 dodge (Greater, cold)",
+      [(it.weapon_attack, it.dmg_bonus) for it in _iw if it.name.startswith("Imbue Weapon")] +
+      [(it.immunities, it.resist, ("dodge", 1) in it.ac) for it in _iw if it.name.startswith("Imbue Armor")],
+      [(5, ["2d8+2 Fire"]), (["Cold 30%"], ["Cold 15/-"], True)])
+ssb.gear["Armour"] = {"name": "a", "base": "", "text": "Base Armor Class: 4\nArcane Spell Failure: 20%"}
+_asf = N.Geared(R.Planner(D, ssb), 30).spell_failure()
+check("...a medium armour's spell failure cut by the Spellsword's 20%", any(w.startswith("Spellsword") for w, v in _asf[1]), True)
+bsb = bardb([("Spellsword", 30)])
+bsb.race = D.race_by_name["Moon Elf"]["id"] if "Moon Elf" in D.race_by_name else bsb.race
+bsb.base.update({"Int": 18, "Dex": 16})
+bsb.levels[11]["feats"]["bonus"] = D.feat_by_name["Path of the Bladesinger"]["id"]
+bsb.gear = {"Main hand": {"name": "r", "base": "Rapier", "text": ""}}
+_bsp = R.Planner(D, bsb)
+check("Bladesinger: Deflect Arrows, Automatic Quicken I / II, Ki Critical", [x in [D.feats[f]["name"] for lv in range(1, 31)
+      for f in _bsp.granted_at(lv)] for x in ("Deflect Arrows", "Automatic Quicken Spell II", "Ki Critical")], [True] * 3)
+check("Bladesinger with a rapier, empty off hand: shield AC 3 + min(Int mod, 30 / 8) = 6",
+      [v for w, v in N.Geared(_bsp, 30).ac()[1] if w.startswith("Bladesinger")], [6])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
