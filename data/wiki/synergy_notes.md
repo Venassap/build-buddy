@@ -469,3 +469,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 
 - % damage immunities from different sources always stack (user, 2026-11-26): Numbers now adds an "Immunity total"
   line per damage type (capped at 100%) when more than one source gives the same type.
+
+## Fighter page pass (2026-11-27)
+- Already in: the item AC table (armour 5/26/28, shield 10/24/28, helmet deflection 15/25/28 - on worn items only),
+  AB / damage +1 at 23 / 26 / 28 with a weapon, soft Str or Dex +1 at 10 and 20, Discipline +10 at 28.
+- Added: unarmed with gloves on, the Fighter AB counts too (wiki: "the gloves receive the bonus"); Epic Second Wind
+  buffs (HP 25-50%: +1 AB / damage; under 25%: +2), and a Fighter block (Second Wind heal = Fighter level x Con
+  mod every 10 min, Field Maintenance, Armored Vigil).
+- Unclear: "Shield AC bonus from Fighter levels stacks with Parry" - Parry needs an empty off hand and the Fighter
+  shield AC needs a shield, so when do they meet? (asked)

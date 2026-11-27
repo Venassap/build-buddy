@@ -133,6 +133,8 @@ BUFFS = {
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
     "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
     "Defensive Stance": ("Class and feats", None, "Defensive Stance"),
+    "Epic Second Wind (HP 25-50%)": ("Class and feats", "second wind", "Epic Second Wind"),
+    "Epic Second Wind (HP under 25%)": ("Class and feats", "second wind", "Epic Second Wind"),
     "Banner (Earthkin Defender)": ("Class and feats", "banner", "Banner"),
     "Safeguard": ("Class and feats", None, "Safeguard"),
     "Aegis": ("Class and feats", None, "Aegis"),
@@ -746,6 +748,12 @@ def items(state, nums):
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
             _shape(it, nums, n)
+        elif n.startswith("Epic Second Wind"):     # wiki Fighter page: by the HP left when you use it
+            v = 2 if "under 25%" in n else 1
+            it.ab_bonus, it.dmg_bonus = v, [f"{v} physical"]
+            fi, con = nums.classes.get("Fighter", 0), max(0, nums.mods["Con"])
+            it.notes.append(f"heals {'100' if v == 2 else '75'}% of Second Wind ({fi * con} HP), regeneration "
+                            f"{5 if v == 2 else 10} for 5 rounds")
         elif n in ("Defensive Stance", "Banner (Earthkin Defender)", "Safeguard", "Aegis"):
             _earthkin(n, it, nums, feats)
         elif n == "Dirge of Harvest":          # Dirgesinger page / the feat text

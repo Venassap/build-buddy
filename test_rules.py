@@ -1576,6 +1576,15 @@ hb_.gifts = ["Gift of Hardiness"]
 hb_.gear = {"Cloak": {"name": "c", "base": None, "text": "Damage Immunity: Fire 10% Immunity Bonus"}}
 check("Fire immunity total: 5% gift + 10% cloak = 15%", N.Geared(R.Planner(D, hb_), 30).immunity_totals().get("Fire"), 15)
 
+# Fighter (wiki page, 2026-11-27): unarmed with gloves the Fighter AB counts; Epic Second Wind
+fgb = bardb([("Fighter", 30)])
+fgb.gear = {"Gloves": {"name": "g", "base": None, "text": ""}}
+check("Fighter 30 unarmed with gloves: +3 Fighter AB (none without gloves)",
+      ([v for w, v in N.Geared(R.Planner(D, fgb), 30).attack_unarmed()[1] if "gloves" in w],
+       [v for w, v in N.Numbers(R.Planner(D, fgb), 30).attack_unarmed()[1] if "gloves" in w]), ([3], []))
+esw = [x for x in N.Buffed(R.Planner(D, fgb), 30, state={"active": ["Epic Second Wind (HP under 25%)"]}).buff_items][0]
+check("Epic Second Wind under 25% HP: +2 AB and damage", (esw.ab_bonus, esw.dmg_bonus), (2, ["2 physical"]))
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

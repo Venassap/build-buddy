@@ -345,6 +345,10 @@ class Numbers:
         for f, v in UNARMED_AB_FEATS.items():
             if self.has(f):
                 parts.append((f, v))
+        fi = self.classes.get("Fighter", 0)
+        fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
+        if fab and hasattr(self, "gear") and self.gear.worn("Gloves"):
+            parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
         total = sum(v for _, v in parts)
         seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
         return total, parts, seq

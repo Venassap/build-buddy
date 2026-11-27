@@ -1198,6 +1198,14 @@ class App:
         sl, bk = n.scroll_lore()
         if bk:
             block("Lore for scrolls", sl, [("Lore", sl + bk - bk // 2), ("Bardic Knowledge counts half", -(bk - bk // 2))])
+        fi = cls.get("Fighter", 0)
+        if fi >= 2:
+            con = max(0, n.mods["Con"])
+            lines = [("Second Wind", f"heals {fi * con} HP (Fighter {fi} x Con {con}), every 10 minutes")]
+            if fi >= 10:
+                lines.append(("Field Maintenance", f"{fi // 10} durability back on weapon, shield, armour, helmet, bracers per rest"))
+            lines.append(("Armored Vigil", "rest in heavy armour" if fi >= 10 else "rest in medium armour" if fi >= 3 else "-"))
+            block("Fighter", fi, lines)
         if cls.get("Druid"):
             import shapes
             totem = (getattr(n.p.b, "overrides", None) or {}).get("totem")
