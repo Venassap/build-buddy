@@ -738,3 +738,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Fighting and Woodland Stride on the feat list - the synergy works with the new paths and grants the path feats
   (now granted by that level; Greater Two-Weapon Fighting is a real feat at Skirmisher 16). No Evasion / Uncanny
   Dodge (not on the wiki's list). Unarmed +24 = BAB 17 + Str 2 + 5 soft (Shaman majority, Ranger is full BAB).
+
+## Shifter page pass (2026-11-27)
+- Already in (game data): Alertness + Wild Shape + 3rd-level spells, the Greater / Infinite Wildshape feats by level,
+  bonus feats 13 / 16 / 19; +10 Bluff / Perform while polymorphed (Buffs).
+- Added: a DM token note (Prestige Class token, Astrolabe request); a Shifter block (forms by level, unlimited uses).
+- Not modelled: the shapes' stats (NWN's default creature forms).

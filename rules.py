@@ -1265,6 +1265,10 @@ class Planner:
                     continue
                 out.append(Problem(level, "info", f"{name} also has a server-checked requirement "
                                                   f"({label or a}): see the wiki and the PGCC.", "class"))
+        if name == "Shifter":
+            # wiki Shifter page: a Prestige Class token from the DMs (an Astrolabe request; 40 / 50 RPR can ask directly)
+            out.append(Problem(level, "info", "Shifter needs a Prestige Class token from the DMs (Astrolabe request; "
+                                              "heavily monitored).", "class"))
         if name == "Shadowdancer":
             # the game's class text / wiki: Dodge, Mobility, Hide 10, Move Silently 8, Tumble 5 - OR the Shadow Magic
             # feat (Shadow Mage 2); classes.json only has the script switch

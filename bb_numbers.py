@@ -451,6 +451,24 @@ class Numbers:
         sd = self.shadow_level()
         return next(((c, d, r) for lv, c, d, r in self.SHADOW_EVADE if sd >= lv), None)
 
+    SHIFTER_FORMS = ((1, "wyrmling"), (3, "harpy, gargoyle, minotaur"), (5, "basilisk, drider, manticore"),
+                     (7, "drow warrior, lizardfolk whipmaster, kobold commando"), (10, "dire tiger, medusa, mindflayer"),
+                     (11, "epic harpy, gargoyle, minotaur"), (15, "epic basilisk, drider, manticore"),
+                     (17, "epic drow warrior, lizardfolk whipmaster, kobold commando"))
+
+    def shifter_lines(self):
+        """Shifter (wiki page): forms by level, which ones are unlimited."""
+        sh = self.classes.get("Shifter", 0)
+        if not sh:
+            return []
+        forms = [f for lv, f in self.SHIFTER_FORMS if sh >= lv]
+        inf = [n for lv, n in ((4, "Greater Wildshape I"), (7, "II"), (10, "III"), (13, "humanoid shapes"), (16, "IV"))
+               if sh >= lv]
+        return [("Forms", "; ".join(forms)),
+                ("Unlimited uses", ", ".join(inf) if inf else "none yet (Infinite Greater Wildshape I at 4)"),
+                ("While polymorphed", "+10 Bluff and Perform; Ki Barrier off; Plant Shape: See Invisibility instead of "
+                                      "True Seeing (shape stats aren't modelled yet)")]
+
     def shadowdancer_lines(self):
         sd = self.classes.get("Shadowdancer", 0)
         if not sd:

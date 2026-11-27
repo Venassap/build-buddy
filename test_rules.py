@@ -1992,6 +1992,13 @@ check("Shaman 21 / Ranger 3 Skirmisher (Ranger 17): ITWF, GTWF, Woodland Stride 
       [x in _rsg for x in ("Improved Two-Weapon Fighting", "Greater Two-Weapon Fighting", "Woodland Stride", "Evasion")],
       [True, True, True, False])
 
+# Shifter page pass (2026-11-27)
+shb = bardb([("Druid", 10), ("Shifter", 20)])
+check("Shifter: a DM token note", any("Prestige Class token" in p.text for p in R.Planner(D, shb).problems()), True)
+_shl = dict(N.Numbers(R.Planner(D, shb), 30).shifter_lines())
+check("Shifter 20: epic forms, Infinite Greater Wildshape IV", ("epic drow warrior" in _shl["Forms"], "IV" in _shl["Unlimited uses"]),
+      (True, True))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

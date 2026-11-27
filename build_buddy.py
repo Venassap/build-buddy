@@ -1224,6 +1224,8 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.shifter_lines():
+            block("Shifter", cls.get("Shifter", 0), n.shifter_lines(), ["Needs a DM token."])
         if n.shadowdancer_lines():
             block("Shadowdancer", cls.get("Shadowdancer", 0), n.shadowdancer_lines(),
                   ["One With Shadow is in Hide / Move Silently; Shadow Evade is in Buffs."])
