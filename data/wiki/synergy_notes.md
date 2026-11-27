@@ -671,3 +671,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Power Attack (9); Warden Alertness (9). Skirmisher dual-wielding shield AC 1 + FE / 2 (max 4; the highest shield AC
   counts); Marksman +2 ranged damage at 24; a Ranger block (FE bonus = 1 + Ranger / 5, Hunter's Mark, path
   features by level, the specialization).
+- PGCC (user, Kriane Cain: Ranger 30 Skirmisher, Dex 23): path feats there; AC 18 with one dagger -> 22 dual-wielding
+  (+4 shield AC, the cap); daggers +30/+25 both hands (25 + 6 - 2 + Dual Wield Mastery 1). Favored enemy (Bard) hits
+  9-11 after 5 DR with a 1d4 dagger and Str 0, crit 16 = 2 x 8: FE bonus +7 = 1 + 30 / 5, confirmed. Marksman longbow:
+  no bonus at Ranger 23, "+2 Piercing Damage" at 24.
