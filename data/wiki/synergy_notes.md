@@ -730,3 +730,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   = 26; 27 / 3 Monk = 29); Bard / Ranger 1/3 vs dispels as a note; 2/3 of Shaman levels add to Barbarian levels for
   rage bonuses, Barbarian Dodge and passive damage (not DR / traps / rage feats); 2/3 to Ranger level for the path
   features in the Ranger block (the wiki names the old Archer / Slayer paths - untested with the new ones).
+- PGCC (user, Ando Fynolds, no skill ranks): Shaman 23 / Barbarian 3 / Ranger 4 in the wiki's order: unarmed +27 =
+  BAB 21 + Str 2 + 4 soft (sheet and log); Haste 2 min 47 s = CL 28. Shaman 21 / Barbarian 9: "Shaman Bonus [+4]",
+  "Barbarian Bonus [+2 Dodge]" and "[+2 Slashing]" (capped by hard Con 14); rage +5 slashing, +6 Will, +69 temporary
+  HP (3 x 23), +1 AB, 5% physical immunity - all at Barbarian 9 + 14 = 23 with hard Con 14. All as Build Buddy.
