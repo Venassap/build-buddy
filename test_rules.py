@@ -1625,6 +1625,21 @@ hbb.levels[21]["feats"]["bonus"] = D.feat_by_name["Eternal Hunter"]["id"]
 check("Eternal Hunter at Harbinger 30: 5d6 sneak attack", N.Geared(R.Planner(D, hbb), 30).sneak_dice()[0], 5)
 check("Harbinger spell levels: 1st at 4, 4th at 13", [CA.SPELL_LEVEL["Harbinger"](n) for n in (3, 4, 13, 30)], [0, 1, 4, 4])
 
+# Harper classes (wiki Harper page, 2026-11-27)
+hpb = bardb([("Fighter", 25), ("Harper Paragon", 5)])
+check("Harper Paragon 5, base Cha 8: +6 universal saves (2 at 1, 3, 5)",
+      [v for s in N.Numbers(R.Planner(D, hpb), 30).saves() for w, v in s[2] if "Harper Paragon" in w], [6, 6, 6])
+hpb.base.update({"Cha": 16})
+check("...base Cha 16 (non-Paladin): Divine Grace instead (+3)",
+      [v for s in N.Numbers(R.Planner(D, hpb), 30).saves() for w, v in s[2] if "Harper Paragon" in w], [3, 3, 3])
+hsb = bardb([("Rogue", 9), ("Harper Scout", 5), ("Rogue", 16)])
+ho_ = {D.feat_name(f) for f in R.Planner(D, hsb).owned_before(15)}
+check("Rogue 9 / Harper Scout 5: Keen Sense at 10, Sharp Alertness at 14 (combined)", ("Keen Sense" in ho_, "Sharp Alertness" in ho_), (True, True))
+pr_ = bardb([("Rogue", 30)])
+check("Pure Rogue 30: Wary Alertness +5 Spot (replaces Sharp Alertness) - the old PGCC Rogue's unexplained +5",
+      [v for w, v in N.Numbers(R.Planner(D, pr_), 30).skill("Spot")[1] if "Alertness" in w], [5])
+check("Harper Scout 5: +2d6 sneak attack", [v for w, v in N.Numbers(R.Planner(D, hsb), 30).sneak_dice()[1] if w == "Harper Scout"], [2])
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

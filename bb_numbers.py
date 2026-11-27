@@ -34,7 +34,7 @@ SKILL_FEATS = {
     "Epic Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
 }
 # a feat whose skill bonus replaces another's rather than adding to it (user's PGCC check)
-REPLACES = {"Improved Method: Guerilla Warfare": "Method: Skirmish Maneuver"}
+REPLACES = {"Improved Method: Guerilla Warfare": "Method: Skirmish Maneuver", "Wary Alertness": "Sharp Alertness"}
 SYNERGY = (("Disable Trap", "Use Traps"), ("Use Traps", "Disable Trap"))   # +2 with 5 ranks in the other
 TUMBLE_AC_MAX = 6
 UNARMED_AB_FEATS = {"Epic Prowess": 1, "Secret Knowledge of Weapon Trick": 1, "Weapon Focus (Unarmed)": 1,
@@ -126,6 +126,13 @@ class Numbers:
             dc = self.classes.get("Divine Champion", 0)
             if dc >= 2 and self.has("Sacred Defense"):     # +1 to all saves per 2 Divine Champion levels
                 parts.append((f"Sacred Defense (Divine Champion {dc} / 2)", dc // 2))
+            hpg = self.classes.get("Harper Paragon", 0)
+            if hpg:     # +2 universal saves at 1, 3, 5; at 5 a non-Paladin with base Cha 12+ gets Divine Grace instead
+                if hpg >= 5 and not self.classes.get("Paladin") and self.hard["Cha"] >= 12:
+                    if not self.has("Divine Grace"):
+                        parts.append(("Harper Paragon (Divine Grace, Cha)", max(0, self.mods["Cha"])))
+                else:
+                    parts.append((f"Harper Paragon", 2 * sum(1 for x in (1, 3, 5) if hpg >= x)))
             if self.has("Misfortune Favor (Epic)") and not (self.has("Divine Grace") or self.has("Dark Blessing")):
                 parts.append(("Misfortune's Favor", 2))      # Harbinger; not with Cha-to-saves effects
             grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f)]
@@ -166,6 +173,9 @@ class Numbers:
             parts.append(("Improved Sneak Attack", improved))
         if "Path of the Seeker" in self.feats and self.classes.get("Cleric", 0) >= 3:
             parts.append(("Seeker (per 3 Cleric levels)", self.classes["Cleric"] // 3))
+        hs = self.classes.get("Harper Scout", 0)
+        if hs >= 2:                          # wiki Harper table: 1d6 at Harper Scout 2 and 4 (stacking untested)
+            parts.append(("Harper Scout", 1 + (hs >= 4)))
         for it in items:
             for p in getattr(it, "properties", []):
                 m = re.fullmatch(r"sneak attack\s*:?\s*\+?(\d+)d6", p.strip().lower())

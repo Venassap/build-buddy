@@ -385,6 +385,16 @@ class Planner:
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] in ("Rogue", "Harper Scout", "Zhentarim Operative"):
+            # Rogue + Harper Scout / Zhentarim Operative levels together (Rogue levels needed): Keen Sense at 10, Sharp
+            # Alertness at 14, Wary Alertness at 24 (wiki Harper page "Rogue Alertness")
+            ids = [self.d.class_by_name[k]["id"] for k in ("Rogue", "Harper Scout", "Zhentarim Operative") if k in self.d.class_by_name]
+            now = sum(self.classes_up_to(level).get(i, 0) for i in ids)
+            if self.classes_up_to(level).get(self.d.class_by_name["Rogue"]["id"], 0):   # pure Rogues too (PGCC Rogue 25:
+                # +5 Spot / Listen = Wary Alertness)
+                for at, name in ((10, "Keen Sense"), (14, "Sharp Alertness"), (24, "Wary Alertness")):
+                    if now == at and name in self.d.feat_by_name:
+                        out.append(self.d.feat_by_name[name]["id"])
         if cid is not None and self.d.classes[cid]["name"] == "Harbinger":
             for lv in range(1, level + 1):                 # Curse Empowerments picked by now
                 for fid in self.b.levels[lv - 1]["feats"].values():
