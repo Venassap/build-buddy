@@ -1355,7 +1355,7 @@ class App:
                           [f"+ {x}" for x in wa["extra"]] + [f"Critical {wa['crit']}"] +
                           [f"Only {x}" for x in item.vs] + wa["notes"])
         ab, ab_parts, seq = n.attack_unarmed()
-        block("Attack (unarmed)", seq, ab_parts)
+        block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes())
         ac, ac_parts, ac_notes = n.ac()
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes)
         for name, total, parts in n.saves():

@@ -559,3 +559,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user): Knight 1 does grant Weapon Finesse (feat list of a wizard's first Knight level), as the game data says.
 - PGCC (user): Fighter 3 / Knight 4, Leadership 9, Intimidate 4: Fear DC 17 = 10 + 4 + 9 / 3 (totals, not ranks);
   'Knight Fear has a timer of 3 minutes' (no Vanguard). Heroic Shield: user knows it works, not measured.
+
+## Liberator page pass (2026-11-27)
+- Already in (game data): Chaotic Good only, BAB 6, not with Vigilante, d10, 4 skill points, class skills, bonus
+  feats 6 / 9 / 13 / 16 / 19, the grants table (Weapon Finesse at 1 too), Brutal Attack dice, Bull's Strength +4.
+- Added: Liberator levels count for Divine Smite damage; Aura of Courage at 9 = immune to Fear (like Blackguard);
+  Signature Weapon +1 AB and damage (Mastery +2), +2 Intimidate (Mastery +5); Brawler / Pugilist notes on the
+  unarmed attack (+1 attack at BAB 4, +2 at 9, one lost in armour - light is fine with Pugilist - one with a shield;
+  Pugilist 1.5 x Str).
+- Not modelled: Method feats' Gruesome Technique fear (DC 20 + Intimidate / 5), Grenadier, Hidden Persona; piety.

@@ -26,6 +26,9 @@ SKILL_FEATS = {
     "Herald of the Grave": {"Appraise": 3, "Sail": 3, "Search": 3},
     "Trackless Step": {},          # +4 Hide / Move Silently only in wilderness areas (situational)
     "Method: Skirmish Maneuver": {"Hide": 2, "Move Silently": 2},
+    # wiki Liberator page: with the Signature Weapon in hand, +2 Intimidate (Mastery: +5)
+    "Method: Signature Weapon": {"Intimidate": 2},
+    "Improved Method: Signature Weapon Mastery": {"Intimidate": 5},
     "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
     "Courteous Magocracy": {"Lore": 2, "Spellcraft": 2},
     # every Enchantment Spell Focus feat: +2 soft Bluff, Leadership, Perform (wiki Feat changes)
@@ -34,7 +37,8 @@ SKILL_FEATS = {
     "Epic Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
 }
 # a feat whose skill bonus replaces another's rather than adding to it (user's PGCC check)
-REPLACES = {"Improved Method: Guerilla Warfare": "Method: Skirmish Maneuver", "Wary Alertness": "Sharp Alertness"}
+REPLACES = {"Improved Method: Guerilla Warfare": "Method: Skirmish Maneuver",
+            "Improved Method: Signature Weapon Mastery": "Method: Signature Weapon", "Wary Alertness": "Sharp Alertness"}
 SYNERGY = (("Disable Trap", "Use Traps"), ("Use Traps", "Disable Trap"))   # +2 with 5 ranks in the other
 TUMBLE_AC_MAX = 6
 UNARMED_AB_FEATS = {"Epic Prowess": 1, "Secret Knowledge of Weapon Trick": 1, "Weapon Focus (Unarmed)": 1,
@@ -357,6 +361,40 @@ class Numbers:
         """A fighter's BAB at this level (Divine Power, Tenser's)."""
         return min(self.level, 20) + (max(0, self.level - 19) // 2)
 
+    def signature_bonus(self):
+        """Method: Signature Weapon +1 AB / damage, +2 with Improved Method: Signature Weapon Mastery (wiki Liberator
+        page; soft AB, so no DR piercing). Unarmed: only with gloves or gauntlets."""
+        return 2 if self.has("Improved Method: Signature Weapon Mastery") else 1
+
+    def unarmed_notes(self):
+        """Brawler / Pugilist (wiki Liberator page; Monk 1, Liberator 1 / 3, Vigilante 1 / 3, or a general feat):
+        +1 attack a round unarmed at BAB 4, +2 at BAB 9; one lost in armour (Pugilist: light armour is fine), one
+        more with a shield. Pugilist: unarmed damage 1.5 x Str. Not for werewolves or shapeshifted characters."""
+        out = []
+        if self.has("Brawler"):
+            bab = self.p.bab(self.level)
+            n = (bab >= 4) + (bab >= 9)
+            why = []
+            g = getattr(self, "gear", None)
+            if g is not None:
+                base = (g.armour_base() or 0) if g.worn("Armour") else 0
+                if base > (3 if self.has("Pugilist") else 0):
+                    n -= 1
+                    why.append("armour")
+                if g.shield():
+                    n -= 1
+                    why.append("a shield")
+            n = max(0, n)
+            out.append(f"Brawler: +{n} unarmed attack{'s' if n != 1 else ''} a round" +
+                       (f" (one lost to {' and '.join(why)})" if why else "") + "; not while shapeshifted")
+        if self.has("Pugilist"):
+            out.append(f"Pugilist: unarmed damage 1.5 x Str ({int(1.5 * max(0, self.mods['Str'])) + min(0, self.mods['Str']):+d}); light armour keeps the "
+                       "Brawler attacks")
+        if self.has("Method: Signature Weapon"):
+            out.append(f"Signature Weapon on gloves: +{self.signature_bonus()} AB and damage unarmed (gloves or "
+                       "gauntlets worn)")
+        return out
+
     def attack_unarmed(self):
         bab = self.p.bab(self.level)
         items = self.gear.all_items() if hasattr(self, "gear") else []
@@ -562,8 +600,8 @@ class Geared(Numbers):
             out.append("+2 vs Death, Traps and Curses (Malady Shield)")
         if self.barbarian_traps():
             out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
-        who = " / ".join(c for c in ("Blackguard", "Cavalier") if self.classes.get(c, 0) >= 2)
-        if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in ("Blackguard", "Cavalier")):
+        who = " / ".join(c for c in ("Blackguard", "Cavalier", "Liberator") if self.classes.get(c, 0) >= 2)
+        if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in ("Blackguard", "Cavalier", "Liberator")):
             out.insert(0, f"Immune to Fear ({who} Fearless)")
         else:
             fl = max([n for n in (2, 4, 6) if self.has(f"Fearless +{n}")] or [0])
@@ -649,7 +687,7 @@ class Geared(Numbers):
         cha = self.hard["Cha"]
         return max(0, dc // 5 - (2 if cha < 20 else 1 if cha < 24 else 0))
 
-    SMITE_CLASSES = ("Paladin", "Divine Champion", "Blackguard", "Harper Paragon", "Zhentarim Enforcer")
+    SMITE_CLASSES = ("Paladin", "Divine Champion", "Blackguard", "Harper Paragon", "Zhentarim Enforcer", "Liberator")
 
     def divine_smite(self):
         """(AB, damage, tier, uses, refresh minutes) or None. Wiki Blackguard page: Cha modifier to AB; damage =
@@ -1061,7 +1099,7 @@ class Geared(Numbers):
                 if hd:
                     parts.append((f"Hidden Danger (Assassin {asn}" + (", less the Rogue specialty" if rs else "") + ")", hd))
         if self.has("Method: Signature Weapon"):
-            parts.append(("Signature Weapon (if this is it)", 1))
+            parts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
         dcab = self.divine_champion_ab() if not set(w["groups"]) <= {"Missile", "Thrown"} else 0
         if dcab:
             parts.append(("Divine Champion melee bonus (hard Cha)", dcab))
@@ -1142,6 +1180,8 @@ class Geared(Numbers):
             dparts.append(("Str", sm))
         if self.has_group_feat("Weapon Specialization", w):
             dparts.append(("Weapon Specialization", 2))
+        if self.has("Method: Signature Weapon"):
+            dparts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
         if self.has_group_feat("Epic Weapon Specialization", w):
             dparts.append(("Epic Weapon Specialization", 4))
         melee_or_axe = not ranged or w["name"] == "Throwing Axe"

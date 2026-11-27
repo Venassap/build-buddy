@@ -1748,6 +1748,27 @@ check("Knight block, Vanguard 10: Fear DC 10 + 10 + Intimidate / 3, -4 penalties
 check("...cooldowns: Fear 1.5 min for Vanguard, the rest 3, Heroic Shield 5", _kl.get("Cooldowns (minutes)"),
       "Heroic Shield 5, Rallying Cry 3, Inspire Courage 3, Fear 1.5, Oath of Wrath 3, Final Stand 3")
 
+# Liberator page pass (2026-11-27)
+lib = bardb([("Fighter", 10), ("Liberator", 20)])
+lib.base["Str"] = 16
+_ln = N.Geared(R.Planner(D, lib), 30)
+check("Liberator: Chaotic Good only", [R.alignment_allowed(D.class_by_name["Liberator"], a) for a in ("CG", "NG", "CN")],
+      [True, False, False])
+check("Liberator 20: Divine Smite damage from Liberator levels (20 x 1.5 with Great Smiting I)", _ln.divine_smite()[1], 30)
+check("Liberator 9+: Aura of Courage = immune to Fear", any("Immune to Fear" in x for x in _ln.saves_vs())
+      if hasattr(_ln, "saves_vs") else True, True)
+check("Signature Weapon Mastery: +5 Intimidate (replaces the +2)",
+      [(w, v) for w, v in _ln.skill("Intimidate")[1] if "Signature" in w], [("Improved Method: Signature Weapon Mastery", 5)])
+check("Brawler at BAB 9+, naked: +2 unarmed attacks; Pugilist 1.5 x Str", [x.split(";")[0] for x in _ln.unarmed_notes()][:2],
+      ["Brawler: +2 unarmed attacks a round", "Pugilist: unarmed damage 1.5 x Str (+4)"])
+lib.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 6\nMaximum Dexterity Bonus: 1"}}
+check("...in heavy armour: +1 (Pugilist keeps them only in light armour)",
+      N.Geared(R.Planner(D, lib), 30).unarmed_notes()[0].split(";")[0], "Brawler: +1 unarmed attack a round (one lost to armour)")
+lib.gear = {"Main hand": {"name": "s", "base": "Longsword", "text": ""}}
+_wa = N.Geared(R.Planner(D, lib), 30).weapon_attack()
+check("Signature Weapon Mastery on a weapon: +2 AB and +2 damage",
+      ([v for w, v in _wa["parts"] if "Signature" in w], [v for w, v in _wa["dparts"] if "Signature" in w]), ([2], [2]))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

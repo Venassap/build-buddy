@@ -249,7 +249,7 @@ def describe(name, cl, level, feats=()):
     if name == "Divine Wrath":
         return "Divine Champion: AB, damage, saves, DR and regeneration by class level (5 / 10 / 15 / 20)"
     if name == "Bull's Strength (Blackguard)":
-        return "+4 Str, self only (and your first summon); stacks with the spell / potion"
+        return "Blackguard / Liberator: +4 Str, self only (and your first summon); stacks with the spell / potion"
     if name == "Aura of Despair (on enemies)":
         return "enemies in the aura: -2 to all saves (not mind-immune ones)"
     if name == "Corrupt Weapon":
