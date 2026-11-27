@@ -655,3 +655,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   necromancy CL note (+1 a Pale Master level, full vs dispels); a neutral Pale Master's Normal award warning; a Pale
   Master block (Bone Skin, Undead Graft DC 14 + Int / Cha + 2 per necromancy focus, Deathless Master Touch DC 17 + 1
   per 2 levels past 10 + ..., undead summon SR 6 + PM, the free epic spells, the 6-level relevel rule).
+- PGCC (user, Isendel: Sun Elf Wizard 10 / Pale Master, Con 10, Int 20, GSF Necromancy): HP 64 at PM 4 (Wizard d4 x 10
+  + d6 x 4), 124 at PM 11 = 106 + 18: Deathless Vigor is +3 a level at Pale Master 5-10 only (the wiki table), not
+  every level as the feat text says. Epic Spell Focus (Necromancy) arrived free at PM 10. +5 at 15 / 20 unchecked.

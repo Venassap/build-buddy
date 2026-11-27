@@ -123,7 +123,7 @@ class Numbers:
         if self.has("Deathless Vigor"):
             pm = self.classes.get("Pale Master", 0)
             dv = 3 * max(0, min(pm, 10) - 4) + 5 * (pm >= 15) + 5 * (pm >= 20)
-            if dv:     # the wiki's HP table: +3 a level at Pale Master 5-10, +5 at 15 and at 20 (to check in PGCC)
+            if dv:     # the wiki's HP table: +3 a level at Pale Master 5-10 (PGCC: 124 HP at Wizard 10 / PM 11), +5 at 15 and 20
                 parts.append((f"Deathless Vigor (Pale Master {pm})", dv))
         return sum(v for _, v in parts), parts
 
