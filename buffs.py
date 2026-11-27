@@ -823,7 +823,9 @@ def items(state, nums):
                 it.regen = max(it.regen, r)
                 if p:
                     it.immunities += [f"{t} {p}%" for t in ("Bludgeoning", "Piercing", "Slashing")]
-                it.notes.append("2 hours (longer if Red Harvest kills); plus fast healing by the target's HD")
+                it.notes.append("2 hours (longer if Red Harvest kills); plus fast healing for 1d4 + 1 rounds by the target's "
+                                "HD: 1 / 3 / 5 / 7 / 10 / 15 at HD 1 / 5 / 10 / 15 / 20 / 25+ (twice as fast, half as long "
+                                "on a kill; in game: 15 a round from a level 30 target)")
         elif n.startswith("Epic Second Wind"):     # wiki Fighter page: by the HP left when you use it
             v = 2 if "under 25%" in n else 1
             it.ab_bonus, it.dmg_bonus = v, [f"{v} physical"]
