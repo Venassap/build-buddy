@@ -642,3 +642,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Leadership 12 = Cha 3 + Oath 9. Unarmed +33 = 25 + Str 6 + Oath 2, "+2 Divine Damage" (shown +1 from 16, +2 from 26
   while levelling) - the sheet shows the Oath AB / damage. Fort 22 / Ref 13 / Will 13 with Divine Grace +3, HP 490.
   Harper Paragon / Priest stop at 5 levels, so Paladin 11 + Paragon 5 reaches 16.
+- PGCC (user): Paladin 6 / Harper Paragon 5 / Paladin 5 (Paladin 11) got the Greater Oath of Vengeance, Great Smiting
+  I and Divine Might at character level 16 - Paragon levels count. +1 Divine Damage, unarmed +21 = 16 + Str 4 + 1,
+  Leadership 17 = 8 + 3 + 6, Fort 19 / Ref 15 / Will 17 (Iron Will), HP 208 (Toughness): all as Build Buddy.
