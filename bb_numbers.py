@@ -229,6 +229,19 @@ class Numbers:
         out = []
         el = self.classes.get("Elementalist", 0)
         path = next((p for p in self.INVOKER_PATHS if self.has(f"Invoker Path: {p}")), None)
+        hm = self.classes.get("Hemomancer", 0)
+        if hm >= 10:      # Hemomancer Path Features at 10 / 15 / 20 (wiki; Great Fortitude comes from the class table)
+            tier = 1 + (hm >= 15) + (hm >= 20)
+            it = self.G.Item("Class", "", f"Hemomancer Path Feature {'I' * tier}")
+            it.skills = {"Concentration": (3, 5, 5)[tier - 1], "Intimidate": (3, 5, 5)[tier - 1]}
+            if tier < 3:
+                it.saves_vs.append(f"+{(2, 4)[tier - 1]} vs Fear")
+            else:
+                it.notes.append("immune to fear; See Invisibility")
+            if tier >= 2:
+                it.regen = 1
+                it.notes.append("immune to disease")
+            out.append(it)
         if el >= 5 and path:
             tier = (1 if el >= 5 else 0) + (el >= 10) + (el >= 15) + (el >= 20)
             t = self.INVOKER_PATHS[path][tier - 1]

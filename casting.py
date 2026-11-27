@@ -32,7 +32,8 @@ SPELL_LEVEL = {"Wizard": lambda n: min(9, (n + 1) // 2), "Cleric": lambda n: min
                "Paladin": lambda n: max(0, min(4, (n - 1) // 3)),
                "Harbinger": lambda n: max(0, min(4, (n - 1) // 3)),     # wiki table: 1st at 4 ... 4th at 13
                # Elementalist (wiki table): level 1 spells at 1, 2nd at 4, then one more spell level every 2 levels
-               "Elementalist": lambda n: max(1, min(9, n // 2))}
+               "Elementalist": lambda n: max(1, min(9, n // 2)),
+               "Hemomancer": lambda n: max(1, min(9, n // 2))}        # the same table as the Elementalist
 
 
 def _path(feats):

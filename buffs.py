@@ -133,6 +133,7 @@ BUFFS = {
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
     "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
     "Defensive Stance": ("Class and feats", None, "Defensive Stance"),
+    "Red Harvest empowerment (10 Blood Stacks)": ("Class and feats", None, "Red Harvest"),
     "Weapon Hex: Mortality": ("Class and feats", "weapon enhancement", "Weapon Hex: Mortality"),
     "Dark Claim on your target (Hex bonuses)": ("Class and feats", None, "Dark Claim"),
     "Death Knell (Improved Dark Claim kill)": ("Class and feats", None, "Improved Dark Claim (Epic)"),
@@ -807,6 +808,22 @@ def items(state, nums):
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
             _shape(it, nums, n)
+        elif n == "Red Harvest empowerment (10 Blood Stacks)":
+            # wiki Hemomancer page: by hard Cha and caster level - (Cha, CL, dodge, regen, physical immunity %)
+            cha, cl_ = nums.hard["Cha"], nums.classes.get("Hemomancer", 0)
+            row = next(((d, r, p) for c_, l_, d, r, p in ((26, 20, 3, 3, 5), (24, 20, 3, 2, 5), (22, 15, 2, 2, 4),
+                                                          (20, 10, 2, 1, 3), (18, 5, 1, 1, 2), (16, 0, 1, 1, 0))
+                        if cha >= c_ and cl_ >= l_), None)
+            if not row:
+                it.notes.append("needs hard Cha 16")
+            else:
+                d, r, p = row
+                if not nums.classes.get("Monk"):
+                    it.ac.append(("dodge", d))
+                it.regen = max(it.regen, r)
+                if p:
+                    it.immunities += [f"{t} {p}%" for t in ("Bludgeoning", "Piercing", "Slashing")]
+                it.notes.append("2 hours (longer if Red Harvest kills); plus fast healing by the target's HD")
         elif n.startswith("Epic Second Wind"):     # wiki Fighter page: by the HP left when you use it
             v = 2 if "under 25%" in n else 1
             it.ab_bonus, it.dmg_bonus = v, [f"{v} physical"]

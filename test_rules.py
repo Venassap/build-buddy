@@ -1668,6 +1668,20 @@ check("Rogue / Harper Scout Spot at 13 / 14 / 24 (PGCC: Wis 8, Alertness): 1 / 3
 check("Level 30 sneak attack: 13d6 Rogue + 2d6 Harper Scout + 1d6 Improved = 16d6", N.Numbers(hsp, 30).sneak_dice()[0], 16)
 check("Harper Scout 5: +2d6 sneak attack", [v for w, v in N.Numbers(R.Planner(D, hsb), 30).sneak_dice()[1] if w == "Harper Scout"], [2])
 
+# Hemomancer (wiki page, 2026-11-27)
+hmb = bardb([("Hemomancer", 30)])
+hmb.base.update({"Cha": 18})
+hmb.levels[3]["increase"] = hmb.levels[7]["increase"] = hmb.levels[11]["increase"] = hmb.levels[15]["increase"] = "Cha"
+hmb.levels[19]["increase"] = hmb.levels[23]["increase"] = hmb.levels[27]["increase"] = "Cha"
+hg = N.Geared(R.Planner(D, hmb), 30)
+pf_ = [x for x in hg.gear.all_items() if x.slot == "Class"][0]
+check("Hemomancer 30 Path Feature III: +5 Concentration / Intimidate, regeneration 1", (pf_.skills, pf_.regen),
+      ({"Concentration": 5, "Intimidate": 5}, 1))
+rh = [x for x in N.Buffed(R.Planner(D, hmb), 30, state={"active": ["Red Harvest empowerment (10 Blood Stacks)"]}).buff_items][0]
+check("Red Harvest empowerment, hard Cha 25 at 30: +3 dodge, regeneration 2, 5% physical", (rh.ac, rh.regen, rh.immunities[0]),
+      ([("dodge", 3)], 2, "Bludgeoning 5%"))
+check("Hemomancer spell levels like the Elementalist's: 9th at 18", CA.SPELL_LEVEL["Hemomancer"](18), 9)
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

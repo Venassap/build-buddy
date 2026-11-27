@@ -516,3 +516,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Alertness, which replaces Sharp's +2). Confirmed (PGCC, user): Rogue 9 / HS 5 / Rogue 16 - Keen Sense at combined 10,
   Spot 1 / 3 / 6 at 13 / 14 / 24.
 - Not added: voting, Harper Pin, languages, trap DCs, grenades, potions from Craft Harper Item.
+
+## Hemomancer page pass (2026-11-27)
+- Already in (class data): non-good, d6, half BAB, Cha caster, Great Fortitude at 10, Silent Spell, Auto Quicken I.
+- Added: spell levels (the Elementalist's table); the Path Features at 10 / 15 / 20 as a class item (Concentration
+  and Intimidate +3 / +5 / +5, vs Fear +2 / +4 / immune, regeneration 1 and disease immunity from 15, See
+  Invisibility at 20); a Red Harvest empowerment buff (10 Blood Stacks) by hard Cha and level: dodge +1..+3 (not with
+  Monk), regeneration +1..+3, physical immunity 2..5%.
+- Not modelled: Focus, Blood Stacks, Red Harvest damage / healing, Massacre, Soul Shriek, Blood Magic Surge.
+- Untested: all of it.
