@@ -510,8 +510,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   stealth AB, granted feats from the class tables, Bardic Knowledge with Harper Scout levels.
 - Added: Harper Paragon +2 universal saves at 1, 3 and 5 (stacking, +6); at 5 a non-Paladin with base Cha 12+ gets
   Divine Grace instead - confirmed (PGCC, user: Fighter 9 / 7 / 5 with base Cha 8 / 11 / 12, saves at Paragon 1, 3, 5
-  all match; Cha 11 keeps +6, Cha 12 gets Divine Grace +1 and the feat shows); Harper Scout sneak attack +1d6 at 2 and 4 (stacking
-  with a Rogue's untested); Keen Sense / Sharp Alertness / Wary Alertness at combined Rogue + Harper Scout / Zhentarim
+  all match; Cha 11 keeps +6, Cha 12 gets Divine Grace +1 and the feat shows); Harper Scout sneak attack +1d6 at 2 and 4 - stacks:
+  in game they show as Improved Sneak Attack I / II (PGCC, user: Rogue 25 / HS 5 + ISA I = 16d6, a bear hit 67 vs 7); Keen Sense / Sharp Alertness / Wary Alertness at combined Rogue + Harper Scout / Zhentarim
   Operative 10 / 14 / 24 - for pure Rogues too: that's the old PGCC Rogue 25's unexplained +5 Spot / Listen (Wary
-  Alertness, which replaces Sharp's +2).
+  Alertness, which replaces Sharp's +2). Confirmed (PGCC, user): Rogue 9 / HS 5 / Rogue 16 - Keen Sense at combined 10,
+  Spot 1 / 3 / 6 at 13 / 14 / 24.
 - Not added: voting, Harper Pin, languages, trap DCs, grenades, potions from Craft Harper Item.

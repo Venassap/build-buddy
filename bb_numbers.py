@@ -174,7 +174,7 @@ class Numbers:
         if "Path of the Seeker" in self.feats and self.classes.get("Cleric", 0) >= 3:
             parts.append(("Seeker (per 3 Cleric levels)", self.classes["Cleric"] // 3))
         hs = self.classes.get("Harper Scout", 0)
-        if hs >= 2:                          # wiki Harper table: 1d6 at Harper Scout 2 and 4 (stacking untested)
+        if hs >= 2:      # 1d6 at Harper Scout 2 and 4; in game they show as Improved Sneak Attack I / II and stack (user)
             parts.append(("Harper Scout", 1 + (hs >= 4)))
         for it in items:
             for p in getattr(it, "properties", []):

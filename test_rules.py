@@ -1658,6 +1658,14 @@ check("Pure Rogue 30: Wary Alertness +5 Spot (replaces Sharp Alertness) - the ol
       [v for w, v in N.Numbers(R.Planner(D, pr_), 30).skill("Spot")[1] if "Alertness" in w], [5])
 check("Numbers at level 13 don't count a feat granted at 14 (Sharp Alertness at Rogue 9 + Harper Scout 5)",
       ("Sharp Alertness" in N.Numbers(R.Planner(D, hsb), 13).feats, "Sharp Alertness" in N.Numbers(R.Planner(D, hsb), 14).feats), (False, True))
+# PGCC (user, 2026-11-27): Rogue 9 / Harper Scout 5 / Rogue 16: Spot 1 at 13, 3 at 14 (Sharp), 6 at 24 (Wary, +5);
+# level 30 sneak: Rogue 13d6 + Scout 2d6 + Improved Sneak Attack I = 16d6 (bear hit 67 vs 7)
+hsb.levels[29]["feats"]["general"] = D.feat_by_name["Improved Sneak Attack I"]["id"]
+hsb.levels[0]["feats"]["general"] = D.feat_by_name["Alertness"]["id"]
+hsp = R.Planner(D, hsb)
+check("Rogue / Harper Scout Spot at 13 / 14 / 24 (PGCC: Wis 8, Alertness): 1 / 3 / 6",
+      [N.Numbers(hsp, lv).skill("Spot")[0] for lv in (13, 14, 24)], [1, 3, 6])
+check("Level 30 sneak attack: 13d6 Rogue + 2d6 Harper Scout + 1d6 Improved = 16d6", N.Numbers(hsp, 30).sneak_dice()[0], 16)
 check("Harper Scout 5: +2d6 sneak attack", [v for w, v in N.Numbers(R.Planner(D, hsb), 30).sneak_dice()[1] if w == "Harper Scout"], [2])
 
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
