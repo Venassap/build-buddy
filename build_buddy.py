@@ -1224,6 +1224,10 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.monk_lines():
+            block("Monk", cls.get("Monk", 0), n.monk_lines(),
+                  ["Ki Barrier, Ki Strike, Martial AB, soft saves, Spirit Shield SR, Bone / Skin / Flesh and Mental "
+                   "Fortress are in AC, attacks, saves and Other."])
         if n.loremaster_lines():
             block("Loremaster", cls.get("Loremaster", 0), n.loremaster_lines(),
                   ["Caster level +1 at Loremaster 3, 4 and 5 is in the caster level above (it counts vs dispels too)."])
@@ -1381,6 +1385,7 @@ class App:
             resist = [f"Damage resistance {x}" for x in n.feat_resistances()] + resist
             if n.earthkin_dr():
                 resist.insert(0, f"Damage reduction {n.earthkin_dr()}/+20 (Earthkin Defender)")   # PGCC: "13/+20"
+            resist += [f"Damage {'resistance' if '/-' in x else 'reduction'} {x} ({w})" for x, w in n.monk_dr()]
             resist += [f"{x} ({it.name})" for it in n.gear.all_items() if it.slot == "Buff" for x in it.notes
                        if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
             extra = ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \

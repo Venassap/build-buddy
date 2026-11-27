@@ -92,13 +92,13 @@
    "Novice": [
     "Improved Unarmed Strike",
     "Brawler",
-    "Two-Weapon Fighting"
+    "Two-Weapon Fighting",
+    "Circle Kick"
    ],
    "Practitioner": [
     "Pugilist",
     "Deflect Arrows",
-    "Martial Katas",
-    "Circle Kick"
+    "Martial Katas"
    ],
    "Adept": [
     "Defensive Roll",

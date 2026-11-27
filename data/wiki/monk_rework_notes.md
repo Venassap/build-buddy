@@ -43,3 +43,12 @@ https://docs.google.com/spreadsheets/d/e/2PACX-1vTN1j_i-gM-C6AXaXklIQ2GTVb7pYy-f
   - Master: Keen Senses (Spirit column), Reincarnation (Martial column) as the sheet lays it out.
 - Taken with general or bonus feats (monk-only and others): Stance: Equipoise, Techniques (Drunken Fist, Open Hand of Deliverance, Thousand Hand Godly Fist, Beggar's Staff, Eight Trigram Spear, Dragon Sundering Eighteen Palm, Nine Sword of the Recluse, Blooming Blood Lotus, Night Fang Piercer Art), Quivering Palm, Stunning Fist, Grasp of Hu Sen, Improved Ki Strike, Spirit Shield, Flurry of Blows, Flesh of Steel, Skin of Bronze, Bone of Stone, Hymn, Meridian Flow Yin/Yang, Improved Meridian Flow I-X; plus Arcane Defense, Spell Focus, Greater/Epic Spell Focus, resistances, Epic Damage Reduction, Epic Toughness, Great Smiting.
 - Monk weapons column adds Dagger, Dart, Handaxe, Light Crossbow, Sling and Colossal Spear to the doc's list.
+
+## Kenji's update (Discord, pasted by the user 2026-11-27) and the wiki page (read 2026-11-27)
+- Body: Ki Strike and Evasion at Practitioner, Purity of Body at Adept. Martial: Circle Kick and Two-Weapon Fighting at
+  Novice, Deflect Arrows at Practitioner, Uncanny Dodge at Adept (the wiki still lists Circle Kick at Practitioner).
+- Harden actives: 50% immunity to all damage (was 25%). Flesh of Steel DR: Novice 10/+1 5/+3; Practitioner 10/+2 5/+4;
+  Adept 15/+1 10/+3 5/+5; Master 15/+2 10/+4 5/+6; Ascension 20/+1 15/+3 10/+5 5/+7.
+- Wholeness of Body: Spirit Ascension heals allies in a colossal area. Empty Body: Spirit Master +1 turn.
+- Martial: Adept +1 AB unarmed or with a monk weapon (not Sure Strike); Ascension makes Flurry -1 instead of -2.
+- Adept tier is at Monk 13 (the wiki table and the feats' prerequisites).

@@ -600,3 +600,15 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user): Fighter 6 / Loremaster 1 Will 3 -> Loremaster 2 + Inner Strength Will 6 (+1 class save, +2 Secret).
   Explorer: Climb and Sail went up as expected on the sheet. The Artisan: PGCC shows crafting points 50/50 whatever
   the build, so it can't be checked there; taken as the wiki says.
+
+## Monk page pass (2026-11-27) - see monk_rework_notes.md
+- Added: discipline tiers (Ascension = "Ascension of Discipline: X"); soft saves (Body Fort, Martial Ref, Mind Will +1
+  a tier from Practitioner; Spiritual +1 / +2 vs Death, Master +1 / Ascension +2 universal); Ki Barrier as shield AC
+  (Wis; 2/3 in light armour or for Cloistered / Evangelist / Healer; off in medium / heavy, with a shield; Body
+  Master +1; the highest shield AC counts vs Parry / a shield); Ki Strike (Body tier - 1, Improved +1); Martial
+  Adept / Master +1 / +2 AB unarmed or with monk weapons; Spirit Shield SR; Bone of Stone / Skin of Bronze immunities,
+  Flesh of Steel DR, Mental Fortress; Exemplary Orator / Skilled Rhetorician on social skills (capped by Monk level);
+  Still Mind, Perfect Self, Diamond Body, Purity of Body; Empty Body buff; a Monk block (Flurry, Ki Sprint,
+  Wholeness, Empty Body, Harden DC / cooldown, Quivering Palm DC, Meridian Flow, Techniques). Circle Kick at Martial
+  Novice (Kenji).
+- Not modelled: unarmed base damage by level, katas, Techniques' procs, Drunken stance.

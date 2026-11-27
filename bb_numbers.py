@@ -148,6 +148,9 @@ class Numbers:
                 parts.append((" / ".join(grace) + " (Cha)", self.mods["Cha"]))
             if "Gift of Fortune" in self.p.b.gifts:
                 parts.append(("Gift of Fortune", 2))
+            ms = self.monk_saves()[i]
+            if ms:
+                parts.append(("Monk disciplines (soft)", ms))
             st = STATUS_SAVES.get(getattr(self.p.b, "status", None) or "")
             if st and st[i]:
                 parts.append((f"{self.p.b.status} status", st[i]))
@@ -350,8 +353,9 @@ class Numbers:
         notes = []
         if self.has("Dodge"):
             notes.append("Dodge: +1 against your current target only (not on the character sheet).")
-        if "Monk" in self.classes:
-            notes.append("Monk AC (Ki Barrier, disciplines) isn't added yet.")
+        kb, why = self.ki_barrier()
+        if kb:
+            parts.append((why + " (shield)", kb))
         return sum(v for _, v in parts), parts, notes
 
     # ------------------------------------------------------------ attack (unarmed, unbuffed)
@@ -384,6 +388,133 @@ class Numbers:
             lore = self.p.b.skills.get("Lore", 0) + (5 if self.has("Skill Focus (Lore)") else 0) +                 (10 if self.has("Epic Skill Focus (Lore)") else 0) + R.mod(self.hard["Int"]) + 2 * lm
             out.append(("The Artisan", f"+{lore // 5} crafting points ((Lore ranks, Skill Focuses, base Int mod, "
                                        f"Loremaster's Knowledge) {lore} / 5); class recipes unlocked"))
+        return out
+
+    # ------------------------------------------------------------ Monk disciplines (wiki Monk page + Kenji's update)
+    MONK_TIERS = ("Novice", "Practitioner", "Adept", "Master")
+    MONK_WEAPONS = {"Club", "Dagger", "Great Club", "Giant Spear", "Handaxe", "Kama", "Katana", "Katar", "Wakizashi",
+                    "Naginata", "Nodachi", "Sai", "Pike", "Spear", "Yari", "Cane", "Quarterstaff", "Shuriken", "Dart",
+                    "Light Crossbow", "Heavy Crossbow", "Sling", "Giant Club", "Colossal Spear"}
+
+    def monk_tier(self, disc):
+        """0 (none) .. 5 (Ascension) in Body / Mind / Spiritual / Martial."""
+        n = sum(1 for t in self.MONK_TIERS if self.has(f"Discipline: {disc} ({t})"))
+        return n + (1 if n == 4 and self.has(f"Ascension of Discipline: {disc}") else 0)
+
+    def monk_saves(self):
+        """Soft saves (Fort, Ref, Will): Body Fortitude, Martial Reflex, Mind Will +1 a tier from Practitioner;
+        Spiritual Master +1 universal, Ascension +2."""
+        f, r, w = (max(0, self.monk_tier(x) - 1) for x in ("Body", "Martial", "Mind"))
+        sp = {4: 1, 5: 2}.get(self.monk_tier("Spiritual"), 0)
+        return f + sp, r + sp, w + sp
+
+    def ki_barrier(self, armour_base=0, shield=False, polymorphed=False):
+        """Ki Barrier shield AC: the Wis modifier with no armour or cloth, 2/3 in light armour (and for Cloistered /
+        Evangelist / Healer Clerics, not stacking) - full again at Body Ascension; nothing in medium / heavy armour,
+        with a shield or polymorphed. Body Master: +1. Returns (value, why)."""
+        if not self.has("Ki Barrier"):
+            return 0, ""
+        if shield or armour_base > 3 or polymorphed:
+            return 0, "Ki Barrier: off with a shield, in medium / heavy armour or polymorphed"
+        bt = self.monk_tier("Body")
+        wis = max(0, self.mods["Wis"])
+        cleric = any(self.has(f"Path of the {p}") for p in ("Cloistered", "Evangelist", "Healer"))
+        two_thirds = (armour_base > 0 or cleric) and bt < 5
+        v = wis * 2 // 3 if two_thirds else wis
+        v += 1 if bt >= 4 else 0
+        why = f"Ki Barrier (Wis{' x 2/3' if two_thirds else ''}" + (", +1 Body Master" if bt >= 4 else "") + ")"
+        return v, why
+
+    def ki_strike(self):
+        """Ki Strike: unarmed AB and damage +(Body tier - 1) for Monks (Vigilante: +1, +2 at 14); Improved Ki Strike
+        +1 more (Monk rework doc)."""
+        if not self.has("Ki Strike"):
+            return 0
+        v = max(0, self.monk_tier("Body") - 1)
+        vig = self.classes.get("Vigilante", 0)
+        if not v and vig:
+            v = 2 if vig >= 14 else 1 if vig >= 8 else 0
+        return v + (1 if self.has("Improved Ki Strike") else 0)
+
+    def martial_ab(self):
+        """Martial Adept +1 AB, Master +2 (soft; unarmed or a monk weapon). At Ascension the Master +1 moves onto the
+        weapon as a temporary attack bonus, with +1 Sure Strike."""
+        t = self.monk_tier("Martial")
+        return 2 if t >= 4 else 1 if t >= 3 else 0
+
+    def spirit_shield_sr(self):
+        if not self.has("Spirit Shield"):
+            return 0
+        isr = min(5, sum(1 for r in ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
+                         if self.has(f"Improved Spell Resistance {r}")))
+        return 10 + self.classes.get("Monk", 0) // 2 + 2 * self.monk_tier("Spiritual") + 2 * isr
+
+    def monk_immunities(self):
+        out = []
+        bt, mt = self.monk_tier("Body"), self.monk_tier("Mind")
+        if self.has("Bone of Stone") and bt:
+            v = {1: (5, 0, 0), 2: (5, 5, 0), 3: (5, 5, 5), 4: (10, 10, 10), 5: (15, 15, 15)}[bt]
+            out += [f"{t} {x}% (Bone of Stone)" for t, x in zip(("Slashing", "Piercing", "Bludgeoning"), v) if x]
+        if self.has("Skin of Bronze") and bt:
+            v = {1: (5, 5, 0, 0), 2: (5, 5, 5, 5), 3: (10,) * 4, 4: (15,) * 4, 5: (20,) * 4}[bt]
+            out += [f"{t} {x}% (Skin of Bronze)" for t, x in zip(("Fire", "Cold", "Acid", "Electrical"), v) if x]
+        if self.has("Mental Fortress") and mt:
+            v = (5, 10, 15, 20, 25)[mt - 1]
+            out += [f"{t} {v}% (Mental Fortress)" for t in ("Psychic", "Sonic")]
+        return out
+
+    def monk_dr(self):
+        out = []
+        bt, mt = self.monk_tier("Body"), self.monk_tier("Mind")
+        if self.has("Flesh of Steel") and bt:
+            out += [(x, "Flesh of Steel") for x in (["10/+1", "5/+3"], ["10/+2", "5/+4"], ["15/+1", "10/+3", "5/+5"],
+                                                    ["15/+2", "10/+4", "5/+6"], ["20/+1", "15/+3", "10/+5", "5/+7"])[bt - 1]]
+        if self.has("Mental Fortress") and mt >= 2:
+            v = (5, 10, 15, 20)[mt - 2]
+            out += [(f"Psychic {v}/-", "Mental Fortress"), (f"Sonic {v}/-", "Mental Fortress")]
+        return out
+
+    def monk_lines(self):
+        """The Monk block: tiers, Flurry, cooldowns and DCs of the actives."""
+        mk = self.classes.get("Monk", 0)
+        if not mk:
+            return []
+        tiers = {d: self.monk_tier(d) for d in ("Body", "Mind", "Spiritual", "Martial")}
+        names = ("-", "Novice", "Practitioner", "Adept", "Master", "Ascension")
+        out = [("Disciplines", ", ".join(f"{d} {names[t]}" for d, t in tiers.items() if t) or "none yet")]
+        bt, mt, st, wt = tiers["Body"], tiers["Mind"], tiers["Spiritual"], tiers["Martial"]
+        cd = 12 - 2 * mt
+        con, hard_con = self.mods["Con"], R.mod(self.hard["Con"])
+        if self.has("Flurry of Blows"):
+            out.append(("Flurry of Blows", f"+1 attack at your top AB, all attacks {-1 if wt >= 5 else -2} (unarmed or "
+                                           "monk weapons; not darts, crossbows, slings)"))
+        if self.has("Ki Sprint"):
+            out.append(("Ki Sprint", f"+{10 * bt}% speed always; active 150% for {max(1, hard_con)} + 1/3 of your "
+                                     "medium / high BAB class levels rounds, 3 min cooldown"))
+        if self.has("Wholeness of Body"):
+            heal = (2 if bt < 4 else 3) * mk * (max(1, hard_con) if bt >= 3 else 1)
+            if st >= 4:
+                heal *= max(1, R.mod(self.hard["Wis"]))
+            out.append(("Wholeness of Body", f"heals {heal}, {cd} min cooldown"))
+        if self.has("Empty Body"):
+            conc = {2: "30%", 3: "50%", 4: "50%, 80% vs ranged", 5: "57%, 80% vs ranged"}.get(bt, "30%")
+            dur = {0: "3 rounds", 1: "3 rounds", 2: "1 turn", 3: f"{mk} rounds", 4: f"{mk} rounds + 1 turn"}.get(st, f"{mk} rounds + 1 turn")
+            out.append(("Empty Body", f"{conc} concealment for {dur}, {cd} min cooldown (in Buffs)"))
+        harden = [f for f in ("Bone of Stone", "Skin of Bronze", "Flesh of Steel") if self.has(f)]
+        if harden:
+            out.append(("Harden (" + " / ".join(harden) + ")",
+                        f"6 s petrified: 50% immunity to all damage (+{5 * bt}% to its own types); attackers' save DC "
+                        f"{10 + con + 2 * bt + mk // 2}; {180 - 30 * mt} s shared cooldown"))
+        if self.has("Quivering Palm"):
+            out.append(("Quivering Palm", f"Fortitude DC {10 + mk // 2 + self.mods['Wis'] + bt}; bleeding "
+                                          f"{self.mods['Str'] + self.mods['Dex'] + bt} a round for 1 turn"))
+        for f, kind, t in (("Meridian Flow: Yang", "Divine", st), ("Meridian Flow: Yin", "Arcane", mt)):
+            if self.has(f) and t >= 2:
+                out.append((f, f"+{(4, 11, 20, 25)[t - 2]} {kind} caster level vs dispels"))
+        tech = [f[11:] for f in sorted(self.feats) if f.startswith("Technique: ") and f != "Technique: Drunken Fist"]
+        if tech:
+            out.append(("Techniques", ", ".join(tech) + " (Beggar's Staff, Eight Trigram Spear, Night Fang, Nine Sword: "
+                                                       "+1 AB with their weapons)"))
         return out
 
     def signature_bonus(self):
@@ -458,6 +589,11 @@ class Numbers:
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
         if fab and hasattr(self, "gear") and self.gear.worn("Gloves"):
             parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
+        if self.ki_strike():
+            parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
+                          self.ki_strike()))
+        if self.martial_ab():
+            parts.append(("Martial discipline (Adept / Master)", self.martial_ab()))
         total = sum(v for _, v in parts)
         seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
         return total, parts, seq
@@ -538,6 +674,11 @@ class Numbers:
                         sk = SKILL_ALIASES.get(mm.group(2).strip().lower(), mm.group(2).strip())
                         if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
                             parts.append((f"{dn} domain", int(mm.group(1))))
+        if name in ("Intimidate", "Leadership", "Bluff", "Perform"):
+            mk = self.classes.get("Monk", 0)
+            for f, a in (("Exemplary Orator", "Wis"), ("Skilled Rhetorician", "Int")):
+                if self.has(f) and self.mods[a] > 0:
+                    parts.append((f"{f} ({a}, at most Monk {mk})", min(self.mods[a], mk)))
         if name == "Discipline" and self.classes.get("Fighter", 0) >= 28:
             parts.append(("Fighter 28", 10))
         for a, b in SYNERGY:
@@ -636,6 +777,17 @@ class Geared(Numbers):
             out.append("+2 vs Mind-affecting (Herald of the Grave)")
         if self.has("Malady Shield"):
             out.append("+2 vs Death, Traps and Curses (Malady Shield)")
+        sp = self.monk_tier("Spiritual")
+        if sp >= 2:
+            out.append(f"+{min(2, sp - 1)} vs Death (Spiritual discipline)")
+        if self.has("Perfect Self"):
+            out.insert(0, "Immune to Mind-affecting (Perfect Self)")
+        elif self.has("Still Mind"):
+            out.append("+2 vs Mind-affecting (Still Mind)")
+        if self.has("Diamond Body"):
+            out.append("Immune to Poison (Diamond Body)")
+        if self.has("Purity of Body"):
+            out.append("Immune to non-magical Disease (Purity of Body)")
         if self.barbarian_traps():
             out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
         who = " / ".join(c for c in ("Blackguard", "Cavalier", "Liberator") if self.classes.get(c, 0) >= 2)
@@ -763,6 +915,8 @@ class Geared(Numbers):
 
     def spell_resistance(self):
         mb = [(16 + self.classes.get("Earthkin Defender", 0), "Magebane")] if self.has("Magebane") else []
+        if self.spirit_shield_sr():
+            mb.append((self.spirit_shield_sr(), "Spirit Shield"))
         return max([(it.sr, it.name or it.slot) for it in self.gear.all_items()] + mb + [(0, "")])
 
     def gear_problems(self):
@@ -858,7 +1012,7 @@ class Geared(Numbers):
         return out
 
     def immunities(self):
-        out = self.harbinger_immunities() + [f"{x} ({self.p.b.overrides['totem']} totem)" for x in self.totem_boon().get("notes", [])
+        out = self.harbinger_immunities() + self.monk_immunities() + [f"{x} ({self.p.b.overrides['totem']} totem)" for x in self.totem_boon().get("notes", [])
                if x.startswith("immune")]
         blood = (getattr(self.p.b, "overrides", None) or {}).get("dd_bloodline")
         if self.classes.get("Dragon Disciple", 0) >= 10 and blood:
@@ -952,10 +1106,18 @@ class Geared(Numbers):
         elif by_type["shield"]:
             shield_total, shield_what = max(by_type["shield"])
         pv, pwhy = self.parry_ac()
-        if pv > shield_total:
+        kb, kwhy = self.ki_barrier(g.armour_base() or 0 if g.worn("Armour") else 0, bool(sh))
+        if kb > max(pv, shield_total):      # shield AC doesn't stack: the highest counts (wiki)
+            parts.append((kwhy + " (shield)", kb))
+            bt = self.monk_tier("Body")
+            notes.append("Ki Barrier vs touch attacks: " + ("all of it" if bt >= 3 else f"up to {self.classes.get('Monk', 0) // 2}")
+                         + "; Divine Shield's dodge AC is cut by it.")
+        elif pv > shield_total:
             parts.append((pwhy, pv))
         elif shield_total:
             parts.append((f"Shield ({shield_what})", shield_total))
+        if kwhy and not kb:
+            notes.append(kwhy + ".")
         if pwhy and not pv:
             notes.append(pwhy + ".")
         defl = []
@@ -1005,8 +1167,6 @@ class Geared(Numbers):
                              + (f" instead of +{max([x for x, _ in by_type.get(t, [])] + [0])})" if t != "dodge" else ")"))
         if self.has("Dodge"):
             notes.append("Dodge: +1 against your current target only (not on the character sheet).")
-        if "Monk" in self.classes:
-            notes.append("Monk AC (Ki Barrier, disciplines) isn't added yet.")
         return sum(v for _, v in parts), parts, notes
 
     # ------------------------------------------------------------ weapon attack and damage
@@ -1139,6 +1299,8 @@ class Geared(Numbers):
                     parts.append((f"Hidden Danger (Assassin {asn}" + (", less the Rogue specialty" if rs else "") + ")", hd))
         if self.has("Method: Signature Weapon"):
             parts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
+        if self.martial_ab() and w["name"] in self.MONK_WEAPONS:
+            parts.append(("Martial discipline (monk weapon)", self.martial_ab()))
         dcab = self.divine_champion_ab() if not set(w["groups"]) <= {"Missile", "Thrown"} else 0
         if dcab:
             parts.append(("Divine Champion melee bonus (hard Cha)", dcab))

@@ -1797,6 +1797,40 @@ _art = 33 + (5 if _lm.has("Skill Focus (Lore)") else 0) + R.mod(_lm.hard["Int"])
 check("The Artisan: (Lore ranks + Skill Focus + base Int mod + 2 x Loremaster) / 5 crafting points",
       _ll["The Artisan"].startswith(f"+{_art // 5} crafting"), True)
 
+# Monk page pass (2026-11-27; wiki + Kenji's update): disciplines' numbers
+mkb = bardb([("Monk", 30)])
+mkb.base.update({"Wis": 18, "Int": 14, "Con": 14})
+mkb.levels[1]["feats"]["bonus"] = D.feat_by_name["Discipline: Body (Novice)"]["id"]
+_mk = N.Geared(R.Planner(D, mkb), 30)
+check("Discipline: Body (Novice) grants Ki Barrier; naked = Wis mod as shield AC",
+      [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"]])
+check("Circle Kick now comes with Martial Novice (Kenji)", "Circle Kick" in D.auto["disciplines"]["Martial"]["Novice"], True)
+mkb.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 3"}}
+_mk = N.Geared(R.Planner(D, mkb), 30)
+check("...in light armour: 2/3 of it", [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"] * 2 // 3])
+mkb.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 6"}}
+check("...in heavy armour: none", [w for w, v in N.Geared(R.Planner(D, mkb), 30).ac()[1] if w.startswith("Ki Barrier")], [])
+mkb.gear = {}
+_mk = N.Geared(R.Planner(D, mkb), 30)
+_mk.feats |= {f"Discipline: {d} ({t})" for d in ("Body", "Mind", "Spiritual", "Martial")
+              for t in ("Novice", "Practitioner", "Adept", "Master")} | {"Ascension of Discipline: Martial", "Ki Strike",
+              "Spirit Shield", "Improved Spell Resistance I", "Flesh of Steel", "Bone of Stone", "Mental Fortress",
+              "Exemplary Orator", "Perfect Self", "Flurry of Blows"}
+check("Tiers: Master 4, Martial Ascension 5", [_mk.monk_tier(d) for d in ("Body", "Martial")], [4, 5])
+check("Soft saves: Body / Martial / Mind Master +3 (Martial Ascension +4), Spiritual Master +1 universal",
+      _mk.monk_saves(), (3 + 1, 4 + 1, 3 + 1))
+check("Ki Strike at Body Master: +3 unarmed", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Ki Strike")], [3])
+check("Martial Master+: +2 unarmed AB", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Martial")], [2])
+check("Ki Barrier at Body Master: Wis + 1", [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"] + 1])
+check("Spirit Shield: 10 + 15 + 2 x 4 + 2 = 35", _mk.spirit_shield_sr(), 35)
+check("Flesh of Steel at Body Master: 15/+2, 10/+4, 5/+6; Mental Fortress Master 15/- psychic / sonic",
+      [x for x, w in _mk.monk_dr()], ["15/+2", "10/+4", "5/+6", "Psychic 15/-", "Sonic 15/-"])
+check("Bone of Stone Master 10% physical; Mental Fortress 20%",
+      (_mk.immunity_totals().get("Slashing"), _mk.immunity_totals().get("Sonic")), (10, 20))
+check("Exemplary Orator: Wis mod on Intimidate", [v for w, v in _mk.skill("Intimidate")[1] if "Orator" in w], [_mk.mods["Wis"]])
+check("Perfect Self: immune to mind-affecting", any("Perfect Self" in x for x in _mk.saves_vs()), True)
+check("Monk block: Flurry -1 at Martial Ascension", "-1" in dict(_mk.monk_lines())["Flurry of Blows"], True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

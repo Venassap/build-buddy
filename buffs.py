@@ -130,6 +130,7 @@ BUFFS = {
     "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
     "Heroic Shield (you're a Knight 10's Ward)": ("Class and feats", None, None),
+    "Empty Body": ("Class and feats", None, "Empty Body"),
     "Final Stand (Knight 10 path bonus)": ("Class and feats", None, "Final Stand"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
@@ -831,6 +832,11 @@ def items(state, nums):
         elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)",
                    "Heroic Shield (you're a Knight 10's Ward)", "Final Stand (Knight 10 path bonus)"):
             _knight(n, it, nums, feats)
+        elif n == "Empty Body":
+            bt = nums.monk_tier("Body") if hasattr(nums, "monk_tier") else 2
+            it.concealment = {3: 50, 4: 50, 5: 57}.get(bt, 30)
+            if bt >= 4:
+                it.notes.append("80% concealment vs ranged attacks")
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))
         elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
