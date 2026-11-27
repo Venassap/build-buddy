@@ -619,6 +619,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
     Perform 3 (Cha -1 + Exemplary Orator 4); unarmed "+3 Physical" (Ki Strike) and "+1 Bludgeoning" (Pugilist).
   - Fortitude 15 = 14 + Con 1: Body's soft Fortitude (+1 a tier on the wiki) isn't there. Followed the game.
     Combat log confirms: "Fortitude Save : *success* : (14 + 15 = 29 vs. DC: 12)" - +15, not 18.
+    Relevel (user): no Body tier (Practitioner at 11, Adept at 13, Master at 21) gave any Fortitude. User is
+    reporting it to the devs - if they fix it, put Body's +1 a tier back in monk_saves().
   - Unarmed: the sheet shows +26/+21/+16 (20 + 3 + Ki Strike 3), but the combat log rolls at +28 / +23: Martial
     Master's +2 stacks, it just isn't on the sheet (like other soft AB before).
   - A Monk (robes only) can't equip leather armour or a shield: "You do not have the proficiencies required to
