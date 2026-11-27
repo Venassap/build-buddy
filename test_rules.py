@@ -1864,6 +1864,30 @@ check("Harper Paragon counts: Paladin 11 + Paragon 5 = Greater Oath at 16", "Gre
 check("...no Improved Expertise without Expertise", "Improved Expertise" in
       [D.feats[f]["name"] for lv in range(1, 31) for f in _ap.granted_at(lv)], False)
 
+# Pale Master page pass (2026-11-27)
+pmb = bardb([("Wizard", 10), ("Pale Master", 20)])
+pmb.base.update({"Int": 20, "Con": 10})
+pmb.levels[0]["feats"]["general"] = D.feat_by_name["Spell Focus (Necromancy)"]["id"]
+pmb.levels[2]["feats"]["general"] = D.feat_by_name["Greater Spell Focus (Necromancy)"]["id"]
+_pmp = R.Planner(D, pmb)
+_pmg = [D.feats[f]["name"] for lv in range(1, 31) for f in _pmp.granted_at(lv)]
+check("Pale Master 10 / 13 / 16: ESF Necromancy (with GSF), Mummy Dust, Dragon Knight (Int 20)",
+      [x in _pmg for x in ("Epic Spell Focus (Necromancy)", "Epic Spell: Mummy Dust", "Epic Spell: Dragon Knight")],
+      [True, True, True])
+_pmn = N.Geared(_pmp, 30)
+check("Deathless Vigor at Pale Master 20: +3 x 6 + 5 + 5 = 28 HP (wiki table)",
+      [v for w, v in _pmn.hp()[1] if w.startswith("Deathless Vigor")], [28])
+check("Tough as Bone and Deathless Mastery immunities",
+      [any(k in x for x in _pmn.saves_vs()) for k in ("Tough as Bone", "Deathless Mastery")], [True, True])
+_pml = dict(_pmn.pale_master_lines())
+_mod = max(_pmn.mods["Int"], _pmn.mods["Cha"])
+check("Undead Graft DC 14 + Int mod + 2 x 3 foci; Deathless Master Touch DC 17 + 5 + Int mod + 6",
+      (f"DC {14 + _mod + 6} " in _pml["Undead Graft"], f"DC {22 + _mod + 6} " in _pml["Deathless Master Touch"]), (True, True))
+check("Necromancy CL note: Pale Master counts in full",
+      any("Necromancy spells: +10 more" in x for x in CA.caster_level("Wizard", _pmn.classes, _pmn.feats)[2]), True)
+pmb.alignment = "TN"
+check("A neutral Pale Master: a Normal award warning", any("Normal award" in p.text for p in R.Planner(D, pmb).problems()), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

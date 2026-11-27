@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.pale_master_lines():
+            block("Pale Master", cls.get("Pale Master", 0), n.pale_master_lines(),
+                  ["Caster level: Pale Master / 2 (necromancy in full) is in the caster level above."])
         if n.paladin_lines():
             block("Paladin", cls.get("Paladin", 0), n.paladin_lines(),
                   ["Oath AB, divine damage and skill are in the attacks and skills; Divine Smite is on each weapon."])

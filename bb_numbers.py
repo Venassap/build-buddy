@@ -120,6 +120,11 @@ class Numbers:
             parts.append((f"Epic Toughness x{et}", 20 * et))
         if self.has("Secret Knowledge of Health"):
             parts.append(("Secret Knowledge of Health", 30))
+        if self.has("Deathless Vigor"):
+            pm = self.classes.get("Pale Master", 0)
+            dv = 3 * max(0, min(pm, 10) - 4) + 5 * (pm >= 15) + 5 * (pm >= 20)
+            if dv:     # the wiki's HP table: +3 a level at Pale Master 5-10, +5 at 15 and at 20 (to check in PGCC)
+                parts.append((f"Deathless Vigor (Pale Master {pm})", dv))
         return sum(v for _, v in parts), parts
 
     # ------------------------------------------------------------ saves
@@ -442,6 +447,32 @@ class Numbers:
             out.append(("Oath abilities", "; ".join(x for x in extra if x)))
         if pal >= 21:
             out.append(("Dispels", "+3 caster level vs dispels at Paladin 21 (2 less with Harper Priest 3+)"))
+        return out
+
+    def pale_master_lines(self):
+        """Pale Master (wiki page): touches' DCs, summons, the free epic spells."""
+        pm = self.classes.get("Pale Master", 0)
+        if not pm:
+            return []
+        mod = max(self.mods["Int"], self.mods["Cha"])
+        foci = sum(1 for f in ("Spell Focus (Necromancy)", "Greater Spell Focus (Necromancy)",
+                               "Epic Spell Focus (Necromancy)") if self.has(f))
+        out = [("Bone Skin", f"+{self.pale_master_dodge()} dodge AC (+1 at 1, +1 every 4th level)")]
+        if pm >= 6:
+            out.append(("Undead Graft", f"paralysing touch, DC {14 + mod + 2 * foci} (14 + Int / Cha {mod} + 2 per "
+                                        f"necromancy focus {foci}); 10 min cooldown; heals undead 1d5+5 x {pm}"))
+        if pm >= 10:
+            out.append(("Deathless Master Touch", f"DC {17 + (pm - 10) // 2 + mod + 2 * foci} (17 + 1 per 2 levels past "
+                                                  f"10 + Int / Cha + 2 per focus); 10 min; heals undead 1d10+10 x {pm}, "
+                                                  "controls hostile undead"))
+        out.append(("Undead summons", f"spell resistance {6 + pm}; full caster level for undead summons; "
+                                      "Dracolich stream"))
+        free = [f for f in ("Epic Spell Focus (Necromancy)", "Epic Spell: Mummy Dust", "Epic Spell: Dragon Knight")
+                if self.has(f)]
+        out.append(("Free at 10 / 13 / 16", (", ".join(free) if free else "none yet") +
+                    " (ESF Necromancy needs GSF Necromancy; the epic spells need Int or Cha 20)"))
+        if pm >= 6:
+            out.append(("Permanent", "6+ Pale Master levels: any relevel must keep at least 6"))
         return out
 
     # ------------------------------------------------------------ Monk disciplines (wiki Monk page + Kenji's update)
@@ -850,6 +881,10 @@ class Geared(Numbers):
             out.append("+2 vs Mind-affecting (Still Mind)")
         if self.has("Diamond Body"):
             out.append("Immune to Poison (Diamond Body)")
+        if self.has("Tough as Bone"):
+            out.append("Immune to Stun, Hold and Paralysis (Tough as Bone)")
+        if self.has("Deathless Mastery"):
+            out.append("Immune to Critical Hits (Deathless Mastery, Pale Master 15)")
         if self.has("Purity of Body"):
             out.append("Immune to non-magical Disease (Purity of Body)")
         if self.barbarian_traps():

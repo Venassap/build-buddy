@@ -443,6 +443,16 @@ class Planner:
                     for at, names in HARB_GRANTS.get(self.d.feat_name(fid), {}).items():
                         if (lv == level and at <= n) or (lv < level and at == n):
                             out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
+        if cid is not None and self.d.classes[cid]["name"] == "Pale Master" and n in (10, 13, 16):
+            # wiki Pale Master page: Epic Spell Focus (Necromancy) at 10 with Greater Spell Focus (Necromancy);
+            # Mummy Dust at 13 and Dragon Knight at 16 with Int or Cha 20 (and the spells' other requirements)
+            picked = {self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()}
+            ab = self.abilities(level)
+            want = {10: ("Epic Spell Focus (Necromancy)", "Greater Spell Focus (Necromancy)" in picked),
+                    13: ("Epic Spell: Mummy Dust", max(ab["Int"], ab["Cha"]) >= 20),
+                    16: ("Epic Spell: Dragon Knight", max(ab["Int"], ab["Cha"]) >= 20)}[n]
+            if want[1] and want[0] in self.d.feat_by_name:
+                out.append(self.d.feat_by_name[want[0]]["id"])
         if cid is not None and self.d.classes[cid]["name"] == "Dirgesinger" and n == 10:
             gsf = self.d.feat_by_name.get("Greater Spell Focus (Necromancy)")
             esf = self.d.feat_by_name.get("Epic Spell Focus (Necromancy)")
@@ -1025,6 +1035,9 @@ class Planner:
             k = self.d.classes[cid]
             if al and not alignment_allowed(k, al):
                 out.append(Problem(lv, "error", f"{k['name']} can't be {ALIGNMENT_NAMES[al]}.", "alignment"))
+            elif al and k["name"] == "Pale Master" and al[1] == "N":
+                out.append(Problem(lv, "warning", "A neutral Pale Master costs a Normal award (offered at the first "
+                                   "Pale Master level; not if an award was spent at creation).", "alignment"))
         religious = [n for n in names if n in DIVINE_CLASSES]
         deity = self.d.deities.get(self.b.deity) if self.b.deity else None
         if religious and not deity:

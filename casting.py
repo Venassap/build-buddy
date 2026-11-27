@@ -54,6 +54,9 @@ def _arcane_prestige(c, parts, notes, cls):
     pm = c.get("Pale Master", 0)
     if pm:
         parts.append((f"Pale Master {pm} / 2", pm // 2))
+        # wiki Pale Master page: +1 caster level a Pale Master level for necromancy spells; full levels vs dispels
+        notes.append(f"Necromancy spells: +{pm - pm // 2} more (Pale Master counts in full); Pale Master levels "
+                     "count in full vs dispels too.")
     lm = c.get("Loremaster", 0)
     if lm >= 3:
         parts.append((f"Loremaster {lm} (+1 at 3, 4 and 5)", min(lm, 5) - 2))

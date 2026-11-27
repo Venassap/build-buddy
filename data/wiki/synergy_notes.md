@@ -645,3 +645,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user): Paladin 6 / Harper Paragon 5 / Paladin 5 (Paladin 11) got the Greater Oath of Vengeance, Great Smiting
   I and Divine Might at character level 16 - Paragon levels count. +1 Divine Damage, unarmed +21 = 16 + Str 4 + 1,
   Leadership 17 = 8 + 3 + 6, Fort 19 / Ref 15 / Will 17 (Iron Will), HP 208 (Toughness): all as Build Buddy.
+
+## Pale Master page pass (2026-11-27)
+- Already in: requirements (3 arcane caster levels from the listed classes, no Druid, not good), d6, skills, bonus feats
+  13 / 16 / 19, Bone Skin +1 dodge at 1 and every 4th level (in game "+3 Dodge" at 10), caster level 1:2.
+- Added: Deathless Vigor HP (the wiki table: +3 a level at Pale Master 5-10, +5 at 15 and 20 - the feat text says
+  "+3 per level": to check); free Epic Spell Focus (Necromancy) at 10 with GSF, Mummy Dust at 13 and Dragon Knight at
+  16 with Int or Cha 20; Tough as Bone (stun, hold, paralysis) and Deathless Mastery (crits, at 15) immunities;
+  necromancy CL note (+1 a Pale Master level, full vs dispels); a neutral Pale Master's Normal award warning; a Pale
+  Master block (Bone Skin, Undead Graft DC 14 + Int / Cha + 2 per necromancy focus, Deathless Master Touch DC 17 + 1
+  per 2 levels past 10 + ..., undead summon SR 6 + PM, the free epic spells, the 6-level relevel rule).
