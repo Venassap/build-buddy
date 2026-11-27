@@ -752,4 +752,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Arcane Flux (wiki Arcane Flux page; user confirms from play): scripted, not a feat in the files. Wizard / Sorcerer
   cantrips 10% (Generalist Wizard 15%, Wild Mage 5%); Spellsword Elemental Strike 10%, critical / Maelstrom 20%; the
   next hostile spell from that spellbook (list on the page; not dispels / breaches) costs no slot. A caster level
-  note now. True Frost path: dropped in 2022.
+  note now. User (from play): inficast spells (e.g. GSF Enchantment's Blindness/Deafness) trigger it too - the
+  wiki only says cantrips; whether other spells can is unknown. True Frost path: dropped in 2022.
