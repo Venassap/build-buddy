@@ -1701,12 +1701,8 @@ la.skills = {"Tumble": 6}
 la.levels[2]["feats"]["general"] = D.feat_by_name["Dodge"]["id"]
 la.levels[20]["feats"]["general"] = D.feat_by_name["Armor Skin"]["id"]
 lac = []
-for txt in (None, "Base Armor Class: 1
-Maximum Dexterity Bonus: 8
-Armor Bonus: +4 (AC Armor Modifier)
-Enhancement Bonus: Dexterity +1",
-            "Base Armor Class: 3
-Maximum Dexterity Bonus: 4"):
+for txt in (None, "Base Armor Class: 1\nMaximum Dexterity Bonus: 8\nArmor Bonus: +4 (AC Armor Modifier)\nEnhancement Bonus: Dexterity +1",
+            "Base Armor Class: 3\nMaximum Dexterity Bonus: 4"):
     la.gear = {"Armour": {"name": "a", "base": "", "text": txt}} if txt else {}
     lac += [N.Buffed(R.Planner(D, la), 30, state={"active": p}).ac()[0] for p in ([], ["Cat's Grace"])]
 check("Lightly Armored (PGCC): naked 19 / 22, Rogue Leathers 25 / 27, plain studded 22 / 25 (without / with Cat's Grace)",
