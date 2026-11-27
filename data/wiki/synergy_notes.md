@@ -524,4 +524,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Invisibility at 20); a Red Harvest empowerment buff (10 Blood Stacks) by hard Cha and level: dodge +1..+3 (not with
   Monk), regeneration +1..+3, physical immunity 2..5%.
 - Not modelled: Focus, Blood Stacks, Red Harvest damage / healing, Massacre, Soul Shriek, Blood Magic Surge.
-- Untested: all of it.
+- PGCC (user, 2026-11-27), Hemomancer 30, Cha 25: Concentration 11 (4 ranks + Con 2 + Path 5) and Intimidate 12
+  (Cha 7 + 5) match; Red Harvest on an enemy with 10 Blood Stacks: AC 11 -> 14 (+3 dodge), physical immunity absorbing
+  1 point, overheal capped at 60 (2 x CL with hard Cha 20+). All match.
