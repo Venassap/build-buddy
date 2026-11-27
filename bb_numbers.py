@@ -884,7 +884,8 @@ class Geared(Numbers):
         if self.has("Tough as Bone"):
             out.append("Immune to Stun, Hold and Paralysis (Tough as Bone)")
         if self.has("Deathless Mastery"):
-            out.append("Immune to Critical Hits (Deathless Mastery, Pale Master 15)")
+            # PGCC combat log (user, 2026-11-27): "Immune to Critical Hits." and "Immune to Sneak Attacks."
+            out.append("Immune to Critical Hits and Sneak Attacks (Deathless Mastery, Pale Master 15)")
         if self.has("Purity of Body"):
             out.append("Immune to non-magical Disease (Purity of Body)")
         if self.barbarian_traps():

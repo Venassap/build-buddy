@@ -1877,6 +1877,7 @@ check("Pale Master 10 / 13 / 16: ESF Necromancy (with GSF), Mummy Dust, Dragon K
 _pmn = N.Geared(_pmp, 30)
 check("Deathless Vigor at Pale Master 20: +3 x 6 + 5 + 5 = 28 HP (wiki table)",
       [v for w, v in _pmn.hp()[1] if w.startswith("Deathless Vigor")], [28])
+check("Deathless Mastery: crits and sneak attacks (combat log)", any("Critical Hits and Sneak Attacks" in x for x in _pmn.saves_vs()), True)
 check("Tough as Bone and Deathless Mastery immunities",
       [any(k in x for x in _pmn.saves_vs()) for k in ("Tough as Bone", "Deathless Mastery")], [True, True])
 _pml = dict(_pmn.pale_master_lines())

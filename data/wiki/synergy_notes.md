@@ -658,3 +658,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user, Isendel: Sun Elf Wizard 10 / Pale Master, Con 10, Int 20, GSF Necromancy): HP 64 at PM 4 (Wizard d4 x 10
   + d6 x 4), 124 at PM 11 = 106 + 18: Deathless Vigor is +3 a level at Pale Master 5-10 only (the wiki table), not
   every level as the feat text says. Epic Spell Focus (Necromancy) arrived free at PM 10. +5 at 15 / 20 unchecked.
+- PGCC follow-up (user): HP 73 at PM 5, 124 at 11, 188 at 20 (the +5 at 15 and 20 confirmed). Tough as Bone at 7; Epic
+  Spell Focus (Necromancy) and Deathless Master Touch at 10; Mummy Dust at 13; Deathless Mastery at 15 - combat log
+  "Immune to Critical Hits." AND "Immune to Sneak Attacks." (the wiki only says crits); Dragon Knight (Dracolich
+  variant) at 16.
