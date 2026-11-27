@@ -586,3 +586,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
     applied: 2 Haste APR". So gloves are needed only to pick it (the wiki says needed to apply - outdated?). The
     sheet's +2 Bludgeoning (Pugilist) blinks off and back when gloves change - the script reapplies it.
   - Open: Brawler's extra attacks are "Haste APR" in the debug line - whether real Haste adds one more is untested.
+  - Brawler + Haste (Potion of Speed, +33 unarmed, naked): 33/28/23/18/33/28/23 each round - Haste stacks with the two
+    "Haste APR" and its attack comes after them, 5 lower again (so 7 attacks).

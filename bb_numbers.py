@@ -392,6 +392,9 @@ class Numbers:
             out.append(f"Brawler: +{n} unarmed attack{'s' if n != 1 else ''} a round" +
                        (f" (one lost to {' and '.join(why)})" if why else "") +
                        (f", at {at} after the normal ones (not on the character sheet)" if n else "") +
+                       # combat log (user, 2026-11-27, +33 unarmed, Potion of Speed): 33/28/23/18/33/28/23 - Haste
+                       # stacks and its attack goes on the end of the extra ones, 5 lower again
+                       f"; Haste adds one more at {top - 5 * n:+d}" +
                        "; not while shapeshifted")
         if self.has("Pugilist"):
             sm = self.mods["Str"]
