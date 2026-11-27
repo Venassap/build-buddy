@@ -606,13 +606,17 @@ class Geared(Numbers):
         if self.gear.worn("Armour") and (self.gear.armour_base() or 0) > 3:
             return "Invisible Blade abilities: not in medium or heavy armour"
         per = (1, 1, 2, 2, 3)[min(ib, 5) - 1]
-        out = f"Bleeding Wound: +1 stack a hit, {per} bleeding per stack each round (1 minute)"
+        # Combat logs (user, 2026-11-27, IB 5): each hit (crit or AoO too) is 1 stack, ticks 3 x stacks every 6 s, no
+        # cap; Eviscerate takes 5 stacks off at once for 5 x 2d3 (crits double it), its own hit adds no stack, 10 s
+        # cooldown; Crippling Throw DC 36 at 30 with Int 16, 2 minute timer.
+        out = f"Bleeding Wound: +1 stack a hit, {per} bleeding per stack each round, no cap (1 minute, refreshed by hits)"
         if thrown:
             out += ", on 1/3 of attacks"
         if ib >= 3:
-            out += f"; Eviscerate: up to 5 stacks as {'2d3' if ib >= 5 else '1d3'} bleeding each (critical-able, 10 s)"
+            out += (f"; Eviscerate: uses up to 5 stacks at once, {'2d3' if ib >= 5 else '1d3'} bleeding each "
+                    f"(critical-able, 10 s cooldown)")
         if ib >= 2:
-            out += f"; Crippling Throw DC {self.level + 3 + self.mods['Int']}"
+            out += f"; Crippling Throw DC {self.level + 3 + self.mods['Int']} (2 minute cooldown)"
         return out
 
     def spirited_charge(self, w, two_handed):

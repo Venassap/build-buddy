@@ -1688,6 +1688,10 @@ ibb.gear = {"Main hand": {"name": "s", "base": "Short Sword", "text": ""}}
 ibl = [x for x in N.Geared(R.Planner(D, ibb), 30).weapon_attack()["extra"] if "Bleeding Wound" in x]
 check("Invisible Blade 5, short sword (human): Bleeding Wound 3 per stack, Eviscerate 2d3", 
       bool(ibl) and "3 bleeding per stack" in ibl[0] and "2d3" in ibl[0], True)
+ibb.base["Int"] = 16
+ibl = [x for x in N.Geared(R.Planner(D, ibb), 30).weapon_attack()["extra"] if "Bleeding Wound" in x]
+check("Invisible Blade (combat log): no stack cap, Eviscerate uses 5 stacks, Crippling Throw DC 36 with Int 16",
+      bool(ibl) and "no cap" in ibl[0] and "up to 5 stacks at once" in ibl[0] and "DC 36" in ibl[0], True)
 ibb.gear = {"Main hand": {"name": "l", "base": "Longsword", "text": ""}}
 check("...not with a longsword (medium)", any("not with this weapon" in x for x in N.Geared(R.Planner(D, ibb), 30).weapon_attack()["extra"]), True)
 

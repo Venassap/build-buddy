@@ -540,3 +540,10 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   (blue) "Armor Bonus" on the armour = the armour's own bonus + the Dex lost to its cap (plain studded leather: +2,
   +5 with the potion; Rogue Leathers +4 -> +5 with 1 lost). AC naked 19 / 22, leathers 25 / 27, studded 22 / 25 - all
   match Build Buddy. (Blue lines in an item's properties are temporary - don't type them in as the item's own.)
+- Combat logs (2026-11-27, Rogue 25 / IB 5, short sword vs Ancient Dire Bear; damask dagger vs Barbarian): Bleeding Wound
+  ticks 3 x stacks every 6 s (9, 18, 30, 42, 54, 66...), every hit is one stack (crits and attacks of opportunity too),
+  ticks go on while not hitting, no cap seen (60 at 20 stacks; a builder says it stacks forever, each hit refreshes it).
+  Eviscerate is instant: 21 / 17 bleeding (34 on a crit) and takes 5 stacks off (8 -> 3, 10 -> 5); its own hit adds no
+  stack; 10 s cooldown. Crippling Throw DC 36 at 30 with Int 16 (30 + 3 + 3), 2 minute timer. A spear: no bleed.
+  Unexplained: in the Barbarian log 2 hits first ticked 12, two ticks went missing after a knockdown, and 4 hits then
+  ticked 12 again - maybe stacks from before the log started and an expiry; not modelled.
