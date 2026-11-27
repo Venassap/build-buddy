@@ -132,7 +132,8 @@ OATH_CLASSES = ("Paladin", "Harper Priest", "Harper Paragon")
 # Ranger Paths (the Great Ranger Migration news post, 2026-11-05): feats by Ranger level
 RANGER_PATH_GRANTS = {
     "Ranger Path: Marksman": {2: ["Rapid Shot", "Rapid Reload", "Point Blank Shot"], 9: ["Called Shot"]},
-    "Ranger Path: Skirmisher": {9: ["Improved Two-Weapon Fighting"], 28: ["Dual Wield Mastery"]},
+    "Ranger Path: Skirmisher": {9: ["Improved Two-Weapon Fighting"], 16: ["Greater Two-Weapon Fighting"],
+                                28: ["Dual Wield Mastery"]},
     "Ranger Path: Highlander": {2: ["Power Attack"], 9: ["Improved Power Attack"]},
     "Ranger Path: Warden": {9: ["Alertness"]},
 }
@@ -429,14 +430,22 @@ class Planner:
             picked = {f for lv in self.b.levels[:level] for f in lv["feats"].values()}
             if now == 2 and sm and sm["id"] not in picked:      # wiki Shadow Mage page: Shadow Magic free at 2
                 out.append(sm["id"])
-        if cid is not None and self.d.classes[cid]["name"] == "Ranger":
+        if cid is not None and self.d.classes[cid]["name"] in ("Ranger", "Shaman"):
+            # the Ranger level for the path: + 2/3 of Shaman levels (wiki Shaman page; PGCC, user 2026-11-27: Shaman 21 /
+            # Ranger 3 Skirmisher had Improved and Greater Two-Weapon Fighting and Woodland Stride - Ranger 17)
+            rid, sid = self.d.class_by_name["Ranger"]["id"], self.d.class_by_name["Shaman"]["id"]
+            eff = lambda lv: (lambda c: c.get(rid, 0) + c.get(sid, 0) * 2 // 3 if c.get(rid) else 0)(self.classes_up_to(lv))
+            now, before = eff(level), eff(level - 1) if level > 1 else 0
             path = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
                          if self.d.feat_name(f) in RANGER_PATH_GRANTS), None)
             if path:
                 first = not any(self.d.feat_name(f) == path for lv in self.b.levels[:level - 1] for f in lv["feats"].values())
                 for at, names in RANGER_PATH_GRANTS[path].items():
-                    if at == n or (first and at <= n):
+                    if before < at <= now or (first and at <= now):
                         out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
+            ranger_lv = self.classes_up_to(level).get(rid, 0)
+            if before < 7 <= now and ranger_lv < 7 and "Woodland Stride" in self.d.feat_by_name:
+                out.append(self.d.feat_by_name["Woodland Stride"]["id"])
         if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level):
             oath = self.oath(level)
             ids = [self.d.class_by_name[k]["id"] for k in OATH_CLASSES if k in self.d.class_by_name]

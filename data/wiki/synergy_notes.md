@@ -734,3 +734,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   BAB 21 + Str 2 + 4 soft (sheet and log); Haste 2 min 47 s = CL 28. Shaman 21 / Barbarian 9: "Shaman Bonus [+4]",
   "Barbarian Bonus [+2 Dodge]" and "[+2 Slashing]" (capped by hard Con 14); rage +5 slashing, +6 Will, +69 temporary
   HP (3 x 23), +1 AB, 5% physical immunity - all at Barbarian 9 + 14 = 23 with hard Con 14. All as Build Buddy.
+- PGCC (user): Shaman 21 / Ranger 3 Skirmisher (Ranger 3 + 14 = 17): Improved Two-Weapon Fighting, Greater Two-Weapon
+  Fighting and Woodland Stride on the feat list - the synergy works with the new paths and grants the path feats
+  (now granted by that level; Greater Two-Weapon Fighting is a real feat at Skirmisher 16). No Evasion / Uncanny
+  Dodge (not on the wiki's list). Unarmed +24 = BAB 17 + Str 2 + 5 soft (Shaman majority, Ranger is full BAB).

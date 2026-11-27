@@ -1985,6 +1985,12 @@ _s4, _c4 = sham([("Fighter", 16), ("Shaman", 14)])
 check("Shaman not the majority (14 / 30): no soft AB, no multiclass CL", (_s4.shaman_ab(), _c4), (0, 14))
 _bs = N.Numbers(R.Planner(D, bardb([("Barbarian", 9), ("Shaman", 21)])), 30)
 check("Barbarian 9 / Shaman 21: rage scaling at Barbarian 9 + 14 = 23", _bs.barb_level(), 23)
+_rsb = bardb([("Shaman", 21), ("Ranger", 3)])
+_rsb.levels[22]["feats"]["bonus"] = D.feat_by_name["Ranger Path: Skirmisher"]["id"]
+_rsg = [D.feats[f]["name"] for lv in range(1, 31) for f in R.Planner(D, _rsb).granted_at(lv)]
+check("Shaman 21 / Ranger 3 Skirmisher (Ranger 17): ITWF, GTWF, Woodland Stride (PGCC); no Evasion",
+      [x in _rsg for x in ("Improved Two-Weapon Fighting", "Greater Two-Weapon Fighting", "Woodland Stride", "Evasion")],
+      [True, True, True, False])
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

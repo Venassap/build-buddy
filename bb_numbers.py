@@ -223,7 +223,7 @@ class Numbers:
         return bb + self.classes.get("Shaman", 0) * 2 // 3 if bb else 0
 
     def ranger_level(self):
-        """Ranger level for the path features: + 2/3 of Shaman levels (wiki Shaman page - written for the old paths)."""
+        """Ranger level for the path features: + 2/3 of Shaman levels (wiki Shaman page; PGCC: the new paths too)."""
         r = self.classes.get("Ranger", 0)
         return r + self.classes.get("Shaman", 0) * 2 // 3 if r else 0
 
@@ -544,8 +544,8 @@ class Numbers:
         spec = next((f[13:] for f in sorted(self.feats) if f.startswith("Ranger Spec: ")), None)
         out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {self.classes['Ranger']} / 5)")]
         if r > self.classes["Ranger"]:
-            out.append(("Shaman synergy", f"path features at Ranger level {r} (+ 2/3 of Shaman levels; the wiki wrote "
-                                          "this for the old paths - untested)"))
+            out.append(("Shaman synergy", f"path features and feats at Ranger level {r} (+ 2/3 of Shaman levels; PGCC: "
+                                          "works with the new paths)"))
         if r >= 6:
             out.append(("Hunter's Mark", f"the marked target counts as a favored enemy; if it already is, +{2 if r >= 21 else 1}d4 damage"))
         feats = {
