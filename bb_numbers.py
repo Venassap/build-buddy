@@ -591,6 +591,30 @@ class Geared(Numbers):
                 return False
         return not any(getattr(x, "name", "") == "One-handed (-twohand off)" for x in self.gear.all_items())
 
+    def invisible_blade_line(self, w, ranged):
+        """Invisible Blade (wiki page): Bleeding Wound stacks on melee hits, Eviscerate, Crippling Throw - only with an
+        Invisible Blade weapon (concealable: smaller than you, not Lance / Magic Staff / Spear; tiny thrown weapons
+        bleed on 1/3 of attacks) and clothing or light armour."""
+        ib = self.classes.get("Invisible Blade", 0)
+        if not ib:
+            return None
+        name = w["name"]
+        thrown = set(w["groups"]) <= {"Thrown"}
+        ok = (w["size"] < self.size and name not in ("Lance", "Magic Staff", "Spear") and not ranged) or (thrown and w["size"] == 1)
+        if not ok:
+            return "Invisible Blade abilities: not with this weapon (needs one smaller than you; tiny thrown weapons too)"
+        if self.gear.worn("Armour") and (self.gear.armour_base() or 0) > 3:
+            return "Invisible Blade abilities: not in medium or heavy armour"
+        per = (1, 1, 2, 2, 3)[min(ib, 5) - 1]
+        out = f"Bleeding Wound: +1 stack a hit, {per} bleeding per stack each round (1 minute)"
+        if thrown:
+            out += ", on 1/3 of attacks"
+        if ib >= 3:
+            out += f"; Eviscerate: up to 5 stacks as {'2d3' if ib >= 5 else '1d3'} bleeding each (critical-able, 10 s)"
+        if ib >= 2:
+            out += f"; Crippling Throw DC {self.level + 3 + self.mods['Int']}"
+        return out
+
     def spirited_charge(self, w, two_handed):
         """Lines for the weapon: the Cavalier's Spirited Charge (cavalier.py)."""
         import cavalier as CV
@@ -1142,6 +1166,9 @@ class Geared(Numbers):
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
         if self.has("Spirited Charge") and self.classes.get("Cavalier"):
             extra += self.spirited_charge(w, two_handed)
+        ib = self.invisible_blade_line(w, ranged)
+        if ib:
+            extra.append(ib)
         smite = self.divine_smite() if not ranged else None
         if smite:
             sab, sdmg, tier, uses, every = smite

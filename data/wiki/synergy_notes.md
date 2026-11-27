@@ -527,3 +527,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user, 2026-11-27), Hemomancer 30, Cha 25: Concentration 11 (4 ranks + Con 2 + Path 5) and Intimidate 12
   (Cha 7 + 5) match; Red Harvest on an enemy with 10 Blood Stacks: AC 11 -> 14 (+3 dodge), physical immunity absorbing
   1 point, overheal capped at 60 (2 x CL with hard Cha 20+). All match.
+
+## Invisible Blade page pass (2026-11-27)
+- Already in: requirements (BAB 4, Dirty Fighting) from the class table; Invisible Blade levels with Rogue for Lightly
+  Armored, specialty weapons (+1 / +2 AB at combined 19 / 24) and stealth speed (not the leaving-stealth AB).
+- Added: an Invisible Blade line on each weapon - Bleeding Wound (+1 stack a hit, 1 / 1 / 2 / 2 / 3 bleeding per stack a
+  round at IB 1-5), Eviscerate (up to 5 stacks, 1d3 each, 2d3 at IB 5), Crippling Throw DC (level + 3 + Int mod); only
+  with an Invisible Blade weapon (smaller than you, not Lance / Magic Staff / Spear; tiny thrown weapons bleed on 1/3)
+  and clothing or light armour - otherwise the line says why not.
+- Not modelled: Arcane Bleed (breach), Blinding Speed's cooldown reduction by combined levels.
+- Untested.

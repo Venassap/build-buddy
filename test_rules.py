@@ -1682,6 +1682,15 @@ check("Red Harvest empowerment, hard Cha 25 at 30: +3 dodge, regeneration 2, 5% 
       ([("dodge", 3)], 2, "Bludgeoning 5%"))
 check("Hemomancer spell levels like the Elementalist's: 9th at 18", CA.SPELL_LEVEL["Hemomancer"](18), 9)
 
+# Invisible Blade (wiki page, 2026-11-27)
+ibb = bardb([("Rogue", 25), ("Invisible Blade", 5)])
+ibb.gear = {"Main hand": {"name": "s", "base": "Short Sword", "text": ""}}
+ibl = [x for x in N.Geared(R.Planner(D, ibb), 30).weapon_attack()["extra"] if "Bleeding Wound" in x]
+check("Invisible Blade 5, short sword (human): Bleeding Wound 3 per stack, Eviscerate 2d3", 
+      bool(ibl) and "3 bleeding per stack" in ibl[0] and "2d3" in ibl[0], True)
+ibb.gear = {"Main hand": {"name": "l", "base": "Longsword", "text": ""}}
+check("...not with a longsword (medium)", any("not with this weapon" in x for x in N.Geared(R.Planner(D, ibb), 30).weapon_attack()["extra"]), True)
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}
