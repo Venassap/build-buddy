@@ -625,3 +625,15 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
     Master's +2 stacks, it just isn't on the sheet (like other soft AB before).
   - A Monk (robes only) can't equip leather armour or a shield: "You do not have the proficiencies required to
     equip that item". Build Buddy now flags armour / shield proficiency as an error for every class.
+
+## Paladin page pass (2026-11-27)
+- Already in: LG, Paladin deities, d10, spells (Cha, 4th at 13 by the (n-1)//3 rule), Divine Grace, Divine Smite (Cha
+  AB, levels to 20 x Great Smiting, alignment %), Fearless, Divine Synergy and Improved Turning at 21, +3 CL vs
+  dispels at 21 (-2 with Harper Priest 3).
+- Added: the Greater / Epic Oath at Paladin + Harper Priest + Harper Paragon 16 / 26 (they were never granted) and
+  each Oath's free feats (Inquisition: Improved Turning, Planar Turning, GSF Abjuration with SF; Perseverance: the
+  other of Divine Shield / Might; Reckoning: Heroic Shield, Divine Shield with Power Attack; Vengeance: Extra
+  Smiting, Great Smiting I, Divine Might with Power Attack; Ancients: Woodland Stride, Improved Expertise with
+  Expertise, Nature Sense); Oath passives: skill +3 / +6 / +9, AB +1 / +2 (Ancients +1), divine damage +1 / +2;
+  immune to fear at Paladin 9 (Aura of Courage - it wasn't counted for Paladins); a Paladin block (Oath, Lay on
+  Hands 10 / 5 min, Remove Disease 3 min, the Oath's abilities, dispels).

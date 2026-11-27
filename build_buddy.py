@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.paladin_lines():
+            block("Paladin", cls.get("Paladin", 0), n.paladin_lines(),
+                  ["Oath AB, divine damage and skill are in the attacks and skills; Divine Smite is on each weapon."])
         if n.monk_lines():
             block("Monk", cls.get("Monk", 0), n.monk_lines(),
                   ["Ki Barrier, Ki Strike, Martial AB, soft saves, Spirit Shield SR, Bone / Skin / Flesh and Mental "

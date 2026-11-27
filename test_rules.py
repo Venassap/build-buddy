@@ -1835,6 +1835,32 @@ check("Monk (robes only) in leather armour: proficiency error (the game won't eq
       any("Armor Proficiency (light)" in t for k, t in N.Geared(R.Planner(D, mkb), 30).gear_problems()), True)
 mkb.gear = {}
 
+# Paladin page pass (2026-11-27): Oath tiers, grants and passives
+pal = bardb([("Paladin", 30)])
+pal.levels[5]["feats"]["bonus"] = D.feat_by_name["Oath of Vengeance"]["id"]
+pal.levels[0]["feats"]["general"] = D.feat_by_name["Power Attack"]["id"]
+pal.gear = {"Main hand": {"name": "s", "base": "Longsword", "text": ""}}
+_pp = R.Planner(D, pal)
+_pn = N.Geared(_pp, 30)
+_got = lambda lv: [D.feats[f]["name"] for f in _pp.granted_at(lv)]
+check("Oath of Vengeance at 6: Extra Smiting", "Extra Smiting" in _got(6), True)
+check("Paladin 16: Greater Oath, Great Smiting I, Divine Might (with Power Attack)",
+      [x in _got(16) for x in ("Greater Oath of Vengeance", "Great Smiting I", "Divine Might")], [True, True, True])
+check("Paladin 26: Epic Oath", "Epic Oath of Vengeance" in _got(26), True)
+check("Epic Oath: +2 AB, +2 divine damage, +9 Leadership",
+      ([v for w, v in _pn.weapon_attack()["parts"] if "Oath" in w], any(x.startswith("2 Divine (Paladin Oath") for x in _pn.weapon_attack()["extra"]),
+       [v for w, v in _pn.skill("Leadership")[1] if "Oath" in w]), ([2], True, [9]))
+check("Paladin 9+: immune to fear", any(x.startswith("Immune to Fear (Paladin") for x in _pn.saves_vs()), True)
+check("Paladin block: Lay on Hands 10 min, Remove Disease 3 min, dispels +3 at 21",
+      [k in dict(_pn.paladin_lines()) for k in ("Lay on Hands", "Remove Disease", "Dispels")], [True, True, True])
+anc = bardb([("Paladin", 6), ("Harper Paragon", 10), ("Fighter", 14)])
+anc.levels[5]["feats"]["bonus"] = D.feat_by_name["Oath of the Ancients"]["id"]
+_ap = R.Planner(D, anc)
+check("Harper Paragon counts: Paladin 6 + Paragon 10 = Greater Oath at 16", "Greater Oath of the Ancients" in
+      [D.feats[f]["name"] for lv in range(1, 31) for f in _ap.granted_at(lv)], True)
+check("...no Improved Expertise without Expertise", "Improved Expertise" in
+      [D.feats[f]["name"] for lv in range(1, 31) for f in _ap.granted_at(lv)], False)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -109,6 +109,26 @@ def rdd_natural_ac(n):
     return sum(1 for x in (1, 5, 8, 10, 15, 20) if n >= x)
 
 
+# Paladin Oaths (wiki Paladin page): what each tier gives, by Paladin + Harper Priest + Harper Paragon levels (6 = with
+# the Oath; Greater at 16, Epic at 26). (feat, needed feat) pairs are given only with the needed feat.
+OATH_GRANTS = {
+    "Oath of Inquisition": {6: ["Improved Turning"],
+                            16: ["Greater Oath of Inquisition", "Planar Turning",
+                                 ("Greater Spell Focus (Abjuration)", "Spell Focus (Abjuration)")],
+                            26: ["Epic Oath of Inquisition"]},
+    "Oath of Perseverance": {16: ["Greater Oath of Perseverance", ("Divine Might", "Divine Shield"),
+                                  ("Divine Shield", "Divine Might")],
+                             26: ["Epic Oath of Perseverance"]},
+    "Oath of Reckoning": {6: ["Heroic Shield"], 16: ["Greater Oath of Reckoning", ("Divine Shield", "Power Attack")],
+                          26: ["Epic Oath of Reckoning"]},
+    "Oath of Vengeance": {6: ["Extra Smiting"],
+                          16: ["Greater Oath of Vengeance", "Great Smiting I", ("Divine Might", "Power Attack")],
+                          26: ["Epic Oath of Vengeance"]},
+    "Oath of the Ancients": {6: ["Woodland Stride"], 16: ["Greater Oath of the Ancients", ("Improved Expertise", "Expertise")],
+                             26: ["Epic Oath of the Ancients", "Nature Sense"]},
+}
+OATH_CLASSES = ("Paladin", "Harper Priest", "Harper Paragon")
+
 # Harbinger Curse Empowerments (Rumors of War feats, wiki Harbinger page): feats they give, by Harbinger level
 # (0 = when taken)
 HARB_GRANTS = {
@@ -381,10 +401,32 @@ class Planner:
                     return name
         return None
 
+    def oath(self, level=MAX_LEVEL):
+        """The Paladin Oath picked at or before `level`, or None."""
+        for lv in range(1, min(level, MAX_LEVEL) + 1):
+            for fid in self.b.levels[lv - 1]["feats"].values():
+                if self.d.feat_name(fid) in OATH_GRANTS:
+                    return self.d.feat_name(fid)
+        return None
+
     def granted_at(self, level):
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level):
+            oath = self.oath(level)
+            ids = [self.d.class_by_name[k]["id"] for k in OATH_CLASSES if k in self.d.class_by_name]
+            eff = sum(self.classes_up_to(level).get(i, 0) for i in ids)
+            before = sum(self.classes_up_to(level - 1).get(i, 0) for i in ids) if level > 1 else 0
+            first = self.oath(level - 1) is None if level > 1 else True
+            picked = {self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()}
+            for at, names in OATH_GRANTS[oath].items():
+                if before < at <= eff or (first and at <= eff):
+                    for x in names:
+                        if isinstance(x, tuple):
+                            x = x[0] if x[1] in picked and x[0] not in picked else None
+                        if x and x in self.d.feat_by_name:
+                            out.append(self.d.feat_by_name[x]["id"])
         if cid is not None and self.d.classes[cid]["name"] in ("Rogue", "Harper Scout", "Zhentarim Operative"):
             # Rogue + Harper Scout / Zhentarim Operative levels together (Rogue levels needed): Keen Sense at 10, Sharp
             # Alertness at 14, Wary Alertness at 24 (wiki Harper page "Rogue Alertness")

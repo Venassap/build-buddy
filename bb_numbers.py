@@ -390,6 +390,58 @@ class Numbers:
                                        f"Loremaster's Knowledge) {lore} / 5); class recipes unlocked"))
         return out
 
+    # ------------------------------------------------------------ Paladin Oaths (wiki Paladin page)
+    OATH_SKILL = {"Inquisition": "Spot", "Perseverance": "Heal", "Reckoning": "Concentration", "Vengeance": "Leadership",
+                  "the Ancients": "Animal Empathy"}
+
+    def oath(self):
+        """(name without "Oath of ", tier 1-3) or (None, 0)."""
+        for k in self.OATH_SKILL:
+            if self.has(f"Oath of {k}"):
+                return k, 1 + self.has(f"Greater Oath of {k}") + self.has(f"Epic Oath of {k}")
+        return None, 0
+
+    def oath_ab(self):
+        """Passive AB +1 at the Greater Oath, +2 at the Epic one (the Ancients: still +1)."""
+        k, t = self.oath()
+        return 0 if t < 2 else 1 if (t == 2 or k == "the Ancients") else 2
+
+    def oath_damage(self):
+        return max(0, self.oath()[1] - 1)
+
+    def paladin_lines(self):
+        k, t = self.oath()
+        pal = self.classes.get("Paladin", 0)
+        if not pal:
+            return []
+        eff = sum(self.classes.get(c, 0) for c in R.OATH_CLASSES)
+        out = [("Oath", (f"{['', 'Oath', 'Greater Oath', 'Epic Oath'][t]} of {k}: +{3 * t} {self.OATH_SKILL[k]}, "
+                         f"+{self.oath_ab()} AB, +{self.oath_damage()} divine damage" if k else
+                         "pick one at Paladin 6") + f" (Paladin + Harper Priest / Paragon {eff}; tiers at 16 and 26)")]
+        out.append(("Lay on Hands", f"{5 if k == 'Perseverance' and t >= 2 else 10} min cooldown"
+                    + ("; +25% on yourself, and heals you a bit when used on others" if k == "Perseverance" and t >= 3 else "")))
+        if pal >= 3:
+            out.append(("Remove Disease", "3 min cooldown" + {
+                "Perseverance": "; also cures most negative effects (ability / AC / AB decrease, curse, charm, stun...)",
+                "the Ancients": f"; +{5 if t >= 3 else 4} AC barkskin" if t >= 2 else ""}.get(k, "")))
+        extra = {"Inquisition": ["+1d2 turn checks per tier", "Bless Weapon 2d10 on your own weapon" if t >= 2 else "",
+                                 "Eldritch Blasts 20% less on you, 50% to bypass crit immunity" if t >= 3 else ""],
+                 "Perseverance": ["Heal spells empowered; Bless Weapon heals you 2 a hit (+1 at 16, 21, 26)" if t >= 2 else "",
+                                  "Holy Sword heals you and allies 5 a hit; Inspire Courage (+2 saves, restoration)" if t >= 3 else ""],
+                 "Reckoning": ["Heroic Shield (guard only)",
+                               f"divine biteback 1d8 + {max(0, R.mod(self.hard['Cha']))} (hard Cha)" if t >= 2 else "",
+                               "Divine Shield +2 with a shield; Holy Sword 3 rounds a level, +5 regeneration, -2 AB on hits"
+                               if t >= 3 else ""],
+                 "Vengeance": ["+10% movement speed",
+                               "Divine Might +2 damage (+3 two-handed); Holy Sword +1d6 divine vs evil" if t >= 3 else ""],
+                 "the Ancients": ["animal language, turn animals / beasts / vermin",
+                                  "Holy Sword hits entangle (90% slow, Reflex)" if t >= 3 else ""]}.get(k, [])
+        if [x for x in extra if x]:
+            out.append(("Oath abilities", "; ".join(x for x in extra if x)))
+        if pal >= 21:
+            out.append(("Dispels", "+3 caster level vs dispels at Paladin 21 (2 less with Harper Priest 3+)"))
+        return out
+
     # ------------------------------------------------------------ Monk disciplines (wiki Monk page + Kenji's update)
     MONK_TIERS = ("Novice", "Practitioner", "Adept", "Master")
     MONK_WEAPONS = {"Club", "Dagger", "Great Club", "Giant Spear", "Handaxe", "Kama", "Katana", "Katar", "Wakizashi",
@@ -599,6 +651,8 @@ class Numbers:
         if self.martial_ab():
             parts.append(("Martial discipline (Adept / Master; in the combat log, not on the character sheet)",
                           self.martial_ab()))
+        if self.oath_ab():
+            parts.append(("Paladin Oath (passive)", self.oath_ab()))
         total = sum(v for _, v in parts)
         seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
         return total, parts, seq
@@ -679,6 +733,9 @@ class Numbers:
                         sk = SKILL_ALIASES.get(mm.group(2).strip().lower(), mm.group(2).strip())
                         if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
                             parts.append((f"{dn} domain", int(mm.group(1))))
+        ok, ot = self.oath()
+        if ok and self.OATH_SKILL[ok] == name:
+            parts.append((f"{['', 'Oath', 'Greater Oath', 'Epic Oath'][ot]} of {ok}", 3 * ot))
         if name in ("Intimidate", "Leadership", "Bluff", "Perform"):
             mk = self.classes.get("Monk", 0)
             for f, a in (("Exemplary Orator", "Wis"), ("Skilled Rhetorician", "Int")):
@@ -795,8 +852,9 @@ class Geared(Numbers):
             out.append("Immune to non-magical Disease (Purity of Body)")
         if self.barbarian_traps():
             out.insert(0, f"+{self.barbarian_traps()} Reflex vs Traps (Barbarian)")
-        who = " / ".join(c for c in ("Blackguard", "Cavalier", "Liberator") if self.classes.get(c, 0) >= 2)
-        if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in ("Blackguard", "Cavalier", "Liberator")):
+        fear = ("Paladin", "Blackguard", "Cavalier", "Liberator")
+        who = " / ".join(c for c in fear if self.classes.get(c, 0) >= 2)
+        if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in fear):
             out.insert(0, f"Immune to Fear ({who} Fearless)")
         else:
             fl = max([n for n in (2, 4, 6) if self.has(f"Fearless +{n}")] or [0])
@@ -1318,6 +1376,8 @@ class Geared(Numbers):
             parts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
         if self.martial_ab() and w["name"] in self.MONK_WEAPONS:
             parts.append(("Martial discipline (monk weapon)", self.martial_ab()))
+        if self.oath_ab():
+            parts.append(("Paladin Oath (passive)", self.oath_ab()))
         dcab = self.divine_champion_ab() if not set(w["groups"]) <= {"Missile", "Thrown"} else 0
         if dcab:
             parts.append(("Divine Champion melee bonus (hard Cha)", dcab))
@@ -1434,6 +1494,8 @@ class Geared(Numbers):
         ib = self.invisible_blade_line(w, ranged)
         if ib:
             extra.append(ib)
+        if self.oath_damage():
+            extra.append(f"{self.oath_damage()} Divine (Paladin Oath, passive)")
         smite = self.divine_smite() if not ranged else None
         if smite:
             sab, sdmg, tier, uses, every = smite
