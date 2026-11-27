@@ -700,3 +700,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   of Cha / Int (+5 Epic Shadowlord), Manifest Shadow hit dice and Improved Sneak Attack (SD + 5 (+5 ES)) / 3 d6,
   Shadow Jump / Displacement, Shadow Magic DC).
 - Shadow Mage (the next pass) is where Shadow Magic comes from (Shadow Mage 2).
+- PGCC (user, Timonan Wennen: Rogue 10 / Shadowdancer 20, Epic Shadowlord, Opportunist; Hide 10 / MS 8 / Tumble 5
+  ranks): the game only allowed Shadowdancer with 10 invested Hide ranks (7 ranks + Dex 3 total wasn't enough) -
+  ranks, as Build Buddy checks. Hide 28 = 10 + Dex 4 + One With Shadow 10 + Opportunist 4; MS 26. Shadow Evade:
+  "[50%]", "[14/+5]", "[+4 Dodge]", "[+10 Hide]", "[+10 Move Silently]" -> Hide 38 / MS 36. Sneak attacks with the
+  Shadow out hit 64 on a non-crit (5d6 + 1d3 + 2 tops out at 35), so the Improved Sneak Attack near the Shadow is
+  real; the exact dice (10d6 with Epic Shadowlord) weren't separable - the Shadow shares your name in the log.
