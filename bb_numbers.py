@@ -363,7 +363,7 @@ class Numbers:
 
     def signature_bonus(self):
         """Method: Signature Weapon +1 AB / damage, +2 with Improved Method: Signature Weapon Mastery (wiki Liberator
-        page; soft AB, so no DR piercing). Unarmed: only with gloves or gauntlets."""
+        page; soft AB, so no DR piercing). Unarmed: chosen on gloves, then kept without them (PGCC)."""
         return 2 if self.has("Improved Method: Signature Weapon Mastery") else 1
 
     def unarmed_notes(self):
@@ -399,8 +399,10 @@ class Numbers:
                        f"Str +{max(0, sm)} and the rest as +{int(1.5 * max(0, sm)) - max(0, sm)} Bludgeoning); "
                        "light armour keeps the Brawler attacks")
         if self.has("Method: Signature Weapon"):
-            out.append(f"Signature Weapon on gloves: +{self.signature_bonus()} AB and damage unarmed (gloves or "
-                       "gauntlets worn; seen in PGCC: it stays on the sheet after taking them off)")
+            # PGCC (user, 2026-11-27): picked on gloves, the +2 AB / damage stays after taking them off, resting and
+            # relogging; the combat log rolls at +33 either way ("Base unarmed damage applied on fists")
+            out.append(f"Signature Weapon on gloves: +{self.signature_bonus()} AB and damage unarmed - pick it by "
+                       "targeting gloves; it then stays with or without them on (PGCC; the wiki says gloves needed)")
         return out
 
     def attack_unarmed(self):

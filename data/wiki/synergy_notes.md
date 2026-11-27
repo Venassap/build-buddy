@@ -580,3 +580,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
     both in light armour), full plate 31/26/21/16/31, plate + shield 31/26/21/16. Extra attacks: top AB, then -5.
   - Signature Weapon on gloves: +2 AB / +2 damage appear on the sheet when the gloves go on, and stay on the sheet
     after taking them off (sheet refresh or real - unknown).
+  - Signature Weapon on gloves, follow-up (Derich Willomein, same build): unarmed +33 in the combat log with gloves on
+    and off, after resting and relogging. Debug lines: "Signature Weapon Mastery bonuses applied", "Base unarmed
+    damage applied on gauntlets" / "on fists", "Pugilist unarmed bonus damage added", "Unarmed Bonus Attacks
+    applied: 2 Haste APR". So gloves are needed only to pick it (the wiki says needed to apply - outdated?). The
+    sheet's +2 Bludgeoning (Pugilist) blinks off and back when gloves change - the script reapplies it.
+  - Open: Brawler's extra attacks are "Haste APR" in the debug line - whether real Haste adds one more is untested.
