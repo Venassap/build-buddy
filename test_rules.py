@@ -1764,11 +1764,14 @@ check("Liberator 9+: Aura of Courage = immune to Fear", any("Immune to Fear" in 
       if hasattr(_ln, "saves_vs") else True, True)
 check("Signature Weapon Mastery: +5 Intimidate (replaces the +2)",
       [(w, v) for w, v in _ln.skill("Intimidate")[1] if "Signature" in w], [("Improved Method: Signature Weapon Mastery", 5)])
-check("Brawler at BAB 9+, naked: +2 unarmed attacks; Pugilist 1.5 x Str", [x.split(";")[0] for x in _ln.unarmed_notes()][:2],
+check("Brawler at BAB 9+, naked: +2 unarmed attacks; Pugilist 1.5 x Str", [x.split(",")[0].split(";")[0] for x in _ln.unarmed_notes()][:2],
       ["Brawler: +2 unarmed attacks a round", "Pugilist: unarmed damage 1.5 x Str (+4"])
 lib.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 6\nMaximum Dexterity Bonus: 1"}}
 check("...in heavy armour: +1 (Pugilist keeps them only in light armour)",
-      N.Geared(R.Planner(D, lib), 30).unarmed_notes()[0].split(";")[0], "Brawler: +1 unarmed attack a round (one lost to armour)")
+      N.Geared(R.Planner(D, lib), 30).unarmed_notes()[0].split(", at")[0], "Brawler: +1 unarmed attack a round (one lost to armour)")
+_ua = N.Geared(R.Planner(D, lib), 30)
+check("...the extra one at the top unarmed AB (combat log: 31/26/21/16/31)",
+      f"at {_ua.attack_unarmed()[0]:+d} after" in _ua.unarmed_notes()[0], True)
 lib.gear = {"Main hand": {"name": "s", "base": "Longsword", "text": ""}}
 _wa = N.Geared(R.Planner(D, lib), 30).weapon_attack()
 check("Signature Weapon Mastery on a weapon: +2 AB and +2 damage",

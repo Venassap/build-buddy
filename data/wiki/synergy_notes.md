@@ -576,3 +576,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   - Pugilist: unarmed damage on the sheet is 1-3 + 5 and "+2 Bludgeoning Damage" (Str 5 x 1.5 = 7).
   - Brawler: the sheet's unarmed sequence stays +31/+26/+21/+16 naked, in leather, full plate, plate + shield -
     the extra attacks don't show there; a combat log would count them.
+  - Brawler combat logs (BAB 25, unarmed +31): naked 31/26/21/16/31/26, leather 31/26/21/16/31/26 (Pugilist keeps
+    both in light armour), full plate 31/26/21/16/31, plate + shield 31/26/21/16. Extra attacks: top AB, then -5.
+  - Signature Weapon on gloves: +2 AB / +2 damage appear on the sheet when the gloves go on, and stay on the sheet
+    after taking them off (sheet refresh or real - unknown).

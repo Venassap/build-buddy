@@ -385,8 +385,14 @@ class Numbers:
                     n -= 1
                     why.append("a shield")
             n = max(0, n)
+            # combat logs (user, 2026-11-27, BAB 25, +31 unarmed): naked and leather 31/26/21/16/31/26, full plate
+            # 31/26/21/16/31, plate + shield 31/26/21/16 - the extra attacks come at the top AB, then -5
+            top = self.attack_unarmed()[0]
+            at = "/".join(f"{top - 5 * i:+d}" for i in range(n))
             out.append(f"Brawler: +{n} unarmed attack{'s' if n != 1 else ''} a round" +
-                       (f" (one lost to {' and '.join(why)})" if why else "") + "; not while shapeshifted")
+                       (f" (one lost to {' and '.join(why)})" if why else "") +
+                       (f", at {at} after the normal ones (not on the character sheet)" if n else "") +
+                       "; not while shapeshifted")
         if self.has("Pugilist"):
             sm = self.mods["Str"]
             out.append(f"Pugilist: unarmed damage 1.5 x Str ({int(1.5 * max(0, sm)) + min(0, sm):+d}; the sheet shows "
@@ -394,7 +400,7 @@ class Numbers:
                        "light armour keeps the Brawler attacks")
         if self.has("Method: Signature Weapon"):
             out.append(f"Signature Weapon on gloves: +{self.signature_bonus()} AB and damage unarmed (gloves or "
-                       "gauntlets worn)")
+                       "gauntlets worn; seen in PGCC: it stays on the sheet after taking them off)")
         return out
 
     def attack_unarmed(self):
