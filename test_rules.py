@@ -1850,13 +1850,16 @@ check("Paladin 26: Epic Oath", "Epic Oath of Vengeance" in _got(26), True)
 check("Epic Oath: +2 AB, +2 divine damage, +9 Leadership",
       ([v for w, v in _pn.weapon_attack()["parts"] if "Oath" in w], any(x.startswith("2 Divine (Paladin Oath") for x in _pn.weapon_attack()["extra"]),
        [v for w, v in _pn.skill("Leadership")[1] if "Oath" in w]), ([2], True, [9]))
+_po = N.Numbers(R.Planner(D, pal), 30)
+_po.feats -= {"Oath of Vengeance", "Greater Oath of Vengeance"}
+check("Only 'Epic Oath of Vengeance' on the feat list (as in game): still tier 3", _po.oath(), ("Vengeance", 3))
 check("Paladin 9+: immune to fear", any(x.startswith("Immune to Fear (Paladin") for x in _pn.saves_vs()), True)
 check("Paladin block: Lay on Hands 10 min, Remove Disease 3 min, dispels +3 at 21",
       [k in dict(_pn.paladin_lines()) for k in ("Lay on Hands", "Remove Disease", "Dispels")], [True, True, True])
-anc = bardb([("Paladin", 6), ("Harper Paragon", 10), ("Fighter", 14)])
+anc = bardb([("Paladin", 6), ("Harper Paragon", 5), ("Paladin", 5), ("Fighter", 14)])    # Paragon stops at 5
 anc.levels[5]["feats"]["bonus"] = D.feat_by_name["Oath of the Ancients"]["id"]
 _ap = R.Planner(D, anc)
-check("Harper Paragon counts: Paladin 6 + Paragon 10 = Greater Oath at 16", "Greater Oath of the Ancients" in
+check("Harper Paragon counts: Paladin 11 + Paragon 5 = Greater Oath at 16", "Greater Oath of the Ancients" in
       [D.feats[f]["name"] for lv in range(1, 31) for f in _ap.granted_at(lv)], True)
 check("...no Improved Expertise without Expertise", "Improved Expertise" in
       [D.feats[f]["name"] for lv in range(1, 31) for f in _ap.granted_at(lv)], False)

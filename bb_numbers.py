@@ -395,10 +395,12 @@ class Numbers:
                   "the Ancients": "Animal Empathy"}
 
     def oath(self):
-        """(name without "Oath of ", tier 1-3) or (None, 0)."""
+        """(name without "Oath of ", tier 1-3) or (None, 0). In game each tier replaces the one before (PGCC, user
+        2026-11-27: a Paladin 30's feat list has only "Epic Oath of Vengeance"), so any tier counts."""
         for k in self.OATH_SKILL:
-            if self.has(f"Oath of {k}"):
-                return k, 1 + self.has(f"Greater Oath of {k}") + self.has(f"Epic Oath of {k}")
+            t = 3 if self.has(f"Epic Oath of {k}") else 2 if self.has(f"Greater Oath of {k}") else                 1 if self.has(f"Oath of {k}") else 0
+            if t:
+                return k, t
         return None, 0
 
     def oath_ab(self):

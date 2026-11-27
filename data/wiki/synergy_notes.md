@@ -637,3 +637,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Expertise, Nature Sense); Oath passives: skill +3 / +6 / +9, AB +1 / +2 (Ancients +1), divine damage +1 / +2;
   immune to fear at Paladin 9 (Aura of Courage - it wasn't counted for Paladins); a Paladin block (Oath, Lay on
   Hands 10 / 5 min, Remove Disease 3 min, the Oath's abilities, dispels).
+- PGCC (user, Milio Siger: Paladin 30 Vengeance, Str 22 Dex 8 Con 14 Cha 16, Power Attack, no skill points): feat list
+  has Epic Oath of Vengeance only (each tier replaces the last), Divine Might, Extra Smiting, Great Smiting I.
+  Leadership 12 = Cha 3 + Oath 9. Unarmed +33 = 25 + Str 6 + Oath 2, "+2 Divine Damage" (shown +1 from 16, +2 from 26
+  while levelling) - the sheet shows the Oath AB / damage. Fort 22 / Ref 13 / Will 13 with Divine Grace +3, HP 490.
+  Harper Paragon / Priest stop at 5 levels, so Paladin 11 + Paragon 5 reaches 16.
