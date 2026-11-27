@@ -2001,6 +2001,7 @@ check("Shifter 20: epic forms, Infinite Greater Wildshape IV", ("epic drow warri
 
 # Sorcerer page pass (2026-11-27)
 _sol = dict(N.Numbers(R.Planner(D, bardb([("Sorcerer", 30)])), 30).sorcerer_lines())
+check("Arcane Flux note for Sorcerers", any("Arcane Flux: a cantrip: 10%" in x for x in CA.caster_level("Sorcerer", {"Sorcerer": 30}, set())[2]), True)
 check("Sorcerer 30: extra 3rd and 6th known, spell components", ("+1 6th-level" in _sol["Extra spells known"],
       "Spell components" in _sol), (True, True))
 

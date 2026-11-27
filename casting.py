@@ -131,6 +131,12 @@ def caster_level(cls, classes, feats):
     if cls in ("Wizard", "Sorcerer") and "Path: Shadow Mage" in feats:
         notes.append("Shadow Mage: +2 caster level and DC for Illusion, Enchantment and Necromancy; Evocation -6 caster "
                      "level and DC (not Darkness / shadow spells); Transmutation -6 DC; no wild magic.")
+    # wiki Arcane Flux page: scripted (not a feat in the files) for Wizard / Sorcerer / Spellsword 1; the next hostile
+    # spell (not dispels / breaches) from that spellbook costs no slot; -cooldown shows it
+    flux = {"Wizard": "a cantrip: 10% (15% for a Generalist)", "Sorcerer": "a cantrip: 10%",
+            "Spellsword": "Elemental Strike 10%, a critical one or Maelstrom 20% (internal cooldown)"}.get(cls)
+    if flux:
+        notes.append(f"Arcane Flux: {flux} chance; the next hostile spell (not dispels / breaches) is refunded.")
     if cls in ("Wizard", "Sorcerer", "Spellsword"):
         infi = {"Abjuration": "Endure Elements", "Conjuration": "Melf's Acid Arrow", "Divination": "See Invisibility",
                 "Enchantment": "Blindness/Deafness", "Evocation": "Magic Missile", "Illusion": "Color Spray",

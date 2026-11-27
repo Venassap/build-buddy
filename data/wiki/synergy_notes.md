@@ -749,5 +749,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Already in: d6, Cha spells, Brew Potion at 1, Dragon Disciple CL (half, full vs dispels), Shadow Mage path,
   inficasting. Added: a Sorcerer block (extra spells known: +1 3rd at 13, +1 6th at 17; spell components for 7th-9th;
   metamagic on spellbound wands). Spell slots / spells known tables wait for the roadmap's spellcaster numbers.
-- Open: the wiki lists "Arcane Flux" at Sorcerer 1 - no feat by that name in Arelith's files. True Frost path: dropped
-  in 2022.
+- Arcane Flux (wiki Arcane Flux page; user confirms from play): scripted, not a feat in the files. Wizard / Sorcerer
+  cantrips 10% (Generalist Wizard 15%, Wild Mage 5%); Spellsword Elemental Strike 10%, critical / Maelstrom 20%; the
+  next hostile spell from that spellbook (list on the page; not dispels / breaches) costs no slot. A caster level
+  note now. True Frost path: dropped in 2022.
