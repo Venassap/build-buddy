@@ -1171,6 +1171,33 @@ class App:
         t.tag_bind("steedlink", "<Leave>", lambda e: t.configure(cursor=""))
         t.insert("end", "   Wrong steed? Pick your own...\n\n", "steedlink")
 
+    def _draw_knight(self, n, block):
+        """Knight abilities by tradition (wiki Knight page): cooldowns, Fear DC and penalties, Heroic Shield, Final Stand."""
+        kn = n.classes.get("Knight", 0)
+        path = next((p for p in ("Valiant", "Protector", "Vanguard") if f"Knight {p}" in n.feats), None)
+        fast = {"Valiant": "Rallying Cry", "Protector": "Inspire Courage", "Vanguard": "Fear"}.get(path)
+        cds = []
+        for ab, lv in (("Heroic Shield", 1), ("Rallying Cry", 1), ("Inspire Courage", 2), ("Fear", 3),
+                       ("Oath of Wrath", 4), ("Final Stand", 5)):
+            if kn >= lv:
+                cds.append(f"{ab} {5 if ab == 'Heroic Shield' else 1.5 if ab == fast else 3:g}")
+        lines = [("Tradition", (f"Knight {path}" if path else "none picked yet") + " - all Knight abilities are "
+                               "extraordinary: they can't be dispelled"),
+                 ("Cooldowns (minutes)", ", ".join(cds))]
+        lines.append(("Heroic Shield", f"your Ward: {5 + kn // 2}% immunity to all damage types, 1/+1 DR (4 hours)"))
+        if kn >= 3:
+            best = max(n.skill("Leadership")[0], n.skill("Intimidate")[0])
+            pen = (2 if kn >= 8 else 1) * (2 if path == "Vanguard" and kn >= 7 else 1)
+            lines.append(("Fear", f"Will DC {10 + kn + best // 3} (10 + Knight + best of Leadership / Intimidate {best} / 3); "
+                                  f"failed: -{pen} AC, AB and saves, {5 * (kn // 4)}% spell failure"))
+        if kn >= 5:
+            extra = {"Valiant": "; Valiant 10: +10 regeneration 1 turn",
+                     "Protector": "; Protector 10: 20% elemental immunity, 5/+10 DR 1 turn",
+                     "Vanguard": "; Vanguard 10: enemies immobilized 1 round, no save"}.get(path, "") if kn >= 10 else ""
+            lines.append(("Final Stand", f"allies healed {kn}d8 + 1d8 per 5% missing HP (Ward x1.5){extra}"))
+        block("Knight", kn, lines, ["Rallying Cry, Inspire Courage, Oath of Wrath, Heroic Shield and Final Stand "
+                                    "are in Buffs."])
+
     def _draw_casting(self, n, block):
         """Caster level per spellbook, the highest spell level each class can cast, and song levels."""
         cls, feats = n.classes, n.feats
@@ -1195,6 +1222,8 @@ class App:
                   [f"Arrow recharge: {5 * max(0, hard_mods['Int'])}% faster (5% per hard Int modifier)."])
         if cls.get("Cavalier"):
             self._draw_cavalier(n, block)
+        if cls.get("Knight"):
+            self._draw_knight(n, block)
         sl, bk = n.scroll_lore()
         if bk:
             block("Lore for scrolls", sl, [("Lore", sl + bk - bk // 2), ("Bardic Knowledge counts half", -(bk - bk // 2))])

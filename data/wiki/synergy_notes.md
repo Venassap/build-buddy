@@ -547,3 +547,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   stack; 10 s cooldown. Crippling Throw DC 36 at 30 with Int 16 (30 + 3 + 3), 2 minute timer. A spear: no bleed.
   Unexplained: in the Barbarian log 2 hits first ticked 12, two ticks went missing after a knockdown, and 4 hits then
   ticked 12 again - maybe stacks from before the log started and an expiry; not modelled.
+
+## Knight page pass (2026-11-27)
+- Already in: requirements, d10, 6 skill points, class skills, max level 10, Mounted Combat 1 / Summon Mount 5,
+  Rallying Cry (Valiant +2 / +3, Cha cap), Inspire Courage (Protector +4 saves, regen 4 / 6), Oath of Wrath by path.
+- Added: Heroic Shield as a buff for a Knight 10's Ward (10% all 12 damage types, 1/+1 DR); Final Stand at Knight 10
+  (Valiant regen 10; Protector 20% elemental + 5/+10 DR); a Knight block in Casting: tradition, cooldowns (3 min,
+  1.5 for the path's own ability, Heroic Shield 5), Fear DC 10 + Knight + best of Leadership / Intimidate / 3 with its
+  penalties (-1, -2 at 8, doubled for Vanguard 7; 5% spell failure per 4 levels), Final Stand healing.
+- User: Rallying Cry is instant and can't be dispelled (all Knight abilities are extraordinary).
+- Game data grants Weapon Finesse at Knight 1 - not on the wiki; to check in PGCC.

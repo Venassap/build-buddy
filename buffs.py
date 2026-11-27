@@ -129,6 +129,8 @@ BUFFS = {
     "Rallying Cry": ("Class and feats", None, "Rallying Cry"),
     "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
+    "Heroic Shield (you're a Knight 10's Ward)": ("Class and feats", None, None),
+    "Final Stand (Knight 10 path bonus)": ("Class and feats", None, "Final Stand"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
     "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
@@ -280,6 +282,10 @@ def describe(name, cl, level, feats=()):
         return "+2 saves (Knight Protector 7: +4), regeneration, removes fear"
     if name == "Oath of Wrath (on your target)":
         return "target -2 AC; Valiant: magic damage vs its race; Protector: its AB down; Vanguard: it's vulnerable"
+    if name == "Heroic Shield (you're a Knight 10's Ward)":
+        return "from an ally Knight 10: 10% immunity to all damage types, 1/+1 DR (5% + 1% per 2 Knight levels)"
+    if name == "Final Stand (Knight 10 path bonus)":
+        return "1 turn: Valiant 10 regeneration; Protector 10 20% elemental immunity, 5/+10 DR"
     if name == "Mounted":
         return "on a horse (6+ Ride): Mounted Combat +1 melee AB and Ride dodge AC; no Tumble AC; -50 to some skills"
     if name == "Blood Frenzy":
@@ -562,6 +568,10 @@ def _rage(it, nums, feats):
         it.notes.append("Mighty Rage: regeneration = hard Con modifier, rage 1 turn longer")
 
 
+WARD_TYPES = ("Bludgeoning", "Piercing", "Slashing", "Acid", "Cold", "Electrical", "Fire", "Sonic", "Magical", "Divine",
+              "Negative", "Positive")
+
+
 def _knight(n, it, nums, feats):
     """Knight abilities (wiki Knight page, 2026-11-22), by the Knight's path."""
     kn = nums.classes.get("Knight", 0)
@@ -571,13 +581,29 @@ def _knight(n, it, nums, feats):
         if path == "Valiant" and kn >= 7:
             v = max(1, min(3 if kn >= 10 else 2, nums.mods["Cha"]))
         it.ab_bonus, it.dmg_bonus = v, [f"{v} (Rallying Cry)"]
-        it.notes.append("your Ward gets +2 more damage")
+        it.notes.append("your Ward gets +2 more damage; instant, can't be dispelled (all Knight abilities)")
     elif n == "Inspire Courage (Knight)":
         v = 4 if path == "Protector" and kn >= 7 else 2
         for s in it.saves:
             it.saves[s] += v
         regen = 6 if path == "Protector" and kn >= 10 else 4 if path == "Protector" and kn >= 7 else 2
         it.notes.append(f"+{regen} regeneration; removes fear")
+    elif n == "Heroic Shield (you're a Knight 10's Ward)":
+        for t in WARD_TYPES:
+            it.immunities.append(f"{t} 10%")
+        it.dr.append("1/+1")
+        it.notes.append("a Knight Protector 7's Inspire Courage doubles it for 1 turn; Rallying Cry +2 more damage")
+    elif n == "Final Stand (Knight 10 path bonus)":
+        if kn < 10 or path not in ("Valiant", "Protector"):
+            it.notes.append("only Knight Valiant / Protector 10 add a buff (Vanguard 10 immobilizes enemies)")
+        elif path == "Valiant":
+            it.regen = max(it.regen, 10)
+            it.notes.append("Knight Valiant 10: +10 regeneration for 1 turn (you and allies)")
+        else:
+            for t in ("Acid", "Cold", "Electrical", "Fire"):
+                it.immunities.append(f"{t} 20%")
+            it.dr.append("5/+10")
+            it.notes.append("Knight Protector 10: 1 turn (you and allies)")
     else:
         it.notes.append("your Oath target: -2 AC, provoked to attack you")
         if path == "Valiant":
@@ -802,7 +828,8 @@ def items(state, nums):
             _song(it, nums, feats, n[11:])
         elif n.startswith("Ioun stone ("):
             _ioun(it, nums, n[12:n.index(")")])
-        elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)"):
+        elif n in ("Rallying Cry", "Inspire Courage (Knight)", "Oath of Wrath (on your target)",
+                   "Heroic Shield (you're a Knight 10's Ward)", "Final Stand (Knight 10 path bonus)"):
             _knight(n, it, nums, feats)
         elif n == "Divine Shield":
             it.ac.append(("dodge", max(0, nums.mods["Cha"])))

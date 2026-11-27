@@ -1725,6 +1725,29 @@ try:
 except Exception as _e:
     check(f"build_buddy.py loads ({_e!r})", False, True)
 
+# Knight page pass (2026-11-27): Heroic Shield ward, Final Stand at 10, the Knight block (Fear DC, cooldowns)
+hs = kbuff(knight("Valiant"), "Heroic Shield (you're a Knight 10's Ward)")
+check("Heroic Shield Ward: 10% to all 12 damage types, 1/+1 DR", (len(hs.immunities), hs.immunities[0], hs.dr),
+      (12, "Bludgeoning 10%", ["1/+1"]))
+fs = kbuff(knight("Protector"), "Final Stand (Knight 10 path bonus)")
+check("Final Stand, Protector 10: 20% to the 4 elements, 5/+10 DR", (fs.immunities, fs.dr),
+      (["Acid 20%", "Cold 20%", "Electrical 20%", "Fire 20%"], ["5/+10"]))
+check("Final Stand, Valiant 10: regeneration 10", kbuff(knight("Valiant"), "Final Stand (Knight 10 path bonus)").regen, 10)
+kvb = knight("Vanguard")
+kvb.skills["Intimidate"] = 33
+_kn = N.Numbers(R.Planner(D, kvb), 30)
+_kl = {}
+try:
+    _BB.App._draw_knight(None, _kn, lambda title, val, lines, notes=(): _kl.update(dict(lines)))
+except Exception as _e:
+    _kl = {"error": repr(_e)}
+_it = _kn.skill("Intimidate")[0]
+check("Knight block, Vanguard 10: Fear DC 10 + 10 + Intimidate / 3, -4 penalties (doubled), 10% spell failure",
+      (f"Will DC {20 + _it // 3} " in _kl.get("Fear", ""), "-4 AC" in _kl.get("Fear", ""), "10% spell failure" in _kl.get("Fear", "")),
+      (True, True, True))
+check("...cooldowns: Fear 1.5 min for Vanguard, the rest 3, Heroic Shield 5", _kl.get("Cooldowns (minutes)"),
+      "Heroic Shield 5, Rallying Cry 3, Inspire Courage 3, Fear 1.5, Oath of Wrath 3, Final Stand 3")
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
