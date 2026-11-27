@@ -729,7 +729,8 @@ class Geared(Numbers):
             if any(x.lower() in (off.name + " " + str(off.base)).lower() for x in self.G.SPECIAL_OFFHAND):
                 return ranks // 10, "Parry (half, special off-hand)"
             return 0, "Parry needs an empty off-hand"
-        return ranks // 5, f"Parry ({ranks} ranks / 5)"
+        fb = self.fighter_item_bonus("shield")   # Fighter levels add their shield AC to Parry (PGCC: 33 ranks, Fighter 30: +9)
+        return ranks // 5 + fb, f"Parry ({ranks} ranks / 5" + (f" + Fighter {fb})" if fb else ")")
 
     def ac(self):
         g, items = self.gear, self.gear.all_items()

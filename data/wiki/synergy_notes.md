@@ -476,5 +476,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Added: unarmed with gloves on, the Fighter AB counts too (wiki: "the gloves receive the bonus"); Epic Second Wind
   buffs (HP 25-50%: +1 AB / damage; under 25%: +2), and a Fighter block (Second Wind heal = Fighter level x Con
   mod every 10 min, Field Maintenance, Armored Vigil).
-- Unclear: "Shield AC bonus from Fighter levels stacks with Parry" - Parry needs an empty off hand and the Fighter
-  shield AC needs a shield, so when do they meet? (asked)
+- Parry + Fighter (PGCC, user): Fighter 30, Parry 33, battleaxe, empty off hand: "Parry Bonus +9 Shield" = 33 / 5 +
+  the Fighter's shield bonus 3. With a small shield: +4 (shield 1 + Fighter 3 on it), Parry off. So the Fighter shield
+  AC goes onto Parry when there's no shield - fixed.

@@ -1585,6 +1585,16 @@ check("Fighter 30 unarmed with gloves: +3 Fighter AB (none without gloves)",
 esw = [x for x in N.Buffed(R.Planner(D, fgb), 30, state={"active": ["Epic Second Wind (HP under 25%)"]}).buff_items][0]
 check("Epic Second Wind under 25% HP: +2 AB and damage", (esw.ab_bonus, esw.dmg_bonus), (2, ["2 physical"]))
 
+# PGCC (user, 2026-11-27): Fighter 30, Parry 33, battleaxe, empty off hand: "Parry Bonus +9 Shield" (6 + Fighter 3);
+# with a small shield: shield 1 + Fighter 3 = +4, no Parry
+pf = bardb([("Fighter", 30)])
+pf.skills = {"Parry": 33}
+pf.gear = {"Main hand": {"name": "a", "base": "Battleaxe", "text": ""}}
+check("Fighter 30 Parry 33, empty off hand: Parry AC 9 (6 + Fighter 3)", N.Geared(R.Planner(D, pf), 30).parry_ac()[0], 9)
+pf.gear["Off hand"] = {"name": "s", "base": "Small Shield", "text": ""}
+pg = N.Geared(R.Planner(D, pf), 30)
+check("...with a small shield: shield 1 + Fighter 3 = 4, no Parry", [v for w, v in pg.ac()[1] if w.startswith(("Shield", "Parry"))], [4])
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}
