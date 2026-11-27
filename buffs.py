@@ -839,7 +839,7 @@ def items(state, nums):
                 it.concealment = ev[0]
                 it.ac.append(("dodge", ev[1]))
                 it.dr.append(ev[2])
-                sd = nums.classes.get("Shadowdancer", 0)
+                sd = nums.shadow_level()
                 it.skills = {"Hide": sd // 2, "Move Silently": sd // 2}
                 it.notes.append("One With Shadow doubled; turns off Divine Shield and Divine Might")
         elif n == "Empty Body":

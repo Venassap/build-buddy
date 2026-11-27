@@ -1952,6 +1952,8 @@ check("Shadow Mage: Shadow Magic free at Wizard 2", "Shadow Magic" in [D.feats[f
 check("...so Shadowdancer needs no Dodge / Mobility / ranks", [p.text for p in _smp.problems() if p.text.startswith("Shadowdancer needs")], [])
 _smn = N.Geared(_smp, 30)
 check("...Shadowdancer 10 + Wizard 20 / 2 = Shadow Evade at 20: 50%, 14/+5", _smn.shadow_evade(), (50, 4, "14/+5"))
+check("...One With Shadow +10 (Shadow level 20; PGCC: Shadow Evade +10 Hide)",
+      [v for w, v in _smn.skill("Hide")[1] if w.startswith("One With")], [10])
 check("...no sneak dice from the Shadow", "no sneak dice" in dict(_smn.shadowdancer_lines())["Manifest Shadow"], True)
 _cl = CA.caster_level("Wizard", _smn.classes, _smn.feats)
 check("...Wizard caster level 20 + Shadowdancer 10; the Shadow Mage school note",

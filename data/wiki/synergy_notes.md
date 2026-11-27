@@ -716,3 +716,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   adds half its levels to the Shadowdancer level for Shadow Evade and the Shadow (max 20); a Shadow Mage's Shadow
   gives no sneak dice (Shadow Magic without Dodge and Mobility: none either); Inficasting for every Wizard /
   Sorcerer / Spellsword with Greater Spell Focus (Abjuration: Endure Elements ... Transmutation: Burning Hands).
+- PGCC (user, Wizard 20 / Shadowdancer 10 Shadow Mage): Shadow Magic at Wizard 2; Shadow Evade "[50%]", "[14/+5]",
+  "[+4 Dodge]", "[+10 Hide]", "[+10 Move Silently]" - the Shadowdancer-20 values, so the half-Wizard scaling is real,
+  and One With Shadow uses it too (+10, not +5). School CL / DC and inficasting: user confirms from play.
