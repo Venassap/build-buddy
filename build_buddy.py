@@ -1224,6 +1224,8 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.specialist_lines():
+            block("Specialist", cls.get("Specialist", 0), n.specialist_lines(), ["Every skill is a class skill."])
         if n.sorcerer_lines():
             block("Sorcerer", cls.get("Sorcerer", 0), n.sorcerer_lines(),
                   ["Inficasting, Shadow Mage and Dragon Disciple caster levels are in the caster level above."])

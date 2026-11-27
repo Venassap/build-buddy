@@ -2005,6 +2005,13 @@ check("Arcane Flux note for Sorcerers", any("Arcane Flux: a cantrip or an infica
 check("Sorcerer 30: extra 3rd and 6th known, spell components", ("+1 6th-level" in _sol["Extra spells known"],
       "Spell components" in _sol), (True, True))
 
+# Specialist page pass (2026-11-27)
+check("Specialist before level 21: an error", any("20 character levels" in p.text for p in
+      R.Planner(D, bardb([("Fighter", 10), ("Specialist", 10), ("Fighter", 10)])).problems()), True)
+check("...at 21: fine", any("20 character levels" in p.text for p in R.Planner(D, bardb([("Fighter", 20), ("Specialist", 10)])).problems()), False)
+check("Commoner 21 / Specialist 9: 120 trade skill points", "120 from levels" in
+      dict(N.Numbers(R.Planner(D, bardb([("Commoner", 21), ("Specialist", 9)])), 30).specialist_lines())["Tradeworker"], True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

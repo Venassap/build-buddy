@@ -754,3 +754,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   next hostile spell from that spellbook (list on the page; not dispels / breaches) costs no slot. A caster level
   note now. User (from play): inficast spells (e.g. GSF Enchantment's Blindness/Deafness) trigger it too - the
   wiki only says cantrips; whether other spells can is unknown. True Frost path: dropped in 2022.
+
+## Specialist page pass (2026-11-27)
+- Already in (game data): any Skill Focus, BAB 2 (script), d6, 8 skill points, all skills as class skills (Climb
+  too in the files - the wiki's roleplay text says "except climb"), max 10 levels, bonus feats 3 / 6 / 9, epic-only
+  BAB / saves. Added: the 20-character-levels requirement; a Specialist block (bonus feats, Commoner Tradeworker:
+  4 trade skill points a level, Specialist levels too).

@@ -1265,6 +1265,9 @@ class Planner:
                     continue
                 out.append(Problem(level, "info", f"{name} also has a server-checked requirement "
                                                   f"({label or a}): see the wiki and the PGCC.", "class"))
+        if name == "Specialist" and level <= 20:
+            # wiki Specialist page: 20 character levels first (an epic-only class)
+            out.append(Problem(level, "error", "Specialist needs 20 character levels first (it's epic only).", "class"))
         if name == "Shifter":
             # wiki Shifter page: a Prestige Class token from the DMs (an Astrolabe request; 40 / 50 RPR can ask directly)
             out.append(Problem(level, "info", "Shifter needs a Prestige Class token from the DMs (Astrolabe request; "

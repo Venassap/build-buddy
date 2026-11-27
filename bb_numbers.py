@@ -456,6 +456,19 @@ class Numbers:
                      (11, "epic harpy, gargoyle, minotaur"), (15, "epic basilisk, drider, manticore"),
                      (17, "epic drow warrior, lizardfolk whipmaster, kobold commando"))
 
+    def specialist_lines(self):
+        """Specialist (wiki page): epic-only, bonus feats 3 / 6 / 9 (Skill Focus / Epic Skill Focus); with Commoner
+        levels, 4 trade skill points a level (Specialist levels too)."""
+        sp = self.classes.get("Specialist", 0)
+        if not sp:
+            return []
+        out = [("Bonus feats", f"at Specialist 3, 6, 9: any Skill Focus or Epic Skill Focus ({sp // 3} so far)")]
+        if self.classes.get("Commoner"):
+            lv = self.classes["Commoner"] + sp
+            out.append(("Tradeworker", f"4 trade skill points a level with Commoner, Specialist levels too: {4 * lv} "
+                                       "from levels (Commoner 30 = Commoner 21 / Specialist 9 = 120)"))
+        return out
+
     def sorcerer_lines(self):
         """Sorcerer (wiki page): extra spells known, spell components, wands."""
         so = self.classes.get("Sorcerer", 0)
