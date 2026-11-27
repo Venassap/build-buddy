@@ -760,3 +760,4 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   too in the files - the wiki's roleplay text says "except climb"), max 10 levels, bonus feats 3 / 6 / 9, epic-only
   BAB / saves. Added: the 20-character-levels requirement; a Specialist block (bonus feats, Commoner Tradeworker:
   4 trade skill points a level, Specialist levels too).
+- PGCC (user): Climb shows as "(Class skill)" at a Specialist level-up - the files are right, the wiki's "except climb" is old.
