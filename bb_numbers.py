@@ -456,6 +456,18 @@ class Numbers:
                      (11, "epic harpy, gargoyle, minotaur"), (15, "epic basilisk, drider, manticore"),
                      (17, "epic drow warrior, lizardfolk whipmaster, kobold commando"))
 
+    def sorcerer_lines(self):
+        """Sorcerer (wiki page): extra spells known, spell components, wands."""
+        so = self.classes.get("Sorcerer", 0)
+        if not so:
+            return []
+        extra = [t for lv, t in ((13, "+1 3rd-level"), (17, "+1 6th-level")) if so >= lv]
+        out = [("Extra spells known", ", ".join(extra) + " (Arelith, at 13 and 17)" if extra else "+1 3rd-level at 13, +1 6th at 17")]
+        if so >= 14:
+            out.append(("Spell components", "7th-level spells cost 1, 8th 2, 9th 3 (Alchemy / Art Crafting)"))
+        out.append(("Spellbound wands", "you can apply metamagic to spellbound wands"))
+        return out
+
     def shifter_lines(self):
         """Shifter (wiki page): forms by level, which ones are unlimited."""
         sh = self.classes.get("Shifter", 0)

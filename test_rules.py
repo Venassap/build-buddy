@@ -1999,6 +1999,11 @@ _shl = dict(N.Numbers(R.Planner(D, shb), 30).shifter_lines())
 check("Shifter 20: epic forms, Infinite Greater Wildshape IV", ("epic drow warrior" in _shl["Forms"], "IV" in _shl["Unlimited uses"]),
       (True, True))
 
+# Sorcerer page pass (2026-11-27)
+_sol = dict(N.Numbers(R.Planner(D, bardb([("Sorcerer", 30)])), 30).sorcerer_lines())
+check("Sorcerer 30: extra 3rd and 6th known, spell components", ("+1 6th-level" in _sol["Extra spells known"],
+      "Spell components" in _sol), (True, True))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

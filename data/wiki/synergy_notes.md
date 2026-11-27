@@ -744,3 +744,10 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   bonus feats 13 / 16 / 19; +10 Bluff / Perform while polymorphed (Buffs).
 - Added: a DM token note (Prestige Class token, Astrolabe request); a Shifter block (forms by level, unlimited uses).
 - Not modelled: the shapes' stats (NWN's default creature forms).
+
+## Sorcerer page pass (2026-11-27)
+- Already in: d6, Cha spells, Brew Potion at 1, Dragon Disciple CL (half, full vs dispels), Shadow Mage path,
+  inficasting. Added: a Sorcerer block (extra spells known: +1 3rd at 13, +1 6th at 17; spell components for 7th-9th;
+  metamagic on spellbound wands). Spell slots / spells known tables wait for the roadmap's spellcaster numbers.
+- Open: the wiki lists "Arcane Flux" at Sorcerer 1 - no feat by that name in Arelith's files. True Frost path: dropped
+  in 2022.
