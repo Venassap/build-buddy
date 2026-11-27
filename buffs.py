@@ -396,13 +396,16 @@ def _harbinger(n, it, nums, feats):
         dmg = {"Crimson": ["2d4 Bleeding" if epic else "1d6 Bleeding"],
                "Razor": ["1d6 Psychic", "1d6 Cold"] if epic else ["1d4 Psychic", "1d4 Cold"],
                "Seraph": ["2d4 Entropy" if epic else "1d6 Entropy"]}.get(path, [])
-        it.dmg_bonus = dmg
         if "Improved Weapon Hex" in feats:
+            # one dice step up on the HEX's damage (PGCC, user: epic Cursed Razor 1d6 -> 1d8 psychic and cold;
+            # the battleaxe stayed 1d8); d4 -> d6, d6 -> d8, 2d4 -> 2d6
+            step = {"1d4": "1d6", "1d6": "1d8", "2d4": "2d6", "1d8": "1d10"}
+            dmg = [step.get(x.split()[0], x.split()[0]) + " " + x.split()[1] for x in dmg]
             it.weapon_massive = "1d12"
             it.vampiric = 4 if epic else 2
             if hb >= 26:
                 it.sr = 26
-            it.notes.append("Improved Weapon Hex: the weapon's damage dice one step up")
+        it.dmg_bonus = dmg
         if "Knight of Dragon Down" in feats and epic:
             it.notes.append("1d6 magical vs dragons, outsiders, aberrations, giants")
         it.notes.append("the path's energy doesn't stack with a temporary essence")

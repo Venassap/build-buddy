@@ -498,4 +498,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Also added: Eternal Hunter sneak attack 1d6 per 6 levels (not with Blackguard's), Misfortune Favor +2 saves (not
   with Cha to saves), Lurker 30% concealment.
 - Not added: refunds and synergies, Malady Shield's Shield force DR, Atrocities and curses on enemies.
-- Untested: all of it.
+- PGCC (user, 2026-11-27), Harbinger 30 Cursed Razor: Weapon Hex +33 -> +38 AB; with Improved Weapon Hex the HEX
+  dice step up (1d6 -> 1d8 psychic and cold; the battleaxe's 1d8 stays) - fixed; massive 1d12, SR 26, vampiric +4;
+  the energy shows on the sheet. Cursed Armaments: scale 30% -> 0% (item shows "-50% (Temporary)"), -20% without.
+  Eldritch Patronage: +3 Lore / Concentration / Spellcraft, Improved Combat Casting, level 1 spells always refunded.
+  Divine Patronage: Turn Undead, Dark Blessing (saves 26 / 14 / 13 match). Lurker in Darkness untested.

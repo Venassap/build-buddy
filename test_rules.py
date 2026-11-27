@@ -1610,6 +1610,16 @@ check("Lurker in Darkness: +3 Hide (soft); Mortality Undone 10% physical; Accurs
        "+2 vs Curses (Accursed Will)" in hn.saves_vs()), ([3], True, True))
 wh = [x for x in N.Buffed(hp_, 30, state={"active": ["Weapon Hex: Mortality"]}).buff_items if x.name == "Weapon Hex: Mortality"][0]
 check("Weapon Hex: Mortality at Harbinger 30: +5, Dark Seraph 2d4 entropy", (wh.weapon_enh, wh.dmg_bonus), (5, ["2d4 Entropy"]))
+# PGCC (user, 2026-11-27): Harbinger 30, Cursed Razor + Improved Weapon Hex: +5, 1d8 psychic, 1d8 cold, massive 1d12,
+# SR 26, vampiric +4 (the battleaxe's own 1d8 unchanged); Cursed Armaments: scale armour 30% -> 0%
+crz = bardb([("Harbinger", 30)])
+for lv, f in ((5, "Dark Focus: Cursed Razor"), (6, "Improved Weapon Hex"), (11, "Cursed Armaments")):
+    crz.levels[lv - 1]["feats"]["bonus"] = D.feat_by_name[f]["id"]
+crz.gear = {"Armour": {"name": "Scale", "base": "5", "text": ""}}
+cw_ = [x for x in N.Buffed(R.Planner(D, crz), 30, state={"active": ["Weapon Hex: Mortality"]}).buff_items][0]
+check("Cursed Razor + Improved Weapon Hex (PGCC): +5, 1d8 psychic + 1d8 cold, massive 1d12, SR 26, vampiric 4",
+      (cw_.weapon_enh, cw_.dmg_bonus, cw_.weapon_massive, cw_.sr, cw_.vampiric), (5, ["1d8 Psychic", "1d8 Cold"], "1d12", 26, 4))
+check("Cursed Armaments: scale armour 30% spell failure -> 0% (PGCC)", N.Geared(R.Planner(D, crz), 30).spell_failure()[0], 0)
 check("Lurker in Darkness: 30% concealment", hn.concealment(), (30, "Lurker in Darkness"))
 hbb.levels[21]["feats"]["bonus"] = D.feat_by_name["Eternal Hunter"]["id"]
 check("Eternal Hunter at Harbinger 30: 5d6 sneak attack", N.Geared(R.Planner(D, hbb), 30).sneak_dice()[0], 5)
