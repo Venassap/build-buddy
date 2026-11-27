@@ -150,7 +150,18 @@ def caster_level(cls, classes, feats):
     if cls in DIVINE and cls != "Cleric" and c.get("Harper Priest"):
         parts.append((f"Harper Priest {c['Harper Priest']} (+1 each level)", c["Harper Priest"]))
     if cls == "Shaman" and len(c) > 1:
-        notes.append("Shaman multiclass caster level isn't worked out yet.")
+        # wiki Shaman page: with Shaman levels the majority, every other class adds its first 2 levels, then 1 per 3 of
+        # all their levels past 2 together (23 Shaman / 3 Barbarian / 4 Ranger = 28; 20 / 6 Fighter / 4 Monk = 26)
+        if 2 * n > sum(c.values()):
+            others = {k: v for k, v in c.items() if k != "Shaman"}
+            for k, v in others.items():
+                parts.append((f"{k} {v} (first 2 levels, Shaman majority)", min(2, v)))
+            past = sum(max(0, v - 2) for v in others.values())
+            if past // 3:
+                parts.append((f"other levels past 2: {past} / 3", past // 3))
+            notes.append("Bard and Ranger levels add 1/3 to caster level vs dispels (Shaman majority).")
+        else:
+            notes.append("Shaman levels aren't the majority: other classes add no caster levels.")
     total = sum(v for _, v in parts)
     if total > CL_CAP:
         parts.append((f"Cap {CL_CAP}", CL_CAP - total))

@@ -211,17 +211,45 @@ class Numbers:
             return 0
         return sum(self.classes.get(k, 0) for k in which)
 
+    # ---- Shaman synergies (wiki Shaman page)
+    def shaman_majority(self):
+        sh = self.classes.get("Shaman", 0)
+        return sh and 2 * sh > sum(self.classes.values())
+
+    def barb_level(self):
+        """Barbarian level for rage bonuses, Barbarian Dodge and passive damage: + 2/3 of Shaman levels (wiki Shaman
+        page; not rage feats)."""
+        bb = self.classes.get("Barbarian", 0)
+        return bb + self.classes.get("Shaman", 0) * 2 // 3 if bb else 0
+
+    def ranger_level(self):
+        """Ranger level for the path features: + 2/3 of Shaman levels (wiki Shaman page - written for the old paths)."""
+        r = self.classes.get("Ranger", 0)
+        return r + self.classes.get("Shaman", 0) * 2 // 3 if r else 0
+
+    def shaman_ab(self):
+        """Shaman majority with a full-BAB class: the pre-epic BAB lost to the slower progression comes back as soft
+        AB (no extra attacks). 23 Shaman / 3 Barbarian / 4 Ranger: pre-epic BAB 16, +4."""
+        if not self.shaman_majority():
+            return 0
+        full = any(k["bab"][:20] == list(range(1, 21)) for k in self.d.classes.values() if k["name"] in self.classes
+                   and k["name"] != "Shaman" and k.get("bab"))
+        if not full:
+            return 0
+        pre = min(self.level, 20)
+        return max(0, pre - self.p.bab(pre))
+
     # ---- Barbarian (wiki Barbarian page, Arelith's rewrite, 2026-11-25)
     def barbarian_dodge(self, armour_base=0):
         """+1 dodge AC at Barbarian 7, 14, 21, 28, at most the hard Con modifier, in medium or lighter armour."""
-        bb = self.classes.get("Barbarian", 0)
+        bb = self.barb_level()
         if not bb or (armour_base or 0) > 5:
             return 0
         return max(0, min(sum(1 for x in (7, 14, 21, 28) if bb >= x), R.mod(self.hard["Con"])))
 
     def barbarian_passive_damage(self):
         """+1 physical damage at Barbarian 7 / 14 / 21 / 28, each step needing hard Con 12 / 14 / 16 / 18."""
-        bb, con, v = self.classes.get("Barbarian", 0), self.hard["Con"], 0
+        bb, con, v = self.barb_level(), self.hard["Con"], 0
         for lvl, need in ((7, 12), (14, 14), (21, 16), (28, 18)):
             if bb >= lvl and con >= need:
                 v += 1
@@ -509,12 +537,15 @@ class Numbers:
         return min(4, 1 + self.fe_bonus() // 2)
 
     def ranger_lines(self):
-        r = self.classes.get("Ranger", 0)
+        r = self.ranger_level()
         if not r:
             return []
         path, fe = self.ranger_path(), self.fe_bonus()
         spec = next((f[13:] for f in sorted(self.feats) if f.startswith("Ranger Spec: ")), None)
-        out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {r} / 5)")]
+        out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {self.classes['Ranger']} / 5)")]
+        if r > self.classes["Ranger"]:
+            out.append(("Shaman synergy", f"path features at Ranger level {r} (+ 2/3 of Shaman levels; the wiki wrote "
+                                          "this for the old paths - untested)"))
         if r >= 6:
             out.append(("Hunter's Mark", f"the marked target counts as a favored enemy; if it already is, +{2 if r >= 21 else 1}d4 damage"))
         feats = {
@@ -840,6 +871,8 @@ class Numbers:
                           self.martial_ab()))
         if self.oath_ab():
             parts.append(("Paladin Oath (passive)", self.oath_ab()))
+        if self.shaman_ab():
+            parts.append(("Shaman majority: lost pre-epic BAB back (soft)", self.shaman_ab()))
         total = sum(v for _, v in parts)
         seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
         return total, parts, seq
@@ -1580,6 +1613,8 @@ class Geared(Numbers):
             parts.append(("Martial discipline (monk weapon)", self.martial_ab()))
         if self.oath_ab():
             parts.append(("Paladin Oath (passive)", self.oath_ab()))
+        if self.shaman_ab():
+            parts.append(("Shaman majority: lost pre-epic BAB back (soft)", self.shaman_ab()))
         dcab = self.divine_champion_ab() if not set(w["groups"]) <= {"Missile", "Thrown"} else 0
         if dcab:
             parts.append(("Divine Champion melee bonus (hard Cha)", dcab))

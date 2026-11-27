@@ -721,3 +721,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   but One With Shadow itself doesn't: re-test (Dond Swift, same build, no skill ranks, Dex -1): Hide 4 = -1 + One
   With Shadow 5 (real SD 10 / 2), with Shadow Evade Hide 14 = -1 + 5 + 10 (Evade's extra uses the Shadow level 20 /
   2). School CL / DC and inficasting: user confirms from play.
+
+## Shaman page pass (2026-11-27)
+- Already in: d8, Wis spells, Bard Song + Shaman / 3.
+- Added (wiki Shaman page; its three examples are tests): with Shaman levels the majority and a full-BAB class, the
+  lost pre-epic BAB comes back as soft AB (no extra attacks); the multiclass caster level: other classes' first 2
+  levels count, then 1 per 3 of all their levels past 2 (23 / 3 Barbarian / 4 Ranger = 28; 20 / 6 Fighter / 4 Monk
+  = 26; 27 / 3 Monk = 29); Bard / Ranger 1/3 vs dispels as a note; 2/3 of Shaman levels add to Barbarian levels for
+  rage bonuses, Barbarian Dodge and passive damage (not DR / traps / rage feats); 2/3 to Ranger level for the path
+  features in the Ranger block (the wiki names the old Archer / Slayer paths - untested with the new ones).

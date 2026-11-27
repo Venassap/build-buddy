@@ -548,7 +548,7 @@ def _rage(it, nums, feats):
     damage +2 / 3 / 4 / 5 / 6 / 7 / 8 at 1 / 7 / 14 / 21 / 24 / 27 / 30 (x1.5 two-handed, melee or throwing axes);
     Will +1 at 1, 4, 8 ... 28; physical immunity 5% at 4, 10% at 16 (-5% with hard Con under 16); temp HP 3 x
     Barbarian levels. Thundering Rage +1 attack per round; Mighty Rage regeneration = hard Con modifier."""
-    bb = nums.classes.get("Barbarian", 0)
+    bb = nums.barb_level() if hasattr(nums, "barb_level") else nums.classes.get("Barbarian", 0)   # + 2/3 Shaman
     if not bb:
         return
     low_con = nums.hard["Con"] < 16

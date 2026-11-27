@@ -1969,6 +1969,23 @@ check("Inficasting: GSF Illusion gives Color Spray",
       any("Color Spray" in x for x in CA.caster_level("Wizard", N.Numbers(R.Planner(D, smb), 30).classes,
                                                       N.Numbers(R.Planner(D, smb), 30).feats)[2]), True)
 
+# Shaman page pass (2026-11-27): the wiki's own examples
+def sham(seq):
+    n = N.Numbers(R.Planner(D, bardb(seq)), 30)
+    return n, CA.caster_level("Shaman", n.classes, n.feats)[0]
+_s1, _c1 = sham([("Shaman", 16), ("Barbarian", 3), ("Ranger", 1), ("Shaman", 7), ("Ranger", 3)])
+_s2, _c2 = sham([("Shaman", 12), ("Monk", 4), ("Fighter", 4), ("Shaman", 8), ("Fighter", 2)])
+_s3, _c3 = sham([("Shaman", 16), ("Monk", 3), ("Shaman", 11)])
+check("Shaman 23 / Barbarian 3 / Ranger 4: pre-epic BAB 16, +4 soft AB, CL 28",
+      (_s1.p.bab(20), _s1.shaman_ab(), _c1), (16, 4, 28))
+check("Shaman 20 / Fighter 6 / Monk 4: pre-epic BAB 16, +4 soft AB, CL 26", (_s2.p.bab(20), _s2.shaman_ab(), _c2), (16, 4, 26))
+check("Shaman 27 / Monk 3: no full-BAB class, +0; CL 29", (_s3.shaman_ab(), _c3), (0, 29))
+check("...the soft AB is in the attack", [v for w, v in _s1.attack_unarmed()[1] if w.startswith("Shaman")], [4])
+_s4, _c4 = sham([("Fighter", 16), ("Shaman", 14)])
+check("Shaman not the majority (14 / 30): no soft AB, no multiclass CL", (_s4.shaman_ab(), _c4), (0, 14))
+_bs = N.Numbers(R.Planner(D, bardb([("Barbarian", 9), ("Shaman", 21)])), 30)
+check("Barbarian 9 / Shaman 21: rage scaling at Barbarian 9 + 14 = 23", _bs.barb_level(), 23)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
