@@ -612,3 +612,13 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Wholeness, Empty Body, Harden DC / cooldown, Quivering Palm DC, Meridian Flow, Techniques). Circle Kick at Martial
   Novice (Kenji).
 - Not modelled: unarmed base damage by level, katas, Techniques' procs, Drunken stance.
+- PGCC (user, Roman Floud: Monk 30, Str 16 Dex 16 Con 12 Int 8 Wis 18 Cha 8; Body Master, Martial Master,
+  Spiritual Practitioner, Spirit Shield, Flesh of Steel, Bone of Stone; no Mind):
+  - Matches: AC 18 = 10 + Dex 3 + Ki Barrier 5 (debug "Ki Barrier Passive AC applied: 5 Shield AC" = Wis 4 + 1
+    Master); Reflex 20 = 14 + 3 + Martial 3; Will 18; SR 29 = 10 + 15 + 2 x 2; Intimidate / Leadership / Bluff /
+    Perform 3 (Cha -1 + Exemplary Orator 4); unarmed "+3 Physical" (Ki Strike) and "+1 Bludgeoning" (Pugilist).
+  - Fortitude 15 = 14 + Con 1: Body's soft Fortitude (+1 a tier on the wiki) isn't there. Followed the game.
+  - Unarmed +26/+21/+16 = 20 + 3 + 3: Ki Strike +3 only; Martial Master's +2 doesn't add (no "Attack Increased" on
+    the sheet). Modelled as "the higher of the two counts".
+  - A Monk (robes only) can't equip leather armour or a shield: "You do not have the proficiencies required to
+    equip that item". Build Buddy now flags armour / shield proficiency as an error for every class.

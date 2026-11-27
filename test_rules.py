@@ -1817,10 +1817,10 @@ _mk.feats |= {f"Discipline: {d} ({t})" for d in ("Body", "Mind", "Spiritual", "M
               "Spirit Shield", "Improved Spell Resistance I", "Flesh of Steel", "Bone of Stone", "Mental Fortress",
               "Exemplary Orator", "Perfect Self", "Flurry of Blows"}
 check("Tiers: Master 4, Martial Ascension 5", [_mk.monk_tier(d) for d in ("Body", "Martial")], [4, 5])
-check("Soft saves: Body / Martial / Mind Master +3 (Martial Ascension +4), Spiritual Master +1 universal",
-      _mk.monk_saves(), (3 + 1, 4 + 1, 3 + 1))
+check("Soft saves: Martial Ascension +4, Mind Master +3, Spiritual Master +1 universal; Body's Fort not given (PGCC)",
+      _mk.monk_saves(), (0 + 1, 4 + 1, 3 + 1))
 check("Ki Strike at Body Master: +3 unarmed", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Ki Strike")], [3])
-check("Martial Master+: +2 unarmed AB", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Martial")], [2])
+check("...Martial's +2 doesn't stack with it (PGCC: +26 = 20 + 3 + 3)", [v for w, v in _mk.attack_unarmed()[1] if w.startswith("Martial")], [])
 check("Ki Barrier at Body Master: Wis + 1", [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"] + 1])
 check("Spirit Shield: 10 + 15 + 2 x 4 + 2 = 35", _mk.spirit_shield_sr(), 35)
 check("Flesh of Steel at Body Master: 15/+2, 10/+4, 5/+6; Mental Fortress Master 15/- psychic / sonic",
@@ -1830,6 +1830,10 @@ check("Bone of Stone Master 10% physical; Mental Fortress 20%",
 check("Exemplary Orator: Wis mod on Intimidate", [v for w, v in _mk.skill("Intimidate")[1] if "Orator" in w], [_mk.mods["Wis"]])
 check("Perfect Self: immune to mind-affecting", any("Perfect Self" in x for x in _mk.saves_vs()), True)
 check("Monk block: Flurry -1 at Martial Ascension", "-1" in dict(_mk.monk_lines())["Flurry of Blows"], True)
+mkb.gear = {"Armour": {"name": "Leather Armor", "base": "", "text": "Base Armor Class: 3"}}
+check("Monk (robes only) in leather armour: proficiency error (the game won't equip it)",
+      any("Armor Proficiency (light)" in t for k, t in N.Geared(R.Planner(D, mkb), 30).gear_problems()), True)
+mkb.gear = {}
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

@@ -402,9 +402,11 @@ class Numbers:
         return n + (1 if n == 4 and self.has(f"Ascension of Discipline: {disc}") else 0)
 
     def monk_saves(self):
-        """Soft saves (Fort, Ref, Will): Body Fortitude, Martial Reflex, Mind Will +1 a tier from Practitioner;
-        Spiritual Master +1 universal, Ascension +2."""
-        f, r, w = (max(0, self.monk_tier(x) - 1) for x in ("Body", "Martial", "Mind"))
+        """Soft saves (Fort, Ref, Will): Martial Reflex, Mind Will +1 a tier from Practitioner; Spiritual Master +1
+        universal, Ascension +2. Body's Fortitude (+1 a tier on the wiki) isn't given in game: PGCC (user, 2026-11-27,
+        Monk 30, Body and Martial Master) Fortitude 15 = 14 + Con 1, Reflex 20 = 14 + Dex 3 + Martial 3."""
+        f = 0
+        r, w = (max(0, self.monk_tier(x) - 1) for x in ("Martial", "Mind"))
         sp = {4: 1, 5: 2}.get(self.monk_tier("Spiritual"), 0)
         return f + sp, r + sp, w + sp
 
@@ -589,11 +591,14 @@ class Numbers:
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
         if fab and hasattr(self, "gear") and self.gear.worn("Gloves"):
             parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
-        if self.ki_strike():
-            parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
-                          self.ki_strike()))
-        if self.martial_ab():
-            parts.append(("Martial discipline (Adept / Master)", self.martial_ab()))
+        # PGCC (user, 2026-11-27, Monk 30, Body and Martial Master): unarmed +26 = BAB 20 + Str 3 + 3, with +3 Physical
+        # damage - Ki Strike's +3; Martial's +2 doesn't add on top (non-stacking attack bonuses: the higher counts)
+        ks, ma = self.ki_strike(), self.martial_ab()
+        if ks >= ma and ks:
+            parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")"
+                          + (f"; Martial's +{ma} doesn't stack" if ma else ""), ks))
+        elif ma:
+            parts.append(("Martial discipline (Adept / Master)" + (f"; Ki Strike's +{ks} doesn't stack" if ks else ""), ma))
         total = sum(v for _, v in parts)
         seq = "/".join(f"{total - 5 * i:+d}" for i in range(self.attacks()))
         return total, parts, seq
@@ -927,6 +932,18 @@ class Geared(Numbers):
         arcane = [n for n in self.classes if any(k["name"] == n and k["arcane"] and k["caster"] for k in self.d.classes.values())]
         if asf and arcane:
             out.append(("warning", f"Arcane spell failure {asf}%: {', '.join(sorted(arcane))} spells can fail."))
+        # armour / shield proficiency: the game won't let you equip them (PGCC, user 2026-11-27: a Monk 30 - robes only -
+        # "You do not have the proficiencies required to equip that item" for leather armour and a shield)
+        g = self.gear
+        if g.worn("Armour") and g.armour_base():
+            base = g.armour_base()
+            kind = "light" if base <= 3 else "medium" if base <= 5 else "heavy"
+            if not self.has(f"Armor Proficiency ({kind})"):
+                out.append(("error", f"{g.items['Armour'].name or 'Armour'}: needs Armor Proficiency ({kind}); "
+                                     "the game won't let you equip it."))
+        if g.shield() and not self.has("Shield Proficiency"):
+            out.append(("error", f"{g.items['Off hand'].name or 'Shield'}: needs Shield Proficiency; the game won't let "
+                                 "you equip it."))
         for it in self.gear.all_items() + ([self.gear.ammo()] if self.gear.ammo() else []):
             for x in self.gear.requirements_met(it, self.p, self.level):
                 out.append(("error", f"{it.name or it.slot}: {x}."))
