@@ -853,7 +853,10 @@ class Geared(Numbers):
                 rogue = 0                          # Assassin page: the Seeker path removes Lightly Armored
             # light armour: base AC 3 or less, or an item that says it counts as light (Elven chain)
             light = base <= 3 or any("counts as light armor" in n.lower() for n in g.items["Armour"].notes)
-            if rogue and light and dex > md:      # Lightly Armored (Rogue PGCC test): up to combined levels / 4
+            # Lightly Armored: in game a temporary "Armor Bonus" on the armour = its own armour bonus + the Dex lost to the
+            # cap, up to combined levels / 4 (PGCC, user 2026-11-27: plain studded leather +2 temporary at Dex mod 6, +5
+            # with Cat's Grace; Rogue Leathers +4 -> +5 temporary with 1 Dex lost) - the same as adding the lost Dex
+            if rogue and light and dex > md:
                 parts.append((f"Lightly Armored (Rogue, combined {rogue})", min(dex - md, max(1, rogue // 4))))
         elif by_type["armour"]:
             best = max(by_type["armour"])

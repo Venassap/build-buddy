@@ -1691,6 +1691,27 @@ check("Invisible Blade 5, short sword (human): Bleeding Wound 3 per stack, Evisc
 ibb.gear = {"Main hand": {"name": "l", "base": "Longsword", "text": ""}}
 check("...not with a longsword (medium)", any("not with this weapon" in x for x in N.Geared(R.Planner(D, ibb), 30).weapon_attack()["extra"]), True)
 
+# PGCC (user, 2026-11-27): Rogue 25 / IB 5, Dex 23 (mod 6), Dodge, Armor Skin, Tumble 6: naked 19, + Cat's Grace 22;
+# Rogue Leathers (base 1, max Dex 8, +4) 25 / 27; plain studded leather (base 3, max Dex 4) 22 / 25 (Lightly Armored)
+la = bardb([("Rogue", 25), ("Invisible Blade", 5)])
+la.base.update({"Dex": 18, "Con": 14, "Int": 16})
+for lv in (4, 8, 12, 16, 20):
+    la.levels[lv - 1]["increase"] = "Dex"
+la.skills = {"Tumble": 6}
+la.levels[2]["feats"]["general"] = D.feat_by_name["Dodge"]["id"]
+la.levels[20]["feats"]["general"] = D.feat_by_name["Armor Skin"]["id"]
+lac = []
+for txt in (None, "Base Armor Class: 1
+Maximum Dexterity Bonus: 8
+Armor Bonus: +4 (AC Armor Modifier)
+Enhancement Bonus: Dexterity +1",
+            "Base Armor Class: 3
+Maximum Dexterity Bonus: 4"):
+    la.gear = {"Armour": {"name": "a", "base": "", "text": txt}} if txt else {}
+    lac += [N.Buffed(R.Planner(D, la), 30, state={"active": p}).ac()[0] for p in ([], ["Cat's Grace"])]
+check("Lightly Armored (PGCC): naked 19 / 22, Rogue Leathers 25 / 27, plain studded 22 / 25 (without / with Cat's Grace)",
+      lac, [19, 22, 25, 27, 22, 25])
+
 # Lore for scrolls (wiki Bard page; Sythoril: Lore 41, scrolls 38 with Bard 5)
 lb = bardb([("Bard", 5), ("Fighter", 25)])
 lb.skills = {"Lore": 20}

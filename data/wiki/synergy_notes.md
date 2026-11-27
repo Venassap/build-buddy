@@ -536,4 +536,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   with an Invisible Blade weapon (smaller than you, not Lance / Magic Staff / Spear; tiny thrown weapons bleed on 1/3)
   and clothing or light armour - otherwise the line says why not.
 - Not modelled: Arcane Bleed (breach), Blinding Speed's cooldown reduction by combined levels.
-- Untested.
+- Lightly Armored, PGCC (user, 2026-11-27, Rogue 25 / IB 5, Dex mod 6, Cat's Grace for 9): it shows as a TEMPORARY
+  (blue) "Armor Bonus" on the armour = the armour's own bonus + the Dex lost to its cap (plain studded leather: +2,
+  +5 with the potion; Rogue Leathers +4 -> +5 with 1 lost). AC naked 19 / 22, leathers 25 / 27, studded 22 / 25 - all
+  match Build Buddy. (Blue lines in an item's properties are temporary - don't type them in as the item's own.)
