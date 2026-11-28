@@ -2229,6 +2229,18 @@ check("Cleric 27 / Monk 2: Body (Practitioner) needs Monk 7; Novice is fine",
 check("Ascension needs Monk 25", "needs Monk level 25" in R.Planner(D, bardb([("Monk", 30)])).check_feat(
       D.feat_by_name["Ascension of Discipline: Body"]["id"], 20), True)
 
+# two-weapon fighting (2026-11-28): the off hand was +6 from TWF instead of +2. PGCC (user): Ranger 30 Skirmisher (Dual-
+# Wield = TWF + Ambidexterity), Dex 23, two daggers: +30 / +25 ... in BOTH hands (25 + 6 - 2 + Dual Wield Mastery 1)
+_tw = rgr("Skirmisher", gear={"Main hand": {"name": "d", "base": "Dagger", "text": ""}, "Off hand": {"name": "d2", "base": "Dagger", "text": ""}})
+_tw.base["Dex"] = 18
+for _lv in (4, 8, 12, 16, 20):
+    _tw.levels[_lv - 1]["increase"] = "Dex"
+_twn = N.Geared(R.Planner(D, _tw), 30)
+check("Two light daggers, TWF + Ambidexterity: the same AB in both hands", _twn.weapon_attack()["ab"] == _twn.weapon_attack("Off hand")["ab"], True)
+check("...-2 each (main -6 + 2 light + 2 TWF; off -10 + 2 + 2 + 4)",
+      ([v for w, v in _twn.weapon_attack()["parts"] if w.startswith("Two-weapon")], [v for w, v in _twn.weapon_attack("Off hand")["parts"] if w.startswith("Two-weapon")]),
+      ([-2], [-2]))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -2053,8 +2053,8 @@ class Geared(Numbers):
             pen = -6 if slot == "Main hand" else -10
             if light:
                 pen += 2
-            if twf:
-                pen += 2 if slot == "Main hand" else 6
+            if twf:     # -6 / -10 -> -4 / -8 (wiki Feats; PGCC: Ranger 30 Skirmisher, two daggers, +30 in both hands)
+                pen += 2
             if amb and slot != "Main hand":
                 pen += 4
             parts.append(("Two-weapon fighting" + (" (double weapon)" if w["double"] else ""), pen))
