@@ -2196,6 +2196,13 @@ _ht = bardb([("Fighter", 30)])
 _ht.gear = {"Off hand": {"name": "Lantern", "base": "Forge Lantern", "text": "+2 AC"}}
 check("A holdable's AC counts as shield AC", [v for w, v in N.Geared(R.Planner(D, _ht), 30).ac()[1] if w.startswith("Shield")], [2])
 
+# the basin (user, 2026-11-28): Headband of Protection 33 motes (AC +2 = 12, SR 26 = 16, Force 5% = 5); AC replaces AC
+_hp = G.Item("Helmet", "Armor Bonus: +2 (AC Deflection Modifier)\nDamage Immunity: Force 5% Immunity Bonus\n"
+             "Quality: Masterwork\nSpell Resistance: 26", "Headband of Protection")
+check("Headband of Protection: 33 motes as the basin shows", EN.item_motes(_hp)[0], 33)
+check("Adding AC drops the item's own AC (+2 -> the new +1)", G.Item("Helmet", EN.without_ac(_hp.text, "Helmet") + "\n+1 AC", "h").ac,
+      [("deflection", 1)])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

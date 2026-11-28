@@ -914,3 +914,11 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Holdables (wiki Art Crafting / Carpentry / Tailoring): lanterns, bells, censers, candles, goblets, tomes, fiddle /
   harp / lute, poppets (+ Torch) - off-hand items in the "Torch" category for feats and Dweomercraft; in the Off hand
   type list now.
+
+## Dweomercraft basin check (user, 2026-11-28, Headband of Protection)
+- Built in: Armor Bonus +2 (AC Deflection Modifier), Force 5% immunity, Spell Resistance 26; the basin shows "Imbued
+  Dweomer Motes: [33]" = AC +2 12 + SR 26 16 + Force 5% 5. So SR 26 = 16 motes (the wiki's "SR - 8" would be 18):
+  Build Buddy uses SR - 10, at least 2.
+- Only one AC aspect, and it replaces the item's own AC: the headband's +2 became +1 after adding AC.
+- Open: the basin's "Motes Cap" read 8 with 33 used and 7 with 27 used (after the AC swap) - doesn't fit the wiki's
+  cap formula yet; need the character's level and tier.

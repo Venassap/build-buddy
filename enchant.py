@@ -114,8 +114,8 @@ def item_motes(item, weapon=None):
         if m:
             n, what = int(m.group(1)), m.group(2)
             add((x, (2 if re.match(r"(death|mind)", what, re.I) else 1) * n))
-    if item.sr:
-        add((f"Spell resistance {item.sr}", max(0, item.sr - 8)))
+    if item.sr:     # the basin (user, 2026-11-28): SR 26 = 16 motes (the wiki says SR - 8 = 18); SR 10 = 2 (aspect)
+        add((f"Spell resistance {item.sr}", max(2, item.sr - 10)))
     for x in item.immunities:
         m = re.match(r"(.+?) (\d+)%", x)
         if m:
@@ -202,6 +202,17 @@ def gold(used_before, motes):
     for n in range(used_before + 1, used_before + motes + 1):
         total += 300 if n <= 13 else price.get(n, 2500)
     return total
+
+
+def is_plain_ac(line, slot):
+    """Is this item line a plain (not "vs") AC property? Adding the Armor aspect replaces those (the basin, user
+    2026-11-28: a Headband of Protection's +2 deflection became +1)."""
+    it = G.Item(slot, line, "x")
+    return bool(it.ac) and not it.ac_vs
+
+
+def without_ac(text, slot):
+    return "\n".join(l for l in text.splitlines() if not is_plain_ac(l, slot))
 
 
 def aspects(slot, weapon=None):
@@ -308,6 +319,8 @@ def clash(item, a, choice):
     if g in ("General Saving Throws", "Specific Saving Throws") and not a["name"].startswith("Universal") and \
             sv["Fort"] and sv["Fort"] == sv["Ref"] == sv["Will"]:
         return "the item has a universal save: other saves on it don't stack"
+    if g == "Armor" and getattr(item, "_ac_added", False):
+        return "only one AC aspect: adding AC again isn't possible"
     if g == "Keen" and item.keen:
         return "already keen"
     if g == "Darkvision" and "Darkvision" in item.feats:

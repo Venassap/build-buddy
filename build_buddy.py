@@ -2168,13 +2168,19 @@ class Enchanter(Dialog):
             self._aspect_changed()
         self.refresh()
 
+    def _base(self):
+        """The item's text as it'll be: an Armor aspect replaces its plain AC lines."""
+        if any(p[1]["group"] == "Armor" for p in self.prepared):
+            return self.EN.without_ac(self.base_text, self.slot)
+        return self.base_text
+
     def _cap(self):
         EN = self.EN
-        it = self.item
+        it = G.Item(self.slot, self._base(), self.item.name, self.item.base)
         r = self.rune.get()
         if r and r != "(none)":
             t = r.split()[1].rstrip(":")
-            it = G.Item(self.slot, self.base_text + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
+            it = G.Item(self.slot, self._base() + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
         return EN.capacity(self.level, self.tier, it, self.weapon), it
 
     def _current(self):
@@ -2189,8 +2195,10 @@ class Enchanter(Dialog):
         self.refresh()
 
     def _with_prepared(self):
-        text = self.base_text + "".join("\n" + p[4] for p in self.prepared)
-        return G.Item(self.slot, text, self.item.name, self.item.base)
+        text = self._base() + "".join("\n" + p[4] for p in self.prepared)
+        it = G.Item(self.slot, text, self.item.name, self.item.base)
+        it._ac_added = any(p[1]["group"] == "Armor" for p in self.prepared)
+        return it
 
     def add(self):
         lbl, a = self._current()
@@ -2208,6 +2216,9 @@ class Enchanter(Dialog):
         line = self.EN.aspect_line(a, choice, self.slot)
         self.prepared.append((lbl + (f" - {choice}" if choice else ""), a, choice, self.EN.aspect_motes(a, self.weapon), line))
         self.refresh()
+        if a["group"] == "Armor" and self.item.ac:
+            self.note.configure(text=f"AC replaces the item's own AC (+{max(v for _, v in self.item.ac)}), as in game.",
+                                fg=WARN)
 
     def remove(self):
         sel = self.lst.selection()
@@ -2254,7 +2265,7 @@ class Enchanter(Dialog):
             t = self.rune.get().split()[1].rstrip(":")
             lines.insert(0, f"Tier {t} Rune (crafted, Thorass)")
         d = self.app.build.gear.setdefault(self.slot, {})
-        d["text"] = (d.get("text", "").rstrip() + "\n" + "\n".join(lines)).strip()
+        d["text"] = (self._base().rstrip() + "\n" + "\n".join(lines)).strip()
         self.app.mark_dirty()
         self.app._gear_show()
         self.destroy()
