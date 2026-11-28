@@ -874,3 +874,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Superior Weapon Focus 5, Ki Critical 7 - its +2 threat was added in the Bladesinger pass, Epic Superior WF 13).
 - Added: Superior Weapon Focus +1 AB and Epic Superior WF +1 at 13 and every 3 levels (+4 at 19) with a Weapon of
   Choice; Increased Multiplier +1 crit multiplier with it (it was only in the Cavalier charge); a Ki Damage note.
+- PGCC (user, Dert Marndt: Fighter 10 / Weapon Master 20, Weapon of Choice longsword, Improved Critical 1H Edged, Str 20
+  with Fighter's +1 soft): longsword +38 = 25 + 5 + WF 1 + EWF 2 + Prowess 1 + 4 (Superior WF), 15-20 / x3; with Keen
+  13-20 / x3; a dagger +34 (no +4), 17-20 / x2 (no Ki Critical / multiplier). All as Build Buddy.
