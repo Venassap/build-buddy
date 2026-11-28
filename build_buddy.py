@@ -1224,6 +1224,9 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.swashbuckler_lines():
+            block("Swashbuckler", cls.get("Swashbuckler", 0), n.swashbuckler_lines(),
+                  ["Grace, Swashbuckler Dodge, Elegant / Insightful Strike and Panache are in saves, AC, attacks and skills."])
         if n.spellsword_lines():
             block("Spellsword", cls.get("Spellsword", 0), n.spellsword_lines(),
                   ["Weave Affinity, Bladesinger shield AC and spell failure are in AB / AC; imbues are in Buffs."])

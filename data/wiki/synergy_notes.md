@@ -799,3 +799,14 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Quicken Spell II (replaces I on the list), Ki Critical, Weapon of Choice longsword / rapier. AC 11 unarmed, 17 with a
   longsword and empty off hand (+6), 11 dual-wielding, 15 in chain (Bladesinger AC gone, and no -20% spell failure
   on the chain). Longsword 17-20: Ki Critical +2 threat with the Weapon of Choice - added (it was missing).
+
+## Swashbuckler page pass (2026-11-28)
+- Already in (game data): every feat by level (Grace +1..+4, Insightful Strike, Mobility, Panache!, Elegant Strike,
+  Swashbuckler Dodge +1..+3, Luck of Heroes, Uncanny Dodge, Skill Focus / Epic Skill Focus Sail, Acrobatic Skill
+  Mastery, Feint, Evasion, Slippery Mind, Second / Third Intention, Improved Evasion).
+- Added (none of their numbers counted): +1 soft Int a 7 levels; Grace on Reflex; Swashbuckler Dodge; Elegant Strike
+  +1 at 10 / 20 / 30 (max Dex mod) and Insightful Strike damage = Int mod (max Swashbuckler level) with a Swashbuckler
+  weapon (finesse for your size, not spear / magic staff, Str-wielded is fine); Panache = best of Int / Cha on Bluff,
+  Intimidate, Leadership, Perform; Acrobatic Skill Mastery + level / 2 Climb; all but Int and Climb off in medium /
+  heavy armour (Elven chainmail counts as light) or with a large / tower shield; a Swashbuckler block (Feint and
+  Second Intention DCs, Third Intention cooldown, Acrobatics).

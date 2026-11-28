@@ -2045,6 +2045,26 @@ check("Bladesinger 28: Ki Critical + Weapon of Choice (rapier): 18-20 becomes 16
 check("Bladesinger with a rapier, empty off hand: shield AC 3 + min(Int mod, 30 / 8) = 6",
       [v for w, v in N.Geared(_bsp, 30).ac()[1] if w.startswith("Bladesinger")], [6])
 
+# Swashbuckler page pass (2026-11-28)
+sbb = bardb([("Swashbuckler", 30)])
+sbb.base.update({"Dex": 18, "Int": 16, "Cha": 8})
+sbb.gear = {"Main hand": {"name": "r", "base": "Rapier", "text": ""}}
+_sbn = N.Geared(R.Planner(D, sbb), 30)
+check("Swashbuckler 30: +4 soft Int (1 a 7 levels)", _sbn.soft.get("Int"), 4)
+check("Grace +4 on Reflex at 29", [v for w, v in _sbn.saves()[1][2] if w.startswith("Grace")], [4])
+check("Swashbuckler Dodge +3 at 30", [v for w, v in _sbn.ac()[1] if "Swashbuckler Dodge" in w], [3])
+_sw = _sbn.weapon_attack()
+check("Rapier: Elegant Strike +3 (30 / 10, Dex mod 4), Insightful Strike = Int mod",
+      ([v for w, v in _sw["parts"] if w.startswith("Elegant")], [v for w, v in _sw["dparts"] if w.startswith("Insightful")]),
+      ([3], [_sbn.mods["Int"]]))
+check("Panache: best of Int / Cha on Bluff", [v for w, v in _sbn.skill("Bluff")[1] if w.startswith("Panache")], [_sbn.mods["Int"]])
+sbb.gear["Off hand"] = {"name": "t", "base": "Tower Shield", "text": ""}
+_sbt = N.Geared(R.Planner(D, sbb), 30)
+check("...with a tower shield: no Grace, Dodge, Elegant Strike", (_sbt.grace(), _sbt.swash_dodge(), _sbt.elegant_strike(_sbt.gear.weapon("Main hand"))),
+      (0, 0, 0))
+sbb.gear = {"Main hand": {"name": "s", "base": "Spear", "text": ""}}
+check("Spear isn't a Swashbuckler weapon", N.Geared(R.Planner(D, sbb), 30).elegant_strike(N.Geared(R.Planner(D, sbb), 30).gear.weapon("Main hand")), 0)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

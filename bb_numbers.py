@@ -86,6 +86,9 @@ class Numbers:
         if n:
             a = "Dex" if self.hard["Dex"] > self.hard["Str"] else "Str"
             out[a] = out.get(a, 0) + n
+        sb = self.classes.get("Swashbuckler", 0)
+        if sb >= 7:       # wiki Swashbuckler page: +1 soft Int a 7 Swashbuckler levels
+            out["Int"] = out.get("Int", 0) + sb // 7
         return out
 
     def has(self, name):
@@ -159,6 +162,8 @@ class Numbers:
             ms = self.monk_saves()[i]
             if ms:
                 parts.append(("Monk disciplines (soft)", ms))
+            if i == 1 and self.grace():
+                parts.append(("Grace (Swashbuckler)", self.grace()))
             st = STATUS_SAVES.get(getattr(self.p.b, "status", None) or "")
             if st and st[i]:
                 parts.append((f"{self.p.b.status} status", st[i]))
@@ -405,6 +410,8 @@ class Numbers:
         kb, why = self.ki_barrier()
         if kb:
             parts.append((why + " (shield)", kb))
+        if self.swash_dodge():
+            parts.append(("Swashbuckler Dodge (dodge)", self.swash_dodge()))
         return sum(v for _, v in parts), parts, notes
 
     # ------------------------------------------------------------ attack (unarmed, unbuffed)
@@ -459,6 +466,66 @@ class Numbers:
                      (7, "drow warrior, lizardfolk whipmaster, kobold commando"), (10, "dire tiger, medusa, mindflayer"),
                      (11, "epic harpy, gargoyle, minotaur"), (15, "epic basilisk, drider, manticore"),
                      (17, "epic drow warrior, lizardfolk whipmaster, kobold commando"))
+
+    # ---- Swashbuckler (wiki Swashbuckler page)
+    def swash_ok(self):
+        """Swashbuckler features work in light armour (Elven chainmail counts) without a large or tower shield."""
+        g = getattr(self, "gear", None)
+        if g is None:
+            return True
+        if g.worn("Armour") and (g.armour_base() or 0) > 3 and \
+                not any("counts as light" in x.lower() for x in g.items["Armour"].notes):
+            return False
+        return g.shield() not in ("Large Shield", "Tower Shield")
+
+    def swash_weapon(self, w):
+        """A finesse weapon for your size (used with Dex or not), but not a spear or magic staff."""
+        return bool(w) and self.size in (w.get("finesse") or []) and w["name"] not in ("Spear", "Magic Staff")
+
+    def grace(self):
+        g = max([n for n in (1, 2, 3, 4) if self.has(f"Grace +{n}")] or [0])
+        return g if g and self.swash_ok() else 0
+
+    def swash_dodge(self):
+        d = max([n for n in (1, 2, 3) if self.has(f"Swashbuckler Dodge +{n}")] or [0])
+        return d if d and self.swash_ok() else 0
+
+    def elegant_strike(self, w):
+        """+1 AB at 10, +1 per 10 more, at most the Dex modifier (Swashbuckler weapon)."""
+        sb = self.classes.get("Swashbuckler", 0)
+        if not self.has("Elegant Strike") or not self.swash_ok() or not self.swash_weapon(w):
+            return 0
+        return max(0, min(sb // 10, self.mods["Dex"]))
+
+    def insightful_strike(self, w):
+        """Int modifier as damage, at most the Swashbuckler level (Swashbuckler weapon)."""
+        if not self.has("Insightful Strike") or not self.swash_ok() or not self.swash_weapon(w):
+            return 0
+        return max(0, min(self.mods["Int"], self.classes.get("Swashbuckler", 0)))
+
+    def swashbuckler_lines(self):
+        sb = self.classes.get("Swashbuckler", 0)
+        if not sb:
+            return []
+        ok = self.swash_ok()
+        dc_skill = max(self.skill(s)[0] for s in ("Leadership", "Bluff", "Parry", "Intimidate"))
+        dc = self.mods["Int"] + sb // 2 + dc_skill // 5
+        hi = R.mod(self.hard["Int"])
+        out = [("Armour", "light armour (Elven chainmail counts), no large / tower shield: " + ("met" if ok else
+                "NOT met - Grace, Dodge, Insightful / Elegant Strike, Panache, Feint and Intentions are off"))]
+        out.append(("Soft Int", f"+{sb // 7} (1 a 7 levels)"))
+        if sb >= 14:
+            out.append(("Feint", f"on a hit, once a round: Reflex DC {dc} (Int mod + {sb} / 2 + best of Leadership / Bluff / "
+                                 f"Parry / Intimidate {dc_skill} / 5) or -{hi} Str, stacking"))
+        if sb >= 19:
+            out.append(("Second Intention", f"on a hit, once a round: Fortitude DC {dc} or -{hi} Con, stacking"))
+        if sb >= 21:
+            out.append(("Third Intention", f"6 s of no damage or crowd control; {'30 s' if sb >= 28 else '1 min' if sb >= 25 else '3 min'} "
+                                           "cooldown"))
+        if sb >= 13:
+            out.append(("Acrobatic Skill Mastery", f"3 rounds +50% speed and Freedom of Movement, {'2' if sb >= 24 else '3'} min "
+                                                   f"cooldown; +{sb // 2} Climb"))
+        return out
 
     # ---- Spellsword (wiki Spellsword page)
     def spellsword_path(self):
@@ -1087,6 +1154,12 @@ class Numbers:
                         sk = SKILL_ALIASES.get(mm.group(2).strip().lower(), mm.group(2).strip())
                         if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
                             parts.append((f"{dn} domain", int(mm.group(1))))
+        if name in ("Bluff", "Intimidate", "Leadership", "Perform") and self.has("Panache!") and self.swash_ok():
+            pv = max(self.mods["Int"], self.mods["Cha"])
+            if pv > 0:
+                parts.append(("Panache! (best of Int / Cha)", pv))
+        if name == "Climb" and self.has("Acrobatic Skill Mastery"):
+            parts.append(("Acrobatic Skill Mastery (Swashbuckler / 2)", self.classes.get("Swashbuckler", 0) // 2))
         ok, ot = self.oath()
         if ok and self.OATH_SKILL[ok] == name:
             parts.append((f"{['', 'Oath', 'Greater Oath', 'Epic Oath'][ot]} of {ok}", 3 * ot))
@@ -1600,6 +1673,8 @@ class Geared(Numbers):
         wa_attr, wa = self.weave_affinity()
         if wa and wa_attr == "Dex" and self.spellsword_path() != "Arcane Marauder":
             dodge.append((wa, "Weave Affinity (Dex)"))
+        if self.swash_dodge():
+            dodge.append((self.swash_dodge(), "Swashbuckler Dodge"))
         for v, w in dodge:
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)
@@ -1760,6 +1835,8 @@ class Geared(Numbers):
             parts.append(("Paladin Oath (passive)", self.oath_ab()))
         if self.shaman_ab():
             parts.append(("Shaman majority: lost pre-epic BAB back (soft)", self.shaman_ab()))
+        if self.elegant_strike(w):
+            parts.append(("Elegant Strike (Swashbuckler, at most Dex mod)", self.elegant_strike(w)))
         wa_attr, wa = self.weave_affinity()
         if wa and self.spellsword_path() == "Arcane Marauder" and not (w["size"] > self.size and not w["double"]):
             wa = 0
@@ -1851,6 +1928,8 @@ class Geared(Numbers):
             dparts.append(("Str", sm))
         if self.has_group_feat("Weapon Specialization", w):
             dparts.append(("Weapon Specialization", 2))
+        if self.insightful_strike(w):
+            dparts.append(("Insightful Strike (Int mod)", self.insightful_strike(w)))
         wa_attr, wa = self.weave_affinity()
         if wa and wa_attr == "Str" and not (self.spellsword_path() == "Arcane Marauder" and
                                             not (w["size"] > self.size and not w["double"])):
