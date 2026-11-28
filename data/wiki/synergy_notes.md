@@ -780,3 +780,4 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   longsword +32 = 20 + 5 + 3 + Weave 4, "+4 Physical Damage", AC 13. Relevelled Dex 21 / Str 16: longsword (finessable
   on Arelith) and dagger +32 = 20 + Dex 5 + 3 + 4, damage +3 only, AC 19 = 10 + 5 + 4 dodge. Weave Affinity is passive
   and follows the higher hard Str / Dex. All as Build Buddy.
+  Warhammer (not finessable, no Weapon Focus) with Dex primary: +27 = 20 + Str 3 + Weave 4 - the AB goes on any weapon.
