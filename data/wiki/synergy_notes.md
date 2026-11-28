@@ -781,3 +781,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   on Arelith) and dagger +32 = 20 + Dex 5 + 3 + 4, damage +3 only, AC 19 = 10 + 5 + 4 dodge. Weave Affinity is passive
   and follows the higher hard Str / Dex. All as Build Buddy.
   Warhammer (not finessable, no Weapon Focus) with Dex primary: +27 = 20 + Str 3 + Weave 4 - the AB goes on any weapon.
+
+## Weapons page re-check (2026-11-28)
+- weapons.json (read 2026-11-21) still matches the live table: 69 weapons, finesse, sizes, damage, crits, groups.
+- Open: the page says an unproficient weapon is -8 AB (and no special abilities); the PGCC sheet showed -4
+  (Vrigdish's double axe). Build Buddy keeps -4 with a note; a combat log would show whether it's -8 in combat.
