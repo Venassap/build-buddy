@@ -843,3 +843,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   = 13 + Str 5 at Vigilante 3 (no Ki Strike yet, as expected).
 - PGCC (user, Mardo Leonard: Human Paladin 5 -> 6 Oath of Inquisition): Spot -1 -> 2 (+3), Listen -1 -> -1 - the Oath
   is Spot only (no hidden Listen pair, unlike Cause of Vigilance); Improved Turning at 6.
+  User: the feat list gets "Ki Strike +1" at Vigilante 4 (with Brutal Attack) and it stays the only Ki Strike feat to
+  Fighter 10 / Vigilante 20 - it adds nothing to unarmed AB or damage (old feat, apparently inert). Build Buddy lists it
+  as a feat but gives it no numbers.
