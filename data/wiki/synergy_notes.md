@@ -838,3 +838,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Vigilante 2, 4 at 3: Cause of Vigilance gives +3 Listen too (the wiki names only Spot). Leadership 1 = Cha -1 + 2
   from level 1: Artist also gives +2 Leadership (the old Persuade bonus; its text names Perform and Spot). Unarmed +18
   = 13 + Str 5 at Vigilante 3 (no Ki Strike yet, as expected).
+- PGCC (user, Mardo Leonard: Human Paladin 5 -> 6 Oath of Inquisition): Spot -1 -> 2 (+3), Listen -1 -> -1 - the Oath
+  is Spot only (no hidden Listen pair, unlike Cause of Vigilance); Improved Turning at 6.
