@@ -853,11 +853,18 @@ class App:
         self.gear_list = tk.Listbox(body, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, relief="flat", width=14,
                                     highlightthickness=0, font=self.font, activestyle="none", exportselection=False)
         self.gear_list.pack(side="left", fill="y")
+        self.gear_list.insert("end", "Overview")       # every item and the totals (user, 2026-11-28)
         for sl in G.SLOTS:
             self.gear_list.insert("end", sl)
         self.gear_list.bind("<<ListboxSelect>>", lambda e: self._gear_show())
         ed = tk.Frame(body, bg=PANEL)
         ed.pack(side="left", fill="both", expand=True, padx=(8, 0))
+        self.gear_editor = ed
+        self.gear_overview = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6,
+                                     cursor="arrow")
+        for tag, kw in (("h", dict(font=self.bold, foreground=ACCENT)), ("slot", dict(foreground=ACCENT)),
+                        ("dim", dict(foreground=DIM)), ("big", dict(font=self.bold))):
+            self.gear_overview.tag_configure(tag, **kw)
         row = tk.Frame(ed, bg=PANEL)
         row.pack(fill="x")
         self.label(row, "Name", DIM, self.small, width=6, anchor="w").pack(side="left")
@@ -892,7 +899,7 @@ class App:
         self.button(bot, "Save item", self._gear_save).pack(side="right")
         self.button(bot, "Clear slot", self._gear_clear).pack(side="right", padx=6)
         self.gear_slot = None
-        self.gear_list.selection_set(0)
+        self.gear_list.selection_set(1)
         self._gear_show()
 
     def _gear_show(self):
@@ -901,7 +908,15 @@ class App:
             return
         if self.__dict__.get("_gear_job"):
             self._gear_autosave()
-        self.gear_slot = G.SLOTS[sel[0]]
+        if sel[0] == 0:
+            self.gear_slot = None
+            self.gear_editor.pack_forget()
+            self.gear_overview.pack(side="left", fill="both", expand=True, padx=(8, 0))
+            self._gear_overview_draw()
+            return
+        self.gear_overview.pack_forget()
+        self.gear_editor.pack(side="left", fill="both", expand=True, padx=(8, 0))
+        self.gear_slot = G.SLOTS[sel[0] - 1]
         it = self.build.gear.get(self.gear_slot, {})
         self.gear_name.set(it.get("name", ""))
         if self.gear_slot == "Main hand":
@@ -929,6 +944,43 @@ class App:
         self.gear_text.delete("1.0", "end")
         self.gear_text.insert("1.0", it.get("text", ""))
         self._gear_preview(G.Item(self.gear_slot, it.get("text", ""), it.get("name", ""), it.get("base")))
+
+    def _gear_overview_draw(self):
+        """Every worn item in one place, and what they add up to (click a slot name to edit it)."""
+        t = self.gear_overview
+        t.configure(state="normal")
+        t.delete("1.0", "end")
+        items = []
+        t.insert("end", "Your gear\n", "h")
+        for i, sl in enumerate(G.SLOTS):
+            d = self.build.gear.get(sl)
+            tag = f"goto{i}"
+            t.tag_configure(tag, underline=False)
+            t.tag_bind(tag, "<Button-1>", lambda e, n=i + 1: (self.gear_list.selection_clear(0, "end"),
+                                                               self.gear_list.selection_set(n), self._gear_show()))
+            t.tag_bind(tag, "<Enter>", lambda e: t.configure(cursor="hand2"))
+            t.tag_bind(tag, "<Leave>", lambda e: t.configure(cursor="arrow"))
+            t.insert("end", f"{sl}: ", ("slot", tag))
+            if not d:
+                t.insert("end", "empty\n", "dim")
+                continue
+            it = G.Item(sl, d.get("text", ""), d.get("name", ""), d.get("base"))
+            items.append(it)
+            name = it.name or (str(it.base) if it.base else "")
+            t.insert("end", (name + " - " if name else ""), "big")
+            t.insert("end", ("; ".join(self.item_bits(it)) or "no properties") + "\n")
+        groups = G.overview_totals(items)
+        t.insert("end", "\nTotals\n", "h")
+        if not groups:
+            t.insert("end", "Nothing yet: add items in the slots on the left.\n", "dim")
+        for g, rows in groups:
+            t.insert("end", g + "\n", "big")
+            for label, tot, parts in rows:
+                t.insert("end", f"  {label} {tot:+d}" if g not in ("Damage immunity",) else f"  {label} {tot}%")
+                t.insert("end", "   (" + ", ".join(f"{s} {v:+d}" for s, v in parts) + ")\n", "dim")
+        t.insert("end", "\nTotals are the gear's own properties: class, feat and buff bonuses are in Numbers. "
+                        "Click a slot name to edit it.", "dim")
+        t.configure(state="disabled")
 
     def gear_name_entry_bind(self):
         for w in self.gear_name_row.winfo_children():

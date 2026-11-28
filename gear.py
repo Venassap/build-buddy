@@ -84,6 +84,65 @@ IGNORE = re.compile(r"^(material|quality|use:|charges|weight|gold value|mundane$
 _WEAPONS = None
 
 
+def overview_totals(items):
+    """Totals across worn items for the Gear overview: [(group, [(label, total, [(slot, value)])])]. Abilities, skills
+    and saves add up (capped in Numbers: abilities +12, skills +50, saves +20); AC: the best of each type, dodge adds
+    up; immunities add up; resistances and regeneration: the best counts."""
+    abil, skills, saves, ac, imm, res, other = {}, {}, {}, {}, {}, {}, {}
+
+    def add(d, k, v, slot):
+        d.setdefault(k, []).append((slot, v))
+
+    for it in items:
+        s = it.name or it.slot
+        for a, v in it.abilities.items():
+            add(abil, a, v, s)
+        for k, v in it.skills.items():
+            add(skills, k, v, s)
+        for k, v in it.saves.items():
+            if v:
+                add(saves, {"Fort": "Fortitude", "Ref": "Reflex"}.get(k, k), v, s)
+        for t, v in it.ac:
+            add(ac, t, v, s)
+        for x in it.immunities:
+            m = re.match(r"(.+?) (\d+)%", x)
+            if m:
+                add(imm, m.group(1), int(m.group(2)), s)
+        for x in it.resist:
+            m = re.match(r"(.+?) (\d+)/-", x)
+            if m:
+                add(res, m.group(1), int(m.group(2)), s)
+        if it.regen:
+            add(other, "Regeneration", it.regen, s)
+        if it.sr:
+            add(other, "Spell resistance", it.sr, s)
+        if it.concealment:
+            add(other, "Concealment %", it.concealment, s)
+
+    def summed(d, cap=None):
+        out = []
+        for k in sorted(d, key=lambda k: (-sum(v for _, v in d[k]), k)):
+            tot = sum(v for _, v in d[k])
+            out.append((k + (f" (counts up to +{cap})" if cap and tot > cap else ""), tot, d[k]))
+        return out
+
+    def best(d, stack=()):
+        out = []
+        for k in sorted(d):
+            vals = d[k]
+            tot = sum(v for _, v in vals) if k in stack else max(v for _, v in vals)
+            out.append((k + ("" if k in stack or len(vals) == 1 else " (the best counts)"), tot, vals))
+        return out
+
+    ab_order = ["Str", "Dex", "Con", "Int", "Wis", "Cha"]
+    groups = [("Abilities", [(a + (f" (counts up to +{ABILITY_CAP} with other soft bonuses)" if sum(v for _, v in abil[a])
+                                   > ABILITY_CAP else ""), sum(v for _, v in abil[a]), abil[a]) for a in ab_order if a in abil]),
+              ("Skills", summed(skills, SKILL_CAP)), ("Saves", summed(saves, SAVE_CAP)),
+              ("AC", best(ac, stack=("dodge",))), ("Damage immunity", summed(imm)),
+              ("Damage resistance", best(res)), ("Other", best(other))]
+    return [(g, rows) for g, rows in groups if rows]
+
+
 def weapons():
     global _WEAPONS
     if _WEAPONS is None:

@@ -2150,6 +2150,16 @@ _zo = zh("Rogue", "Zhentarim Operative")
 check("Operative 5: +2d6 sneak; +3 CL to Bard-less casters (1, 3, 5)", (dict(_zo.sneak_dice()[1]).get("Zhentarim Operative"),
       [v for w, v in CA.caster_level("Wizard", {"Wizard": 25, "Zhentarim Operative": 5}, set())[1] if "Operative" in w]), (2, [3]))
 
+# Gear overview totals (user, 2026-11-28)
+_ov = G.overview_totals([G.Item("Helmet", "Strength +2\nDiscipline +4\nAC Bonus: +3", "Hat"),
+                         G.Item("Belt", "Strength +3\nDiscipline +8\nAC Bonus: +5", "Belt"),
+                         G.Item("Boots", "Strength +2\n+2 AC", "Boots"),
+                         G.Item("Ring 1", "Armor Bonus: +1 (AC Dodge Modifier)", "Ring")])
+_og = dict(_ov)
+check("Overview: Str +7 from three items, Discipline +12; deflection best 5, dodge adds to 3",
+      ([r[1] for r in _og["Abilities"] if r[0] == "Str"], [r[1] for r in _og["Skills"] if r[0] == "Discipline"],
+       {r[0].split(" ")[0]: r[1] for r in _og["AC"]}), ([7], [12], {"deflection": 5, "dodge": 3}))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
