@@ -2067,6 +2067,23 @@ check("...with a tower shield: no Grace, Dodge, Elegant Strike", (_sbt.grace(), 
 sbb.gear = {"Main hand": {"name": "s", "base": "Spear", "text": ""}}
 check("Spear isn't a Swashbuckler weapon", N.Geared(R.Planner(D, sbb), 30).elegant_strike(N.Geared(R.Planner(D, sbb), 30).gear.weapon("Main hand")), 0)
 
+# Vigilante page pass (2026-11-28)
+def vig(cause):
+    b = bardb([("Fighter", 10), ("Vigilante", 20)])
+    b.levels[12]["feats"]["bonus"] = D.feat_by_name[cause]["id"]
+    return b
+_vg = lambda c: [D.feats[f]["name"] for lv in range(1, 31) for f in R.Planner(D, vig(c)).granted_at(lv)]
+check("Cause of Vigilance: Ki Barrier, Zen Archery, Signature Weapon (Mastery 15), Still / Slippery Mind, Keen Sense",
+      [x in _vg("Cause of Vigilance") for x in ("Ki Barrier", "Zen Archery", "Improved Method: Signature Weapon Mastery",
+                                                 "Slippery Mind", "Keen Sense")], [True] * 5)
+check("Cause of Freedom: Evasion, Improved Evasion, Uncanny Dodge IV, Defensive Roll",
+      [x in _vg("Cause of Freedom") for x in ("Evasion", "Improved Evasion", "Uncanny Dodge IV", "Defensive Roll")], [True] * 4)
+check("Cause of Vindication: Skirmish, Guerilla Warfare, Crippling Strike",
+      [x in _vg("Cause of Vindication") for x in ("Method: Skirmish Maneuver", "Improved Method: Guerilla Warfare", "Crippling Strike")], [True] * 3)
+_vn = N.Numbers(R.Planner(D, vig("Cause of Vindication")), 30)
+check("Vindication 20: +6 Bluff / Intimidate, 10d6 Brutal Attack, Ki Strike +2",
+      ([v for w, v in _vn.skill("Bluff")[1] if w.startswith("Cause")], _vn.sneak_dice()[0], _vn.ki_strike()), ([6], 10, 2))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

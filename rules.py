@@ -147,6 +147,17 @@ SPELLSWORD_PATH_GRANTS = {
                                 28: ["Ki Critical", "Weapon of Choice (longsword)", "Weapon of Choice (rapier)"]},
 }
 
+# Vigilante Causes (wiki Vigilante page; the Cause feats' own text agrees): feats by Vigilante level (3 = with the Cause)
+VIGILANTE_CAUSE_GRANTS = {
+    "Cause of Vigilance": {3: ["Ki Barrier", "Zen Archery"], 5: ["Method: Signature Weapon"], 8: ["Still Mind"],
+                           12: ["Slippery Mind"], 15: ["Improved Method: Signature Weapon Mastery"], 18: ["Keen Sense"]},
+    "Cause of Freedom": {3: ["Evasion", "Uncanny Dodge I"], 5: ["Method: Gruesome Technique", "Use Poison"],
+                         8: ["Uncanny Dodge II"], 10: ["Improved Evasion"], 13: ["Uncanny Dodge III"], 16: ["Defensive Roll"],
+                         19: ["Uncanny Dodge IV"]},
+    "Cause of Vindication": {3: ["Use Poison"], 5: ["Method: Skirmish Maneuver"], 12: ["Improved Method: Guerilla Warfare"],
+                             15: ["Crippling Strike"]},
+}
+
 # Harbinger Curse Empowerments (Rumors of War feats, wiki Harbinger page): feats they give, by Harbinger level
 # (0 = when taken)
 HARB_GRANTS = {
@@ -439,6 +450,14 @@ class Planner:
             picked = {f for lv in self.b.levels[:level] for f in lv["feats"].values()}
             if now == 2 and sm and sm["id"] not in picked:      # wiki Shadow Mage page: Shadow Magic free at 2
                 out.append(sm["id"])
+        if cid is not None and self.d.classes[cid]["name"] == "Vigilante":
+            cause = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
+                          if self.d.feat_name(f) in VIGILANTE_CAUSE_GRANTS), None)
+            if cause:
+                first = not any(self.d.feat_name(f) == cause for lv in self.b.levels[:level - 1] for f in lv["feats"].values())
+                for at, names in VIGILANTE_CAUSE_GRANTS[cause].items():
+                    if at == n or (first and at <= n):
+                        out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
         if cid is not None and self.d.classes[cid]["name"] == "Spellsword":
             path = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
                          if self.d.feat_name(f) in SPELLSWORD_PATH_GRANTS), None)

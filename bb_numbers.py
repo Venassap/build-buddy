@@ -901,12 +901,12 @@ class Numbers:
         return v, why
 
     def ki_strike(self):
-        """Ki Strike: unarmed AB and damage +(Body tier - 1) for Monks (Vigilante: +1, +2 at 14); Improved Ki Strike
-        +1 more (Monk rework doc)."""
-        if not self.has("Ki Strike"):
-            return 0
-        v = max(0, self.monk_tier("Body") - 1)
+        """Ki Strike: unarmed AB and damage +(Body tier - 1) for Monks; Vigilante +1 at 8, +2 at 14 (wiki; the feat text
+        says 7 / 13, the game data grants an old "Ki Strike +1" at 4 - to check); Improved Ki Strike +1 more."""
         vig = self.classes.get("Vigilante", 0)
+        if not self.has("Ki Strike") and not vig:
+            return 0
+        v = max(0, self.monk_tier("Body") - 1) if self.has("Ki Strike") else 0
         if not v and vig:
             v = 2 if vig >= 14 else 1 if vig >= 8 else 0
         return v + (1 if self.has("Improved Ki Strike") else 0)
@@ -1158,6 +1158,10 @@ class Numbers:
                         sk = SKILL_ALIASES.get(mm.group(2).strip().lower(), mm.group(2).strip())
                         if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
                             parts.append((f"{dn} domain", int(mm.group(1))))
+        vig = self.classes.get("Vigilante", 0)
+        for cause, sks in (("Vigilance", ("Spot",)), ("Freedom", ("Climb", "Sail")), ("Vindication", ("Bluff", "Intimidate"))):
+            if vig and name in sks and self.has(f"Cause of {cause}"):     # +3, +6 from Vigilante 11 (wiki)
+                parts.append((f"Cause of {cause}", 6 if vig >= 11 else 3))
         if name in ("Bluff", "Intimidate", "Leadership", "Perform") and self.has("Panache!") and self.swash_ok():
             # PGCC (user, 2026-11-28, Swashbuckler 30, rested / re-equipped each time): Bluff = Cha mod + Int mod + 4
             # (Int 5 / Cha -1: 8; Int 7 / Cha -1: 10; Int 7 / Cha +1: 12). The wiki says "best of Int / Cha"; the feat

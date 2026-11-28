@@ -822,3 +822,14 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   social skills from charisma is doubled". Panache = Int mod + Swashbuckler / 7 (the class's soft Int again) -
   confirmed at Swashbuckler 14: Bluff 5 (Int 4, Cha -1), 7 (Fox's: Int 6), 9 (+ Eagle's: Cha +1) = Cha + Int + 2. Same
   sheet: +19 = 14 + 4 + Elegant 1, AC 15, Reflex 16 (Grace +2), Insightful +4 -> +6 with Fox's Cunning.
+
+## Vigilante page pass (2026-11-28)
+- Already in (game data): d10, Brawler / Pugilist, Fearless, Aura of Courage, Brutal Attack 1d6..6d6, Uncanny Dodge I at
+  11, bonus feats 6 / 9 / 13 / 16 / 19; Vindication's own Brutal Attack table (up to 10d6).
+- Added: the Causes' feats were never granted - Vigilance (Ki Barrier, Zen Archery 3; Signature Weapon 5; Still Mind 8;
+  Slippery Mind 12; Signature Weapon Mastery 15; Keen Sense 18), Freedom (Evasion, Uncanny Dodge I 3; Gruesome
+  Technique + Use Poison 5; UD II 8; Improved Evasion 10; UD III 13; Defensive Roll 16; UD IV 19), Vindication (Use
+  Poison 3; Skirmish Maneuver 5; Guerilla Warfare 12; Crippling Strike 15); the Causes' skills +3 (+6 from 11):
+  Vigilance Spot, Freedom Climb / Sail, Vindication Bluff / Intimidate; Vigilante Ki Strike +1 at 8, +2 at 14 (wiki)
+  even without the Monk's "Ki Strike" feat.
+- Open: Ki Strike timing - wiki 8 / 14, the Ki Strike feat text 7 / 13, game data an old "Ki Strike +1" feat at 4.
