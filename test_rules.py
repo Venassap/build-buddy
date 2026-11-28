@@ -2058,7 +2058,7 @@ check("Rapier: Elegant Strike +3 (30 / 10, Dex mod 4), Insightful Strike = Int m
       ([v for w, v in _sw["parts"] if w.startswith("Elegant")], [v for w, v in _sw["dparts"] if w.startswith("Insightful")]),
       ([3], [_sbn.mods["Int"]]))
 check("Elegant Strike unarmed too (PGCC +32)", [v for w, v in _sbn.attack_unarmed()[1] if w.startswith("Elegant")], [3])
-check("Panache: best of Int / Cha on Bluff", [v for w, v in _sbn.skill("Bluff")[1] if w.startswith("Panache")], [_sbn.mods["Int"]])
+check("Panache: Int mod + 4 at Swashbuckler 30 (PGCC)", [v for w, v in _sbn.skill("Bluff")[1] if w.startswith("Panache")], [_sbn.mods["Int"] + 4])
 sbb.gear["Off hand"] = {"name": "t", "base": "Tower Shield", "text": ""}
 _sbt = N.Geared(R.Planner(D, sbb), 30)
 check("...and no soft Int with it (PGCC: Int 20 -> 16)", _sbt.soft.get("Int", 0), 0)

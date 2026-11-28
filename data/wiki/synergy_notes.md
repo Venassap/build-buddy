@@ -816,4 +816,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   +29 with the shield; AC 17 = 10 + 4 + 3 dodge (16 with the shield's +2 instead); Reflex 26 (22 with the shield);
   rapier "+5 Piercing" (Insightful, Int mod 5) - still shown with the shield (sheet stale? unchecked). Climb 4 = Str
   only: Acrobatics' +15 isn't on the Climb skill (removed; it's for climbing / rope checks). Bluff / Intimidate /
-  Leadership / Perform 8, -1 with the shield: +9, not the +5 (Int mod) Build Buddy gives - open.
+  Leadership / Perform 8, -1 with the shield: Panache +9. Follow-up (rested and re-equipped before each reading - the
+  script only recalculates then; Fox's Cunning without a rest once showed a stale 6): Int mod 5 / Cha -1: Bluff 8;
+  Int 7 / Cha -1: 10; Int 7 / Cha +1 (Eagle's Splendor): 12 -> Bluff = Cha mod + Int mod + 4. Feat text: "bonus to
+  social skills from charisma is doubled". Modelled as Int mod + Swashbuckler / 7 (the class's soft Int again) - the
+  +4's source is a guess; a lower-level Swashbuckler (e.g. 14: +2?) would tell.

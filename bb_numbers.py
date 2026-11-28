@@ -1159,9 +1159,13 @@ class Numbers:
                         if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
                             parts.append((f"{dn} domain", int(mm.group(1))))
         if name in ("Bluff", "Intimidate", "Leadership", "Perform") and self.has("Panache!") and self.swash_ok():
-            pv = max(self.mods["Int"], self.mods["Cha"])
+            # PGCC (user, 2026-11-28, Swashbuckler 30, rested / re-equipped each time): Bluff = Cha mod + Int mod + 4
+            # (Int 5 / Cha -1: 8; Int 7 / Cha -1: 10; Int 7 / Cha +1: 12). The wiki says "best of Int / Cha"; the feat
+            # text "bonus from charisma doubled". The +4 is taken as the class's soft Int (+1 a 7 levels) counted again
+            # - a guess (both are 4 at 30). Recalculated only on rest / equip in game: the sheet can show a stale value.
+            pv = max(self.mods["Int"], self.mods["Cha"]) + self.classes.get("Swashbuckler", 0) // 7
             if pv > 0:
-                parts.append(("Panache! (best of Int / Cha)", pv))
+                parts.append(("Panache! (best of Int / Cha + Swashbuckler / 7; PGCC)", pv))
         ok, ot = self.oath()
         if ok and self.OATH_SKILL[ok] == name:
             parts.append((f"{['', 'Oath', 'Greater Oath', 'Epic Oath'][ot]} of {ok}", 3 * ot))
