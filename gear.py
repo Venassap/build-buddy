@@ -76,6 +76,18 @@ ABIL_WORDS = {"strenght": "Str", "strength": "Str", "dexterity": "Dex", "constit
 AC_TYPES = {"armor": "armour", "armour": "armour", "deflection": "deflection", "dodge": "dodge",
             "natural": "natural", "shield": "shield"}
 SLOT_AC = {"Armour": "armour", "Off hand": "shield", "Boots": "dodge", "Amulet": "natural"}
+# off-hand holdables (wiki Art Crafting / Carpentry / Tailoring "Holdable" sections, 2026-11-28): all count as the
+# "Torch" item category for feats and Dweomercraft; enchanted AC on them is shield AC (user)
+HOLDABLES = ("Torch", "Alchemical Lantern", "Angler's Lantern", "Crypt Lantern", "Forge Lantern", "Bone Fetish",
+             "Copper Calling Bell", "Dark Calling Bell", "Golden Calling Bell", "Silver Calling Bell",
+             "Copper Temple Bell", "Dark Temple Bell", "Golden Temple Bell", "Silver Temple Bell",
+             "Copper Censer", "Dark Censer", "Golden Censer", "Iron Censer", "Silver Censer",
+             "Eldritch Skullcandle", "Ruby Skullhook", "Verdant Candle",
+             "Glass Goblet", "Golden Goblet", "Iron Goblet", "Silver Goblet", "Wooden Goblet",
+             "Alchemy Tome", "Humanoid Sketch Tome", "Ledger Tome", "Monster Sketch Tome", "Necromancy Tome",
+             "Scenic Sketch Tome", "Spell Tome", "Story Tome", "Fiddle", "Harp", "Lute",
+             "Blue Poppet", "Brown Poppet", "Dark Poppet", "Rust Poppet")
+
 SAVE_WORDS = {"fortitude": "Fort", "fort": "Fort", "reflex": "Ref", "will": "Will", "universal": "all", "all": "all"}
 IGNORE = re.compile(r"^(material|quality|use:|charges|weight|gold value|mundane$|"
                     r"base item|feats required|on hit|visual effect|cast spell|light|"
@@ -156,6 +168,12 @@ def weapons():
 
 class Item:
     """One slot's item, read from its text."""
+
+    def slot_ac(self):
+        """The AC type a plain "+N AC" gives in this slot (an off-hand weapon: deflection, like the main hand)."""
+        if self.slot == "Off hand" and self.base and self.base not in SHIELDS and self.base not in HOLDABLES:
+            return "deflection"
+        return SLOT_AC.get(self.slot, "deflection")
 
     def __init__(self, slot, text="", name="", base=None):
         self.slot, self.text, self.name, self.base = slot, text or "", name or "", base
@@ -263,7 +281,7 @@ class Item:
                      r"(?:[a-z ]+group\s*:\s*)?([a-z' ,-]+?)\s*\+(\d+)"
                      r"(?:\s*\((?:ac\s*)?(\w+)\s*modifier\)?)?", low)
         if m:
-            t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            t = AC_TYPES.get((m.group(3) or "").lower()) or self.slot_ac()
             self.ac_vs.append((m.group(1).strip().title(), t, int(m.group(2))))
             return
         # AC named by its type: "Deflection Bonus +2", "Dodge Bonus: +1", "Natural Armor Bonus +3"
@@ -275,7 +293,7 @@ class Item:
         m = re.match(r"(?:armou?r bonus|ac bonus)\s*:?\s*\+?(\d+)(?:\s*\((?:ac\s*)?(\w+)\s*modifier\))?", low) or \
             re.match(r"\+(\d+)\s+ac(?:\s+\((\w+)\))?$", low)
         if m:
-            t = AC_TYPES.get((m.group(2) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            t = AC_TYPES.get((m.group(2) or "").lower()) or self.slot_ac()
             self.ac.append((t, int(m.group(1))))
             return
         # restrictions: "Only Usable By: Cavalier", "Only Useable By: Chaotic Neutral"
@@ -509,18 +527,18 @@ class Item:
         m = re.match(r"decreased ac\s*:\s*(?:ac\s*)?(\w+)\s*-(\d+)", low) or re.match(r"-(\d+)\s+(\w+)\s+ac$", low)
         if m:
             t, v = (m.group(1), m.group(2)) if not m.group(1).isdigit() else (m.group(2), m.group(1))
-            self.ac.append((AC_TYPES.get(t, SLOT_AC.get(self.slot, "deflection")), -int(v)))
+            self.ac.append((AC_TYPES.get(t, self.slot_ac()), -int(v)))
             return True
         # "Armor Bonus: +3 vs. Undead (AC Armor Modifier)", "Armor Bonus: +5 AC vs Outsiders (AC Deflection Modifier)"
         m = re.match(r"(?:armou?r bonus|ac bonus)\s*:\s*\+(\d+)\s*(?:ac\s*)?vs\.?\s*([a-z' ,-]+?)\s*(?:\((?:ac\s*)?(\w+)\s*modifier\)?)?$", low)
         if m:
-            t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            t = AC_TYPES.get((m.group(3) or "").lower()) or self.slot_ac()
             self.ac_vs.append((m.group(2).strip().title(), t, int(m.group(1))))
             return True
         # 1, 2: a missing ")" and "+1 AC (Shield Modifier)"
         m = re.match(r"(?:armou?r bonus|ac bonus)\s*:?\s*\+(\d+)\s*(?:ac\s*)?\((?:ac\s*)?(\w+)\s*modifier\)?$", low)
         if m:
-            self.ac.append((AC_TYPES.get(m.group(2), SLOT_AC.get(self.slot, "deflection")), int(m.group(1))))
+            self.ac.append((AC_TYPES.get(m.group(2), self.slot_ac()), int(m.group(1))))
             return True
         # "Armor Bonus: AC Natural Modifier +3 (AC Natural Modifier)"; "Armor Bonus vs.: Aberration: +4 (AC Deflection Modifier)"
         m = re.match(r"armou?r bonus\s*:\s*ac (\w+) modifier\s*\+(\d+)", low)
@@ -529,7 +547,7 @@ class Item:
             return True
         m = re.match(r"(?:armou?r bonus|ac bonus)\s*vs\.?\s*:?\s*([a-z' ,-]+?)\s*:\s*\+(\d+)(?:\s*\((?:ac\s*)?(\w+)\s*modifier)?", low)
         if m:
-            t = AC_TYPES.get((m.group(3) or "").lower()) or SLOT_AC.get(self.slot, "deflection")
+            t = AC_TYPES.get((m.group(3) or "").lower()) or self.slot_ac()
             self.ac_vs.append((m.group(1).strip().title(), t, int(m.group(2))))
             return True
         # skills: "Concentration: +3", "Decreased Skill Modif(i)er: Hide -2"
@@ -934,8 +952,11 @@ PROPERTY_KINDS = {
     "Ability": (ABILITY_NAMES, _n(1, 12), lambda d, n, vs: f"Enhancement Bonus: {d} +{n}", False),
     "Ability penalty": (ABILITY_NAMES, _n(1, 10), lambda d, n, vs: f"Decreased Ability Score: {d} -{n}", False),
     "Skill": (_skills, _n(1, 50), lambda d, n, vs: f"Skill Bonus: {d} +{n}", False),
-    "Armour class": (("Armour", "Deflection", "Dodge", "Natural", "Shield"), _n(1, 20),
-                     lambda d, n, vs: (f"{'Armor' if d == 'Armour' else d} Bonus vs.: {vs} +{n} (AC {'Armor' if d == 'Armour' else d} Modifier)"
+    # "(this slot's type)" first: boots dodge, amulet natural, armour armour, shield / holdable shield, others
+    # deflection (user, 2026-11-28: boots AC came out as armour when "Armour" was the default)
+    "Armour class": (("(this slot's type)", "Armour", "Deflection", "Dodge", "Natural", "Shield"), _n(1, 20),
+                     lambda d, n, vs: ((f"AC Bonus vs.: {vs} +{n}" if vs else f"+{n} AC") if d.startswith("(") else
+                                       f"{'Armor' if d == 'Armour' else d} Bonus vs.: {vs} +{n} (AC {'Armor' if d == 'Armour' else d} Modifier)"
                                        if vs else f"+{n} {d} AC"), True),
     "Attack bonus": (None, _n(1, 20), lambda d, n, vs: f"Attack Bonus vs. {vs}: +{n}" if vs else f"Attack Bonus: +{n}", True),
     "Enhancement (weapon)": (None, _n(1, 20), lambda d, n, vs: f"Enhancement Bonus vs. {vs}: +{n}" if vs else f"Enhancement Bonus: +{n}", True),

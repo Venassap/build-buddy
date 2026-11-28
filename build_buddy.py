@@ -924,7 +924,7 @@ class App:
         if self.gear_slot == "Main hand":
             vals, lbl = [""] + sorted(G.weapons()), "Weapon"
         elif self.gear_slot == "Off hand":
-            vals, lbl = [""] + list(G.SHIELDS) + sorted(G.weapons()), "Item"
+            vals, lbl = [""] + list(G.SHIELDS) + sorted(G.weapons()) + list(G.HOLDABLES), "Item"
         elif self.gear_slot == "Armour":
             vals, lbl = [""] + [str(i) for i in range(9)], "Base AC"
         elif self.gear_slot == "Ammo":

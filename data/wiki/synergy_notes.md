@@ -905,3 +905,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Bards); Operative +1d6 sneak at 2 and 4; Enforcer +2 universal saves at 1 / 3 / 5, or Dark Blessing at 5 for a
   non-Blackguard with base Cha 12+ (like Harper Paragon); Loviatar's Whip +5 vs poison (game data grants it at
   Operative 3, the wiki says 5 - PGCC (user): at 3). All need a DM token.
+
+## Gear: AC types and holdables (2026-11-28)
+- User: only dodge AC adds up (to the +20 cap); every other type takes the best one. Enchanted / plain AC by slot:
+  helmet, cloak, belt, gloves, rings, weapons (main or off hand) deflection; amulet natural; armour armour; boots dodge;
+  shield and off-hand holdables shield. Add property... now defaults to "(this slot's type)" (it used to default to
+  Armour, so boots AC came out as armour AC).
+- Holdables (wiki Art Crafting / Carpentry / Tailoring): lanterns, bells, censers, candles, goblets, tomes, fiddle /
+  harp / lute, poppets (+ Torch) - off-hand items in the "Torch" category for feats and Dweomercraft; in the Off hand
+  type list now.

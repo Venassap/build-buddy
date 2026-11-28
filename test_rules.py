@@ -2185,6 +2185,17 @@ check("Can't add Str to an item that has Str", bool(EN.clash(G.Item("Belt", "Enh
 check("The aspect line for +1 Dex reads back as Dex +1",
       G.Item("Belt", EN.aspect_line({"group": "Ability", "name": "+1"}, "Dex", "Belt"), "b").abilities, {"Dex": 1})
 
+# AC types by slot (user, 2026-11-28) and off-hand holdables
+check("Plain +1 AC: boots dodge, amulet natural, ring deflection, armour armour, shield / tome shield, off-hand dagger deflection",
+      [G.Item(sl, "+1 AC", "x", b).ac[0][0] for sl, b in (("Boots", None), ("Amulet", None), ("Ring 1", None),
+       ("Armour", None), ("Off hand", "Small Shield"), ("Off hand", "Spell Tome"), ("Off hand", "Dagger"))],
+      ["dodge", "natural", "deflection", "armour", "shield", "shield", "deflection"])
+check("Add property AC defaults to the slot's own type (boots: dodge)",
+      G.Item("Boots", G.property_line("Armour class", G.property_details("Armour class")[0], "2"), "b").ac, [("dodge", 2)])
+_ht = bardb([("Fighter", 30)])
+_ht.gear = {"Off hand": {"name": "Lantern", "base": "Forge Lantern", "text": "+2 AC"}}
+check("A holdable's AC counts as shield AC", [v for w, v in N.Geared(R.Planner(D, _ht), 30).ac()[1] if w.startswith("Shield")], [2])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
