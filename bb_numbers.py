@@ -1161,8 +1161,9 @@ class Numbers:
         if name in ("Bluff", "Intimidate", "Leadership", "Perform") and self.has("Panache!") and self.swash_ok():
             # PGCC (user, 2026-11-28, Swashbuckler 30, rested / re-equipped each time): Bluff = Cha mod + Int mod + 4
             # (Int 5 / Cha -1: 8; Int 7 / Cha -1: 10; Int 7 / Cha +1: 12). The wiki says "best of Int / Cha"; the feat
-            # text "bonus from charisma doubled". The +4 is taken as the class's soft Int (+1 a 7 levels) counted again
-            # - a guess (both are 4 at 30). Recalculated only on rest / equip in game: the sheet can show a stale value.
+            # text "bonus from charisma doubled". The +4 is the class's soft Int (+1 a 7 levels) counted again: Swashbuckler
+            # 14 gives +2 (Bluff 5 / 7 / 9 at Int mod 4 / 6 / 6, Cha -1 / -1 / +1). Recalculated only on rest / equip in
+            # game: the sheet can show a stale value.
             pv = max(self.mods["Int"], self.mods["Cha"]) + self.classes.get("Swashbuckler", 0) // 7
             if pv > 0:
                 parts.append(("Panache! (best of Int / Cha + Swashbuckler / 7; PGCC)", pv))

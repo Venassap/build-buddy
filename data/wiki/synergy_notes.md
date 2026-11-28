@@ -819,5 +819,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Leadership / Perform 8, -1 with the shield: Panache +9. Follow-up (rested and re-equipped before each reading - the
   script only recalculates then; Fox's Cunning without a rest once showed a stale 6): Int mod 5 / Cha -1: Bluff 8;
   Int 7 / Cha -1: 10; Int 7 / Cha +1 (Eagle's Splendor): 12 -> Bluff = Cha mod + Int mod + 4. Feat text: "bonus to
-  social skills from charisma is doubled". Modelled as Int mod + Swashbuckler / 7 (the class's soft Int again) - the
-  +4's source is a guess; a lower-level Swashbuckler (e.g. 14: +2?) would tell.
+  social skills from charisma is doubled". Panache = Int mod + Swashbuckler / 7 (the class's soft Int again) -
+  confirmed at Swashbuckler 14: Bluff 5 (Int 4, Cha -1), 7 (Fox's: Int 6), 9 (+ Eagle's: Cha +1) = Cha + Int + 2. Same
+  sheet: +19 = 14 + 4 + Elegant 1, AC 15, Reflex 16 (Grace +2), Insightful +4 -> +6 with Fox's Cunning.
