@@ -2203,6 +2203,13 @@ check("Headband of Protection: 33 motes as the basin shows", EN.item_motes(_hp)[
 check("Adding AC drops the item's own AC (+2 -> the new +1)", G.Item("Helmet", EN.without_ac(_hp.text, "Helmet") + "\n+1 AC", "h").ac,
       [("deflection", 1)])
 
+_hr = G.Item("Helmet", "This item is inscribed with potent Thorass runes that glow with magic power.\n" + _hp.text, "Headband")
+check("'runes that glow' = a naturally runic Tier 3 rune", EN.rune(_hr), (3, True))
+check("Headband in the basin: 33 built in -> 8 free", EN.capacity(30, 3, _hr)["free"], 8)
+_hr2 = G.Item("Helmet", EN.without_ac(_hr.text, "Helmet") + "\n+1 AC", "Headband")
+check("...after swapping its AC +2 for an added AC +1: 7 free (as the basin showed)",
+      EN.capacity(30, 3, _hr2, added=["+1 AC"])["free"], 7)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

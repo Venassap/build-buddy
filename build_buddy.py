@@ -1061,7 +1061,8 @@ class App:
     def _gear_autosave(self):
         """Your edits count straight away: the item is saved when you stop typing (if it changed)."""
         self._gear_job = None
-        if self.gear_slot and self._gear_fields() != self.build.gear.get(self.gear_slot, {}):
+        cur = {k: v for k, v in self.build.gear.get(self.gear_slot, {}).items() if k != "added"} if self.gear_slot else {}
+        if self.gear_slot and self._gear_fields() != cur:
             self._gear_save()
 
     def _gear_preview(self, item):
@@ -1168,7 +1169,12 @@ class App:
         if self.gear_slot == "Armour" and d["base"] and d["base"].isdigit():
             d["base"] = int(d["base"])
         if any(d.values()):
+            old = self.build.gear.get(self.gear_slot, {})
             self.build.gear[self.gear_slot] = {k: v for k, v in d.items() if v not in (None, "")}
+            kept = [l.strip() for l in d["text"].splitlines()]
+            added = [a for a in old.get("added", []) if a.strip() in kept]      # lines you imbued (the Enchanter)
+            if added:
+                self.build.gear[self.gear_slot]["added"] = added
         else:
             self.build.gear.pop(self.gear_slot, None)
         self._gear_preview(G.Item(self.gear_slot, d["text"], d["name"], d["base"]))
@@ -2100,6 +2106,7 @@ class Enchanter(Dialog):
         self.tier, self.kind, self.tier_parts = EN.tier(self.nums)
         d = app.build.gear.get(slot, {})
         self.base_text = d.get("text", "")
+        self.added = [a for a in d.get("added", []) if a.strip() in [l.strip() for l in self.base_text.splitlines()]]
         self.item = G.Item(slot, self.base_text, d.get("name", ""), d.get("base"))
         self.weapon = G.weapons().get(self.item.base) if slot in ("Main hand", "Off hand") and self.item.base else None
         self.prepared = []          # [(label, aspect, choice, motes, line)]
@@ -2174,6 +2181,10 @@ class Enchanter(Dialog):
             return self.EN.without_ac(self.base_text, self.slot)
         return self.base_text
 
+    def _added(self):
+        kept = [l.strip() for l in self._base().splitlines()]
+        return [a for a in self.added if a.strip() in kept]
+
     def _cap(self):
         EN = self.EN
         it = G.Item(self.slot, self._base(), self.item.name, self.item.base)
@@ -2181,7 +2192,7 @@ class Enchanter(Dialog):
         if r and r != "(none)":
             t = r.split()[1].rstrip(":")
             it = G.Item(self.slot, self._base() + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
-        return EN.capacity(self.level, self.tier, it, self.weapon), it
+        return EN.capacity(self.level, self.tier, it, self.weapon, self._added()), it
 
     def _current(self):
         i = next((n for n, (lbl, a) in enumerate(self.aspects) if self.asp.get().startswith(lbl + "  (")), None)
@@ -2232,7 +2243,8 @@ class Enchanter(Dialog):
         used_lines = ", ".join(f"{w}: {v}" for w, v in cap["parts"]) or "nothing"
         self.cap_lbl.configure(text=f"Cap: level {cap['level']} + tier {cap['tier']}" +
                                (f" + moteful {cap['moteful']}" if cap["moteful"] else "") +
-                               f", already used {cap['used']} ({used_lines})" +
+                               f", built in {cap['native']}" + (f", you added {cap['added']}" if cap["added"] else "") +
+                               f" ({used_lines})" +
                                (f"; rune +{cap['rune']} on top" if cap["rune"] else "") + f"  ->  free: {cap['free']}")
         for r in self.lst.get_children():
             self.lst.delete(r)
@@ -2266,6 +2278,7 @@ class Enchanter(Dialog):
             lines.insert(0, f"Tier {t} Rune (crafted, Thorass)")
         d = self.app.build.gear.setdefault(self.slot, {})
         d["text"] = (self._base().rstrip() + "\n" + "\n".join(lines)).strip()
+        d["added"] = self._added() + [l for l in lines if not l.startswith("Tier ")]     # what you imbued (the cap)
         self.app.mark_dirty()
         self.app._gear_show()
         self.destroy()

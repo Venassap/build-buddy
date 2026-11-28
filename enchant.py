@@ -69,6 +69,11 @@ def rune(item):
         m = re.match(r"Tier (\d)", r)
         if m:
             best = max(best, (int(m.group(1)), "crafted" not in r.lower()))
+    # a naturally runic item's description: "inscribed with potent Thorass runes that glow with magic power" (user's
+    # Headband of Protection, 2026-11-28: Tier 3, its 8 motes) - glow 3 / flicker 2 / inscribed 1
+    m = re.search(r"inscribed with .*?runes(?: that (glow|flicker))?", item.text, re.I)
+    if m and not best[0]:
+        best = ({"glow": 3, "flicker": 2}.get((m.group(1) or "").lower(), 1), True)
     return best
 
 
@@ -182,16 +187,24 @@ def keen_motes(weapon):
     return 8 if width >= 3 or mult >= 3 else 6 if width == 2 else 4
 
 
-def capacity(level, tier_n, item, weapon=None):
-    """{cap, used, free, rune, parts}: free = max(0, level part + tier part + moteful - used) + rune motes."""
+def capacity(level, tier_n, item, weapon=None, added=()):
+    """{free, used, ...}: free = max(0, level part + tier part + moteful - the motes the item came with) + rune motes
+    - the motes you added. The basin (user, 2026-11-28, Headband of Protection, naturally runic T3): 33 built in -> 8
+    free; its AC +2 swapped for an added AC +1 -> 21 built in, 6 added -> 5 + 8 - 6 = 7 free. `added`: the lines you
+    imbued (build.gear[slot]["added"])."""
     lv_part = min(20, level) // 2 * 2
     t_part = 2 * tier_n
-    used, parts = item_motes(item, weapon)
+    added = [a.strip() for a in added if a.strip()]
+    native_text = "\n".join(l for l in item.text.splitlines() if l.strip() not in added)
+    native = G.Item(item.slot, native_text, item.name, item.base)
+    used, parts = item_motes(native, weapon)
+    add_used, add_parts = item_motes(G.Item(item.slot, "\n".join(added), item.name, item.base), weapon) if added else (0, [])
     rt, nat = rune(item)
     rm = data()["mote_cap"]["rune"][str(rt)]["natural" if nat else "crafted"] if rt else 0
     mf = moteful(item)
-    return {"level": lv_part, "tier": t_part, "rune": rm, "moteful": mf, "used": used, "parts": parts,
-            "free": max(0, lv_part + t_part + mf - used) + rm, "rune_tier": rt, "natural": nat}
+    return {"level": lv_part, "tier": t_part, "rune": rm, "moteful": mf, "used": used + add_used, "native": used,
+            "added": add_used, "parts": parts + [(f"{w} (added)", v) for w, v in add_parts],
+            "free": max(0, max(0, lv_part + t_part + mf - used) + rm - add_used), "rune_tier": rt, "natural": nat}
 
 
 def gold(used_before, motes):

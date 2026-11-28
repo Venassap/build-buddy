@@ -920,5 +920,7 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Dweomer Motes: [33]" = AC +2 12 + SR 26 16 + Force 5% 5. So SR 26 = 16 motes (the wiki's "SR - 8" would be 18):
   Build Buddy uses SR - 10, at least 2.
 - Only one AC aspect, and it replaces the item's own AC: the headband's +2 became +1 after adding AC.
-- Open: the basin's "Motes Cap" read 8 with 33 used and 7 with 27 used (after the AC swap) - doesn't fit the wiki's
-  cap formula yet; need the character's level and tier.
+- Solved (character tier 3, the headband naturally runic: "inscribed with potent Thorass runes that glow" = T3, 8
+  motes): free = max(0, level + tier - motes it came with) + rune - motes you added. 33 built in -> 8; AC +2 swapped
+  for an added AC +1 -> 21 built in, 6 added -> 5 + 8 - 6 = 7. Build Buddy keeps the imbued lines in
+  gear[slot]["added"] so later sessions count them as added.
