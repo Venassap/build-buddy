@@ -2040,6 +2040,8 @@ bsb.gear = {"Main hand": {"name": "r", "base": "Rapier", "text": ""}}
 _bsp = R.Planner(D, bsb)
 check("Bladesinger: Deflect Arrows, Automatic Quicken I / II, Ki Critical", [x in [D.feats[f]["name"] for lv in range(1, 31)
       for f in _bsp.granted_at(lv)] for x in ("Deflect Arrows", "Automatic Quicken Spell II", "Ki Critical")], [True] * 3)
+check("Bladesinger 28: Ki Critical + Weapon of Choice (rapier): 18-20 becomes 16-20", N.Geared(_bsp, 30).weapon_attack()["crit"][:8],
+      "16-20 / ")
 check("Bladesinger with a rapier, empty off hand: shield AC 3 + min(Int mod, 30 / 8) = 6",
       [v for w, v in N.Geared(_bsp, 30).ac()[1] if w.startswith("Bladesinger")], [6])
 

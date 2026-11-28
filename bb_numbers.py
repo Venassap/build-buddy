@@ -1878,6 +1878,8 @@ class Geared(Numbers):
         keen = it.keen or any(x.weapon_keen for x in allit)
         mult = 1 + (1 if keen else 0) + (1 if self.has_group_feat("Improved Critical", w) else 0)
         lo = 21 - width * mult
+        if self.has("Ki Critical") and self.has(f"Weapon of Choice ({w['name'].lower()})"):
+            lo -= 2       # Weapon Master's Ki Critical: +2 threat with the Weapon of Choice (PGCC: Bladesinger longsword 17-20)
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{w['mult']}" + (f" (+{massive} massive)" if massive else "")
         if two_handed:
