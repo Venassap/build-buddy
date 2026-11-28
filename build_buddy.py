@@ -1234,6 +1234,8 @@ class App:
                   ["Weave Affinity, Bladesinger shield AC and spell failure are in AB / AC; imbues are in Buffs."])
         if n.specialist_lines():
             block("Specialist", cls.get("Specialist", 0), n.specialist_lines(), ["Every skill is a class skill."])
+        if n.wizard_lines():
+            block("Wizard", cls.get("Wizard", 0), n.wizard_lines(), ["The epic caster level (+3 at 21-27) is in the caster level above."])
         if n.sorcerer_lines():
             block("Sorcerer", cls.get("Sorcerer", 0), n.sorcerer_lines(),
                   ["Inficasting, Shadow Mage and Dragon Disciple caster levels are in the caster level above."])

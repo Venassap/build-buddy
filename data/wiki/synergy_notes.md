@@ -877,3 +877,11 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - PGCC (user, Dert Marndt: Fighter 10 / Weapon Master 20, Weapon of Choice longsword, Improved Critical 1H Edged, Str 20
   with Fighter's +1 soft): longsword +38 = 25 + 5 + WF 1 + EWF 2 + Prowess 1 + 4 (Superior WF), 15-20 / x3; with Keen
   13-20 / x3; a dagger +34 (no +4), 17-20 / x2 (no Ki Critical / multiplier). All as Build Buddy.
+
+## Wizard page pass (2026-11-28)
+- Already in: d4, Int spells, epic caster level (+3 at 21-27, 2 / 1 / 0 at 28-30), Arcane Flux, inficasting, Shadow
+  Mage path.
+- Added: specialists' free Arcane Defense (school) at 10; generalists' (and Shadow Mages', not Wild Mages') Spell
+  Clutch at 21; Illusion specialist Bluff / Perform + Wizard / 3; a Wizard block (opposed school, passive, signature
+  spells at 15, GSF / ESF school bonuses, Arcane Flux on all school spells at 21, CL vs dispels +1 / 2 / 3 at 28-30,
+  spell components).

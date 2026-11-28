@@ -2117,6 +2117,15 @@ wmb.gear = {"Main hand": {"name": "r", "base": "Rapier", "text": ""}}
 _wmr = N.Geared(R.Planner(D, wmb), 30).weapon_attack()
 check("...not with another weapon", ([w for w, v in _wmr["parts"] if w.startswith("Superior")], _wmr["crit"]), ([], "18-20 / x2"))
 
+# Wizard page pass (2026-11-28)
+wzb = bardb([("Wizard", 30)]); wzb.school = "Illusion"
+_wzp = R.Planner(D, wzb)
+check("Illusion specialist: free Arcane Defense (Illusion) at 10", "Arcane Defense (Illusion)" in [D.feats[f]["name"] for f in _wzp.granted_at(10)], True)
+check("...Bluff + Wizard / 3 = 10", [v for w, v in N.Numbers(_wzp, 30).skill("Bluff")[1] if w.startswith("Illusion")], [10])
+check("...no Spell Clutch", "Spell Clutch" in [D.feats[f]["name"] for f in _wzp.granted_at(21)], False)
+wzb.school = "General"
+check("Generalist: Spell Clutch at 21", "Spell Clutch" in [D.feats[f]["name"] for f in R.Planner(D, wzb).granted_at(21)], True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

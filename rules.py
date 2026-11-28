@@ -442,6 +442,14 @@ class Planner:
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
         cid, n = self.class_level_at(level)
+        if cid is not None and self.d.classes[cid]["name"] == "Wizard":
+            school = self.b.school or "General"
+            ap = (getattr(self.b, "overrides", None) or {}).get("arcane_path")
+            if n == 10 and school != "General" and f"Arcane Defense ({school})" in self.d.feat_by_name:
+                out.append(self.d.feat_by_name[f"Arcane Defense ({school})"]["id"])     # wiki: specialists, free at 10
+            if n == 21 and (school == "General" or ap == "Shadow Mage") and ap != "Wild Mage" and \
+                    "Spell Clutch" in self.d.feat_by_name:
+                out.append(self.d.feat_by_name["Spell Clutch"]["id"])     # generalists (and Shadow Mages) at 21
         if cid is not None and self.d.classes[cid]["name"] in ("Wizard", "Sorcerer") and \
                 (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
             ids = [self.d.class_by_name[k]["id"] for k in ("Wizard", "Sorcerer")]

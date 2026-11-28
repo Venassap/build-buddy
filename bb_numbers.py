@@ -716,6 +716,55 @@ class Numbers:
                                        "from levels (Commoner 30 = Commoner 21 / Specialist 9 = 120)"))
         return out
 
+    WIZ_SCHOOLS = {     # wiki Wizard page: opposed school, signature spells, passive / GSF / ESF bonuses
+        "Abjuration": ("Conjuration", "Globe of Invulnerability, Greater Dispelling",
+                       "+1 breach resistance at 20 and 28; Shield spell's force DR one tier higher",
+                       "+2 saves from Protection from Spells", "+2 effects breached by Greater Spell Breach / Disjunction"),
+        "Conjuration": ("Transmutation", "Acid Fog, Cloudkill", "summons one tier higher; Black Blade +5",
+                        "no hostile summons; summon SR 15 + level / 2", "Monolith from Summon IX, hasted summons, double Planar Conduit"),
+        "Divination": ("Illusion", "True Seeing, Feeblemind", "True Seeing's truesight +1 round",
+                       "Clairaudience / Clairvoyance turns per level", "4 min scrying, Premonition +7 DR"),
+        "Enchantment": ("Illusion", "Good Hope, Crushing Despair", "dominated creatures scale like summons",
+                        "Dominate hours per level", "stronger Crushing Despair / Good Hope"),
+        "Evocation": ("Conjuration", "Isaac's Greater Missile Storm, Bigby's Forceful Hand", "11 missiles from the missile storms",
+                      "+1 Evocation DC", "Evocation needs no spell components"),
+        "Illusion": ("Enchantment", "Phantasmal Killer, Illusory Fall", "Bluff and Perform + Wizard level / 3",
+                     "mimic a stat; +10 hidden mimic checks", "longer Invisibility, more Improved Invisibility concealment"),
+        "Necromancy": ("Divination", "Circle of Death, Undeath to Death", "+2 undead caster level; Circle of Death as a Pale Master",
+                       "double necromancy summon bonuses, SR 15 + level / 2", "two Dread Mummies sometimes"),
+        "Transmutation": ("Conjuration", "Tenser's Transformation (3 rounds longer), Flesh to Stone",
+                          "animal spells (Bull's Strength...) maximized", "+1 to animal spells",
+                          "Tenser's: +1 AB / 10 levels, +1 Str / Dex, max HP"),
+    }
+
+    def wizard_lines(self):
+        wz = self.classes.get("Wizard", 0)
+        if not wz:
+            return []
+        school = self.p.b.school or "General"
+        ap = (getattr(self.p.b, "overrides", None) or {}).get("arcane_path")
+        if school == "General":
+            out = [("Generalist", "Arcane Flux 15% from cantrips" + ("; Spell Clutch at 21: resets level 1-2 spells, 30 min or "
+                                                                      "rest" if ap != "Wild Mage" else ""))]
+        else:
+            opp, sig, passive, gsf, esf = self.WIZ_SCHOOLS.get(school, ("?", "", "", "", ""))
+            out = [("Specialist", f"{school}: +1 spell a day per level; no {opp} spells, scrolls or wands (sequencers are fine)"),
+                   ("Passive", passive)]
+            if wz >= 10:
+                out.append(("Arcane Defense", f"free Arcane Defense ({school}) at 10"))
+            if wz >= 15:
+                out.append(("Signature spells", f"{sig}: 90 s cooldown"))
+            if self.has(f"Greater Spell Focus ({school})"):
+                out.append(("Greater Spell Focus", gsf))
+            if self.has(f"Epic Spell Focus ({school})"):
+                out.append(("Epic Spell Focus", esf + (" (needs Wizard 21?)" if wz < 21 else "")))
+            if wz >= 21:
+                out.append(("Arcane Flux", f"triggers from all {school} spells, not only hostile ones"))
+        if wz >= 28:
+            out.append(("Dispels", f"+{wz - 27} caster level vs dispels (dispel cap 33)"))
+        out.append(("Spell components", "7th-level spells cost 1, 8th 2, 9th 3"))
+        return out
+
     def sorcerer_lines(self):
         """Sorcerer (wiki page): extra spells known, spell components, wands."""
         so = self.classes.get("Sorcerer", 0)
@@ -1279,6 +1328,8 @@ class Numbers:
                     parts.append((f"{f} ({a}, at most Monk {mk})", min(self.mods[a], mk)))
         # One With Shadow: the real Shadowdancer level; Shadow Evade's extra uses the Shadow level (PGCC, user: Wizard 20
         # / Shadowdancer 10 Shadow Mage, no ranks, Dex -1: Hide 4 = -1 + 5, with Shadow Evade 14 = -1 + 5 + 10)
+        if name in ("Bluff", "Perform") and (self.p.b.school or "") == "Illusion" and self.classes.get("Wizard", 0) >= 3:
+            parts.append(("Illusion specialist (Wizard / 3)", self.classes["Wizard"] // 3))
         sdl = self.classes.get("Shadowdancer", 0)
         if name in ("Hide", "Move Silently") and sdl >= 2 and self.has("One With Shadow"):
             parts.append((f"One With Shadow (Shadowdancer {sdl} / 2)", sdl // 2))
