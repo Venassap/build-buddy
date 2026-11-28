@@ -2136,6 +2136,20 @@ check("No Spell Clutch for Wild Mages", "Spell Clutch" in [D.feats[f]["name"] fo
 wmg.school = "Evocation"
 check("Wild Mage specialist: an error", any("can't be a specialist" in p.text for p in R.Planner(D, wmg).problems()), True)
 
+# Zhentarim page pass (2026-11-28)
+def zh(base, z, n=5):
+    b = bardb([(base, 25), (z, n)])
+    return N.Numbers(R.Planner(D, b), 30)
+_zn = zh("Wizard", "Zhentarim Naug-adar")
+check("Naug-adar 5: +5 arcane caster level", [v for w, v in CA.caster_level("Wizard", _zn.classes, _zn.feats)[1] if "Naug" in w], [5])
+_zf = zh("Cleric", "Zhentarim Fear Speaker")
+check("Fear Speaker 5: +5 divine caster level", [v for w, v in CA.caster_level("Cleric", _zf.classes, _zf.feats)[1] if "Fear" in w], [5])
+_ze = zh("Fighter", "Zhentarim Enforcer")
+check("Enforcer 5, base Cha 10: +6 universal saves", [v for w, v in _ze.saves()[0][2] if "Enforcer" in w], [6])
+_zo = zh("Rogue", "Zhentarim Operative")
+check("Operative 5: +2d6 sneak; +3 CL to Bard-less casters (1, 3, 5)", (dict(_zo.sneak_dice()[1]).get("Zhentarim Operative"),
+      [v for w, v in CA.caster_level("Wizard", {"Wizard": 25, "Zhentarim Operative": 5}, set())[1] if "Operative" in w]), (2, [3]))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

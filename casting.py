@@ -67,9 +67,11 @@ def _arcane_prestige(c, parts, notes, cls):
     hs = c.get("Harper Scout", 0)
     if hs:
         parts.append((f"Harper Scout {hs} (+1 at 1, 3, 5)", sum(1 for x in (1, 3, 5) if hs >= x)))
-    for k in ("Harper Paragon", "Zhentarim Operative", "Zhentarim Enforcer", "Zhentarim Naug-adar"):
-        if c.get(k):
-            notes.append(f"{k} levels may add caster levels too; not worked out yet.")
+    zn = c.get("Zhentarim Naug-adar", 0)
+    if zn:      # wiki Zhentarim page: +1 arcane caster level every level
+        parts.append((f"Zhentarim Naug-adar {zn} (+1 each level)", zn))
+    if c.get("Harper Paragon"):
+        notes.append("Harper Paragon levels may add caster levels too; not worked out yet.")
 
 
 def caster_level(cls, classes, feats):
@@ -104,6 +106,9 @@ def caster_level(cls, classes, feats):
         hp = c.get("Harper Priest", 0)
         if hp:
             parts.append((f"Harper Priest {hp} (+1 each level)", hp))
+        fs = c.get("Zhentarim Fear Speaker", 0)
+        if fs:      # wiki Zhentarim page: +1 divine caster level every level
+            parts.append((f"Zhentarim Fear Speaker {fs} (+1 each level)", fs))
     elif cls == "Favored Soul":
         if c.get("Cleric"):
             parts.append((f"Cleric {c['Cleric']} x 2/3", c["Cleric"] * 2 // 3))
@@ -155,6 +160,14 @@ def caster_level(cls, classes, feats):
             parts.append((f"Shadowdancer {sd} (Shadow Magic)", sd))
         elif "Shadow Magic" not in feats:
             notes.append("Shadowdancer levels add caster levels only with the Shadow Magic feat.")
+    zo = c.get("Zhentarim Operative", 0)
+    if zo:      # wiki: +1 to every caster class at 1, 3, 5; for Bards 1:1 instead (song level too)
+        if cls == "Bard":
+            parts.append((f"Zhentarim Operative {zo} (1:1 for Bards)", zo))
+        else:
+            parts.append((f"Zhentarim Operative {zo} (+1 at 1, 3, 5)", sum(1 for x in (1, 3, 5) if zo >= x)))
+    if cls in DIVINE and cls != "Cleric" and c.get("Zhentarim Fear Speaker"):
+        parts.append((f"Zhentarim Fear Speaker {c['Zhentarim Fear Speaker']} (+1 each level)", c["Zhentarim Fear Speaker"]))
     if cls in DIVINE and cls != "Cleric" and c.get("Harper Priest"):
         parts.append((f"Harper Priest {c['Harper Priest']} (+1 each level)", c["Harper Priest"]))
     if cls == "Shaman" and len(c) > 1:

@@ -896,3 +896,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Spray twice), Fatidical Manipulation at 21 (range +7 down to exact at 28); Arcane Flux 5%.
 - User (from play): -fate used to allow Time Stop -> fate 100 (Avascular Mass) combos; a later update made -fate root
   the caster for a round.
+
+## Zhentarim page pass (2026-11-28)
+- Already in (game data): the four classes' grants (Skill Focuses, Spell Penetrations, Hidden Persona / Secret
+  Identity, Planar Turning, Armor Skin, Turn Undead, Gruesome Technique, Loviatar's Whip...), Operative with Rogue for
+  Alertness / stealth / Lightly Armored / specialty, Operative 1:1 Bard song level, Enforcer smite levels.
+- Added: Naug-adar +1 arcane CL a level; Fear Speaker +1 divine CL a level; Operative +1 CL at 1 / 3 / 5 (1:1 for
+  Bards); Operative +1d6 sneak at 2 and 4; Enforcer +2 universal saves at 1 / 3 / 5, or Dark Blessing at 5 for a
+  non-Blackguard with base Cha 12+ (like Harper Paragon); Loviatar's Whip +5 vs poison (game data grants it at
+  Operative 3, the wiki says 5). All need a DM token.

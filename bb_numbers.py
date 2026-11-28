@@ -155,6 +155,13 @@ class Numbers:
                         parts.append(("Harper Paragon (Divine Grace, Cha)", max(0, self.mods["Cha"])))
                 else:
                     parts.append((f"Harper Paragon", 2 * sum(1 for x in (1, 3, 5) if hpg >= x)))
+            ze = self.classes.get("Zhentarim Enforcer", 0)
+            if ze:      # +2 universal saves at 1, 3, 5; at 5 a non-Blackguard with base Cha 12+ gets Dark Blessing instead
+                if ze >= 5 and not self.classes.get("Blackguard") and self.hard["Cha"] >= 12:
+                    if not (self.has("Dark Blessing") or self.has("Divine Grace")):
+                        parts.append(("Zhentarim Enforcer (Dark Blessing, Cha)", max(0, self.mods["Cha"])))
+                else:
+                    parts.append(("Zhentarim Enforcer", 2 * sum(1 for x in (1, 3, 5) if ze >= x)))
             if self.has("Misfortune Favor (Epic)") and not (self.has("Divine Grace") or self.has("Dark Blessing")):
                 parts.append(("Misfortune's Favor", 2))      # Harbinger; not with Cha-to-saves effects
             grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f)]
@@ -203,6 +210,9 @@ class Numbers:
         hs = self.classes.get("Harper Scout", 0)
         if hs >= 2:      # 1d6 at Harper Scout 2 and 4; in game they show as Improved Sneak Attack I / II and stack (user)
             parts.append(("Harper Scout", 1 + (hs >= 4)))
+        zo = self.classes.get("Zhentarim Operative", 0)
+        if zo >= 2:      # wiki Zhentarim page: +1d6 at 2 and 4 (like the Harper Scout)
+            parts.append(("Zhentarim Operative", 1 + (zo >= 4)))
         for it in items:
             for p in getattr(it, "properties", []):
                 m = re.fullmatch(r"sneak attack\s*:?\s*\+?(\d+)d6", p.strip().lower())
@@ -1442,6 +1452,8 @@ class Geared(Numbers):
             out.append("+2 vs Mind-affecting (Herald of the Grave)")
         if self.has("Malady Shield"):
             out.append("+2 vs Death, Traps and Curses (Malady Shield)")
+        if self.has("Loviatar's Whip"):
+            out.append("+5 vs Poison (Loviatar's Whip)")
         sp = self.monk_tier("Spiritual")
         if sp >= 2:
             out.append(f"+{min(2, sp - 1)} vs Death (Spiritual discipline)")
