@@ -2219,6 +2219,16 @@ _mt = G.Item("Off hand", "Base Armor Class: +3\nArmor Bonus: +2 (AC Shield Modif
              "Bonus\nImproved Saving Throws: Universal +1\nWeight Reduction: 80% of Weight", "Tower Shield (Mithril)", "Tower Shield")
 check("Mithril tower shield: AC +2 12 + universal +1 6 + piercing 10% 4 = 22 motes", EN.item_motes(_mt)[0], 22)
 
+# Monk discipline tiers need Monk levels (user, 2026-11-28: Body (Practitioner) was offered at the 2nd Monk level)
+_mdb = bardb([("Cleric", 27), ("Monk", 3)])
+_mdb.levels[28]["feats"]["bonus"] = D.feat_by_name["Discipline: Body (Novice)"]["id"]
+_mdp = R.Planner(D, _mdb)
+check("Cleric 27 / Monk 2: Body (Practitioner) needs Monk 7; Novice is fine",
+      ("needs Monk level 7" in _mdp.check_feat(D.feat_by_name["Discipline: Body (Practitioner)"]["id"], 30),
+       [w for w in _mdp.check_feat(D.feat_by_name["Discipline: Mind (Novice)"]["id"], 30) if "Monk level" in w]), (True, []))
+check("Ascension needs Monk 25", "needs Monk level 25" in R.Planner(D, bardb([("Monk", 30)])).check_feat(
+      D.feat_by_name["Ascension of Discipline: Body"]["id"], 20), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

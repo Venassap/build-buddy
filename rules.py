@@ -158,6 +158,27 @@ VIGILANTE_CAUSE_GRANTS = {
                              15: ["Crippling Strike"]},
 }
 
+# Monk discipline tiers need Monk levels (wiki Monk page; scripted - the game data only has "needs the tier before"):
+# Novice 2, Practitioner 7, Adept 13, Master 21, Ascension 25 (user, 2026-11-28: Body (Practitioner) was offered at Monk 2)
+MONK_TIER_LEVEL = {"Novice": 2, "Practitioner": 7, "Adept": 13, "Master": 21}
+
+
+def monk_tier_level(name):
+    m = re.fullmatch(r"Discipline: \w+ \((\w+)\)", name)
+    if m and m.group(1) in MONK_TIER_LEVEL:
+        return MONK_TIER_LEVEL[m.group(1)]
+    return 25 if name.startswith("Ascension of Discipline") else None
+
+
+def feat_requires(d, f):
+    """A feat's requirements, with the scripted ones the game data leaves out (Monk discipline levels)."""
+    req = f["requires"]
+    lv = monk_tier_level(f["name"])
+    if lv and not req.get("level") and "Monk" in d.class_by_name:
+        req = dict(req, level=lv, level_class=d.class_by_name["Monk"]["id"])
+    return req
+
+
 # Harbinger Curse Empowerments (Rumors of War feats, wiki Harbinger page): feats they give, by Harbinger level
 # (0 = when taken)
 HARB_GRANTS = {
@@ -732,7 +753,7 @@ class Planner:
         f = self.d.feats.get(fid)
         if not f:
             return ["unknown feat"]
-        req = f["requires"]
+        req = feat_requires(self.d, f)
         owned = self.owned_before(level) if owned is None else owned
         why = []
         if fid in owned and fid not in self.granted_at(level):
@@ -1210,7 +1231,7 @@ class Planner:
         f = self.d.feats.get(fid)
         if not f:
             return []
-        req, out = f["requires"], []
+        req, out = feat_requires(self.d, f), []
         if req.get("feats"):
             out.append("Feats: " + ", ".join(self.d.feat_name(x) for x in req["feats"]))
         anyf = list(dict.fromkeys(self.d.stand_in.get(x, x) for x in req.get("any_feat", [])))
