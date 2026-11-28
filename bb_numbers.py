@@ -1032,6 +1032,10 @@ class Numbers:
                        # stacks and its attack goes on the end of the extra ones, 5 lower again
                        f"; Haste adds one more at {top - 5 * n:+d}" +
                        "; not while shapeshifted")
+        kis = max([n for n in (1, 2, 3) if self.has(f"Ki Strike +{n}")] or [0])
+        if kis:     # the base game's Monk Ki Strike (Vigilante 4): no AB or damage (PGCC), maybe DR piercing - untested
+            out.append(f"Ki Strike +{kis}: unarmed counts as a +{kis} weapon against damage reduction (feat text; no AB "
+                       "or damage in game - DR untested)")
         if self.has("Pugilist"):
             sm = self.mods["Str"]
             out.append(f"Pugilist: unarmed damage 1.5 x Str ({int(1.5 * max(0, sm)) + min(0, sm):+d}; the sheet shows "

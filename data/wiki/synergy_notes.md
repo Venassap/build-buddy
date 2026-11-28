@@ -846,3 +846,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   User: the feat list gets "Ki Strike +1" at Vigilante 4 (with Brutal Attack) and it stays the only Ki Strike feat to
   Fighter 10 / Vigilante 20 - it adds nothing to unarmed AB or damage (old feat, apparently inert). Build Buddy lists it
   as a feat but gives it no numbers.
+  The "Ki Strike +1" text (base game Monk feat): unarmed counts as a +1 magic weapon vs damage reduction - so it may
+  work, just never on AB / damage. To test: unarmed vs DR 5/+1 with plain gloves (absorb lines or not). A note now.
