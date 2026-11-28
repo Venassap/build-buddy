@@ -1,12 +1,32 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.0.1)
+                         (Alpha 1.1.0)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.1.0
+  The class-by-class pass is complete: Fighter to Zhentarim, with the
+  unclear rules tested on PGCC characters. Every class now has its own
+  block in the Casting panel.
+  - Free feats that never came: Paladin Greater / Epic Oaths (Harper
+    levels count), Ranger path feats (Shaman 2/3 counts too), Vigilante
+    Causes, Spellsword paths, Knight / Liberator / Pale Master extras.
+  - Monk: discipline numbers (Ki Barrier, Ki Strike, Martial AB, saves,
+    Spirit Shield, Flesh of Steel, Mental Fortress...).
+  - Swashbuckler: Grace, Dodge, Elegant / Insightful Strike, Panache
+    (tested: Cha + Int + level / 7), all off in heavier armour.
+  - Spellsword: Weave Affinity, imbues (Buffs), Bladesinger, spell
+    failure. Warlock: every Pact's passives, Eldritch Blast.
+  - Shaman synergies, Shadowdancer / Shadow Mage / Wild Mage (a path
+    picker), Wizard specialists, Weapon Master crits, Zhentarim classes.
+  - Brawler / Pugilist extra unarmed attacks, Ki Critical, Signature
+    Weapon, Opportunist, Uncanny Dodge vs traps, Artist's Leadership.
+  - Fixed: an unproficient weapon is -8 AB in combat (the sheet shows
+    -4); armour / shield proficiency is checked.
 
 WHAT'S NEW IN 1.0.1
   The class-by-class pass continues: Commoner to Favored Soul, with the
@@ -29,26 +49,6 @@ WHAT'S NEW IN 1.0.1
     energy resistances, "Lore for scrolls"; the Other section now shows
     without gear. Skills: what Bluff, Spot, Lore and Climb do on Arelith.
   - Fixed: Sorcerers and Favored Souls get level 1 spells at level 1.
-
-WHAT'S NEW IN 1.0.0
-  Class by class through the Arelith wiki, Arcane Archer to Cleric,
-  with the unclear rules tested on PGCC characters.
-  - Arcane Archer: Arcane Quiver, Enchant Arrow, extra Wizard slots.
-  - Assassin, Barbarian, Bard, Blackguard and Divine Champion: their
-    Arelith passives and buffs (Hidden Danger, Rage, song uses and
-    cooldown, Song of the Heart, Corrupt Weapon, Divine Wrath...).
-  - Cavalier: Spirited Charge damage on each weapon (checked against 31
-    logged charges), mount tier, steed and special steed - and a
-    "Wrong steed? Pick your own..." link, saved with the build.
-  - Cleric Paths: their proficiencies, bonus feats, skill points and
-    Seeker skills; domains that change Stoneskin, Shield, Bull's
-    Strength, Deafening Clang, Divine Smite and hammer proficiency.
-  - Two-handed mode (empty off hand: 1.5 x Str for Bastard Sword,
-    Katana, Spear, War Mace, Cavalry weapons...), with a "-twohand off"
-    toggle in Buffs; +1 AB for true two-handed weapons.
-  - Class requirements now checked in full (not-with classes, races,
-    spell levels); size bonuses for small and large races.
-  - Fixed: epic save bonuses come at levels 22, 24 ... (not 21, 23 ...).
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
