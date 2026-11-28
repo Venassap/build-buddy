@@ -2160,6 +2160,31 @@ check("Overview: Str +7 from three items, Discipline +12; deflection best 5, dod
       ([r[1] for r in _og["Abilities"] if r[0] == "Str"], [r[1] for r in _og["Skills"] if r[0] == "Discipline"],
        {r[0].split(" ")[0]: r[1] for r in _og["AC"]}), ([7], [12], {"deflection": 5, "dodge": 3}))
 
+# Enchanter (Dweomercraft, 2026-11-28): the wiki's rules and the user's screenshots of 2026-11-21
+import enchant as EN
+_cb = G.Item("Armour", "AC Bonus: +4\nDamage Immunity: Bludgeoning 5% Immunity Bonus\nDamage Immunity: Slashing 10% "
+             "Immunity Bonus\nSaving Throw Bonus: Will +3\nSkill Bonus: Intimidate +4\nSkill Bonus: Leadership +4\n"
+             "Tier 3 Rune (Thorass)", "Commanding Brigandine")
+_cc = EN.capacity(30, 3, _cb)
+check("Commanding Brigandine (screenshot): 44 motes used, 8 free (its naturally runic T3 rune)", (_cc["used"], _cc["free"]), (44, 8))
+check("...+1 Str there costs 20,000 gold (2,500 a mote past 21)", EN.gold(44, 8), 20000)
+check("Cloak of the Sight with Spot +5 at level 30, tier 3: 21 free (screenshot)",
+      EN.capacity(30, 3, G.Item("Cloak", "Skill Bonus: Spot +5", "Cloak of the Sight"))["free"], 21)
+check("Blank gloves, level 30, tier 3, crafted T3 rune: 20 + 6 + 6 = 32 (the wiki's max)",
+      EN.capacity(30, 3, G.Item("Gloves", "Tier 3 Rune (crafted, Thorass)", "g"))["free"], 32)
+check("Keen motes by the weapon: dagger 6, scimitar 8, warhammer 8, club 4",
+      [EN.keen_motes(G.weapons()[w]) for w in ("Dagger", "Scimitar", "Warhammer", "Club")], [6, 8, 8, 4])
+_wz = N.Numbers(R.Planner(D, bardb([("Wizard", 30)])), 30)
+check("Wizard 30: magic tier 3 (24 primary levels + Scribe Scroll)", EN.tier(_wz)[:2], (3, "magic"))
+_db = N.Numbers(R.Planner(D, bardb([("Druid", 10), ("Bard", 20)])), 30)
+check("Druid 10 / Bard 20: no tier (wiki example)", EN.tier(_db)[0], 0)
+_rb = N.Numbers(R.Planner(D, bardb([("Ranger", 20), ("Bard", 8), ("Fighter", 2)])), 30)
+check("Ranger 20 / Bard 8: magic tier 2 (28 hybrid levels)", EN.tier(_rb)[0], 2)
+check("Can't add Str to an item that has Str", bool(EN.clash(G.Item("Belt", "Enhancement Bonus: Strength +2", "b"),
+      {"group": "Ability"}, "Str")), True)
+check("The aspect line for +1 Dex reads back as Dex +1",
+      G.Item("Belt", EN.aspect_line({"group": "Ability", "name": "+1"}, "Dex", "Belt"), "b").abilities, {"Dex": 1})
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

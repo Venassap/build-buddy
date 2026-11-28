@@ -801,7 +801,7 @@ def recipe_level(name):
         except (OSError, ValueError, KeyError):
             _RECIPE_LEVELS[""] = 0
     return _RECIPE_LEVELS.get((name or "").strip().lower())
-LATER_IGNORE = re.compile(r"^(light\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
+LATER_IGNORE = re.compile(r"^(light\b|mote(ful|less)\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
                           r"base item weight|base weight|restoration \(|this has not been)", re.I)
 ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", "ln": "Lawful Neutral",
                "tn": "True Neutral", "n": "True Neutral", "cn": "Chaotic Neutral", "le": "Lawful Evil",

@@ -895,6 +895,8 @@ class App:
                                                                                  lambda: self.gear_slot or "Main hand"))
         self.add_prop_btn.pack(side="left", padx=(0, 6))
         self.button(top2, "Pick from recipes…", lambda: RecipePicker(self, self.gear_slot)).pack(side="left")
+        self.button(top2, "Enchant…", lambda: Enchanter(self, self.gear_slot) if self.gear_slot else None).pack(
+            side="left", padx=(6, 0))
         self.ammo_btn = self.button(self.gear_base_row, "Create Ammo", self._create_ammo)
         self.button(bot, "Save item", self._gear_save).pack(side="right")
         self.button(bot, "Clear slot", self._gear_clear).pack(side="right", padx=6)
@@ -2081,6 +2083,181 @@ def gear_recipes():
         except (OSError, ValueError):
             pass
     return _RECIPES
+
+
+class Enchanter(Dialog):
+    """Dweomercraft an item (wiki Dweomercraft page): pick aspects within the item's free motes, see the gold, and
+    imbue them - the lines are added to the item's text, so Numbers and the Overview read them like any property."""
+
+    def __init__(self, app, slot):
+        super().__init__(app, f"Enchant: {slot}", "760x620")
+        import enchant as EN
+        self.EN, self.slot = EN, slot
+        app._gear_save()
+        p = R.Planner(app.data, app.build)
+        self.level = p.last_level() or 1
+        self.nums = N.Numbers(p, self.level)
+        self.tier, self.kind, self.tier_parts = EN.tier(self.nums)
+        d = app.build.gear.get(slot, {})
+        self.base_text = d.get("text", "")
+        self.item = G.Item(slot, self.base_text, d.get("name", ""), d.get("base"))
+        self.weapon = G.weapons().get(self.item.base) if slot in ("Main hand", "Off hand") and self.item.base else None
+        self.prepared = []          # [(label, aspect, choice, motes, line)]
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=12, pady=(10, 4))
+        app.label(top, f"{self.item.name or slot}", ACCENT, app.bold).pack(anchor="w")
+        why = ", ".join(f"{w}: {v} tier{'s' if v > 1 else ''}" for w, v in self.tier_parts)
+        app.label(top, (f"Your Dweomercraft tier: {self.tier} ({self.kind}: {why})" if self.tier else
+                        "Your Dweomercraft tier: 0 (caster levels, crafting feats or 10 Craft Mastery hard ranks give one)")
+                  + f" - at level {self.level}", DIM, app.small, justify="left", wraplength=S(720)).pack(anchor="w")
+        self.cap_lbl = app.label(top, "", TEXT, app.small, justify="left", wraplength=S(720))
+        self.cap_lbl.pack(anchor="w", pady=(4, 0))
+        # rune
+        rt, nat = EN.rune(self.item)
+        rf = tk.Frame(self, bg=PANEL)
+        rf.pack(fill="x", padx=12, pady=4)
+        self.rune = tk.StringVar(value="")
+        if rt:
+            app.label(rf, f"Rune: Tier {rt} ({'naturally runic' if nat else 'crafted'})", DIM, app.small).pack(side="left")
+        else:
+            app.label(rf, "Add a crafted rune", DIM, app.small).pack(side="left")
+            runes = ["(none)"] + [f"Tier {t} {v['name']}: +{v['crafted']} motes, needs level {v['ilr']}"
+                                  for t, v in EN.data()["mote_cap"]["rune"].items()]
+            cb = ttk.Combobox(rf, textvariable=self.rune, values=runes, state="readonly", width=44)
+            cb.pack(side="left", padx=8)
+            self.rune.set(runes[0])
+            cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
+        # picker
+        pf = tk.Frame(self, bg=PANEL)
+        pf.pack(fill="x", padx=12, pady=4)
+        self.aspects = EN.aspects(slot, self.weapon)
+        self.asp = tk.StringVar()
+        self.choice = tk.StringVar()
+        app.label(pf, "Aspect", DIM, app.small).grid(row=0, column=0, sticky="w")
+        acb = ttk.Combobox(pf, textvariable=self.asp, state="readonly", width=34, height=26,
+                           values=[f"{lbl}  ({EN.aspect_motes(a, self.weapon)} motes)" for lbl, a in self.aspects])
+        acb.grid(row=0, column=1, sticky="w", padx=8, pady=2)
+        acb.bind("<<ComboboxSelected>>", lambda e: self._aspect_changed())
+        app.label(pf, "Which", DIM, app.small).grid(row=1, column=0, sticky="w")
+        self.ccb = ttk.Combobox(pf, textvariable=self.choice, state="readonly", width=34, height=26)
+        self.ccb.grid(row=1, column=1, sticky="w", padx=8, pady=2)
+        self.ccb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
+        app.button(pf, "Add to the list", self.add).grid(row=0, column=2, rowspan=2, padx=8)
+        self.note = app.label(self, "", DIM, app.small, justify="left", wraplength=S(720))
+        self.note.pack(anchor="w", padx=12)
+        # prepared list
+        lf = tk.Frame(self, bg=PANEL)
+        lf.pack(fill="both", expand=True, padx=12, pady=6)
+        self.lst = ttk.Treeview(lf, columns=("aspect", "motes", "gold"), show="headings", height=8, selectmode="browse")
+        for c, h, w in (("aspect", "Prepared aspects", 420), ("motes", "Motes", 70), ("gold", "Gold", 100)):
+            self.lst.heading(c, text=h)
+            self.lst.column(c, width=S(w), anchor="w" if c == "aspect" else "e")
+        self.lst.pack(fill="both", expand=True)
+        self.tot_lbl = app.label(self, "", TEXT, app.bold)
+        self.tot_lbl.pack(anchor="w", padx=12)
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=12, pady=10)
+        app.button(bot, "Close", self.destroy).pack(side="right")
+        self.imbue_btn = app.button(bot, "Imbue Dweomers", self.imbue)
+        self.imbue_btn.pack(side="right", padx=8)
+        app.button(bot, "Remove", self.remove).pack(side="left")
+        app.label(bot, "Imbue adds the lines to the item's text; edit or delete them there like any other.", DIM,
+                  app.small).pack(side="left", padx=8)
+        if self.aspects:
+            acb.current(0)
+            self._aspect_changed()
+        self.refresh()
+
+    def _cap(self):
+        EN = self.EN
+        it = self.item
+        r = self.rune.get()
+        if r and r != "(none)":
+            t = r.split()[1].rstrip(":")
+            it = G.Item(self.slot, self.base_text + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
+        return EN.capacity(self.level, self.tier, it, self.weapon), it
+
+    def _current(self):
+        i = next((n for n, (lbl, a) in enumerate(self.aspects) if self.asp.get().startswith(lbl + "  (")), None)
+        return self.aspects[i] if i is not None else (None, None)
+
+    def _aspect_changed(self):
+        lbl, a = self._current()
+        ch = self.EN.choices(a, self.nums) if a else []
+        self.ccb.configure(values=ch, state="readonly" if ch else "disabled")
+        self.choice.set(ch[0] if ch else "")
+        self.refresh()
+
+    def _with_prepared(self):
+        text = self.base_text + "".join("\n" + p[4] for p in self.prepared)
+        return G.Item(self.slot, text, self.item.name, self.item.base)
+
+    def add(self):
+        lbl, a = self._current()
+        if not a:
+            return
+        choice = self.choice.get()
+        why = self.EN.clash(self._with_prepared(), a, choice)
+        if why:
+            self.note.configure(text="Can't add: " + why + ".", fg=ERROR)
+            return
+        if a["group"] == "Bonus spell slots" and any(p[1]["group"] == "Bonus spell slots" and p[2] == choice
+                                                     for p in self.prepared):
+            self.note.configure(text="Can't add: one bonus spell slot per class on an item.", fg=ERROR)
+            return
+        line = self.EN.aspect_line(a, choice, self.slot)
+        self.prepared.append((lbl + (f" - {choice}" if choice else ""), a, choice, self.EN.aspect_motes(a, self.weapon), line))
+        self.refresh()
+
+    def remove(self):
+        sel = self.lst.selection()
+        if sel:
+            del self.prepared[int(sel[0])]
+            self.refresh()
+
+    def refresh(self):
+        EN = self.EN
+        cap, _ = self._cap()
+        used_lines = ", ".join(f"{w}: {v}" for w, v in cap["parts"]) or "nothing"
+        self.cap_lbl.configure(text=f"Cap: level {cap['level']} + tier {cap['tier']}" +
+                               (f" + moteful {cap['moteful']}" if cap["moteful"] else "") +
+                               f", already used {cap['used']} ({used_lines})" +
+                               (f"; rune +{cap['rune']} on top" if cap["rune"] else "") + f"  ->  free: {cap['free']}")
+        for r in self.lst.get_children():
+            self.lst.delete(r)
+        run = cap["used"]
+        total_m = total_g = 0
+        for i, (lbl, a, ch, m, line) in enumerate(self.prepared):
+            g = EN.gold(run, m) if m else (300 if len(self.prepared) == 1 and a["group"] == "Light" else 0)
+            run += m
+            total_m += m
+            total_g += g
+            self.lst.insert("", "end", iid=str(i), values=(f"{lbl}   ->  {line}", m, f"{g:,}"))
+        over = total_m > cap["free"]
+        self.tot_lbl.configure(text=f"Prepared: {total_m} of {cap['free']} free motes, {total_g:,} gold" +
+                               ("  - too many motes for this item" if over else ""), fg=ERROR if over else TEXT)
+        self.imbue_btn.configure(state="disabled" if over or not self.prepared and not self._rune_added() else "normal")
+        lbl, a = self._current()
+        if a is not None:
+            n = a.get("note", "") if a else ""
+            self.note.configure(text=(f"{lbl}: {n}" if n else ""), fg=DIM)
+
+    def _rune_added(self):
+        r = self.rune.get()
+        return bool(r and r != "(none)")
+
+    def imbue(self):
+        if sum(p[3] for p in self.prepared) > self._cap()[0]["free"]:
+            return
+        lines = [p[4] for p in self.prepared]
+        if self._rune_added():
+            t = self.rune.get().split()[1].rstrip(":")
+            lines.insert(0, f"Tier {t} Rune (crafted, Thorass)")
+        d = self.app.build.gear.setdefault(self.slot, {})
+        d["text"] = (d.get("text", "").rstrip() + "\n" + "\n".join(lines)).strip()
+        self.app.mark_dirty()
+        self.app._gear_show()
+        self.destroy()
 
 
 class RecipePicker(Dialog):
