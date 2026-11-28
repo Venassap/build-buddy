@@ -478,7 +478,8 @@ class Numbers:
 
     def weave_affinity(self):
         """(attribute, bonus): +1 a 7 Spellsword levels, at most the hard Int modifier, on the primary attribute -
-        Str: AB and damage, Dex: AB and dodge AC. Off with Monk levels. (Primary = the higher hard score: assumed.)"""
+        Str: AB and damage, Dex: AB and dodge AC. Off with Monk levels. Primary = the higher hard score
+        (PGCC, user 2026-11-28: Str 21 / Dex 16 +4 AB and "+4 Physical Damage"; Dex 21 / Str 16 +4 AB, AC 10 + 5 + 4)."""
         ss = self.classes.get("Spellsword", 0)
         if not ss or self.classes.get("Monk"):
             return None, 0
