@@ -34,10 +34,10 @@ SKILL_FEATS = {
     "Method: Signature Weapon": {"Intimidate": 2},
     "Improved Method: Signature Weapon Mastery": {"Intimidate": 5},
     "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
-    "Opportunist": {"Hide": 4, "Move Silently": 4, "Sleight-of-hand": 4},
+    "Opportunist": {"Hide": 4, "Move Silently": 4, "Sleight-of-hand": 4},     # wiki Rogue page (+4 AB on AoO too)
     # PGCC (user, 2026-11-28): Leadership +2 from Artist at level 1 - the base game's Persuade bonus, kept under the new
-    # name; the feat text only names Perform and Spot
-    "Artist": {"Perform": 2, "Spot": 2, "Leadership": 2},     # wiki Rogue page (+4 AB on AoO too)
+    # name; the feat text only names Perform and Spot (Listen stayed at Wis + Alertness)
+    "Artist": {"Perform": 2, "Spot": 2, "Leadership": 2},
     "Courteous Magocracy": {"Lore": 2, "Spellcraft": 2},
     # every Enchantment Spell Focus feat: +2 soft Bluff, Leadership, Perform (wiki Feat changes)
     "Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
