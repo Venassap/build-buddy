@@ -1,0 +1,96 @@
+{
+  "source": "wiki.nwnarelith.com/Dweomercraft (read 2026-11-28)",
+  "mote_cap": {
+    "level": "2 per 2 character levels, to level 20 (max 20)",
+    "tier": "2 per Dweomercraft tier (magic or mundane, they don't stack), max 6 at tier 3",
+    "tier_min_level": {"1": 0, "2": 12, "3": 21},
+    "rune": {"1": {"name": "Inscribed", "crafted": 2, "natural": 4, "ilr": 16},
+             "2": {"name": "Flickering", "crafted": 4, "natural": 6, "ilr": 21},
+             "3": {"name": "Glowing", "crafted": 6, "natural": 8, "ilr": 26}},
+    "max": {"crafted_rune": 32, "naturally_runic": 34},
+    "notes": ["Moteful / Moteless item properties raise / lower it.",
+              "Existing properties count against the level + tier part; the rune's motes are always free on top (in game, user's screenshots 2026-11-21).",
+              "A naturally runic item can't take a crafted rune.",
+              "Crafted runes add an item level requirement (16 / 21 / 26); pre-runed items don't."]
+  },
+  "tiers": {
+    "magic": {
+      "primary": {"classes": ["Cleric", "Druid", "Elementalist", "Favored Soul", "Hemomancer", "Shaman", "Sorcerer", "Warlock", "Wizard"], "levels": [12, 24]},
+      "hybrid": {"classes": ["Bard", "Dirgesinger", "Harbinger", "Paladin", "Ranger", "Spellsword"], "levels": [21, 28]},
+      "added_to_majority": ["Pale Master", "Harper", "Zhentarim"],
+      "feats": {"Scribe Scroll": 1, "Brew Potion": 1, "Craft Wand": 1, "Skill Focus (Craft Mastery)": 1,
+                "Epic Skill Focus (Craft Mastery)": 1, "Improved Dweomercrafting": 2},
+      "other": ["Forge domain (Cleric): +1"]
+    },
+    "mundane": {
+      "craft_mastery_hard_ranks": [10, 20, 30],
+      "feats": {"Skill Focus (Craft Mastery)": 1, "Epic Skill Focus (Craft Mastery)": 1, "Improved Dweomercrafting": 2}
+    },
+    "notes": ["Primary and hybrid levels are summed separately (Druid 10 / Bard 20: no tier).",
+              "Capped by the level minimum: tier 2 at 12, tier 3 at 21.", "-date shows your tier in game."]
+  },
+  "aspects": [
+    {"group": "Ability", "name": "+1", "motes": 8, "gold": 2400, "on": "any", "choices": ["Str", "Dex", "Con", "Int", "Wis", "Cha"], "note": "the same ability twice on one item doesn't stack"},
+    {"group": "Armor", "name": "+1", "motes": 6, "gold": 1800, "on": "any", "note": "boots dodge, amulet natural, armour / clothes armour, shield shield, others deflection"},
+    {"group": "Enhancement", "name": "+1", "motes": 10, "gold": 3000, "on": "weapon"},
+    {"group": "Weight Reduction", "name": "20%", "motes": 1, "gold": 300, "on": "not containers"},
+    {"group": "Weight Reduction", "name": "10%", "motes": 2, "gold": 600, "on": "not containers"},
+    {"group": "Bonus spell slots", "name": "Level 1", "motes": 1, "gold": 300, "on": "any", "note": "one slot per class; a new one replaces the item's others of that class"},
+    {"group": "Bonus spell slots", "name": "Level 2", "motes": 2, "gold": 600, "on": "any"},
+    {"group": "Bonus spell slots", "name": "Level 3", "motes": 3, "gold": 900, "on": "any"},
+    {"group": "Bonus spell slots", "name": "Level 4", "motes": 6, "gold": 1800, "on": "any", "note": "Cleric, Druid, Favored Soul, Shaman, Sorcerer, Wizard, Warlock, Spellsword only"},
+    {"group": "Damage", "name": "1d4", "motes": 8, "gold": 2400, "on": "melee", "choices": ["Acid", "Cold", "Divine", "Electrical", "Fire", "Negative", "Positive", "Sonic", "Psychic", "Entropy", "Poison"], "note": "not +2 and 1d4 of one type"},
+    {"group": "Damage", "name": "2", "motes": 8, "gold": 2400, "on": "melee", "choices": ["Acid", "Cold", "Divine", "Electrical", "Fire", "Negative", "Positive", "Sonic", "Psychic", "Entropy", "Poison"]},
+    {"group": "Damage Immunity", "name": "5%", "motes": 5, "gold": 1500, "on": "any", "choices": ["Acid", "Cold", "Divine", "Electrical", "Fire", "Negative", "Positive", "Sonic", "Poison", "Entropy", "Psychic"]},
+    {"group": "Darkvision", "name": "Darkvision", "motes": 2, "gold": 600, "on": "any"},
+    {"group": "Spell Resistance", "name": "10", "motes": 2, "gold": 600, "on": "any"},
+    {"group": "Specific Saving Throws", "name": "Universal +1", "motes": 6, "gold": 1800, "on": "any", "note": "doesn't stack with other saves on the same item"},
+    {"group": "Specific Saving Throws", "name": "Death / Mind +1", "motes": 2, "gold": 600, "on": "any", "choices": ["Death", "Mind-affecting"]},
+    {"group": "Specific Saving Throws", "name": "Other +1", "motes": 1, "gold": 300, "on": "any", "choices": ["Acid", "Cold", "Disease", "Divine", "Electrical", "Fear", "Fire", "Negative", "Poison", "Positive", "Sonic"]},
+    {"group": "General Saving Throws", "name": "+1", "motes": 2, "gold": 600, "on": "any", "choices": ["Fortitude", "Reflex", "Will"]},
+    {"group": "Keen", "name": "Keen", "motes": "4 / 6 / 8 by the weapon's critical (20 x2 / 19-20 x2 / 18-20 x2 or 20 x3)", "gold": "1200-2400", "on": "melee"},
+    {"group": "Light", "name": "Light", "motes": 0, "gold": "300 alone, else free", "on": "any"},
+    {"group": "Skills", "name": "+1", "motes": 1, "gold": 300, "on": "any", "note": "not Appraise, Linguistics, Craft Mastery; the same skill twice doesn't stack"},
+    {"group": "Skills", "name": "+2", "motes": 2, "gold": 600, "on": "any"},
+    {"group": "Attack Bonus", "name": "+1", "motes": 4, "gold": 1200, "on": "weapon"},
+    {"group": "Vampiric Regeneration", "name": "+1", "motes": 4, "gold": 1200, "on": "melee"},
+    {"group": "Massive Critical", "name": "4", "motes": 8, "gold": 2400, "on": "weapon"},
+    {"group": "Massive Critical", "name": "1d8", "motes": 8, "gold": 2400, "on": "weapon"}
+  ],
+  "existing_costs": {
+    "note": "motes per +1 of properties already on an item (they use up the level + tier part of the cap); unlisted ones cost 0",
+    "Ability": 8, "Armor": 6, "Armor vs": 3, "Enhancement": 6, "Enhancement vs": 4,
+    "Weight Reduction": {"30-90%": 0, "20%": 1, "10%": 2},
+    "Bonus Spell Slots": {"1": 1, "2": 2, "3": 3, "4": 6, "5": 8, "6": 10, "7": 14, "8": 16, "9": 18},
+    "Damage": "2 x average + 4", "Damage vs": "2 x average",
+    "Damage Immunity": {"physical": 2, "other": 5, "per": "5%"},
+    "Damage Reduction": "1 per 5 soak x pierce (5/+1 = 1, 5/+5 = 5, 10/+5 = 10)",
+    "Damage Resistance": "2 per 5/-", "Darkvision": 2, "Spell Resistance": "SR - 8",
+    "Saving Throws, specific": {"Universal": 6, "Death / Mind": 2, "other": 1},
+    "Saving Throws, general": 2, "Keen": "4 / 6 / 8", "Light": 0, "Mighty": 2, "Regeneration": 4, "Skill": 1,
+    "Attack Bonus": 4, "Attack Bonus vs": 2, "Vampiric Regeneration": 4, "Massive Criticals": "2 x average",
+    "free": ["Damage / defensive essences", "Coral runes", "Cobbler's Spur", "item spells", "decreases", "spell immunity", "material / quality", "use limitations"]
+  },
+  "feat_costs": {
+    "Combat Casting": 4, "Spell Penetration": 2, "Epic Spell Penetration": 8, "Arcane Defense": 2, "Spell Focus": 2,
+    "Alertness": 4, "Knockdown": 12, "Point Blank Shot": 6, "Rapid Reload": 6, "Rapid Shot": 6, "Ambidexterity": 6,
+    "Cleave": 6, "Extra Turning": 6, "Power Attack": 6, "Weapon Finesse": 0, "Two-Weapon Fighting": 6,
+    "Improved Critical (Unarmed)": 6, "Weapon Specialization (Unarmed)": 8, "Weapon Proficiency": 4,
+    "Armor Proficiency": 4, "Shield Proficiency": 4, "Dodge": 6, "Mobility": 6, "Disarm": 0, "Whirlwind Attack": 12,
+    "Use Poison": 2, "Mounted Combat": 6, "Mounted Archery": 4, "Improved Unarmed Strike": 2,
+    "Sneak Attack": "2 per 1d6", "Improved Sneak Attack": "2 per 1d6", "Blackguard Sneak Attack": "2 per 1d6"
+  },
+  "gold_per_mote": {"note": "by the motes the item already uses; 300 up to 13, then rising to 2500 from 22",
+                    "per_mote": {"1-13": 300, "14": 403, "15": 539, "16": 711, "17": 926, "18": 1192, "19": 1514, "20": 1901,
+                                 "21": 2362, "22+": 2500}},
+  "runic_scripts": {
+    "Thorass": ["Alzhedo", "Chessentan", "Chondathan", "Common", "Durpari", "Illuskan", "Midani", "Rashemi", "Tuigan", "Turmic", "Uluik", "Undercommon"],
+    "Fiendish": ["Abyssal", "Gnoll", "Infernal", "Thayan Mulhorandi"],
+    "Celestial": ["Celestial", "Mulhorandi"],
+    "Iokharic": ["Auran", "Chultan", "Draconic", "Halruaan", "Ignan", "Lantanese", "Loross", "Nexalan", "Shou Chiang"],
+    "Dethek": ["Damaran", "Dwarven", "Giant", "Gnome", "Goblin", "Orcish", "Shaaran", "Tashalan", "Terran", "Untheric"],
+    "Espruar": ["Aglarondan", "Aquan", "Dambrathan", "Deep Speech", "Elven", "Halfling", "Serusan", "Sylvan", "Xanalress"],
+    "Imaskari": ["Roushoum"], "Druidic": ["Druidic"], "Tir'su": ["Gith"],
+    "note": "Thorass works for anyone; other scripts only for crafters fluent in a language of that script (Improved Dweomercrafting ignores this)."
+  }
+}
