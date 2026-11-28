@@ -787,3 +787,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Unproficient weapons: -8 AB in combat (log: "Weapon Proficiency Penalty [-8]: Permanent"; Damask Cavalry Hammer
   +22 / +17 / +12 vs Damask Warhammer +30 / +25 / +20, same group). It replaces the base game's -4, which is all the
   character sheet shows (Vrigdish's +29 sheet = +25 in combat). Build Buddy now uses -8.
+- Path timing (user, 2026-11-28): the Spellsword Path Token comes at 11, but after level 11's picks, and every path
+  feat needs Spellsword 12 - so the path is always picked at 12, as the wiki says. Build Buddy checks the path's level
+  12 requirement ("needs Spellsword level 12" at 11). Tokens granted at a level aren't usable until the next pick.
