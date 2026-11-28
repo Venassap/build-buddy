@@ -1164,6 +1164,15 @@ class Planner:
             if dd is not None and not dd.get("ShadowMagic"):
                 out.append(Problem(1, "warning", f"{self.b.deity} doesn't grant the Shadow Weave: a Shadow Mage needs a "
                                                  "Shadow Weave patron (or to attune to one) to cast.", "deity"))
+        if (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Wild Mage":
+            # wiki Wild Mage page: a Wizard path, General school only; Wizard must be the main casting class
+            if "Wizard" not in names:
+                out.append(Problem(1, "error", "The Wild Mage path needs Wizard levels.", "class"))
+            elif self.b.school and self.b.school != "General":
+                out.append(Problem(1, "error", "A Wild Mage can't be a specialist (General school only).", "school"))
+            cw = self.classes_up_to(MAX_LEVEL).get(self.d.class_by_name["Wizard"]["id"], 0)
+            if cw and 2 * cw <= self.last_level():
+                out.append(Problem(1, "warning", "Wild Mage abilities need Wizard as the main class (most levels).", "class"))
         if "Wizard" in names and not self.b.school:
             out.append(Problem(1, "info", "Pick a Wizard school (General if none).", "school"))
         return out

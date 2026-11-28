@@ -1298,11 +1298,11 @@ class App:
             t = self.num_text
             t.tag_configure("pathlink", foreground=ACCENT, underline=True)
             t.tag_bind("pathlink", "<Button-1>", lambda e: ChoicePicker(
-                self, "Wizard / Sorcerer path (-path)", "arcane_path", ["(none)", "Shadow Mage"]))
+                self, "Wizard / Sorcerer path (-path)", "arcane_path", ["(none)", "Shadow Mage", "Wild Mage"]))
             t.tag_bind("pathlink", "<Enter>", lambda e: t.configure(cursor="hand2"))
             t.tag_bind("pathlink", "<Leave>", lambda e: t.configure(cursor=""))
-            t.insert("end", "   " + (f"Path: {ap} (Shadow Magic at 2). Change..." if ap else
-                                    "Shadow Mage path? Pick it...") + "\n\n", "pathlink")
+            t.insert("end", "   " + (f"Path: {ap}" + (" (Shadow Magic at 2)" if ap == "Shadow Mage" else "") + ". Change..."
+                                    if ap else "Shadow Mage / Wild Mage path? Pick it...") + "\n\n", "pathlink")
         dd = cls.get("Dragon Disciple", 0)
         if dd:
             blood = (getattr(n.p.b, "overrides", None) or {}).get("dd_bloodline")

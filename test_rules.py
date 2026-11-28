@@ -2126,6 +2126,16 @@ check("...no Spell Clutch", "Spell Clutch" in [D.feats[f]["name"] for f in _wzp.
 wzb.school = "General"
 check("Generalist: Spell Clutch at 21", "Spell Clutch" in [D.feats[f]["name"] for f in R.Planner(D, wzb).granted_at(21)], True)
 
+# Wild Mage path pass (2026-11-28)
+wmg = bardb([("Wizard", 30)]); wmg.school = "General"; wmg.overrides = {"arcane_path": "Wild Mage"}
+_wml = dict(N.Numbers(R.Planner(D, wmg), 30).wizard_lines())
+check("Wild Mage 30: 9th-level replenish 50%, 6 Nahal uses, fate exact", ("9: 50%" in _wml["Wild Mage"],
+      _wml["Nahal's Reckless Dweomer"].startswith("6 uses"), "exactly N" in _wml["Fatidical Manipulation"]), (True, True, True))
+check("Wild Mage 9: 5th-level 77% (wiki table)", "5: 77%" in dict(N.Numbers(R.Planner(D, wmg), 9).wizard_lines())["Wild Mage"], True)
+check("No Spell Clutch for Wild Mages", "Spell Clutch" in [D.feats[f]["name"] for f in R.Planner(D, wmg).granted_at(21)], False)
+wmg.school = "Evocation"
+check("Wild Mage specialist: an error", any("can't be a specialist" in p.text for p in R.Planner(D, wmg).problems()), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

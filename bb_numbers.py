@@ -743,7 +743,18 @@ class Numbers:
             return []
         school = self.p.b.school or "General"
         ap = (getattr(self.p.b, "overrides", None) or {}).get("arcane_path")
-        if school == "General":
+        if ap == "Wild Mage":
+            dc_off = wz + 3 * (wz // 6)
+            rep = [f"{c}: {max(0, min(100, 100 - (dc - dc_off)))}%" for c, dc in ((5, 35), (6, 50), (7, 65), (8, 80), (9, 95))
+                   if wz >= 2 * c - 1]
+            out = [("Wild Mage", "5% Greater Wild Surge on arcane spells; spell levels 1-4 always replenished"
+                                 + (", " + ", ".join(rep) if rep else "") + " (not inficast spells)"),
+                   ("Nahal's Reckless Dweomer", f"{1 + wz // 6} uses, one back every 5 minutes"),
+                   ("Chaotic Affinity", "surges scale with Wizard level; Prismatic Spray rolls twice; Arcane Flux 5%")]
+            if wz >= 21:
+                out.append(("Fatidical Manipulation", "-fate N: the next surge is " + (f"N to N+{28 - wz}" if wz < 28 else
+                                                       "exactly N") + " (30 min cooldown; hard Wizard levels only)"))
+        elif school == "General":
             out = [("Generalist", "Arcane Flux 15% from cantrips" + ("; Spell Clutch at 21: resets level 1-2 spells, 30 min or "
                                                                       "rest" if ap != "Wild Mage" else ""))]
         else:

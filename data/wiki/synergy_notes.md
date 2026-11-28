@@ -887,3 +887,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   spell components).
 - PGCC (user): Illusion Wizard 10: Arcane Defense (Illusion) on the feat list, Bluff / Perform 2 = Cha -1 + 3; Wizard
   30: 9 = -1 + 10; generalist Wizard 21: Spell Clutch. All as Build Buddy.
+
+## Wild Mage path pass (2026-11-28)
+- A -path choice (overrides["arcane_path"] = "Wild Mage", the same picker as Shadow Mage). Added: checks (Wizard, General
+  school only, Wizard the main class); no Spell Clutch; a Wild Mage part in the Wizard block: 5% Greater Wild Surge,
+  replenish chance by spell level (levels 1-4 always; 5-9: 100 - (35 / 50 / 65 / 80 / 95 - level - 3 per 6 levels) -
+  matches the wiki table, 50% for 9th at 30), Nahal's Reckless Dweomer 1 + level / 6 uses, Chaotic Affinity (Prismatic
+  Spray twice), Fatidical Manipulation at 21 (range +7 down to exact at 28); Arcane Flux 5%.
+- User (from play): -fate used to allow Time Stop -> fate 100 (Avascular Mass) combos; a later update made -fate root
+  the caster for a round.
