@@ -2210,6 +2210,15 @@ _hr2 = G.Item("Helmet", EN.without_ac(_hr.text, "Helmet") + "\n+1 AC", "Headband
 check("...after swapping its AC +2 for an added AC +1: 7 free (as the basin showed)",
       EN.capacity(30, 3, _hr2, added=["+1 AC"])["free"], 7)
 
+# shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
+_ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
+             "Tower Shield (Bronze)", "Tower Shield")
+check("Bronze tower shield: 'Base Armor Class: +3' read, 2 motes (piercing 5%), nothing to replace",
+      (_ts.unread, EN.item_motes(_ts)[0], EN.without_ac(_ts.text, "Off hand") == _ts.text), ([], 2, True))
+_mt = G.Item("Off hand", "Base Armor Class: +3\nArmor Bonus: +2 (AC Shield Modifier)\nDamage Immunity: Piercing 10% Immunity "
+             "Bonus\nImproved Saving Throws: Universal +1\nWeight Reduction: 80% of Weight", "Tower Shield (Mithril)", "Tower Shield")
+check("Mithril tower shield: AC +2 12 + universal +1 6 + piercing 10% 4 = 22 motes", EN.item_motes(_mt)[0], 22)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

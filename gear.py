@@ -252,7 +252,7 @@ class Item:
             return
         if self._more2(line, low) or self._more(line, low):
             return
-        m = re.match(r"base armou?r class:\s*(\d+)", low)
+        m = re.match(r"base armou?r class:\s*\+?(\d+)", low)     # shields show "+3" (user's screenshot)
         if m:
             self.base_ac = int(m.group(1))
             return
