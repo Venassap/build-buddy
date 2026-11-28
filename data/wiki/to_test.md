@@ -15,5 +15,4 @@ tested.
   DR x/+1 creature with plain gloves, Vigilante 3 vs 4.
 - Ranger animal companions, summons, familiars, Shifter / Druid shape stats: the big pinned job.
 - Monk Body discipline Fortitude: missing in game at every tier (reported to the devs) - re-check after a fix.
-- Warlock: the whole PGCC list (pact passives, skills, Eldritch Carapace, whether Epic Pact replaces the lower
-  pact feats, Eldritch Blast dice and AB).
+- Warlock: negative / psychic pact immunities (no such damage in PGCC) - the rest confirmed 2026-11-28.

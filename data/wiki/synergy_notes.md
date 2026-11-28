@@ -861,3 +861,10 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   6; pacts; Eldritch Summon tier; pact spell tiers).
 - Assumed: Greater / Epic Pacts are counted as the highest tier owned (whether the game replaces the lower feat, like
   the Paladin Oaths, or keeps both).
+- PGCC (user, Norio Hull: Warlock 30, Epic Pact (Undying) + Pact (Star), Beguiling Influence, Otherworldly Whispers,
+  Dex 14, Cha 18, Con 18): feat list shows only "Epic Pact (Undying)" (+ "Epic Pacted Warlock"; lower tiers replaced)
+  and "Venom Immunity". Bear hits: "Damage Reduction absorbs 5" (5/+5), physical immunity 10% (30 -> 3 absorbed:
+  Eldritch Carapace II), "Healed 3 hit points" a round (regen 3). Spot -1 -> 2 with Star; Bluff / Intimidate /
+  Leadership / Taunt 9 = Cha 4 + 5; Lore 7 = 2 + 5. Eldritch Blast: ranged touch +22 = 20 + Dex 2; magic type 32-40
+  (15d6 at 80%); heals of 4-12 between blasts = Epic Undying's 1d4 / 6 levels. Epic Pact (Undying) needed Con 18
+  (Build Buddy checks it from the feat data). Negative / psychic immunity not testable here.
