@@ -2089,6 +2089,23 @@ check("Artist: +2 Leadership too (PGCC)", [v for w, v in N.Numbers(R.Planner(D, 
 check("Vindication 20: +6 Bluff / Intimidate, 10d6 Brutal Attack, no Ki Strike (PGCC: none up to Vigilante 14)",
       ([v for w, v in _vn.skill("Bluff")[1] if w.startswith("Cause")], _vn.sneak_dice()[0], _vn.ki_strike()), ([6], 10, 0))
 
+# Warlock page pass (2026-11-28)
+wlb = bardb([("Warlock", 30)])
+wlb.base.update({"Cha": 18, "Dex": 16})
+wlb.levels[0]["feats"]["bonus"] = D.feat_by_name["Pact (Undying)"]["id"]
+wlb.levels[9]["feats"]["bonus"] = D.feat_by_name["Greater Pact (Undying)"]["id"]
+wlb.levels[19]["feats"]["bonus"] = D.feat_by_name["Epic Pact (Undying)"]["id"]
+wlb.levels[4]["feats"]["bonus"] = D.feat_by_name["Pact (Star)"]["id"]
+_wn = N.Geared(R.Planner(D, wlb), 30)
+_wi = _wn.immunity_totals()
+check("Epic Undying: 25% negative, regen 3, DR 5/+5; Star 5% psychic; Carapace II 10% physical",
+      (_wi.get("Negative"), _wi.get("Psychic"), _wi.get("Slashing"),
+       max(it.regen for it in _wn.gear.all_items()), any("5/+5" in it.dr for it in _wn.gear.all_items())), (25, 5, 10, 3, True))
+check("Star Pact: +3 Spot", [v for w, v in _wn.skill("Spot")[1] if "Star" in w], [3])
+check("Warlock 30 Eldritch Blast 15d6", dict(_wn.warlock_lines())["Eldritch Blast"].startswith("15d6"), True)
+wlb.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 4\nArcane Spell Failure: 20%"}}
+check("Warlock spell failure -20%", N.Geared(R.Planner(D, wlb), 30).spell_failure()[0], 0)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

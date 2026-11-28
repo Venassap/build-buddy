@@ -1224,6 +1224,8 @@ class App:
             self._draw_cavalier(n, block)
         if cls.get("Knight"):
             self._draw_knight(n, block)
+        if n.warlock_lines():
+            block("Warlock", cls.get("Warlock", 0), n.warlock_lines(), ["Pact passives and Eldritch Carapace are in Other."])
         if n.swashbuckler_lines():
             block("Swashbuckler", cls.get("Swashbuckler", 0), n.swashbuckler_lines(),
                   ["Grace, Swashbuckler Dodge, Elegant / Insightful Strike and Panache are in saves, AC, attacks and skills."])

@@ -848,3 +848,16 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   as a feat but gives it no numbers.
   The "Ki Strike +1" text (base game Monk feat): unarmed counts as a +1 magic weapon vs damage reduction - so it may
   work, just never on AB / damage. To test: unarmed vs DR 5/+1 with plain gloves (absorb lines or not). A note now.
+
+## Warlock page pass (2026-11-28)
+- Already in: d6, Cha spells, Eldritch Blast at 2, Uncanny Dodge / familiar at 10, class feats 1 / 5 / 10 / 15 / 20 /
+  24 / 25 / 28 / 30, Beguiling Influence / Deceive Item / Otherworldly Whispers skills (from their texts), Eldritch
+  Euphony song levels, Dark Blessing.
+- Added: Pact passives by tier for all 7 pacts (5 / 10 / 15% immunity and 5/- .. 15/- resistance to the first element,
+  the second from Greater; Undying 5 / 15 / 25% negative, regeneration 1 / 2 / 3, DR 5/+1 / +3 / +5; Night Hag SR 10 /
+  18 / 26; skills +3 / +6 / +9; immunities as notes); Eldritch Carapace I / II (20 / 30: 5% / 10% physical, scripted);
+  spell failure -20% (pure from 3, or 6+ levels; Eldritch Armor -50%); a Warlock block (Eldritch Blast dice 2d6 at 2,
+  then (level + 1) / 2 from 5, + Harbinger / 4, + Mastery 2 / 6 / 12d6, touch AB BAB + Dex (x2 Precision) + 1 / 3 /
+  6; pacts; Eldritch Summon tier; pact spell tiers).
+- Assumed: Greater / Epic Pacts are counted as the highest tier owned (whether the game replaces the lower feat, like
+  the Paladin Oaths, or keeps both).

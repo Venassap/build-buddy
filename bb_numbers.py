@@ -297,6 +297,7 @@ class Numbers:
                 it.regen = 1
                 it.notes.append("immune to disease")
             out.append(it)
+        out += self.warlock_items()
         if self.spellsword_path() == "Arcane Marauder" and R.mod(self.hard["Int"]) > 0:
             it = self.G.Item("Class", "", "Arcane Marauder")
             it.resist.append(f"Physical {min(5, R.mod(self.hard['Int']))}/-")
@@ -469,6 +470,89 @@ class Numbers:
                      (7, "drow warrior, lizardfolk whipmaster, kobold commando"), (10, "dire tiger, medusa, mindflayer"),
                      (11, "epic harpy, gargoyle, minotaur"), (15, "epic basilisk, drider, manticore"),
                      (17, "epic drow warrior, lizardfolk whipmaster, kobold commando"))
+
+    # ---- Warlock (wiki Warlock page): each Pact's passives by tier (Pact / Greater / Epic)
+    PACTS = {
+        "Abyssal": dict(el=("Electrical", "Acid"), skills=("Intimidate",)),
+        "Infernal": dict(el=("Fire", "Acid"), skills=("Leadership",)),
+        "Fathomless": dict(el=("Cold", "Entropy"), skills=("Sail",), notes={2: "immune to fear"}),
+        "Star": dict(el=("Psychic", "Entropy"), skills=("Spot",), notes={2: "immune to fear; See the Unseen"}),
+        "Unseelie Fey": dict(el=("Cold", "Acid"), skills=("Perform", "Animal Empathy"),
+                             notes={1: "immune to charm", 2: "immune to dominate", 3: "Woodland Stride"}),
+        "Night Hag": dict(el=(), skills=("Bluff", "Use Traps"), sr=(10, 18, 26),
+                          notes={1: "immune to sleep", 2: "immune to disease"}),
+        "Undying": dict(el=(), skills=(), notes={2: "immune to poison and disease"}),
+    }
+
+    def pacts(self):
+        """{pact: tier 1-3}."""
+        out = {}
+        for p in self.PACTS:
+            t = 3 if self.has(f"Epic Pact ({p})") else 2 if self.has(f"Greater Pact ({p})") else 1 if self.has(f"Pact ({p})") else 0
+            if t:
+                out[p] = t
+        return out
+
+    def warlock_items(self):
+        out = []
+        for p, t in self.pacts().items():
+            d = self.PACTS[p]
+            it = self.G.Item("Class", "", f"{['', 'Pact', 'Greater Pact', 'Epic Pact'][t]} ({p})")
+            if d["el"]:
+                first, second = d["el"]
+                it.immunities.append(f"{first} {5 * t}%")
+                it.resist.append(f"{first} {5 * t}/-")
+                if t >= 2:
+                    it.immunities.append(f"{second} {5 * (t - 1)}%")
+                    it.resist.append(f"{second} {5 * (t - 1)}/-")
+            if p == "Undying":
+                it.immunities.append(f"Negative {(5, 15, 25)[t - 1]}%")
+                it.resist.append(f"Negative {(5, 15, 25)[t - 1]}/-")
+                it.regen = t
+                it.dr.append(f"5/+{(1, 3, 5)[t - 1]}")
+            it.skills = {s: 3 * t for s in d["skills"]}
+            if d.get("sr"):
+                it.sr = d["sr"][t - 1]
+            for lv, note in d.get("notes", {}).items():
+                if t >= lv:
+                    it.notes.append(note)
+            out.append(it)
+        wl = self.classes.get("Warlock", 0)
+        if wl >= 20:      # Eldritch Carapace I / II (scripted, not in the feat data): 5% physical immunity each
+            it = self.G.Item("Class", "", f"Eldritch Carapace {'II' if wl >= 30 else 'I'}")
+            it.immunities += [f"{x} {10 if wl >= 30 else 5}%" for x in ("Bludgeoning", "Piercing", "Slashing")]
+            out.append(it)
+        return out
+
+    def warlock_lines(self):
+        wl = self.classes.get("Warlock", 0)
+        if not wl:
+            return []
+        hb = self.classes.get("Harbinger", 0)
+        out = []
+        if wl >= 2:
+            dice = 2 if wl < 5 else (wl + 1) // 2
+            dice += hb // 4
+            mastery = 12 if self.has("Epic Eldritch Mastery") else 6 if self.has("Greater Eldritch Mastery") else \
+                2 if self.has("Eldritch Mastery") else 0
+            m_ab = {12: 6, 6: 3, 2: 1}.get(mastery, 0)
+            dex = self.mods["Dex"] * (2 if self.has("Precision Blast") else 1)
+            ab = self.p.bab(self.level) + dex + m_ab
+            agon = self.mods["Cha"] if self.has("Agonizing Blast") else 0
+            out.append(("Eldritch Blast", f"{dice + mastery}d6" + (f" + {agon}" if agon else "") + " (half the element, half "
+                                          f"magic; magic / positive alone 80%); ranged touch +{ab} (BAB + Dex"
+                                          + (" x2" if self.has("Precision Blast") else "") + (f" + {m_ab} Mastery" if m_ab else "")
+                                          + "); crit on 20: x1.5" + (f"; Harbinger +{hb // 4}d6" if hb >= 4 else "")))
+        pacts = self.pacts()
+        if pacts:
+            out.append(("Pacts", ", ".join(f"{['', 'Pact', 'Greater', 'Epic'][t]} {p}" for p, t in pacts.items()) +
+                        " - immunities, resistances and skills are in Other / skills; Epic Pacts stop Divine Might / Shield"))
+        summ = 6 if self.has("Epic Eldritch Summon") else 5 if self.has("Greater Eldritch Summon") else \
+            (4 if wl >= 17 else 3 if wl >= 12 else 2 if wl >= 8 else 1) if self.has("Eldritch Summon") else 0
+        if summ:
+            out.append(("Eldritch Summon", f"tier {summ} (evil planar streams), 6 min cooldown"))
+        out.append(("Pact spells", "unlimited: levels 1-2 with a Pact, 3-4 Greater, 5-6 Epic (some 3 min); 7-8 never"))
+        return out
 
     # ---- Swashbuckler (wiki Swashbuckler page)
     def swash_ok(self):
@@ -1501,6 +1585,9 @@ class Geared(Numbers):
         harb = self.classes.get("Harbinger", 0)
         if harb * 2 > self.level and red < 20:       # Harbinger: -20% with a majority of Harbinger levels
             red, who = 20, "Harbinger"
+        wl = self.classes.get("Warlock", 0)
+        if wl >= (3 if set(self.classes) == {"Warlock"} else 6) and red < 20:
+            red, who = (50, "Eldritch Armor") if self.has("Eldritch Armor") else (20, "Warlock")
         ss = self.classes.get("Spellsword", 0)
         if ss >= (1 if set(self.classes) == {"Spellsword"} else 6) and red < 20 and self.bladesinger_ok() is not False:
             red, who = 20, "Spellsword"              # wiki Spellsword page (Bladesinger: only in its stance)
