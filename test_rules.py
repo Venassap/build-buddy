@@ -2106,6 +2106,17 @@ check("Warlock 30 Eldritch Blast 15d6", dict(_wn.warlock_lines())["Eldritch Blas
 wlb.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 4\nArcane Spell Failure: 20%"}}
 check("Warlock spell failure -20%", N.Geared(R.Planner(D, wlb), 30).spell_failure()[0], 0)
 
+# Weapon Master page pass (2026-11-28)
+wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
+wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]
+wmb.gear = {"Main hand": {"name": "l", "base": "Longsword", "text": ""}}
+_wma = N.Geared(R.Planner(D, wmb), 30).weapon_attack()
+check("Weapon Master 20, longsword of choice: +4 AB (Superior + Epic Superior WF), 17-20 / x3",
+      ([v for w, v in _wma["parts"] if w.startswith("Superior")], _wma["crit"]), ([4], "17-20 / x3"))
+wmb.gear = {"Main hand": {"name": "r", "base": "Rapier", "text": ""}}
+_wmr = N.Geared(R.Planner(D, wmb), 30).weapon_attack()
+check("...not with another weapon", ([w for w, v in _wmr["parts"] if w.startswith("Superior")], _wmr["crit"]), ([], "18-20 / x2"))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

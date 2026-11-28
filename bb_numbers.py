@@ -1081,6 +1081,10 @@ class Numbers:
                                                        "+1 AB with their weapons)"))
         return out
 
+    def woc(self, w):
+        """Is `w` one of the build's Weapons of Choice (Weapon Master)?"""
+        return bool(w) and self.has(f"Weapon of Choice ({w['name'].lower()})")
+
     def signature_bonus(self):
         """Method: Signature Weapon +1 AB / damage, +2 with Improved Method: Signature Weapon Mastery (wiki Liberator
         page; soft AB, so no DR piercing). Unarmed: chosen on gloves, then kept without them (PGCC)."""
@@ -1945,6 +1949,11 @@ class Geared(Numbers):
             parts.append(("Shaman majority: lost pre-epic BAB back (soft)", self.shaman_ab()))
         if self.elegant_strike(w):
             parts.append(("Elegant Strike (Swashbuckler, at most Dex mod)", self.elegant_strike(w)))
+        if self.woc(w):
+            wm = self.classes.get("Weapon Master", 0)
+            sw = (1 if self.has("Superior Weapon Focus") else 0) +                 ((wm - 10) // 3 if self.has("Epic Superior Weapon Focus") and wm >= 13 else 0)
+            if sw:     # wiki table: +1 at 5, +2 at 13, +3 at 16, +4 at 19 (+1 every 3 levels after 13)
+                parts.append(("Superior Weapon Focus (Weapon of Choice)", sw))
         wa_attr, wa = self.weave_affinity()
         if wa and self.spellsword_path() == "Arcane Marauder" and not (w["size"] > self.size and not w["double"]):
             wa = 0
@@ -1986,6 +1995,9 @@ class Geared(Numbers):
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
                           size_mod(self.p)))
         # conditional bonuses the character sheet leaves out (user, 2026-11-25)
+        if self.woc(w) and self.has("Ki Damage"):
+            notes.append(f"Ki Damage: {self.classes.get('Weapon Master', 0)} a day, the next hit with your weapon of choice "
+                         "does maximum damage.")
         if not ranged and self.has("Opportunist"):
             notes.append("Opportunist: +4 AB on attacks of opportunity.")
         if ranged and self.has("Point Blank Shot"):
@@ -2068,7 +2080,8 @@ class Geared(Numbers):
         if self.has("Ki Critical") and self.has(f"Weapon of Choice ({w['name'].lower()})"):
             lo -= 2       # Weapon Master's Ki Critical: +2 threat with the Weapon of Choice (PGCC: Bladesinger longsword 17-20)
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
-        crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{w['mult']}" + (f" (+{massive} massive)" if massive else "")
+        cmult = w["mult"] + (1 if self.has("Increased Multiplier") and self.woc(w) else 0)
+        crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{cmult}" + (f" (+{massive} massive)" if massive else "")
         if two_handed:
             notes.append("Two-handed for your size: +1 AB (Arelith) - always in the combat log; the character sheet often leaves it out.")
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines

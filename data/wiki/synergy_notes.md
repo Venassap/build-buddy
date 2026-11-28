@@ -868,3 +868,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Leadership / Taunt 9 = Cha 4 + 5; Lore 7 = 2 + 5. Eldritch Blast: ranged touch +22 = 20 + Dex 2; magic type 32-40
   (15d6 at 80%); heals of 4-12 between blasts = Epic Undying's 1d4 / 6 levels. Epic Pact (Undying) needed Con 18
   (Build Buddy checks it from the feat data). Negative / psychic immunity not testable here.
+
+## Weapon Master page pass (2026-11-28)
+- Arelith only changed class skills. Already in: requirements, d10, grants (Ki Damage 1, Increased Multiplier and
+  Superior Weapon Focus 5, Ki Critical 7 - its +2 threat was added in the Bladesinger pass, Epic Superior WF 13).
+- Added: Superior Weapon Focus +1 AB and Epic Superior WF +1 at 13 and every 3 levels (+4 at 19) with a Weapon of
+  Choice; Increased Multiplier +1 crit multiplier with it (it was only in the Cavalier charge); a Ki Damage note.
