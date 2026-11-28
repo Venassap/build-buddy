@@ -885,3 +885,5 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Clutch at 21; Illusion specialist Bluff / Perform + Wizard / 3; a Wizard block (opposed school, passive, signature
   spells at 15, GSF / ESF school bonuses, Arcane Flux on all school spells at 21, CL vs dispels +1 / 2 / 3 at 28-30,
   spell components).
+- PGCC (user): Illusion Wizard 10: Arcane Defense (Illusion) on the feat list, Bluff / Perform 2 = Cha -1 + 3; Wizard
+  30: 9 = -1 + 10; generalist Wizard 21: Spell Clutch. All as Build Buddy.
