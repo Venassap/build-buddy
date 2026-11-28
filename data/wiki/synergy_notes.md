@@ -790,3 +790,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Path timing (user, 2026-11-28): the Spellsword Path Token comes at 11, but after level 11's picks, and every path
   feat needs Spellsword 12 - so the path is always picked at 12, as the wiki says. Build Buddy checks the path's level
   12 requirement ("needs Spellsword level 12" at 11). Tokens granted at a level aren't usable until the next pick.
+- PGCC (user, same Spellsword 30, hard Int 18): Imbue Weapon fire: weapon "Attack Bonus +5 (Temporary)", "Fire 2d8"
+  on the weapon and "+2 Fire Damage" as an effect (AB 32 -> 37). Imbue Armor cold: "Armor Bonus +5 (AC Armor
+  Modifier)" and +1 dodge (AC 15 -> 21); Ray of Frost: "Damage Immunity absorbs 9" + "Damage Resistance absorbs 15",
+  8 taken (32 raw: 30% then 15/-); without it 27 cold taken. Spell failure: "Arcane Spell Failure -20% (Temporary)"
+  put on the armour (chain 20% -> sheet 0%; on clothing too). All as Build Buddy.
