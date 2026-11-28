@@ -784,5 +784,6 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 
 ## Weapons page re-check (2026-11-28)
 - weapons.json (read 2026-11-21) still matches the live table: 69 weapons, finesse, sizes, damage, crits, groups.
-- Open: the page says an unproficient weapon is -8 AB (and no special abilities); the PGCC sheet showed -4
-  (Vrigdish's double axe). Build Buddy keeps -4 with a note; a combat log would show whether it's -8 in combat.
+- Unproficient weapons: -8 AB in combat (log: "Weapon Proficiency Penalty [-8]: Permanent"; Damask Cavalry Hammer
+  +22 / +17 / +12 vs Damask Warhammer +30 / +25 / +20, same group). It replaces the base game's -4, which is all the
+  character sheet shows (Vrigdish's +29 sheet = +25 in combat). Build Buddy now uses -8.

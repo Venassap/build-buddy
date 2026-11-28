@@ -359,7 +359,7 @@ check("...unless the item says UMD can't bypass it", gp, ["error"])
 
 # Vrigdish (Half-Orc Ranger 27 / Rogue 3, Str 30) with the Axe of the Yuirwood, a double axe: PGCC sheet
 # +29/+24/+19/+14, 3-12 +10, 19-20 / x3 (user, 2026-11-22). Double weapons are dual-wielded, never 1.5 x Str;
-# their other end isn't light; Exotic and not proficient: -4.
+# their other end isn't light; Exotic and not proficient: the sheet shows -4, combat -8 (log 2026-11-28), so 4 lower.
 vb = R.Build()
 vb.race, vb.alignment = D.race_by_name["Half-Orc"]["id"], "TN"
 vb.base = {"Str": 17, "Dex": 8, "Con": 14, "Int": 13, "Wis": 14, "Cha": 8}
@@ -375,7 +375,7 @@ vb.gear = {"Main hand": {"name": "Axe of the Yuirwood", "base": "Double Axe",
                                  "Massive Criticals: 2d8 Damage"}}
 vn = N.Geared(R.Planner(D, vb), 30)
 wa = vn.weapon_attack()
-check("Vrigdish double axe: attack like the PGCC sheet", wa["seq"], "+29/+24/+19/+14")
+check("Vrigdish double axe: the PGCC sheet's +29 less 4 more for not proficient (combat -8)", wa["seq"], "+25/+20/+15/+10")
 check("Vrigdish double axe: damage 3d4 +10 (no 1.5 x Str)", wa["damage"], "3d4 +10")
 check("Vrigdish double axe: critical 19-20 / x3", wa["crit"].split(" (")[0], "19-20 / x3")
 check("Vrigdish double axe: the other end, half Str", vn.weapon_attack(double_offhand=True)["damage"], "3d4 +5")

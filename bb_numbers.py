@@ -1812,11 +1812,12 @@ class Geared(Numbers):
             notes.append(f"Leaving stealth: +{2 if stealth >= 24 else 1} AB for 1 round, 5-round cooldown "
                          f"(combined Rogue level {stealth}; not on the character sheet).")
         if not self.proficient(w):
-            # the PGCC sheet shows -4 (Vrigdish's double axe, 2026-11-22); the wiki Weapons page says -8 and no special
-            # abilities (integrated spells...) - maybe another -4 in combat only (unchecked)
-            parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + ")", -4))
+            # wiki Weapons page and the combat log (user, 2026-11-28): "Weapon Proficiency Penalty [-8]"; a Damask Cavalry
+            # Hammer rolled +22 / +17 / +12 against a Damask Warhammer's +30 / +25 / +20 - -8 in all, replacing the
+            # base game's -4 (which is what the character sheet shows: Vrigdish's double axe, 2026-11-22)
+            parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + "; Arelith: the sheet shows -4)", -8))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) +
-                         " - -4 on the sheet; the wiki says -8 (in combat?) and no special abilities.")
+                         " - -8 AB in combat (the sheet shows -4) and no special abilities.")
         dr = it.sure_strike if it.sure_strike > bypass else 0
         if dr:
             notes.append(f"Beats damage reduction up to +{dr}" + (" (Sure Striking)" if it.sure_strike > weapon_ab else "")
