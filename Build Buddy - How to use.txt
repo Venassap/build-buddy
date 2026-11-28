@@ -1,12 +1,26 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.1.0)
+                         (Alpha 1.1.1)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.1.1
+  - The Enchanter (Dweomercraft): an "Enchant..." button on every gear
+    slot. It works out your Dweomercraft tier from your build, the
+    item's free motes (its built-in properties, a rune - natural ones
+    from "runes that glow" - and what you've added before) and the gold
+    per mote, like the basin. Pick aspects, then Imbue. Checked against
+    real basin screenshots (a Headband of Protection: 8 free, 7 after
+    swapping its AC). Adding AC replaces the item's own AC bonus.
+  - Gear Overview: every item's properties in one place, and totals
+    (Str +7, Discipline +12...) with the items each one comes from.
+  - Off-hand holdables: lanterns, bells, censers, tomes, instruments,
+    poppets... Add property's AC now uses the slot's own type (boots
+    dodge, amulet natural...); an off-hand weapon's AC is deflection.
 
 WHAT'S NEW IN 1.1.0
   The class-by-class pass is complete: Fighter to Zhentarim, with the
@@ -27,28 +41,6 @@ WHAT'S NEW IN 1.1.0
     Weapon, Opportunist, Uncanny Dodge vs traps, Artist's Leadership.
   - Fixed: an unproficient weapon is -8 AB in combat (the sheet shows
     -4); armour / shield proficiency is checked.
-
-WHAT'S NEW IN 1.0.1
-  The class-by-class pass continues: Commoner to Favored Soul, with the
-  unclear rules tested on PGCC characters.
-  - Commoner: must be your level 1 class.
-  - Dirgesinger: Curse Song recharge, Macabre Eulogy on Bard Songs,
-    Dirge of Harvest / Reprisal buffs, free Epic Spell Focus
-    (Necromancy); song uses now add up like the game's (14.67 -> 14).
-  - Dragon Disciple: hard ability boosts, rising hit dice, draconic
-    armour (stacks with everything), breath, climb with wings - and a
-    "Pick your bloodline..." link (breath element, immunity at 10).
-  - Druid: Totem Druid (pick your totem: -4 and the animal's boon), and
-    totem / elemental / plant shapes as buffs, matching PGCC sheets.
-    Trackless Step's +4 is wilderness-only, so no longer counted.
-  - Earthkin (Dwarven) Defender: damage reduction 13/+20, Defensive /
-    Iron Stance, Banner, Safeguard, Aegis, Magebane.
-  - Elementalist: spell levels and the four element paths.
-  - Favored Soul: Resist Energy feats, Path progression with Cleric.
-  - Numbers: gift and class immunities (with totals per type), feat
-    energy resistances, "Lore for scrolls"; the Other section now shows
-    without gear. Skills: what Bluff, Spot, Lore and Climb do on Arelith.
-  - Fixed: Sorcerers and Favored Souls get level 1 spells at level 1.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
@@ -132,7 +124,10 @@ RIGHT: tabs
   Numbers   HP, attacks, AC and saves at the level you've selected,
             with a breakdown of every number: naked, with your gear,
             and with your buffs.
-  Gear      Your items, slot by slot. "Pick from recipes..." lists
+  Gear      Your items, slot by slot. "Overview" (top of the list)
+            shows every item and the totals. "Enchant..." adds
+            Dweomercraft aspects within the item's free motes.
+            "Pick from recipes..." lists
             the Arelith wiki's craftable items for that slot (search
             and filter by type). For anything else (loot, custom
             items) paste the properties from the item's window, or
