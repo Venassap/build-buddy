@@ -2086,8 +2086,8 @@ check("Cause of Vigilance at Vigilante 3: +3 Spot and +3 Listen (PGCC)", ([v for
       [v for w, v in _vv.skill("Listen")[1] if w.startswith("Cause")]), ([3], [3]))
 _ar = bardb([("Fighter", 30)]); _ar.levels[0]["feats"]["general"] = D.feat_by_name["Artist"]["id"]
 check("Artist: +2 Leadership too (PGCC)", [v for w, v in N.Numbers(R.Planner(D, _ar), 30).skill("Leadership")[1] if w == "Artist"], [2])
-check("Vindication 20: +6 Bluff / Intimidate, 10d6 Brutal Attack, Ki Strike +2",
-      ([v for w, v in _vn.skill("Bluff")[1] if w.startswith("Cause")], _vn.sneak_dice()[0], _vn.ki_strike()), ([6], 10, 2))
+check("Vindication 20: +6 Bluff / Intimidate, 10d6 Brutal Attack, no Ki Strike (PGCC: none up to Vigilante 14)",
+      ([v for w, v in _vn.skill("Bluff")[1] if w.startswith("Cause")], _vn.sneak_dice()[0], _vn.ki_strike()), ([6], 10, 0))
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

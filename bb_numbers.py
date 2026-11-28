@@ -906,8 +906,10 @@ class Numbers:
     def ki_strike(self):
         """Ki Strike: unarmed AB and damage +(Body tier - 1) for Monks; Vigilante +1 at 8, +2 at 14 (wiki; the feat text
         says 7 / 13, the game data grants an old "Ki Strike +1" at 4 - to check); Improved Ki Strike +1 more."""
+        # PGCC (user, 2026-11-28, Fighter 10 / Vigilante 2-14, unarmed): AB = BAB + Str at every level, damage 1d3 + Str
+        # + Pugilist only - no Vigilante Ki Strike at all, whatever the wiki says; only the Monk's "Ki Strike" feat counts
         vig = self.classes.get("Vigilante", 0)
-        if not self.has("Ki Strike") and not vig:
+        if not self.has("Ki Strike"):
             return 0
         v = max(0, self.monk_tier("Body") - 1) if self.has("Ki Strike") else 0
         if not v and vig:

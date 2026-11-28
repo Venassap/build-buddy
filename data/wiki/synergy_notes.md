@@ -832,7 +832,10 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Poison 3; Skirmish Maneuver 5; Guerilla Warfare 12; Crippling Strike 15); the Causes' skills +3 (+6 from 11):
   Vigilance Spot, Freedom Climb / Sail, Vindication Bluff / Intimidate; Vigilante Ki Strike +1 at 8, +2 at 14 (wiki)
   even without the Monk's "Ki Strike" feat.
-- Open: Ki Strike timing - wiki 8 / 14, the Ki Strike feat text 7 / 13, game data an old "Ki Strike +1" feat at 4.
+- PGCC (user, Dichan Kelm, Fighter 10 / Vigilante 2-14, Vigilance, unarmed with gloves): AB = BAB + Str 5 at Vigilante
+  2, 3, 4, 7, 8, 10, 11, 13, 14 (sheet and log), damage 1d3 + 7 (Str + Pugilist) - no Ki Strike at all (wiki 8 / 14,
+  feat text 7 / 13, game data "Ki Strike +1" at 4: none of them show). Removed. Cause skills: Spot 6 / Listen 4 at 10,
+  9 / 7 at 11 (+3 -> +6, both). Brawler: "2 Haste APR" each level.
 - PGCC (user, Dichan Kelm: Human Fighter 10 / Vigilante 3 Vigilance, Artist + Alertness, ranks only in Bluff): Ki
   Barrier and Zen Archery on picking the Cause at 3. Spot 6 = -1 + Alertness 2 + Artist 2 + Cause 3. Listen 1 up to
   Vigilante 2, 4 at 3: Cause of Vigilance gives +3 Listen too (the wiki names only Spot). Leadership 1 = Cha -1 + 2
