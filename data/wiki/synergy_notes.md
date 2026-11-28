@@ -904,4 +904,4 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Added: Naug-adar +1 arcane CL a level; Fear Speaker +1 divine CL a level; Operative +1 CL at 1 / 3 / 5 (1:1 for
   Bards); Operative +1d6 sneak at 2 and 4; Enforcer +2 universal saves at 1 / 3 / 5, or Dark Blessing at 5 for a
   non-Blackguard with base Cha 12+ (like Harper Paragon); Loviatar's Whip +5 vs poison (game data grants it at
-  Operative 3, the wiki says 5). All need a DM token.
+  Operative 3, the wiki says 5 - PGCC (user): at 3). All need a DM token.
