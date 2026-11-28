@@ -34,7 +34,10 @@ SKILL_FEATS = {
     "Method: Signature Weapon": {"Intimidate": 2},
     "Improved Method: Signature Weapon Mastery": {"Intimidate": 5},
     "Skill Mastery": {"Disable Trap": 4, "Open Lock": 4, "Use Traps": 4},
-    "Opportunist": {"Hide": 4, "Move Silently": 4, "Sleight-of-hand": 4},     # wiki Rogue page (+4 AB on AoO too)
+    "Opportunist": {"Hide": 4, "Move Silently": 4, "Sleight-of-hand": 4},
+    # PGCC (user, 2026-11-28): Leadership +2 from Artist at level 1 - the base game's Persuade bonus, kept under the new
+    # name; the feat text only names Perform and Spot
+    "Artist": {"Perform": 2, "Spot": 2, "Leadership": 2},     # wiki Rogue page (+4 AB on AoO too)
     "Courteous Magocracy": {"Lore": 2, "Spellcraft": 2},
     # every Enchantment Spell Focus feat: +2 soft Bluff, Leadership, Perform (wiki Feat changes)
     "Spell Focus (Enchantment)": {"Bluff": 2, "Leadership": 2, "Perform": 2},
@@ -1159,8 +1162,9 @@ class Numbers:
                         if sk == name and (f"{dn} domain", int(mm.group(1))) not in parts:
                             parts.append((f"{dn} domain", int(mm.group(1))))
         vig = self.classes.get("Vigilante", 0)
-        for cause, sks in (("Vigilance", ("Spot",)), ("Freedom", ("Climb", "Sail")), ("Vindication", ("Bluff", "Intimidate"))):
-            if vig and name in sks and self.has(f"Cause of {cause}"):     # +3, +6 from Vigilante 11 (wiki)
+        # +3, +6 from Vigilante 11 (wiki); Vigilance gives Listen too (PGCC: Listen 1 -> 4 on picking it at Vigilante 3)
+        for cause, sks in (("Vigilance", ("Spot", "Listen")), ("Freedom", ("Climb", "Sail")), ("Vindication", ("Bluff", "Intimidate"))):
+            if vig and name in sks and self.has(f"Cause of {cause}"):
                 parts.append((f"Cause of {cause}", 6 if vig >= 11 else 3))
         if name in ("Bluff", "Intimidate", "Leadership", "Perform") and self.has("Panache!") and self.swash_ok():
             # PGCC (user, 2026-11-28, Swashbuckler 30, rested / re-equipped each time): Bluff = Cha mod + Int mod + 4
