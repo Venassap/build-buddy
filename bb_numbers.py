@@ -87,7 +87,7 @@ class Numbers:
             a = "Dex" if self.hard["Dex"] > self.hard["Str"] else "Str"
             out[a] = out.get(a, 0) + n
         sb = self.classes.get("Swashbuckler", 0)
-        if sb >= 7:       # wiki Swashbuckler page: +1 soft Int a 7 Swashbuckler levels
+        if sb >= 7 and self.swash_ok():   # +1 soft Int a 7 levels; lost with a large shield too (PGCC: Int 20 -> 16)
             out["Int"] = out.get("Int", 0) + sb // 7
         return out
 
@@ -491,9 +491,10 @@ class Numbers:
         return d if d and self.swash_ok() else 0
 
     def elegant_strike(self, w):
-        """+1 AB at 10, +1 per 10 more, at most the Dex modifier (Swashbuckler weapon)."""
+        """+1 AB at 10, +1 per 10 more, at most the Dex modifier, with a Swashbuckler weapon or unarmed (PGCC: unarmed
+        +32 = 25 + 4 + 3; the game says "3 attack bonus from wearing light or no armor")."""
         sb = self.classes.get("Swashbuckler", 0)
-        if not self.has("Elegant Strike") or not self.swash_ok() or not self.swash_weapon(w):
+        if not self.has("Elegant Strike") or not self.swash_ok() or (w is not None and not self.swash_weapon(w)):
             return 0
         return max(0, min(sb // 10, self.mods["Dex"]))
 
@@ -524,7 +525,8 @@ class Numbers:
                                            "cooldown"))
         if sb >= 13:
             out.append(("Acrobatic Skill Mastery", f"3 rounds +50% speed and Freedom of Movement, {'2' if sb >= 24 else '3'} min "
-                                                   f"cooldown; +{sb // 2} Climb"))
+                                                   f"cooldown; +{sb // 2} on climbing / rope checks (not the Climb skill on "
+                                                   "the sheet)"))
         return out
 
     # ---- Spellsword (wiki Spellsword page)
@@ -1064,6 +1066,8 @@ class Numbers:
             parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
         # PGCC (user, 2026-11-27, Monk 30, Body and Martial Master): the sheet shows +26 (BAB 20 + Str 3 + Ki Strike 3),
         # the combat log rolls at +28 / +23 - Martial's +2 stacks but isn't on the character sheet
+        if self.elegant_strike(None):
+            parts.append(("Elegant Strike (Swashbuckler, at most Dex mod)", self.elegant_strike(None)))
         if self.ki_strike():
             parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
                           self.ki_strike()))
@@ -1158,8 +1162,6 @@ class Numbers:
             pv = max(self.mods["Int"], self.mods["Cha"])
             if pv > 0:
                 parts.append(("Panache! (best of Int / Cha)", pv))
-        if name == "Climb" and self.has("Acrobatic Skill Mastery"):
-            parts.append(("Acrobatic Skill Mastery (Swashbuckler / 2)", self.classes.get("Swashbuckler", 0) // 2))
         ok, ot = self.oath()
         if ok and self.OATH_SKILL[ok] == name:
             parts.append((f"{['', 'Oath', 'Greater Oath', 'Epic Oath'][ot]} of {ok}", 3 * ot))

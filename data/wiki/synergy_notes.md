@@ -810,3 +810,10 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   Intimidate, Leadership, Perform; Acrobatic Skill Mastery + level / 2 Climb; all but Int and Climb off in medium /
   heavy armour (Elven chainmail counts as light) or with a large / tower shield; a Swashbuckler block (Feint and
   Second Intention DCs, Third Intention cooldown, Acrobatics).
+- PGCC (user, Arto Alley: Human Swashbuckler 30, Str 19 Dex 18 hard Int 16, rapier): the game says "Gaining 4
+  intelligence, 3 attack bonus, 3 dodge AC and 4 reflex bonus from wearing light or no armor". Int 20 (16 with a
+  large shield: the soft Int follows the armour rule too); AB +32 rapier AND unarmed (Elegant Strike unarmed - fixed),
+  +29 with the shield; AC 17 = 10 + 4 + 3 dodge (16 with the shield's +2 instead); Reflex 26 (22 with the shield);
+  rapier "+5 Piercing" (Insightful, Int mod 5) - still shown with the shield (sheet stale? unchecked). Climb 4 = Str
+  only: Acrobatics' +15 isn't on the Climb skill (removed; it's for climbing / rope checks). Bluff / Intimidate /
+  Leadership / Perform 8, -1 with the shield: +9, not the +5 (Int mod) Build Buddy gives - open.
