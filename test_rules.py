@@ -2242,6 +2242,11 @@ _dc = EN.capacity(30, 3, G.Item("Boots", _dl, "Boots"), added=[_dl])
 check("Death +1 imbued on blank boots: 2 motes used, 24 free, Mind +1 next for 600 gold",
       (_dc["used"], _dc["free"], EN.gold(_dc["used"], EN.aspect_motes(_sv[2][0]))), (2, 24, 600))
 
+# gold (user, 2026-11-29): boots with an imbued AC +1 (6 motes, 1,800 gold), then Dex +1 and Str +1 together cost
+# 14,151; the wiki's per-mote table gives 14,148 (perhaps rounding in the table)
+check("AC +1 on blank boots costs 1,800 gold", EN.gold(0, 6), 1800)
+check("...then Dex +1 and Str +1 together: within 5 gold of the basin's 14,151", abs(EN.gold(6, 16) - 14151) <= 5, True)
+
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
              "Tower Shield (Bronze)", "Tower Shield")
