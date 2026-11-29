@@ -165,6 +165,10 @@ def weapons():
             # the item window (user, 2026-11-29): "Base Item: Dart", "Weapon Size: Tiny" (the wiki table says small)
             if "Throwing Dagger" in _WEAPONS:
                 _WEAPONS["Throwing Dagger"]["size"] = 1
+            # every throwing axe on the PGCC is 1d6 (user, 2026-11-29); the wiki and the game data say 1d8. The live
+            # server isn't checked
+            if "Throwing Axe" in _WEAPONS:
+                _WEAPONS["Throwing Axe"]["damage"] = "1d6"
         except OSError:
             _WEAPONS = {}
     return _WEAPONS

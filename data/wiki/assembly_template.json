@@ -20,7 +20,7 @@
       [1, {"damage": [["1", "Magical"]]}], [11, {"damage": [["2", "Magical"]]}], [21, {"damage": [["3", "Magical"]]}]]},
     {"name": "Blade Thirst", "classes": ["Ranger"], "item": "wand or scroll",
      "physical": true,
-     "note": "in game it's physical damage and a bleeding wound, not the wiki's negative and vampiric (PGCC, level 30). Not tested: lower levels (the wiki's damage is used, and no wound below 21), and with another physical spell (blocked here)",
+     "note": "in game it's physical damage and a bleeding wound, not the wiki's negative and vampiric (PGCC, level 30). Not tested: lower levels (the wiki's damage is used, and no wound below 21)",
      "steps": [
       [1, {"damage": [["2", "Physical"]]}], [11, {"damage": [["1d4", "Physical"]]}],
       [21, {"damage": [["1d6", "Physical"]], "wounding": 22}]]},

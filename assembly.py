@@ -89,21 +89,26 @@ def average(amount):
 
 
 def problems(slots, base, level=30):
-    """Why these can't go on one template: [text]."""
-    out = []
-    phys = [s for s in slots if (spell(s) or {}).get("physical")]
-    if len(phys) > 1:
-        out.append("Only one spell that adds physical damage fits on a template (" + ", ".join(phys) + ")")
-    # PGCC (user, 2026-11-29): a temporary sonic essence is refused with "This template already has an essence of that
-    # energy type" - so essences and Deafening Clang can't share a type. Darkfire can join a fire essence (wiki)
-    seen = set()
+    """Why these can't go on one template: [text]. Each damage type fits once (PGCC, user, 2026-11-29: "This template
+    already has an essence of that energy type" for Keen Edge on Greater Magic Weapon, a cold essence on Elemental
+    Weapon (cold), and sonic with Deafening Clang). The wiki's exceptions, not tested: Darkfire can join a fire essence
+    (so its types don't count here), and "only vs" divine damage (Bless Weapon, Holy Sword) can join a divine essence."""
+    out, seen = [], {}
     for s in slots:
-        if "essence: " in s or s == "Deafening Clang":
-            kind = effects(s, level, base)["damage"][0][1]
-            if kind in seen:
-                out.append(f"The template already has an essence of that energy type ({kind})"
-                           + (", and Deafening Clang counts as one" if "Deafening Clang" in slots and kind == "Sonic" else ""))
-            seen.add(kind)
+        if not s or s == EMPTY:
+            continue
+        if s == "Darkfire":
+            keys = [("Darkfire", "")]
+        elif (spell(s) or {}).get("physical"):
+            keys = [("Physical", "")]
+        else:
+            keys = list(dict.fromkeys((kind, vs) for _, kind, vs in effects(s, level, base)["damage"]))
+        hit = next((k for k in keys if k in seen), None)
+        if hit:
+            kind = hit[0] + (f" vs {hit[1]}" if hit[1] else "")
+            out.append(f"{s} can't go on: the template already has {kind} ({seen[hit]})")
+        for k in keys:
+            seen.setdefault(k, s)
     return out
 
 

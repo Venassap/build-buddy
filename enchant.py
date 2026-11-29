@@ -101,7 +101,9 @@ def item_motes(item, weapon=None):
     for against, t, v in item.ac_vs:
         add((f"AC +{v} vs {against}", 3 * v))
     if item.enhancement:
-        add((f"Enhancement +{item.enhancement}", 6 * item.enhancement))
+        # +1 imbued on gloves is 10 motes (user, 2026-11-29; the wiki: 6 per +1, and 10 to add). At least 10 fits it;
+        # weapons, and +2 and up, aren't tested
+        add((f"Enhancement +{item.enhancement}", max(10, 6 * item.enhancement)))
     if item.attack and item.attack > item.enhancement:
         add((f"Attack bonus +{item.attack}", 4 * item.attack))
     for k, v in item.skills.items():

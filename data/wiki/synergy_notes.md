@@ -954,7 +954,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Glove enchants unarmed (PGCC, Monk 23, Body Master, Dex 16): +23 / +18 / +13, 2-20 + 1, +3 Physical bare; enhancement
   +1 gauntlets: +24 / +19 / +14 and "+1 Bludgeoning Damage". Keen works (user; the range is worked out as for weapons).
   Ki Strike's feat text: its AB stacks with Gauntlet AB; DR piercing uses only the Gauntlet AB. Not tested: both
-  enhancement and AB on one pair (the higher is used, as on weapons), and whether enhancement counts 6 or 10 once imbued.
+  enhancement and AB on one pair (the higher is used, as on weapons). Enhancement +1 on
+  gloves: the user's "cost 10 motes" is taken as the imbued count (the question asked), so max(10, 6 per +1) is used;
+  weapons, and +2 and up, not tested.
 - Gold is per item in the stack: Throwing Axe (Bronze), Str +1: 2,400 for 1, 120,000 for 50; enhancement +1 150,000 for
   50. Axes don't get damage, arrows do (2 acid = 8 motes; 500 arrows: Coin Cost Sum blank, 1.2 million by this rule).
 - Players enchant ammunition and thrown weapons with Assembly Templates (wiki Assembly_Template, read 2026-11-29):
@@ -962,11 +964,11 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   - Darkfire, Greater Magic Weapon and Deafening Clang are as the wiki says.
   - Blade Thirst isn't (wiki: negative damage and vampiric). At level 30, cast or from a scroll, on Stable and Standard
     templates: physical 1d6 (slashing on piercing weapons, piercing on slashing ones), Wounding DC 22; on the item
-    "Damage Bonus: Slashing 1d6 Damage", "On Hit: Bleeding Wound DC=22". Not tested: lower levels, and with another
-    physical spell.
+    "Damage Bonus: Slashing 1d6 Damage", "On Hit: Bleeding Wound DC=22". Not tested: lower levels.
   - Elemental Weapon by -stream: Fire fire, Water cold, Earth acid, Air electrical, Ooze acid.
   - Throwing daggers work: "Base Item: Dart", Tiny, piercing, 1d4 (the wiki's weapon table says small: fixed).
   - Temporary sonic essence and Deafening Clang: refused, "This template already has an essence of that energy type."
-    Build Buddy blocks any two essences of one type, and Clang with sonic. Not tested: an essence with an Elemental
-    Weapon of its type (allowed, the higher counts).
-  - Open: the Throwing Axe (Bronze) window says 1d6, the wiki and the game data say 1d8 (kept at 1d8).
+    The same message for Keen Edge on a template with Greater Magic Weapon, and a cold essence on one with Elemental
+    Weapon (cold). So each damage type fits once (physical is one type): Build Buddy blocks every repeat. Kept from the
+    wiki, not tested: Darkfire can join a fire essence; Bless Weapon / Holy Sword can join a divine one.
+  - Throwing axes are all 1d6 on the PGCC (the wiki and the game data say 1d8): changed to 1d6. Live isn't checked.
