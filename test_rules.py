@@ -2235,6 +2235,13 @@ check("Saves to add: Death / Mind +1 are 2 motes, the others 1 (7 in all, 2,100 
 check("...and once on the item they count the same",
       [EN.item_motes(G.Item("Boots", EN.aspect_line(a, c, "Boots"), "Boots"))[0] for a, c in _sv], [1, 1, 2, 1, 2])
 
+# the basin (user, 2026-11-29): Death +1 imbued on the blank boots, taken out and put back: [2] motes, cap 24, and
+# preparing Mind Affecting +1 is 2 motes, 600 gold
+_dl = EN.aspect_line(_sv[4][0], "Death", "Boots")
+_dc = EN.capacity(30, 3, G.Item("Boots", _dl, "Boots"), added=[_dl])
+check("Death +1 imbued on blank boots: 2 motes used, 24 free, Mind +1 next for 600 gold",
+      (_dc["used"], _dc["free"], EN.gold(_dc["used"], EN.aspect_motes(_sv[2][0]))), (2, 24, 600))
+
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
              "Tower Shield (Bronze)", "Tower Shield")
