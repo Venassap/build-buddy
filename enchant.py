@@ -215,14 +215,15 @@ def capacity(level, tier_n, item, weapon=None, added=()):
             "free": left + rm - add_used, "rune_tier": rt, "natural": nat}
 
 
-def gold(used_before, motes):
-    """Gold for `motes` more motes on an item already using `used_before` (per-mote price by the running total)."""
+def gold(used_before, motes, stack=1):
+    """Gold for `motes` more motes on an item already using `used_before` (per-mote price by the running total), for
+    every item in the stack (the basin, user 2026-11-29: 50 throwing axes, 8 motes = 120,000; one axe 2,400)."""
     table = data()["gold_per_mote"]["per_mote"]
     price = {int(k): v for k, v in table.items() if k.isdigit()}
     total = 0
     for n in range(used_before + 1, used_before + motes + 1):
         total += 300 if n <= 13 else price.get(n, 2500)
-    return total
+    return total * max(1, stack)
 
 
 def is_plain_ac(line, slot):
@@ -237,12 +238,15 @@ def without_ac(text, slot):
 
 
 def aspects(slot, weapon=None):
-    """The aspects this slot can take: [(label, aspect dict)]."""
+    """The aspects this slot can take: [(label, aspect dict)]. Gloves take every weapon aspect (the basin, user
+    2026-11-29, a blank gauntlet: enhancement 10, AB 4, damage 2 / 1d4 8, keen 4, massive criticals 4 / 1d8 8, vampiric
+    4; bracers not checked). Thrown weapons don't take damage, but arrows do."""
     out = []
-    melee = weapon is not None and not set(weapon.get("groups", [])) <= {"Missile", "Thrown"}
-    is_weapon = weapon is not None
+    gloves = slot == "Gloves"
+    melee = gloves or weapon is not None and not set(weapon.get("groups", [])) <= {"Missile", "Thrown"}
+    is_weapon = gloves or weapon is not None
     for a in data()["aspects"]:
-        on = a["on"]
+        on = "any" if slot == "Ammo" and a["group"] == "Damage" else a["on"]
         if on == "weapon" and not is_weapon or on == "melee" and not melee:
             continue
         if on == "not containers" and slot == "Ammo":

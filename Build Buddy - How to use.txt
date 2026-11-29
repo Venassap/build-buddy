@@ -126,7 +126,11 @@ RIGHT: tabs
             and with your buffs.
   Gear      Your items, slot by slot. "Overview" (top of the list)
             shows every item and the totals. "Enchant..." adds
-            Dweomercraft aspects within the item's free motes.
+            Dweomercraft aspects within the item's free motes. On
+            ammunition and thrown weapons it opens the Assembly
+            Template instead: pick a template, then its essences and
+            weapon spells (the basin is still there, but it charges
+            for every one in the stack).
             "Pick from recipes..." lists
             the Arelith wiki's craftable items for that slot (search
             and filter by type). For anything else (loot, custom

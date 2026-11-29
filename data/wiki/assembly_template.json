@@ -1,0 +1,57 @@
+{
+  "source": "wiki.nwnarelith.com/Assembly_Template (read 2026-11-29); essences from the wiki's Alchemy page (Arelith Buddy's crafting data)",
+  "templates": [
+    {"name": "Basic", "dc": 5, "stable": 0, "unstable": 1, "condition": "Permanent"},
+    {"name": "Simple", "dc": 15, "stable": 1, "unstable": 1, "condition": "Permanent"},
+    {"name": "Standard", "dc": 25, "stable": 0, "unstable": 3, "condition": "Consumable (can't be repaired)"},
+    {"name": "Stable", "dc": 35, "stable": 2, "unstable": 1, "condition": "Repairable (at 20 charges or fewer)"}
+  ],
+  "permanent": {"amounts": ["1d4", "4", "1d6"],
+                "types": ["Acid", "Cold", "Divine", "Electrical", "Entropy", "Fire", "Negative", "Poison", "Positive", "Psychic", "Sonic"]},
+  "temporary": {"amounts": ["1d4", "1d6"],
+                "types": ["Acid", "Cold", "Divine", "Electrical", "Fire", "Negative", "Positive", "Sonic"]},
+  "spells_note": "steps: [from character level, effects]. damage: [amount, type] or [amount, type, only vs]. Physical becomes Slashing or Piercing by the ammunition. A wand's or scroll's caster level counts if it's higher.",
+  "spells": [
+    {"name": "Bless Weapon", "classes": ["Paladin"], "item": "wand or scroll", "steps": [
+      [1, {"damage": [["2d4", "Divine", "Undead"]]}],
+      [16, {"damage": [["2d4", "Divine", "Undead"], ["2d4", "Divine", "Outsider"]]}],
+      [26, {"damage": [["2d4", "Divine", "Undead"], ["2d4", "Divine", "Outsider"], ["2d4", "Divine", "Dragon"]]}]]},
+    {"name": "Blackstaff", "classes": ["Wizard", "Sorcerer"], "item": "scroll", "steps": [
+      [1, {"damage": [["1", "Magical"]]}], [11, {"damage": [["2", "Magical"]]}], [21, {"damage": [["3", "Magical"]]}]]},
+    {"name": "Blade Thirst", "classes": ["Ranger"], "item": "wand or scroll",
+     "note": "the wiki says both +3 and +4 vampiric regeneration at level 21 and up: the lower one is used, not tested",
+     "steps": [
+      [1, {"damage": [["2", "Negative"]], "vampiric": 2}], [11, {"damage": [["1d4", "Negative"]], "vampiric": 3}],
+      [21, {"damage": [["1d6", "Negative"]], "vampiric": 3}]]},
+    {"name": "Darkfire", "classes": ["Cleric", "Favored Soul", "Harbinger"], "item": "wand or scroll", "steps": [
+      [1, {"damage": [["1", "Fire"], ["1", "Negative"]]}], [11, {"damage": [["2", "Fire"], ["2", "Negative"]]}],
+      [21, {"damage": [["3", "Fire"], ["3", "Negative"]]}]]},
+    {"name": "Deafening Clang", "classes": ["Paladin"], "item": "wand or scroll", "steps": [
+      [1, {"damage": [["1", "Sonic"]]}], [7, {"damage": [["2", "Sonic"]]}], [14, {"damage": [["3", "Sonic"]]}],
+      [21, {"damage": [["4", "Sonic"]]}], [28, {"damage": [["5", "Sonic"]]}]]},
+    {"name": "Elemental Weapon", "classes": ["Wizard", "Sorcerer"], "item": "wand or scroll",
+     "choices": ["Acid", "Cold", "Electrical", "Fire"],
+     "note": "the caster's -stream picks the element (the wiki doesn't list which ones: these four are a guess)",
+     "steps": [
+      [1, {"damage": [["1d4", "*"]]}], [11, {"damage": [["1d6", "*"]]}], [21, {"damage": [["1d8", "*"]]}]]},
+    {"name": "Greater Magic Weapon", "classes": ["Bard", "Cleric", "Paladin", "Sorcerer", "Wizard", "Favored Soul"],
+     "item": "wand or scroll", "physical": true, "steps": [
+      [1, {"damage": [["1", "Physical"]]}], [7, {"damage": [["2", "Physical"]]}], [14, {"damage": [["3", "Physical"]]}],
+      [21, {"damage": [["4", "Physical"]]}], [28, {"damage": [["5", "Physical"]]}]]},
+    {"name": "Holy Sword", "classes": ["Paladin"], "item": "", "steps": [
+      [1, {"damage": [["1d8", "Divine", "Evil"]]}]]},
+    {"name": "Inflict Critical Wounds", "classes": ["Blackguard"], "item": "", "steps": [
+      [1, {"damage": [["1d4", "Negative"]]}], [11, {"damage": [["1d6", "Negative"]]}], [21, {"damage": [["1d8", "Negative"]]}]]},
+    {"name": "Inflict Serious Wounds", "classes": ["Blackguard"], "item": "", "steps": [
+      [1, {"damage": [["1d4", "Negative"]]}], [11, {"damage": [["1d6", "Negative"]]}]]},
+    {"name": "Keen Edge", "classes": ["Bard", "Wizard", "Sorcerer"], "item": "wand or scroll", "physical": true, "steps": [
+      [1, {"damage": [["2", "Physical"]], "wounding": 16}], [11, {"damage": [["1d4", "Physical"]], "wounding": 16}],
+      [18, {"damage": [["1d4", "Physical"]], "wounding": 18}], [20, {"damage": [["1d4", "Physical"]], "wounding": 20}],
+      [21, {"damage": [["1d6", "Physical"]], "wounding": 20}], [22, {"damage": [["1d6", "Physical"]], "wounding": 22}],
+      [24, {"damage": [["1d6", "Physical"]], "wounding": 24}], [26, {"damage": [["1d6", "Physical"]], "wounding": 26}]]},
+    {"name": "Magic Weapon", "classes": ["Bard", "Cleric", "Paladin", "Sorcerer", "Wizard", "Favored Soul"],
+     "item": "wand or scroll", "physical": true, "steps": [
+      [1, {"damage": [["1", "Physical"]]}], [11, {"damage": [["2", "Physical"]]}], [21, {"damage": [["3", "Physical"]]}]]}
+  ],
+  "use": "A bundle holds 500; each use on a template makes 100 (-quiverall makes 500), and uses up the template's charges and those of filled unstable slots. At 0 charges the template is destroyed. Permanent essences can't be changed once they're on."
+}

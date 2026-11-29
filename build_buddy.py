@@ -895,8 +895,7 @@ class App:
                                                                                  lambda: self.gear_slot or "Main hand"))
         self.add_prop_btn.pack(side="left", padx=(0, 6))
         self.button(top2, "Pick from recipes…", lambda: RecipePicker(self, self.gear_slot)).pack(side="left")
-        self.button(top2, "Enchant…", lambda: Enchanter(self, self.gear_slot) if self.gear_slot else None).pack(
-            side="left", padx=(6, 0))
+        self.button(top2, "Enchant…", self._open_enchant).pack(side="left", padx=(6, 0))
         self.ammo_btn = self.button(self.gear_base_row, "Create Ammo", self._create_ammo)
         self.button(bot, "Save item", self._gear_save).pack(side="right")
         self.button(bot, "Clear slot", self._gear_clear).pack(side="right", padx=6)
@@ -1034,6 +1033,14 @@ class App:
             self.root.after_cancel(job)
         self._gear_job = self.root.after(700, self._gear_autosave)
 
+    def _open_enchant(self):
+        """The Enchanter, or the Assembly Template for ammunition and thrown weapons (the basin is there too)."""
+        import assembly as AT
+        if self.gear_slot:
+            self._gear_save()
+            base = self.build.gear.get(self.gear_slot, {}).get("base")
+            (AssemblyTemplate if AT.applies(self.gear_slot, base) else Enchanter)(self, self.gear_slot)
+
     def _create_ammo(self):
         """Fill the Ammo slot with what Create Ammunition makes at the build's level, for its launcher."""
         p = R.Planner(self.data, self.build)
@@ -1061,7 +1068,8 @@ class App:
     def _gear_autosave(self):
         """Your edits count straight away: the item is saved when you stop typing (if it changed)."""
         self._gear_job = None
-        cur = {k: v for k, v in self.build.gear.get(self.gear_slot, {}).items() if k != "added"} if self.gear_slot else {}
+        cur = {k: v for k, v in self.build.gear.get(self.gear_slot, {}).items()
+               if k not in ("added", "template")} if self.gear_slot else {}
         if self.gear_slot and self._gear_fields() != cur:
             self._gear_save()
 
@@ -1175,6 +1183,11 @@ class App:
             added = [a for a in old.get("added", []) if a.strip() in kept]      # lines you imbued (the Enchanter)
             if added:
                 self.build.gear[self.gear_slot]["added"] = added
+            tpl = old.get("template")               # the Assembly Template: the lines of it that are still there
+            if tpl:
+                left = [l for l in tpl.get("lines", []) if l.strip() in kept]
+                if left:
+                    self.build.gear[self.gear_slot]["template"] = dict(tpl, lines=left)
         else:
             self.build.gear.pop(self.gear_slot, None)
         self._gear_preview(G.Item(self.gear_slot, d["text"], d["name"], d["base"]))
@@ -2110,6 +2123,9 @@ class Enchanter(Dialog):
         self.item = G.Item(slot, self.base_text, d.get("name", ""), d.get("base"))
         self.weapon = G.weapons().get(self.item.base) if slot in ("Main hand", "Off hand") and self.item.base else None
         self.prepared = []          # [(label, aspect, choice, motes, line)]
+        import assembly as AT
+        self.stacks = AT.applies(slot, self.item.base)      # ammunition and thrown weapons: gold for each one
+        self.stack = tk.StringVar(value="1" if not self.stacks else "500" if slot == "Ammo" else "50")
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=12, pady=(10, 4))
         app.label(top, f"{self.item.name or slot}", ACCENT, app.bold).pack(anchor="w")
@@ -2134,6 +2150,14 @@ class Enchanter(Dialog):
             cb.pack(side="left", padx=8)
             self.rune.set(runes[0])
             cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
+        if self.stacks:
+            sf = tk.Frame(self, bg=PANEL)
+            sf.pack(fill="x", padx=12, pady=4)
+            app.label(sf, "How many in the stack", DIM, app.small).pack(side="left")
+            tk.Spinbox(sf, from_=1, to=9999, textvariable=self.stack, width=6, bg=BG, fg=TEXT, relief="flat",
+                       buttonbackground=HOVER_BG, insertbackground=TEXT, font=app.small).pack(side="left", padx=8)
+            app.label(sf, "The basin charges the gold for every one of them.", WARN, app.small).pack(side="left")
+            self.stack.trace_add("write", lambda *a: self.refresh())
         # picker
         pf = tk.Frame(self, bg=PANEL)
         pf.pack(fill="x", padx=12, pady=4)
@@ -2237,6 +2261,10 @@ class Enchanter(Dialog):
             del self.prepared[int(sel[0])]
             self.refresh()
 
+    def _stack(self):
+        n = self.stack.get().strip()
+        return max(1, int(n)) if self.stacks and n.isdigit() else 1
+
     def refresh(self):
         EN = self.EN
         cap, _ = self._cap()
@@ -2251,7 +2279,8 @@ class Enchanter(Dialog):
         run = cap["used"]
         total_m = total_g = 0
         for i, (lbl, a, ch, m, line) in enumerate(self.prepared):
-            g = EN.gold(run, m) if m else (300 if len(self.prepared) == 1 and a["group"] == "Light" else 0)
+            g = EN.gold(run, m, self._stack()) if m else \
+                (300 * self._stack() if len(self.prepared) == 1 and a["group"] == "Light" else 0)
             run += m
             total_m += m
             total_g += g
@@ -2259,6 +2288,7 @@ class Enchanter(Dialog):
         over = total_m > max(0, cap["free"])    # the cap can be below 0 (the basin shows it too): a rune can still go on
         room = f" of {cap['free']} free motes" if cap["free"] >= 0 else f" motes (the item is {-cap['free']} over its cap)"
         self.tot_lbl.configure(text=f"Prepared: {total_m}{room}, {total_g:,} gold" +
+                               (f" for {self._stack():,}" if self.stacks else "") +
                                ("  - too many motes for this item" if over else ""), fg=ERROR if over else TEXT)
         self.imbue_btn.configure(state="disabled" if over or not self.prepared and not self._rune_added() else "normal")
         lbl, a = self._current()
@@ -2283,6 +2313,122 @@ class Enchanter(Dialog):
         self.app.mark_dirty()
         self.app._gear_show()
         self.destroy()
+
+
+class AssemblyTemplate(Dialog):
+    """Ammunition and thrown weapons: what an Assembly Template puts on them (assembly.py). Applying it again swaps the
+    template's lines; the item's own stay. The basin is one button away."""
+
+    def __init__(self, app, slot):
+        super().__init__(app, f"Assembly Template: {slot}", "760x600")
+        import assembly as AT
+        self.AT, self.slot = AT, slot
+        app._gear_save()
+        d = app.build.gear.get(slot, {})
+        saved = d.get("template") or {}
+        self.own = AT.without(d.get("text", ""), saved.get("lines", []))
+        p = R.Planner(app.data, app.build)
+        self.classes = N.Numbers(p, p.last_level() or 1).classes
+        main = G.Gear(app.data, app.build.gear).weapon("Main hand")
+        self.base = d.get("base") or (G.ammo_for(main["name"]) if slot == "Ammo" and main else None)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=12, pady=(10, 4))
+        app.label(top, d.get("name") or self.base or slot, ACCENT, app.bold).pack(anchor="w")
+        app.label(top, "Essences and weapon spells stored on a template, put on a bundle of ammunition or thrown "
+                       "weapons. From the wiki, not tested in game yet.", DIM, app.small, justify="left",
+                  wraplength=S(720)).pack(anchor="w")
+        names = [t["name"] for t in AT.data()["templates"]]
+        self.tpl = tk.StringVar(value=saved.get("name") if saved.get("name") in names else "Stable")
+        self.lv = tk.StringVar(value=str(saved.get("level") or p.last_level() or 1))
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=12, pady=4)
+        app.label(row, "Template", DIM, app.small).pack(side="left")
+        cb = ttk.Combobox(row, textvariable=self.tpl, values=names, state="readonly", width=12)
+        cb.pack(side="left", padx=8)
+        cb.bind("<<ComboboxSelected>>", lambda e: self._slots([v.get() for v in self.vars]))
+        app.label(row, "Caster's character level", DIM, app.small).pack(side="left", padx=(12, 0))
+        tk.Spinbox(row, from_=1, to=30, textvariable=self.lv, width=4, bg=BG, fg=TEXT, relief="flat",
+                   buttonbackground=HOVER_BG, insertbackground=TEXT, font=app.small).pack(side="left", padx=8)
+        app.label(row, "(a wand's or scroll's caster level, if it's higher)", DIM, app.small).pack(side="left")
+        self.info = app.label(self, "", DIM, app.small, justify="left", wraplength=S(720))
+        self.info.pack(anchor="w", padx=12)
+        self.slot_frame = tk.Frame(self, bg=PANEL)
+        self.slot_frame.pack(fill="x", padx=12, pady=4)
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(side="bottom", fill="x", padx=12, pady=10)
+        app.button(bot, "Close", self.destroy).pack(side="right")
+        self.apply_btn = app.button(bot, "Put it on the item", self.apply)
+        self.apply_btn.pack(side="right", padx=8)
+        app.button(bot, "Use the basin instead…", self.basin).pack(side="left")
+        self.out = tk.Text(self, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small, height=12, padx=8, pady=6)
+        self.out.pack(fill="both", expand=True, padx=12, pady=6)
+        for tag, col in (("warn", WARN), ("bad", ERROR), ("dim", DIM)):
+            self.out.tag_configure(tag, foreground=col)
+        self.out.tag_configure("head", font=app.bold)
+        self.vars = []
+        self._slots(saved.get("slots", []))
+        self.lv.trace_add("write", lambda *a: self.refresh())
+
+    def _slots(self, old):
+        """The template's slots, keeping what was picked where it still fits."""
+        for w in self.slot_frame.winfo_children():
+            w.destroy()
+        self.vars = []
+        old = [o for o in old if o != self.AT.EMPTY]
+        for i, kind in enumerate(self.AT.slot_kinds(self.tpl.get())):
+            opts = self.AT.options(kind)
+            keep = next((o for o in old if o in opts), self.AT.EMPTY)
+            if keep in old:
+                old.remove(keep)
+            v = tk.StringVar(value=keep)
+            self.app.label(self.slot_frame, f"{kind} slot", DIM, self.app.small).grid(row=i, column=0, sticky="w")
+            cb = ttk.Combobox(self.slot_frame, textvariable=v, values=opts, state="readonly", width=40, height=24)
+            cb.grid(row=i, column=1, sticky="w", padx=8, pady=2)
+            cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
+            self.vars.append(v)
+        self.refresh()
+
+    def _level(self):
+        n = self.lv.get().strip()
+        return min(30, max(1, int(n))) if n.isdigit() else 1
+
+    def refresh(self):
+        AT, picks = self.AT, [v.get() for v in self.vars]
+        t = AT.template(self.tpl.get())
+        self.info.configure(text=f"Crafting DC {t['dc']}. Condition: {t['condition']}. {AT.data()['use']}")
+        self.lines, notes = AT.result(picks, self._level(), self.base, self.own) if self.base else ([], [])
+        bad = AT.problems(picks, self.base, self._level()) if self.base else \
+            ["Pick Arrow, Bolt or Bullet for this slot first (or put a bow, crossbow or sling in the main hand)"]
+        o = self.out
+        o.configure(state="normal")
+        o.delete("1.0", "end")
+        for b in bad:
+            o.insert("end", b + ".\n", "bad")
+        o.insert("end", "Added to the item\n", "head")
+        o.insert("end", "\n".join(self.lines) + "\n" if self.lines else "Nothing\n", "" if self.lines else "dim")
+        for n in notes:
+            o.insert("end", n + ".\n", "warn")
+        for text, warn in AT.sources(picks, self.classes):
+            o.insert("end", text + ".\n", "warn" if warn else "dim")
+        o.configure(state="disabled")
+        self.apply_btn.configure(state="disabled" if bad else "normal")
+
+    def apply(self):
+        d = self.app.build.gear.setdefault(self.slot, {})
+        d["text"] = "\n".join(x for x in [self.own] + self.lines if x)
+        d["base"] = self.base
+        if self.lines:
+            d["template"] = {"name": self.tpl.get(), "level": self._level(), "slots": [v.get() for v in self.vars],
+                             "lines": list(self.lines)}
+        else:
+            d.pop("template", None)
+        self.app.mark_dirty()
+        self.app._gear_show()
+        self.destroy()
+
+    def basin(self):
+        self.destroy()
+        Enchanter(self.app, self.slot)
 
 
 class RecipePicker(Dialog):

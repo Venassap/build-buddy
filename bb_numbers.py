@@ -1165,6 +1165,15 @@ class Numbers:
         +1 attack a round unarmed at BAB 4, +2 at BAB 9; one lost in armour (Pugilist: light armour is fine), one
         more with a shield. Pugilist: unarmed damage 1.5 x Str. Not for werewolves or shapeshifted characters."""
         out = []
+        # gloves take weapon aspects at the basin (user, 2026-11-29); how they work unarmed, and with Ki Strike, isn't
+        # tested: listed, not added
+        gl = self.gear.items["Gloves"] if hasattr(self, "gear") and self.gear.worn("Gloves") else None
+        if gl:
+            bits = ([f"enhancement +{gl.enhancement}"] if gl.enhancement else []) + \
+                ([f"AB +{gl.attack}"] if gl.attack > gl.enhancement else []) + list(gl.damage) + \
+                (["keen"] if gl.keen else []) + ([f"massive criticals {gl.massive}"] if gl.massive else [])
+            if bits:
+                out.append("On your gloves, not added above (how they work unarmed isn't tested yet): " + ", ".join(bits))
         if self.has("Brawler"):
             bab = self.p.bab(self.level)
             n = (bab >= 4) + (bab >= 9)
@@ -2195,6 +2204,11 @@ class Geared(Numbers):
                 extra += [f"only {v} ({ammo.name or 'ammo'})" for v in ammo.vs]
                 if ammo.massive:
                     notes.append(f"Ammo massive criticals {ammo.massive}.")
+                if ammo.vampiric:
+                    notes.append(f"Ammo vampiric regeneration +{ammo.vampiric}.")
+                wound = re.search(r"wounding\s+DC\s+(\d+)", ammo.text, re.I)
+                if wound:
+                    notes.append(f"Ammo on hit: Wounding, DC {wound.group(1)}.")
         elif kind and not re.search(r"unlimited ammo", it.text, re.I):
             notes.append(f"No ammo set: add your {kind}s in the Gear tab's Ammo slot to count their damage.")
         sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])

@@ -949,3 +949,11 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   still get all 8. Open: a crafted T3 rune on this suit - 2 free (just +6) or 6 (like a natural rune)? Build Buddy: 2.
 - Blank boots: cap 26, and it stays 26 with an aspect prepared ("Motes to Add" counts those). SR can only be added as 10
   (2 motes, 600 gold; aspect and motes greyed out). The basin has a "Revert Recent Dweomers" button.
+- Gauntlets (blank) take every weapon aspect: enhancement +1 10, AB +1 4, damage 2 / 1d4 8, keen 4, massive criticals 4
+  / 1d8 8, vampiric +1 4. Not checked: bracers, and what these do unarmed (Numbers lists them without adding them).
+- Gold is per item in the stack: Throwing Axe (Bronze), Str +1: 2,400 for 1, 120,000 for 50; enhancement +1 150,000 for
+  50. Axes don't get damage, arrows do (2 acid = 8 motes; 500 arrows: Coin Cost Sum blank, 1.2 million by this rule).
+- Players enchant ammunition and thrown weapons with Assembly Templates (wiki Assembly_Template, read 2026-11-29):
+  assembly.py + data/wiki/assembly_template.json. From the wiki, not tested: all of it. Unclear there: Blade Thirst
+  vampiric +3 or +4 at 21+ (+3 used), Elemental Weapon's -stream elements (four assumed), throwing daggers (taken as
+  piercing), whether sonic clashes with Deafening Clang from unstable slots too (assumed).

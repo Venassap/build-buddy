@@ -2262,6 +2262,69 @@ check("...once imbued: 24 used, cap 2", _imb("Gloves", [EN.aspect_line(_ab, x, "
 check("Boots with AC, Str and Dex +1 imbued: 22 used, cap 4",
       _imb("Boots", ["+1 AC"] + [EN.aspect_line(_ab, x, "Boots") for x in ("Str", "Dex")]), (22, 4))
 
+# gloves at the basin (user, 2026-11-29, a blank gauntlet): every weapon aspect; thrown weapons: no damage; arrows: damage
+_wa = ("Enhancement", "Attack Bonus", "Damage", "Keen", "Massive Critical", "Vampiric Regeneration")
+_ga = {(a["group"], a["name"]): EN.aspect_motes(a) for _, a in EN.aspects("Gloves") if a["group"] in _wa}
+check("Gloves take every weapon aspect, at the basin's motes", _ga,
+      {("Enhancement", "+1"): 10, ("Attack Bonus", "+1"): 4, ("Damage", "1d4"): 8, ("Damage", "2"): 8, ("Keen", "Keen"): 4,
+       ("Massive Critical", "4"): 8, ("Massive Critical", "1d8"): 8, ("Vampiric Regeneration", "+1"): 4})
+_grp = lambda slot, w=None: {a["group"] for _, a in EN.aspects(slot, w)}
+check("Rings take none of them", [g for g in _wa if g in _grp("Ring 1")], [])
+check("Throwing axe: enhancement, no damage; arrows: damage",
+      ("Enhancement" in _grp("Main hand", G.weapons()["Throwing Axe"]), "Damage" in _grp("Main hand", G.weapons()["Throwing Axe"]),
+       "Damage" in _grp("Ammo")), (True, False, True))
+check("Gold is for the whole stack: 1 axe 2,400, 50 axes 120,000 (Str +1) and 150,000 (enhancement +1)",
+      (EN.gold(0, 8), EN.gold(0, 8, 50), EN.gold(0, 10, 50)), (2400, 120000, 150000))
+_gu = bardb([("Fighter", 10)])
+_gu.gear = {"Gloves": {"name": "Gauntlet", "text": "Enhancement Bonus: +1\nDamage Bonus: Cold 1d4"}}
+check("Glove weapon properties are listed by the unarmed attack",
+      [x for x in N.Geared(R.Planner(D, _gu), 10).unarmed_notes() if x.endswith("enhancement +1, 1d4 Cold")] != [], True)
+
+# Assembly Templates (wiki, 2026-11-29)
+import assembly as AT
+check("Templates' slots (stable, unstable)", [(t["name"], t["stable"], t["unstable"]) for t in AT.data()["templates"]],
+      [("Basic", 0, 1), ("Simple", 1, 1), ("Standard", 0, 3), ("Stable", 2, 1)])
+check("For ammo and thrown weapons; not a sling, bow or ring",
+      [AT.applies(s, b) for s, b in (("Ammo", None), ("Main hand", "Throwing Axe"), ("Off hand", "Dart"), ("Main hand", "Sling"),
+                                     ("Main hand", "Longbow"), ("Ring 1", None))], [True, True, True, False, False, False])
+check("Permanent essences only in stable slots; temporary essences and spells only in unstable ones",
+      ("Permanent essence: 4 Fire" in AT.options("Stable"), "Darkfire" in AT.options("Stable"),
+       "Permanent essence: 4 Fire" in AT.options("Unstable"), "Temporary essence: 1d6 Fire" in AT.options("Unstable"),
+       "Darkfire" in AT.options("Unstable")), (True, False, False, True, True))
+check("Physical spells: Slashing on arrows, bolts, darts, shuriken; Piercing on axes and bullets",
+      [AT.physical_type(x) for x in ("Arrow", "Bolt", "Dart", "Shuriken", "Throwing Axe", "Bullet")],
+      ["Slashing"] * 4 + ["Piercing"] * 2)
+check("Every choice at every level reads back with nothing unread",
+      [(o, lv) for k in ("Stable", "Unstable") for o in AT.options(k)[1:] for lv in (1, 7, 11, 14, 16, 18, 20, 21, 22, 24, 26, 28, 30)
+       for r in [AT.result([o], lv, "Arrow")[0]] if not r or G.Item("Ammo", "\n".join(r), "x", "Arrow").unread], [])
+_el = AT.effects("Elemental Weapon (Cold)", 17, "Arrow")["damage"]
+check("An Elemental Weapon scroll (caster level 17): 1d6, as the wiki says", _el, [("1d6", "Cold", "")])
+check("Keen Edge at 24: 1d6, wounding DC 24", (AT.effects("Keen Edge", 24, "Arrow")["damage"],
+      AT.effects("Keen Edge", 24, "Arrow")["wounding"]), ([("1d6", "Slashing", "")], 24))
+_df, _dn = AT.result(["Permanent essence: 4 Fire", "Darkfire"], 30, "Arrow")
+_dfi = G.Item("Ammo", "\n".join(_df), "x", "Arrow")
+check("4 fire essence + Darkfire: 4 fire, Darkfire's fire is lost, its negative counts",
+      (_dfi.damage, len(_dn)), (["4 Fire", "3 Negative Energy"], 1))
+check("Deafening Clang can't join a sonic essence; only one physical spell",
+      [len(AT.problems(x, "Arrow")) for x in (["Permanent essence: 1d6 Sonic", "Deafening Clang"], ["Keen Edge", "Magic Weapon"],
+                                             ["Darkfire", "Keen Edge"])], [1, 1, 0])
+_bl, _bn = AT.result(["Permanent essence: 1d6 Divine", "Bless Weapon"], 30, "Arrow")
+check("Bless Weapon at 30: 2d4 divine vs undead, outsiders and dragons; a divine essence doesn't add to it there",
+      (G.Item("Ammo", "\n".join(_bl), "x", "Arrow").vs, any("doesn't add" in n for n in _bn)),
+      (["2d4 Divine vs Undead", "2d4 Divine vs Outsider", "2d4 Divine vs Dragon"], True))
+_own = "Damage Bonus: Piercing 5 Damage\nDamage Bonus: Fire 1d6"
+check("The ammo's own equal damage: the template's isn't added", AT.result(["Temporary essence: 1d6 Fire"], 30, "Arrow", _own)[0], [])
+check("Taking a template's lines off leaves the item's own identical line", AT.without("+1 AC\nKeen\n+1 AC", ["+1 AC"]), "+1 AC\nKeen")
+check("Holy Sword has no wand or scroll: a Fighter is warned, a Paladin isn't",
+      [AT.sources(["Holy Sword"], c)[0][1] for c in (("Fighter",), ("Paladin",))], [True, False])
+_ab2 = bardb([("Ranger", 30)])
+_ab2.gear = {"Main hand": {"name": "Bow", "base": "Longbow", "text": ""},
+             "Ammo": {"name": "Arrows", "base": "Arrow", "text": "\n".join(AT.result(["Blade Thirst", "Keen Edge"], 30, "Arrow")[0])}}
+_aw = N.Geared(R.Planner(D, _ab2), 30).weapon_attack()
+check("Numbers: template damage, vampiric regeneration and wounding on the bow's shots",
+      ([x in _aw["extra"] for x in ("1d6 Negative Energy (Arrows)", "1d6 Slashing (Arrows)")],
+       [x in _aw["notes"] for x in ("Ammo vampiric regeneration +3.", "Ammo on hit: Wounding, DC 26.")]), ([True, True], [True, True]))
+
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
              "Tower Shield (Bronze)", "Tower Shield")
