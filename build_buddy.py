@@ -21,7 +21,7 @@ import casting as CA
 import shortcuts
 
 APP_NAME = "Build Buddy"
-VERSION = "Alpha 1.1.1"
+VERSION = "Alpha 1.2.0"
 # Arelith Buddy's colours, so the two look like one family
 BG, PANEL, TEXT, DIM = "#1b1c1e", "#26282b", "#dcdde0", "#6c7077"
 READ_OK = "#7fbf7f"

@@ -1,12 +1,44 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.1.1)
+                         (Alpha 1.2.0)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.2.0
+  - Numbers shows your full build from the start. "Show numbers for"
+    can pick any level, or follow the row you click in the table.
+  - Add up your damage: in Numbers, click the lines that apply (songs,
+    arrows, sneak attack...) to see "1d6 +0 (+25)" and your average
+    normal hit. Your ticks are saved with the build.
+  - Assembly Templates for ammunition and thrown weapons: "Enchant..."
+    opens them there. Pick a template, its essences and weapon spells.
+    From the wiki, partly tested in game: Blade Thirst (tested at 30)
+    and Bless Weapon follow the game, not the wiki, and each damage
+    type fits once (Darkfire, Bless Weapon and Holy Sword have
+    exceptions).
+  - The Enchanter, checked against many more real basin screenshots:
+    corrected mote costs (attack bonus, enhancement, dice, Death /
+    Mind saves), caps below 0, gold for every item in a stack, weapon
+    properties on gloves and bracers. A new property replaces the one
+    of the same kind, even a better one, and you're told (some kinds
+    aren't tested).
+  - Runes: one in a script other than Thorass only counts if you tick
+    that your character knows one of its languages (or with Improved
+    Dweomercrafting). Older builds: tick it once. There's a warning
+    if a crafted rune needs a higher level than your build's.
+  - "Someone else enchants it": use another crafter's level, tier and
+    rune languages.
+  - Unarmed: glove enhancement or attack bonus adds AB (enhancement
+    stacks with Ki Strike, tested). Glove damage and keen are listed.
+  - Fixed: two-weapon fighting gave the off hand too much AB (+6, now
+    +2); Monk disciplines need Monk 2 / 7 / 13 / 21 / 25; throwing
+    daggers are tiny, throwing axes 1d6 (PGCC); Dire Macas use
+    Concussion, One-Handed Edged and Two-Handed feats.
+  - No more white flash behind tick boxes, drop-downs and scroll bars.
 
 WHAT'S NEW IN 1.1.1
   - The Enchanter (Dweomercraft): an "Enchant..." button on every gear
@@ -21,26 +53,6 @@ WHAT'S NEW IN 1.1.1
   - Off-hand holdables: lanterns, bells, censers, tomes, instruments,
     poppets... Add property's AC now uses the slot's own type (boots
     dodge, amulet natural...); an off-hand weapon's AC is deflection.
-
-WHAT'S NEW IN 1.1.0
-  The class-by-class pass is complete: Fighter to Zhentarim, with the
-  unclear rules tested on PGCC characters. Every class now has its own
-  block in the Casting panel.
-  - Free feats that never came: Paladin Greater / Epic Oaths (Harper
-    levels count), Ranger path feats (Shaman 2/3 counts too), Vigilante
-    Causes, Spellsword paths, Knight / Liberator / Pale Master extras.
-  - Monk: discipline numbers (Ki Barrier, Ki Strike, Martial AB, saves,
-    Spirit Shield, Flesh of Steel, Mental Fortress...).
-  - Swashbuckler: Grace, Dodge, Elegant / Insightful Strike, Panache
-    (tested: Cha + Int + level / 7), all off in heavier armour.
-  - Spellsword: Weave Affinity, imbues (Buffs), Bladesinger, spell
-    failure. Warlock: every Pact's passives, Eldritch Blast.
-  - Shaman synergies, Shadowdancer / Shadow Mage / Wild Mage (a path
-    picker), Wizard specialists, Weapon Master crits, Zhentarim classes.
-  - Brawler / Pugilist extra unarmed attacks, Ki Critical, Signature
-    Weapon, Opportunist, Uncanny Dodge vs traps, Artist's Leadership.
-  - Fixed: an unproficient weapon is -8 AB in combat (the sheet shows
-    -4); armour / shield proficiency is checked.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
