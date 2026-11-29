@@ -53,6 +53,52 @@ UNARMED_AB_FEATS = {"Epic Prowess": 1, "Secret Knowledge of Weapon Trick": 1, "W
                     "Epic Weapon Focus (Unarmed)": 2}
 
 
+# ---------------------------------------------------------------- adding up damage (the user ticks the lines that apply)
+def dice_average(text):
+    """The exact average of "2d6", "1d4+1" or "5"."""
+    m = re.fullmatch(r"(?:(\d+)d(\d+))?([+-]?\d+)?", text.replace(" ", ""))
+    if not m or not m.group(0):
+        return 0.0
+    return (int(m.group(1)) * (int(m.group(2)) + 1) / 2 if m.group(1) else 0) + int(m.group(3) or 0)
+
+
+def damage_line(text):
+    """(average, name) of a damage line the user can tick, or None. The name leaves the amounts out, so a tick stays
+    when they change (a higher level, a better buff)."""
+    if text.startswith("Point Blank Shot: +1 AB and damage"):
+        return 1.0, "Point Blank Shot"
+    m = re.match(r"Divine Smite: .*?up to (\d+) damage", text)
+    if m:
+        return float(m.group(1)), "Divine Smite"
+    m = re.match(r"(?:only )?(\d+d\d+(?:[+-]\d+)?|\d+) (?=\S)", text)
+    if not m:
+        return None
+    rest = text[m.end():]
+    if rest.startswith("sneak attack"):
+        rest = "sneak attack"           # its sources and conditions change with the gear
+    return dice_average(m.group(1)), ("only " if text.startswith("only ") else "") + re.sub(r"\d+", "#", rest)
+
+
+def damage_lines(texts):
+    """[(average, name) or None] for a weapon's lines; a name that comes up again gets a number (two equal rings)."""
+    out, seen = [], {}
+    for x in texts:
+        d = damage_line(x)
+        if d:
+            seen[d[1]] = seen.get(d[1], 0) + 1
+            if seen[d[1]] > 1:
+                d = d[0], f"{d[1]} | {seen[d[1]]}"
+        out.append(d)
+    return out
+
+
+def damage_total(base, averages):
+    """(what the ticked lines add, the average normal hit with the weapon's own damage, "1d6 +0"). Averages are added
+    up exactly and rounded down once, at the end."""
+    extra = sum(averages)
+    return int(extra // 1), int((dice_average(base) + extra) // 1)
+
+
 class Numbers:
     """Unbuffed totals at a given character level. Each method returns (total, [(what, amount)])."""
 
@@ -2186,7 +2232,7 @@ class Geared(Numbers):
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + ([rage_line] if rage_line else []) \
-            + list(it.damage) + [f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
+            + list(it.damage) + [d if d.endswith(f"({x.name})") else f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
         if self.has("Spirited Charge") and self.classes.get("Cavalier"):
             extra += self.spirited_charge(w, two_handed)

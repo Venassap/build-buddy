@@ -1449,6 +1449,24 @@ class App:
                   + ([f"Memento Mori: +{cls['Dirgesinger']}d4 Entropy on every target ({cls['Dirgesinger']}d6 vs undead)"]
                      if cls.get("Dirgesinger", 0) >= 2 else []))
 
+    def _pick_damage(self, key, name):
+        """Tick / untick a damage line of a weapon (name None: untick them all). Saved with the build."""
+        all_picks = dict(self.build.overrides.get("damage_picks") or {})
+        old = list(all_picks.get(key) or [])
+        new = [] if name is None else [x for x in old if x != name] if name in old else old + [name]
+        if new:
+            all_picks[key] = new
+        else:
+            all_picks.pop(key, None)
+        if all_picks:
+            self.build.overrides["damage_picks"] = all_picks
+        else:
+            self.build.overrides.pop("damage_picks", None)
+        self.mark_dirty(refresh=False)
+        y = self.num_text.yview()[0]
+        self.draw_numbers()
+        self.num_text.yview_moveto(y)
+
     def _num_level_picked(self, e=None):
         i = self.num_pick.current()
         self.num_mode = "full" if i == 0 else "table" if i == 1 else i - 1
@@ -1505,6 +1523,48 @@ class App:
             for x in notes:
                 t.insert("end", f"   {x}\n", "dim")
             t.insert("end", "\n")
+        for tag in t.tag_names():
+            if tag.startswith("dmgpick"):
+                t.tag_delete(tag)
+        clicks = [0]
+
+        def link(text, colour, cmd):
+            """Clickable text (brighter under the mouse)."""
+            clicks[0] += 1
+            tag = f"dmgpick{clicks[0]}"
+            t.tag_configure(tag, foreground=colour)
+            t.tag_bind(tag, "<Button-1>", lambda e: cmd())
+            t.tag_bind(tag, "<Enter>", lambda e: (t.configure(cursor="hand2"), t.tag_configure(tag, foreground=ACCENT)))
+            t.tag_bind(tag, "<Leave>", lambda e: (t.configure(cursor=""), t.tag_configure(tag, foreground=colour)))
+            t.insert("end", text, tag)
+
+        def damage_block(key, wa, vs):
+            """A weapon's damage: tick the lines that apply, and they're added to its damage."""
+            rows = [("+ ", x) for x in wa["extra"]] + [("", f"Critical {wa['crit']}")] + [("Only ", x) for x in vs] + \
+                [("", x) for x in wa["notes"]]
+            found = N.damage_lines([x for _, x in rows])
+            picked = (self.build.overrides.get("damage_picks") or {}).get(key) or []
+            on = [d[0] for d in found if d and d[1] in picked]
+            t.insert("end", f"   Damage  {wa['damage']}", "big")
+            if on:
+                extra, hit = N.damage_total(wa["damage"], on)
+                t.insert("end", f" (+{extra})", "big")
+                t.insert("end", f"   about {hit} a normal hit   ", "dim")
+                link("Clear", DIM, lambda: self._pick_damage(key, None))
+            t.insert("end", "\n")
+            for w, v in wa["dparts"]:
+                t.insert("end", f"   {v:+d}  {w}\n")
+            if not on and any(found):
+                t.insert("end", "   Click the lines that apply to add them to your damage:\n", "dim")
+            for (lead, x), d in zip(rows, found):
+                if d:
+                    mark = d[1] in picked
+                    box = "\u2611" if mark else "\u2610"        # not inside the f-string: Python before 3.12 can't
+                    link(f"   {box} {lead}{x}\n", TEXT if mark else DIM,
+                         lambda name=d[1]: self._pick_damage(key, name))
+                else:
+                    t.insert("end", f"   {lead}{x}\n", "dim")
+            t.insert("end", "\n")
         hp, hp_parts = n.hp()
         block("Hit points", f"{hp}" + (f"   (naked {n0.hp()[0]})" if geared else ""), hp_parts,
               (["Temporary: " + ", ".join(n.temp_hp())] if buffed and n.temp_hp() else []))
@@ -1519,9 +1579,7 @@ class App:
                     label = "other end" if dbl else slot.lower()
                     block(f"Attack: {wa['weapon']} ({label})", wa["seq"], wa["parts"])
                     item = n.gear.items[slot]
-                    block("   Damage", wa["damage"], wa["dparts"],
-                          [f"+ {x}" for x in wa["extra"]] + [f"Critical {wa['crit']}"] +
-                          [f"Only {x}" for x in item.vs] + wa["notes"])
+                    damage_block("Other end" if dbl else slot, wa, item.vs)
         ab, ab_parts, seq = n.attack_unarmed()
         block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes())
         ac, ac_parts, ac_notes = n.ac()

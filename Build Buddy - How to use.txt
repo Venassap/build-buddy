@@ -127,6 +127,12 @@ RIGHT: tabs
             instead, or "Level selected in the table" to follow the
             row you click (Build Buddy remembers whether you use
             the full build or the table).
+            Under each weapon's damage, click the lines that apply
+            (songs, arrows, sneak attack...) and Build Buddy adds
+            them up: "1d6 +0 (+25)", and your average normal hit.
+            Dice count as their average; the total is rounded down.
+            It's before the target's resistances, and you decide
+            what stacks. Your ticks are saved with the build.
   Gear      Your items, slot by slot. "Overview" (top of the list)
             shows every item and the totals. "Enchant..." adds
             Dweomercraft aspects within the item's free motes. On

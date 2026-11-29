@@ -2545,6 +2545,41 @@ check("...-2 each (main -6 + 2 light + 2 TWF; off -10 + 2 + 2 + 4)",
       ([v for w, v in _twn.weapon_attack()["parts"] if w.startswith("Two-weapon")], [v for w, v in _twn.weapon_attack("Off hand")["parts"] if w.startswith("Two-weapon")]),
       ([-2], [-2]))
 
+# adding up damage: the user ticks the lines (2026-11-29)
+check("Dice averages are exact: 1d4 2.5, 2d12 13, 1d4+1 3.5, 2d6-1 6, 5, '1d6 +0' 3.5",
+      [N.dice_average(x) for x in ("1d4", "2d12", "1d4+1", "2d6-1", "5", "1d6 +0")], [2.5, 13, 3.5, 6, 5, 3.5])
+_ha = ["2 (Rallying Cry)", "2 Bludgeoning (Bard Song: Sentinel's Song)", "5 Piercing (Arrow (Masterly Damask))",
+       "5 Slashing (Arrow (Masterly Damask))", "3 Fire (Arrow (Masterly Damask))", "3 Negative Energy (Arrow (Masterly Damask))",
+       "5 Sonic (Arrow (Masterly Damask))"]
+_sn = ("3d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets within 30 ft; not on crits, not vs immune "
+       "(Scourge of Wind (Tuigan Horse Mounted Archer Shortbow) 3d6)")
+check("Horse archer (user): the 7 lines are +25, 28 a hit with the bow's 1d6 +0",
+      N.damage_total("1d6 +0", [a for a, _ in N.damage_lines(_ha)]), (25, 28))
+check("...with the sneak attack ticked too: +35 (25 + 10.5, rounded down)", N.damage_total("1d6 +0", [a for a, _ in N.damage_lines(_ha + [_sn])])[0], 35)
+check("The total is rounded down once: three 1d6 are 10, a 1d4 2, a 1d8 4, 2d12 13",
+      [N.damage_total("1d6 +0", [N.dice_average(x) for x in xs])[0] for xs in (["1d6"] * 3, ["1d4"], ["1d8"], ["2d12"])], [10, 2, 4, 13])
+check("Situational lines can be ticked: sneak, Assassinate, only vs, Point Blank Shot, Divine Smite (its maximum)",
+      [N.damage_line(x)[0] for x in (_sn, "30 Assassinate (bleeding / positive / magic), only vs your marked target; not on crits",
+       "only 2d6 Divine vs Undead (Arrows)", "1d4 Piercing vs Good", "Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).",
+       "Divine Smite: -1 AB (Cha), up to 20 damage; full vs the opposite alignment, -40% per Good/Evil step")],
+      [10.5, 30, 7, 2.5, 1, 20])
+check("These can't: criticals, attack vs, Spirited Charge, the Invisible Blade's bleed, damage reduction",
+      [N.damage_line(x) for x in ("Critical 19-20 / x3 (+2d6 massive)", "Attack +5 vs Dwarf",
+       "Spirited Charge (mounted, 12 s): +5 AB; full charge about 153, landing as 45 (hit at once) to 91",
+       "Bleeding Wound: +1 stack a hit, 3 bleeding per stack each round", "Beats damage reduction up to +4 (Sure Striking).")], [None] * 5)
+check("A tick stays when the amount changes: 2 -> 3, 2 -> 1d6, sneak attack with other sources",
+      [N.damage_line(a)[1] == N.damage_line(b)[1] for a, b in (("2 (Rallying Cry)", "3 (Rallying Cry)"), ("2 Fire (Axe)", "1d6 Fire (Axe)"),
+       (_sn, "9d6 sneak attack: only vs flat-footed targets; not on crits (Brutal Attack 9d6)"))], [True] * 3)
+check("...but not for another type, or 'only vs' instead of always; two equal lines are told apart",
+      (N.damage_line("2 Fire (Axe)")[1] != N.damage_line("2 Cold (Axe)")[1],
+       N.damage_line("only 2 Fire (Axe)")[1] != N.damage_line("2 Fire (Axe)")[1],
+       len({n for _, n in N.damage_lines(["1 Fire (Ring)", "1 Fire (Ring)"])})), (True, True, 2))
+_rc = bardb([("Bard", 20), ("Knight", 10)])
+_rc.gear = {"Main hand": {"name": "Bow", "base": "Shortbow", "text": ""}}
+_rc.buffs = {"active": ["Rallying Cry"]}
+check("Rallying Cry is named once on the weapon's damage",
+      [x for x in N.Buffed(R.Planner(D, _rc), 30).weapon_attack()["extra"] if "Rallying Cry" in x and x.count("Rallying Cry") == 1] != [], True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
