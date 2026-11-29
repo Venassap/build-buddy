@@ -974,3 +974,22 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
     Weapon (cold). So each damage type fits once (physical is one type): Build Buddy blocks every repeat. Kept from the
     wiki, not tested: Darkfire can join a fire essence; Bless Weapon / Holy Sword can join a divine one.
   - Throwing axes are all 1d6 on the PGCC (the wiki and the game data say 1d8): changed to 1d6. Live isn't checked.
+
+## Dweomercraft and templates, second round (user, 2026-11-29; cap 26; replaces the open points above)
+- Built-in and added properties cost the same motes. Dice averages are rounded down. Masterly Dagger (Steel): AB +2 6,
+  piercing 4 12 = 18, cap 8. Dire Maca (Driftwood): enhancement +1 10, keen 8, massive criticals 1d8 8, extra melee
+  damage type and On Hit wounding 0 = 26, cap 0. Avernus' Rebuttal: fire 1d4 8, magical 1d4 8, 1 vs Chaotic 2, 1d4 vs
+  Good 4, enhancement +4 22, keen 6 = 50. So AB = 2 x bonus + 2 (the wiki: 4 per +1) and enhancement = 4 x bonus + 6
+  (the wiki: 6 per +1; AB + damage of that size). Fitted to AB +1 / +2 and enhancement +1 / +4: other values not seen.
+- Avernus' Rebuttal is naturally runic (Fiendish, "runes that glow"); the Paladin doesn't know Infernal: cap 0. So an
+  unread rune gives no motes, but a naturally runic item still stops at 0 (26 - 50 would be -24).
+- Warded Leather Suit + a Masterwork Woven Rune (crafted, Thorass, T3): cap -4 -> 2. It just adds 6.
+- A new property replaces the same one, even a better one: Will +1 over Will +3 on the suit (cap -4, yet allowed; 5,000
+  gold; 26 motes, cap 0), AB +1 over AB +2 on the dagger (8,278 gold, 16 motes, cap 10), AC before. The gold goes by the
+  motes before the swap (dagger: 19-22, the table gives 8,277). Build Buddy does the same for enhancement, SR,
+  immunities, vampiric, massive criticals and specific saves (not tested) and spell slots of a class (wiki).
+- Templates: Darkfire takes fire and negative essences with it (all three in one Standard template); Bless Weapon / Holy
+  Sword take a divine essence. Against their targets only the higher divine damage counts. Bless Weapon is "Divine (2d6)
+  vs Undead, Outsiders and Dragons", not the wiki's 2d4.
+- Open: the Dire Maca's window says "Weapon Focus: Edged or Two-Handed" and slashing; the wiki's weapon table says
+  Concussion + Two-Handed (kept). A One-Handed Edged focus on it would settle it.

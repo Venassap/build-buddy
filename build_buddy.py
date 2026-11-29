@@ -2142,8 +2142,19 @@ class Enchanter(Dialog):
         rf = tk.Frame(self, bg=PANEL)
         rf.pack(fill="x", padx=12, pady=4)
         self.rune = tk.StringVar(value="")
+        self.script = EN.script(self.item) if rt else ""
+        self.knows = tk.BooleanVar(value=self.script in (app.build.overrides.get("rune_scripts") or []))
         if rt:
-            app.label(rf, f"Rune: Tier {rt} ({'naturally runic' if nat else 'crafted'})", DIM, app.small).pack(side="left")
+            kind = ("naturally runic" if nat else "crafted") + (f", {self.script}" if self.script else "")
+            app.label(rf, f"Rune: Tier {rt} ({kind})", DIM, app.small).pack(side="left")
+            if not EN.reads(self.script, self.nums.feats):
+                langs = ", ".join(EN.data()["runic_scripts"][self.script])
+                rk = tk.Frame(self, bg=PANEL)
+                rk.pack(fill="x", padx=12)
+                ttk.Checkbutton(rk, text=f"My character knows a {self.script} language", variable=self.knows,
+                                command=self._script_known).pack(anchor="w")
+                app.label(rk, f"Without one, the rune gives no motes. Any of: {langs}.", DIM, app.small, justify="left",
+                          wraplength=S(720)).pack(anchor="w")
         else:
             app.label(rf, "Add a crafted rune", DIM, app.small).pack(side="left")
             runes = ["(none)"] + [f"Tier {t} {v['name']}: +{v['crafted']} motes, needs level {v['ilr']}"
@@ -2201,11 +2212,25 @@ class Enchanter(Dialog):
             self._aspect_changed()
         self.refresh()
 
+    def _script_known(self):
+        """Saved with the build: it's the character who knows the language."""
+        known = [s for s in self.app.build.overrides.get("rune_scripts") or [] if s != self.script]
+        if self.knows.get():
+            known.append(self.script)
+        if known:
+            self.app.build.overrides["rune_scripts"] = known
+        else:
+            self.app.build.overrides.pop("rune_scripts", None)
+        self.app.mark_dirty(refresh=False)
+        self.refresh()
+
     def _base(self):
-        """The item's text as it'll be: an Armor aspect replaces its plain AC lines."""
-        if any(p[1]["group"] == "Armor" for p in self.prepared):
-            return self.EN.without_ac(self.base_text, self.slot)
-        return self.base_text
+        """The item's text as it'll be, without the lines the prepared aspects replace."""
+        text = self.base_text
+        for p in self.prepared:
+            gone = self.EN.replaced(text, p[1], p[2], self.slot)
+            text = "\n".join(l for l in text.splitlines() if l not in gone)
+        return text
 
     def _added(self):
         kept = [l.strip() for l in self._base().splitlines()]
@@ -2218,7 +2243,10 @@ class Enchanter(Dialog):
         if r and r != "(none)":
             t = r.split()[1].rstrip(":")
             it = G.Item(self.slot, self._base() + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
-        return EN.capacity(self.level, self.tier, it, self.weapon, self._added()), it
+        return EN.capacity(self.level, self.tier, it, self.weapon, self._added(), self._reads()), it
+
+    def _reads(self):
+        return self.EN.reads(self.script, self.nums.feats, [self.script] if self.knows.get() else [])
 
     def _current(self):
         i = next((n for n, (lbl, a) in enumerate(self.aspects) if self.asp.get().startswith(lbl + "  (")), None)
@@ -2233,9 +2261,7 @@ class Enchanter(Dialog):
 
     def _with_prepared(self):
         text = self._base() + "".join("\n" + p[4] for p in self.prepared)
-        it = G.Item(self.slot, text, self.item.name, self.item.base)
-        it._ac_added = any(p[1]["group"] == "Armor" for p in self.prepared)
-        return it
+        return G.Item(self.slot, text, self.item.name, self.item.base)
 
     def add(self):
         lbl, a = self._current()
@@ -2246,15 +2272,21 @@ class Enchanter(Dialog):
         if why:
             self.note.configure(text="Can't add: " + why + ".", fg=ERROR)
             return
-        if a["group"] == "Bonus spell slots" and any(p[1]["group"] == "Bonus spell slots" and p[2] == choice
-                                                     for p in self.prepared):
-            self.note.configure(text="Can't add: one bonus spell slot per class on an item.", fg=ERROR)
+        key = self.EN.replace_key(a, choice)
+        if key and any(self.EN.replace_key(p[1], p[2]) == key for p in self.prepared):
+            self.note.configure(text="Can't add: only one of these fits on an item, and it's already on the list.", fg=ERROR)
             return
         line = self.EN.aspect_line(a, choice, self.slot)
+        gone = self.EN.replaced(self.base_text, a, choice, self.slot)
+        if line in [l.strip() for l in gone]:
+            self.note.configure(text="Can't add: the item already has exactly this.", fg=ERROR)
+            return
         self.prepared.append((lbl + (f" - {choice}" if choice else ""), a, choice, self.EN.aspect_motes(a, self.weapon), line))
         self.refresh()
-        if a["group"] == "Armor" and self.item.ac:
-            self.note.configure(text=f"AC replaces the item's own AC (+{max(v for _, v in self.item.ac)}), as in game.",
+        if gone:
+            self.note.configure(text="This replaces what the item has, even if that's better: " +
+                                "; ".join(l.strip() for l in gone) +
+                                ("." if a["group"] in self.EN.REPLACE_TESTED else " (not tested in game for this property)."),
                                 fg=WARN)
 
     def remove(self):
@@ -2276,13 +2308,17 @@ class Enchanter(Dialog):
                                f", built in {cap['native']}" + (f", you added {cap['added']}" if cap["added"] else "") +
                                f" ({used_lines})" +
                                (f"; rune +{cap['rune']} on top" if cap["rune"] else "") + f"  ->  free: {cap['free']}")
-        # a pasted item doesn't say what was added to it in game, and some properties cost different motes when added
-        self.hint_lbl.configure(text="Already enchanted this item in game? Everything listed as built in is counted as "
-                                     "if the item came with it, so the free motes can be wrong. Delete the lines you "
-                                     "added from the item's text, then add them here." if cap["native"] else "")
+        # built in and added properties cost the same. It only matters which is which on a naturally runic item past its
+        # cap: the part before the rune stops at 0 for what it came with, but what you added comes off the rune's motes
+        self.hint_lbl.configure(text="Already enchanted this item in game? It's naturally runic and over its cap, so what "
+                                     "you added counts differently from what it came with, and the free motes can be "
+                                     "wrong. Delete the lines you added from the item's text, then add them here."
+                                if cap["floored"] else "")
         for r in self.lst.get_children():
             self.lst.delete(r)
-        run = cap["used"]
+        # the gold goes by the motes before anything is replaced (the basin, user 2026-11-29: a dagger with 18 motes,
+        # AB +2 -> +1: 8,278 for motes 19-22)
+        run = EN.capacity(self.level, self.tier, self.item, self.weapon, self.added)["used"]
         total_m = total_g = 0
         for i, (lbl, a, ch, m, line) in enumerate(self.prepared):
             g = EN.gold(run, m, self._stack()) if m else \

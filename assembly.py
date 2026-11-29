@@ -91,8 +91,8 @@ def average(amount):
 def problems(slots, base, level=30):
     """Why these can't go on one template: [text]. Each damage type fits once (PGCC, user, 2026-11-29: "This template
     already has an essence of that energy type" for Keen Edge on Greater Magic Weapon, a cold essence on Elemental
-    Weapon (cold), and sonic with Deafening Clang). The wiki's exceptions, not tested: Darkfire can join a fire essence
-    (so its types don't count here), and "only vs" divine damage (Bless Weapon, Holy Sword) can join a divine essence."""
+    Weapon (cold), and sonic with Deafening Clang). The exceptions (PGCC too): Darkfire can join fire and negative
+    essences, and "only vs" divine damage (Bless Weapon, Holy Sword) can join a divine essence."""
     out, seen = [], {}
     for s in slots:
         if not s or s == EMPTY:
@@ -166,9 +166,12 @@ def result(slots, level, base, own_text=""):
             notes.append(f"The item's own {kind} damage is lower, so only the template's {amount} counts in game. "
                          f"Numbers lists both: delete the item's own {kind} line")
         lines.append(_line(amount, kind, vs))
-    if ("Divine", "") in best and any(k == "Divine" and vs for k, vs in best):
-        notes.append("The Divine essence doesn't add to the Divine damage against those targets (" +
-                     ", ".join(vs for k, vs in order if k == "Divine" and vs) + "); it counts against everyone else")
+    if ("Divine", "") in best:      # in game: against those targets only the higher divine damage counts
+        always = best[("Divine", "")][0]
+        for k, vs in order:
+            if k == "Divine" and vs:
+                top = max(always, best[(k, vs)][0], key=average)
+                notes.append(f"Against {vs} only the higher divine damage counts ({top}), not both")
     if wound:
         lines.append(f"On Hit: Bleeding Wound DC={wound}")      # as the game words it
     return lines, notes

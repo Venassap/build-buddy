@@ -10,7 +10,9 @@
     "max": {"crafted_rune": 32, "naturally_runic": 34},
     "notes": ["Moteful / Moteless item properties raise / lower it.",
               "Existing properties count against the level + tier part; a natural rune's motes are always free on top (in game, user's screenshots 2026-11-21).",
-              "Without a rune the cap goes below 0 (Warded Leather Suit: 26 - 30 = -4, user 2026-11-29). A crafted rune on an item past its cap: not tested.",
+              "Without a rune the cap goes below 0 (Warded Leather Suit: 26 - 30 = -4, user 2026-11-29). A crafted T3 rune on it: 2 (it just adds its 6).",
+              "A rune in a script the crafter can't read gives no motes, but a naturally runic item still stops at 0 (Avernus' Rebuttal: 50 motes, cap 0, user 2026-11-29).",
+              "One of each AC, attack bonus and Will save (seen in game): a new one replaces the old, even a better one; the gold goes by the motes before that.",
               "A naturally runic item can't take a crafted rune.",
               "Crafted runes add an item level requirement (16 / 21 / 26); pre-runed items don't."]
   },
@@ -60,16 +62,16 @@
   ],
   "existing_costs": {
     "note": "motes per +1 of properties an item came with (they use up the level + tier part of the cap); unlisted ones cost 0. Properties you imbued keep the motes they cost to add (the aspects above; user, 2026-11-29)",
-    "Ability": 8, "Armor": 6, "Armor vs": 3, "Enhancement": 6, "Enhancement vs": 4,
+    "Ability": 8, "Armor": 6, "Armor vs": 3, "Enhancement": "4 per +1, + 6 (basin: +1 = 10, +4 = 22; the wiki says 6 per +1)", "Enhancement vs": 4,
     "Weight Reduction": {"30-90%": 0, "20%": 1, "10%": 2},
     "Bonus Spell Slots": {"1": 1, "2": 2, "3": 3, "4": 6, "5": 8, "6": 10, "7": 14, "8": 16, "9": 18},
-    "Damage": "2 x average + 4", "Damage vs": "2 x average",
+    "Damage": "2 x average (rounded down) + 4", "Damage vs": "2 x average (rounded down)",
     "Damage Immunity": {"physical": 2, "other": 5, "per": "5%"},
     "Damage Reduction": "1 per 5 soak x pierce (5/+1 = 1, 5/+5 = 5, 10/+5 = 10)",
     "Damage Resistance": "2 per 5/-", "Darkvision": 2, "Spell Resistance": "SR - 10, at least 2 (basin: 16 = 6, 10 = 2; the wiki says SR - 8)",
     "Saving Throws, specific": {"Universal": 6, "Death / Mind": "1, at least 2 in all (basin: +2 = 2; the wiki says 2 per +1; +3 and up not tested)", "other": 1},
     "Saving Throws, general": 2, "Keen": "4 / 6 / 8", "Light": 0, "Mighty": 2, "Regeneration": 4, "Skill": 1,
-    "Attack Bonus": 4, "Attack Bonus vs": 2, "Vampiric Regeneration": 4, "Massive Criticals": "2 x average",
+    "Attack Bonus": "2 per +1, + 2 (basin: +1 = 4, +2 = 6; the wiki says 4 per +1)", "Attack Bonus vs": 2, "Vampiric Regeneration": 4, "Massive Criticals": "2 x average (rounded down)",
     "free": ["Damage / defensive essences", "Coral runes", "Cobbler's Spur", "item spells", "decreases", "spell immunity", "material / quality", "use limitations"]
   },
   "feat_costs": {

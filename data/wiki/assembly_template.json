@@ -12,10 +12,11 @@
                 "types": ["Acid", "Cold", "Divine", "Electrical", "Fire", "Negative", "Positive", "Sonic"]},
   "spells_note": "steps: [from character level, effects]. damage: [amount, type] or [amount, type, only vs]. Physical becomes Slashing or Piercing by the ammunition. A wand's or scroll's caster level counts if it's higher.",
   "spells": [
-    {"name": "Bless Weapon", "classes": ["Paladin"], "item": "wand or scroll", "steps": [
-      [1, {"damage": [["2d4", "Divine", "Undead"]]}],
-      [16, {"damage": [["2d4", "Divine", "Undead"], ["2d4", "Divine", "Outsider"]]}],
-      [26, {"damage": [["2d4", "Divine", "Undead"], ["2d4", "Divine", "Outsider"], ["2d4", "Divine", "Dragon"]]}]]},
+    {"name": "Bless Weapon", "classes": ["Paladin"], "item": "wand or scroll",
+     "note": "2d6 in game, not the wiki's 2d4 (seen with undead, outsiders and dragons; lower levels not tested)", "steps": [
+      [1, {"damage": [["2d6", "Divine", "Undead"]]}],
+      [16, {"damage": [["2d6", "Divine", "Undead"], ["2d6", "Divine", "Outsider"]]}],
+      [26, {"damage": [["2d6", "Divine", "Undead"], ["2d6", "Divine", "Outsider"], ["2d6", "Divine", "Dragon"]]}]]},
     {"name": "Blackstaff", "classes": ["Wizard", "Sorcerer"], "item": "scroll", "steps": [
       [1, {"damage": [["1", "Magical"]]}], [11, {"damage": [["2", "Magical"]]}], [21, {"damage": [["3", "Magical"]]}]]},
     {"name": "Blade Thirst", "classes": ["Ranger"], "item": "wand or scroll",

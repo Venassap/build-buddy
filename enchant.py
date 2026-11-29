@@ -8,6 +8,7 @@ import re
 
 import gear as G
 import rules as R
+from assembly import without
 
 _D = None
 
@@ -77,10 +78,30 @@ def rune(item):
     return best
 
 
+def script(item):
+    """The script of the item's rune ("Fiendish"), or "" if it doesn't say."""
+    m = re.search(r"inscribed with (?:\w+ )?([\w']+) runes", item.text, re.I)
+    names = {k.lower(): k for k, v in data()["runic_scripts"].items() if isinstance(v, list)}
+    if m and m.group(1).lower() in names:
+        return names[m.group(1).lower()]
+    for r in item.runes:
+        m = re.search(r"([\w']+)\)$", r)
+        if m and m.group(1).lower() in names:
+            return names[m.group(1).lower()]
+    return ""
+
+
+def reads(script_name, feats=(), known=()):
+    """Can this crafter use a rune in this script? Thorass: anyone. Others: know one of its languages, or have Improved
+    Dweomercrafting (wiki). Avernus' Rebuttal (Fiendish) gives a Paladin without Infernal none of its motes (user)."""
+    return script_name in ("", "Thorass") or "Improved Dweomercrafting" in feats or script_name in known
+
+
 def _avg(dice):
+    """The average, rounded down as in the basin (1d4 2, 1d8 4: user, 2026-11-29)."""
     m = re.match(r"(\d+)d(\d+)", dice or "")
     if m:
-        return int(m.group(1)) * (int(m.group(2)) + 1) / 2
+        return int(m.group(1)) * (int(m.group(2)) + 1) // 2
     m = re.match(r"(\d+)", dice or "")
     return int(m.group(1)) if m else 0
 
@@ -102,10 +123,19 @@ def item_motes(item, weapon=None):
     for against, t, v in item.ac_vs:
         add((f"AC +{v} vs {against}", 3 * v))
     if item.enhancement:
-        # built in: the wiki's 6 per +1, not tested. One you imbued is the 10 it cost to add (added_motes)
-        add((f"Enhancement +{item.enhancement}", 6 * item.enhancement))
-    if item.attack and item.attack > item.enhancement:
-        add((f"Attack bonus +{item.attack}", 4 * item.attack))
+        # the basin (user, 2026-11-29): +1 = 10, +4 = 22 (not the wiki's 6 per +1): the same as that much attack bonus
+        # (2 x 4 + 2) and damage (2 x 4 + 4) together
+        add((f"Enhancement +{item.enhancement}", 4 * item.enhancement + 6))
+    if item.attack:
+        # the basin: +1 = 4, +2 = 6 (not the wiki's 4 per +1)
+        add((f"Attack bonus +{item.attack}", 2 * item.attack + 2))
+    for x in item.vs:       # the basin: 1 vs Chaotic = 2, 1d4 vs Good = 4; attack / enhancement vs: the wiki's 2 / 4 per +1
+        m = re.match(r"(Attack|Enhancement) \+(\d+) vs ", x)
+        n = re.match(r"(\d+(?:d\d+)?) \w.* vs ", x)
+        if m:
+            add((x, (2 if m.group(1) == "Attack" else 4) * int(m.group(2))))
+        elif n:
+            add((f"Damage {x}", 2 * _avg(n.group(1))))
     for k, v in item.skills.items():
         if v > 0:
             add((f"{k} +{v}", v))
@@ -147,12 +177,12 @@ def item_motes(item, weapon=None):
     if item.keen:
         add(("Keen", keen_motes(weapon)))
     if item.massive:
-        add((f"Massive criticals {item.massive}", int(2 * _avg(item.massive))))
+        add((f"Massive criticals {item.massive}", 2 * _avg(item.massive)))
     for x in item.damage:
         dice = x.split(" ")[0]
-        add((f"Damage {x}", int(2 * _avg(dice) + 4)))
+        add((f"Damage {x}", 2 * _avg(dice) + 4))
     for x in item.spell_slots:
-        m = re.search(r"(\d)\s*$", x)
+        m = re.search(r"(\d)\)?\s*$", x)
         if m:
             add((f"Spell slot {x}", SLOT_MOTES.get(m.group(1), 0)))
     costs = data()["feat_costs"]
@@ -204,29 +234,30 @@ def added_motes(lines, item, weapon=None):
     return sum(v for _, v in parts), [p for p in parts if p[1]]
 
 
-def capacity(level, tier_n, item, weapon=None, added=()):
+def capacity(level, tier_n, item, weapon=None, added=(), can_read=True):
     """{free, used, ...}: free = level part + tier part + moteful - the motes the item came with + rune motes - the
     motes you added. On a naturally runic item the part before the rune can't go below 0, so its rune's motes are
-    always there. The basin: Headband of Protection (naturally runic T3, user 2026-11-28) 33 built in -> 8 free; its
+    always there (none if you can't read its script). The basin: Headband of Protection (naturally runic T3, user 2026-11-28) 33 built in -> 8 free; its
     AC +2 swapped for an added AC +1 -> 21 built in, 6 added -> 5 + 8 - 6 = 7. Warded Leather Suit (no rune, user
-    2026-11-29) 30 built in -> "Motes Cap: -4". Not tested: a crafted rune on an item past its cap (here it just adds
-    its motes). `added`: the lines you imbued (build.gear[slot]["added"])."""
+    2026-11-29) 30 built in -> "Motes Cap: -4", and 2 with a crafted T3 rune. Avernus' Rebuttal (naturally runic,
+    in a script the crafter can't read) 50 built in -> 0. `added`: the lines you imbued (build.gear[slot]["added"])."""
     lv_part = min(20, level) // 2 * 2
     t_part = 2 * tier_n
     added = [a.strip() for a in added if a.strip()]
-    native_text = "\n".join(l for l in item.text.splitlines() if l.strip() not in added)
-    native = G.Item(item.slot, native_text, item.name, item.base)
+    native = G.Item(item.slot, without(item.text, added), item.name, item.base)
     used, parts = item_motes(native, weapon)
     add_used, add_parts = added_motes(added, item, weapon)
     rt, nat = rune(item)
-    rm = data()["mote_cap"]["rune"][str(rt)]["natural" if nat else "crafted"] if rt else 0
+    rm = data()["mote_cap"]["rune"][str(rt)]["natural" if nat else "crafted"] if rt and can_read else 0
     mf = moteful(item)
     left = lv_part + t_part + mf - used
-    if rm and nat:
-        left = max(0, left)
+    floored = nat and left < 0
+    if floored:
+        left = 0
     return {"level": lv_part, "tier": t_part, "rune": rm, "moteful": mf, "used": used + add_used, "native": used,
             "added": add_used, "parts": parts + [(f"{w} (added)", v) for w, v in add_parts],
-            "free": left + rm - add_used, "rune_tier": rt, "natural": nat}
+            "free": left + rm - add_used, "rune_tier": rt, "natural": nat,
+            "floored": floored}
 
 
 def gold(used_before, motes, stack=1):
@@ -249,6 +280,45 @@ def is_plain_ac(line, slot):
 
 def without_ac(text, slot):
     return "\n".join(l for l in text.splitlines() if not is_plain_ac(l, slot))
+
+
+# only one of these on an item (per save, damage type or class): a new one replaces what's there, even a better one. In
+# game: AC (+2 -> +1), attack bonus (+2 -> +1) and Will (+3 -> +1), user, 2026-11-28 / 29; spell slots: wiki; the rest
+# are taken to work the same
+REPLACES = ("Armor", "Attack Bonus", "Enhancement", "General Saving Throws", "Specific Saving Throws", "Spell Resistance",
+            "Damage Immunity", "Vampiric Regeneration", "Massive Critical", "Bonus spell slots")
+REPLACE_TESTED = ("Armor", "Attack Bonus", "General Saving Throws")
+
+
+def replace_key(a, choice):
+    """What an aspect replaces ("Attack Bonus", ""), or None if it doesn't replace anything."""
+    if a["group"] not in REPLACES or a["name"].startswith("Universal"):
+        return None
+    return a["group"], choice
+
+
+def _is_replaced(line, a, choice, slot):
+    if a["group"] == "Armor":
+        return is_plain_ac(line, slot)
+    it, g = G.Item(slot, line, "x"), a["group"]
+    plain = re.sub(r"[^a-z]", "", choice.lower())
+    hit = {"Attack Bonus": it.attack, "Enhancement": it.enhancement, "Spell Resistance": it.sr,
+           "Vampiric Regeneration": it.vampiric, "Massive Critical": it.massive}.get(g)
+    if g == "General Saving Throws":
+        key = {"Fortitude": "Fort", "Reflex": "Ref", "Will": "Will"}.get(choice)
+        hit = [k for k, v in it.saves.items() if v > 0] == [key]
+    elif g == "Specific Saving Throws":
+        hit = any(re.sub(r"[^a-z]", "", x.split(" vs ")[-1].lower()) == plain for x in it.saves_vs)
+    elif g == "Damage Immunity":
+        hit = any(x.startswith(choice + " ") for x in it.immunities)
+    elif g == "Bonus spell slots":
+        hit = any(x.lower().startswith(choice.lower()) for x in it.spell_slots)
+    return bool(hit) and len(item_motes(it)[1]) <= 1        # a line that says several things stays
+
+
+def replaced(text, a, choice, slot):
+    """The item's lines this aspect replaces."""
+    return [l for l in text.splitlines() if replace_key(a, choice) and _is_replaced(l, a, choice, slot)]
 
 
 def aspects(slot, weapon=None):
@@ -358,8 +428,6 @@ def clash(item, a, choice):
     if g in ("General Saving Throws", "Specific Saving Throws") and not a["name"].startswith("Universal") and \
             sv["Fort"] and sv["Fort"] == sv["Ref"] == sv["Will"]:
         return "the item has a universal save: other saves on it don't stack"
-    if g == "Armor" and getattr(item, "_ac_added", False):
-        return "only one AC aspect: adding AC again isn't possible"
     if g == "Keen" and item.keen:
         return "already keen"
     if g == "Darkvision" and "Darkvision" in item.feats:

@@ -2344,7 +2344,7 @@ check("...different types, the wiki's exceptions (Darkfire + fire, divine + Bles
        ["Permanent essence: 1d6 Divine", "Holy Sword"])], [0, 0, 0, 0])
 check("Throwing axes do 1d6 (PGCC)", G.weapons()["Throwing Axe"]["damage"], "1d6")
 check("Enhancement +1 imbued on blank gloves: 10 motes, 16 free", _imb("Gloves", ["Enhancement Bonus: +1"]), (10, 16))
-# what you add keeps its cost to add (user, 2026-11-29); what the item came with has the wiki's own costs
+# what you add keeps its cost to add (user, 2026-11-29), and what the item came with costs the same
 _lsw = G.weapons()["Longsword"]
 
 
@@ -2353,18 +2353,106 @@ def _both(line):
     return EN.capacity(30, 3, it, _lsw, added=[line])["used"], EN.capacity(30, 3, it, _lsw)["used"]
 
 
-check("Imbued / built in on a longsword: enhancement 10 / 6, 1d4 fire 8 / 9, massive criticals 1d8 8 / 9, AB 4 / 4",
+check("Imbued and built in on a longsword: enhancement 10, 1d4 fire 8, massive criticals 1d8 8, AB 4",
       [_both(x) for x in ("Enhancement Bonus: +1", "Damage Bonus: Fire 1d4", "Massive Criticals: 1d8", "Attack Bonus: +1")],
-      [(10, 6), (8, 9), (8, 9), (4, 4)])
+      [(10, 10), (8, 8), (8, 8), (4, 4)])
+check("Built in, every aspect costs what it costs to add",
+      [(sl, lbl, ch) for sl, w in (("Ring 1", None), ("Gloves", None), ("Main hand", _lsw))
+       for lbl, a in EN.aspects(sl, w) for ch in EN.choices(a) or [""] if ch or a["group"] != "Skills"
+       if EN.item_motes(G.Item(sl, EN.aspect_line(a, ch, sl), "x"), w)[0] != EN.aspect_motes(a, w)], [])
 check("Every aspect, once imbued, uses exactly the motes it cost to add",
       [(sl, lbl, ch) for sl, w in (("Ring 1", None), ("Gloves", None), ("Ammo", None), ("Main hand", _lsw), ("Main hand", G.weapons()["Longbow"]))
        for lbl, a in EN.aspects(sl, w) for ch in EN.choices(a) or [""]
        if ch or a["group"] != "Skills"
        for ln in [EN.aspect_line(a, ch, sl)]
        if EN.capacity(30, 3, G.Item(sl, ln, "x"), w, added=[ln])["used"] != EN.aspect_motes(a, w)], [])
-check("Built-in enhancement and an imbued 1d4: 6 + 8",
+check("Built-in enhancement and an imbued 1d4: 10 + 8",
       [EN.capacity(30, 3, G.Item("Main hand", "Enhancement Bonus: +1\nDamage Bonus: Fire 1d4", "x", "Longsword"), _lsw,
-                   added=["Damage Bonus: Fire 1d4"])[k] for k in ("native", "added", "free")], [6, 8, 12])
+                   added=["Damage Bonus: Fire 1d4"])[k] for k in ("native", "added", "free")], [10, 8, 8])
+
+# the basin (user, 2026-11-29): real items with built-in properties (all on the cap of 26)
+
+
+def _basin(name, base, text, **kw):
+    it, w = G.Item("Main hand", text, name, base), G.weapons()[base]
+    return sorted(v for _, v in EN.item_motes(it, w)[1]), EN.capacity(30, 3, it, w, **kw)["free"], it.unread
+
+
+_AV = """This item is inscribed with potent Fiendish runes that glow with magic power. It may be more easily improved by a dweomercrafter knowledgeable of related languages.
+Item Level Requirement: 21
+Base Damage: 1d8
+Base Critical Threat: 19-20/x2
+Base Damage Type: Slashing
+Weapon Size: Medium
+Proficiency Required: Martial or Rogue
+Weapon Focus: Edged
+Finesse Size: Medium
+Base Item: Longsword
+Additional Property: Use Magic Device - +30
+Damage Bonus vs.: Chaotic 1 Damage Bludgeoning
+Damage Bonus vs.: Good 1d4 Damage Piercing
+Damage Bonus: Fire 1d4 Damage
+Damage Bonus: Magical 1d4 Damage
+Enhancement Bonus: +4
+Extra Melee Damage: Piercing
+Keen
+Material: Adamantine
+Material: Gem, Orange Topaz
+Material: Greensteel
+Only Useable By: Evil"""
+_DG = "Attack Bonus: +2\nDamage Bonus: Piercing 4 Damage"
+check("Masterly Dagger (Steel): AB +2 6, piercing 4 12 = 18, cap 8", _basin("Masterly Dagger (Steel)", "Dagger", _DG), ([6, 12], 8, []))
+check("Dire Maca (Driftwood): enhancement 10, keen 8, massive criticals 8 = 26, cap 0",
+      _basin("Dire Maca (Driftwood)", "Dire Maca", "Enhancement Bonus: +1\nExtra Melee Damage: Bludgeoning\nKeen\n"
+             "Massive Criticals: 1d8 Damage\nOn Hit: Wounding DC=16"), ([8, 8, 10], 0, []))
+check("Avernus' Rebuttal: 8 + 8 + 2 + 4 + 22 + 6 = 50; naturally runic, but Fiendish can't be read: cap 0",
+      _basin("Avernus' Rebuttal", "Longsword", _AV, can_read=False), ([2, 4, 6, 8, 8, 22], 0, []))
+check("...its 8 rune motes for someone who can", _basin("Avernus' Rebuttal", "Longsword", _AV)[1], 8)
+_avi = G.Item("Main hand", _AV, "Avernus' Rebuttal", "Longsword")
+check("Scripts: Fiendish on Avernus' Rebuttal, Thorass on the headband, (Dethek) and (crafted, Thorass) as typed",
+      [EN.script(x) for x in (_avi, _hr, G.Item("Belt", "Tier 2 Rune (Dethek)", "b"), G.Item("Belt", "Tier 3 Rune (crafted, Thorass)", "b"),
+                              G.Item("Belt", "Keen", "b"))], ["Fiendish", "Thorass", "Dethek", "Thorass", ""])
+check("Who reads Fiendish: no one by default, whoever knows it, or Improved Dweomercrafting; Thorass: anyone",
+      [EN.reads("Fiendish"), EN.reads("Fiendish", known=["Fiendish"]), EN.reads("Fiendish", {"Improved Dweomercrafting"}),
+       EN.reads("Fiendish", known=["Dethek"]), EN.reads("Thorass")], [False, True, True, False, True])
+check("Suit + a crafted T3 rune: cap 2", EN.capacity(30, 3, G.Item("Armour", _wl.text + "\nTier 3 Rune (crafted, Thorass)", "s"))["free"], 2)
+check("...an unread crafted rune adds nothing and has no floor",
+      EN.capacity(30, 3, G.Item("Armour", _wl.text + "\nTier 3 Rune (crafted, Dethek)", "s"), can_read=False)["free"], -4)
+
+# a new property replaces the same one that's there, even a better one (the basin, user, 2026-11-29)
+_asp = lambda g, n=None: next(a for a in EN.data()["aspects"] if a["group"] == g and (n is None or a["name"] == n))
+
+
+def _swap(text, a, choice, slot, w=None, base=None):
+    gone = EN.replaced(text, a, choice, slot)
+    line = EN.aspect_line(a, choice, slot)
+    new = "\n".join([l for l in text.splitlines() if l not in gone] + [line])
+    before = EN.capacity(30, 3, G.Item(slot, text, "x", base), w)
+    after = EN.capacity(30, 3, G.Item(slot, new, "x", base), w, added=[line])
+    return len(gone), after["used"], after["free"], EN.gold(before["used"], EN.aspect_motes(a, w))
+
+
+check("Suit: Will +1 replaces Will +3: 26 motes, cap 0, 5,000 gold", _swap(_wl.text, _asp("General Saving Throws"), "Will", "Armour"),
+      (1, 26, 0, 5000))
+_ds = _swap(_DG, _asp("Attack Bonus"), "", "Main hand", G.weapons()["Dagger"], "Dagger")
+check("Dagger: AB +1 replaces AB +2: 16 motes, cap 10, within 5 gold of 8,278", (_ds[:3], abs(_ds[3] - 8278) <= 5), ((1, 16, 10), True))
+check("Only the same kind is replaced: not another save, a universal save, another damage type or 'vs' bonus",
+      [len(EN.replaced(t, a, c, "Ring 1")) for t, a, c in (
+          ("Saving Throw Bonus: Will +3", _asp("General Saving Throws"), "Reflex"),
+          ("Improved Saving Throws: Universal +1", _asp("General Saving Throws"), "Will"),
+          ("Damage Immunity: Fire 10% Immunity Bonus", _asp("Damage Immunity"), "Cold"),
+          ("Attack Bonus: +5 vs Dwarf", _asp("Attack Bonus"), ""),
+          ("+2 AC, +1 Str", _asp("Attack Bonus"), ""))], [0] * 5)
+check("...the same kind is: mind save, fire immunity, SR, every spell slot of the class",
+      [len(EN.replaced(t, a, c, "Ring 1")) for t, a, c in (
+          ("Improved Saving Throws: Mind Affecting +2", _asp("Specific Saving Throws", "Death / Mind +1"), "Mind-affecting"),
+          ("Damage Immunity: Fire 10% Immunity Bonus", _asp("Damage Immunity"), "Fire"),
+          ("Spell Resistance: 26", _asp("Spell Resistance"), ""),
+          ("Bonus Spell Slot: Wizard Level 3\nBonus Spell Slot: Wizard (Level 2)\nBonus Spell Slot: Bard Level 1",
+           _asp("Bonus spell slots", "Level 1"), "Wizard"))], [1, 1, 1, 2])
+check("Two identical lines, one built in and one added, are counted as one each",
+      [EN.capacity(30, 3, G.Item("Ring 1", "Darkvision\nDarkvision", "x"), added=["Darkvision"])[k] for k in ("native", "added")], [2, 2])
+check("A spell slot written (Level 3) costs 3 motes", EN.item_motes(G.Item("Ring 1", "Bonus Spell Slot: Wizard (Level 3)", "x"))[0], 3)
 check("Throwing daggers are tiny and piercing (Base Item: Dart)",
       (G.weapons()["Throwing Dagger"]["size"], G.weapon_damage_type("Throwing Dagger")), (1, "Piercing"))
 _td = bardb([("Ranger", 30)])
@@ -2384,9 +2472,13 @@ On Hit: Bleeding Wound DC=22""", "Throwing Dagger (Bronze) (Physical)", "Throwin
 check("Numbers: a thrown weapon's bleeding wound is noted",
       "On hit: Bleeding Wound, DC 22." in N.Geared(R.Planner(D, _td), 30).weapon_attack()["notes"], True)
 _bl, _bn = AT.result(["Permanent essence: 1d6 Divine", "Bless Weapon"], 30, "Arrow")
-check("Bless Weapon at 30: 2d4 divine vs undead, outsiders and dragons; a divine essence doesn't add to it there",
-      (G.Item("Ammo", "\n".join(_bl), "x", "Arrow").vs, any("doesn't add" in n for n in _bn)),
-      (["2d4 Divine vs Undead", "2d4 Divine vs Outsider", "2d4 Divine vs Dragon"], True))
+check("Bless Weapon at 30: 2d6 divine vs undead, outsiders and dragons (PGCC); only the higher divine damage counts there",
+      (G.Item("Ammo", "\n".join(_bl), "x", "Arrow").vs, [n for n in _bn if "higher divine damage counts (2d6)" in n][0][:14], len(_bn)),
+      (["2d6 Divine vs Undead", "2d6 Divine vs Outsider", "2d6 Divine vs Dragon"], "Against Undead", 3))
+check("Darkfire with both a fire and a negative essence is fine (PGCC): the 1d6s count",
+      (AT.problems(["Darkfire", "Temporary essence: 1d6 Fire", "Temporary essence: 1d6 Negative"], "Arrow"),
+       G.Item("Ammo", "\n".join(AT.result(["Darkfire", "Temporary essence: 1d6 Fire", "Temporary essence: 1d6 Negative"], 30, "Arrow")[0]),
+              "x", "Arrow").damage), ([], ["1d6 Fire", "1d6 Negative Energy"]))
 _own = "Damage Bonus: Piercing 5 Damage\nDamage Bonus: Fire 1d6"
 check("The ammo's own equal damage: the template's isn't added", AT.result(["Temporary essence: 1d6 Fire"], 30, "Arrow", _own)[0], [])
 check("Taking a template's lines off leaves the item's own identical line", AT.without("+1 AC\nKeen\n+1 AC", ["+1 AC"]), "+1 AC\nKeen")

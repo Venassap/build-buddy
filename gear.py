@@ -829,7 +829,7 @@ def recipe_level(name):
     return _RECIPE_LEVELS.get((name or "").strip().lower())
 LATER_IGNORE = re.compile(r"^(light\b|mote(ful|less)\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
                           r"base item weight|base weight|restoration \(|this has not been|base damage( type)?\s*:|"
-                          r"base critical threat\s*:|weapon size\s*:|proficiency required\s*:|weapon focus\s*:)", re.I)
+                          r"base critical threat\s*:|weapon size\s*:|finesse size\s*:|proficiency required\s*:|weapon focus\s*:)", re.I)
 ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", "ln": "Lawful Neutral",
                "tn": "True Neutral", "n": "True Neutral", "cn": "Chaotic Neutral", "le": "Lawful Evil",
                "ne": "Neutral Evil", "ce": "Chaotic Evil"}
