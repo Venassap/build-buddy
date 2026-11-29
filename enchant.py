@@ -90,7 +90,8 @@ SLOT_MOTES = {"1": 1, "2": 2, "3": 3, "4": 6, "5": 8, "6": 10, "7": 14, "8": 16,
 
 
 def item_motes(item, weapon=None):
-    """(motes, [(what, motes)]) the item's properties already use (wiki "Mote cost" tables; unlisted ones are free)."""
+    """(motes, [(what, motes)]) the properties the item came with use (wiki "Mote cost" tables; unlisted ones are
+    free). What you imbued: added_motes."""
     parts = []
     add = parts.append
     for a, v in item.abilities.items():
@@ -101,9 +102,8 @@ def item_motes(item, weapon=None):
     for against, t, v in item.ac_vs:
         add((f"AC +{v} vs {against}", 3 * v))
     if item.enhancement:
-        # +1 imbued is 10 motes on gloves and weapons (user, 2026-11-29; the wiki: 6 per +1, and 10 to add). At least
-        # 10 fits it; +2 and up isn't tested
-        add((f"Enhancement +{item.enhancement}", max(10, 6 * item.enhancement)))
+        # built in: the wiki's 6 per +1, not tested. One you imbued is the 10 it cost to add (added_motes)
+        add((f"Enhancement +{item.enhancement}", 6 * item.enhancement))
     if item.attack and item.attack > item.enhancement:
         add((f"Attack bonus +{item.attack}", 4 * item.attack))
     for k, v in item.skills.items():
@@ -192,6 +192,18 @@ def keen_motes(weapon):
     return 8 if width >= 3 or mult >= 3 else 6 if width == 2 else 4
 
 
+def added_motes(lines, item, weapon=None):
+    """(motes, [(what, motes)]) of the lines you imbued: always what they cost to add, also after taking the item out
+    and putting it back (user, 2026-11-29: enhancement +1 on gauntlets stays 10, cap 26 -> 16)."""
+    costs = {aspect_line(a, ch, item.slot): aspect_motes(a, weapon)
+             for _, a in aspects(item.slot, weapon) for ch in choices(a) or [""]}
+    parts = []
+    for line in lines:
+        n, native = item_motes(G.Item(item.slot, line, item.name, item.base), weapon)
+        parts.append((native[0][0] if len(native) == 1 else line, costs.get(line, n)))
+    return sum(v for _, v in parts), [p for p in parts if p[1]]
+
+
 def capacity(level, tier_n, item, weapon=None, added=()):
     """{free, used, ...}: free = level part + tier part + moteful - the motes the item came with + rune motes - the
     motes you added. On a naturally runic item the part before the rune can't go below 0, so its rune's motes are
@@ -205,7 +217,7 @@ def capacity(level, tier_n, item, weapon=None, added=()):
     native_text = "\n".join(l for l in item.text.splitlines() if l.strip() not in added)
     native = G.Item(item.slot, native_text, item.name, item.base)
     used, parts = item_motes(native, weapon)
-    add_used, add_parts = item_motes(G.Item(item.slot, "\n".join(added), item.name, item.base), weapon) if added else (0, [])
+    add_used, add_parts = added_motes(added, item, weapon)
     rt, nat = rune(item)
     rm = data()["mote_cap"]["rune"][str(rt)]["natural" if nat else "crafted"] if rt else 0
     mf = moteful(item)

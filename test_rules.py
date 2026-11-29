@@ -2344,8 +2344,27 @@ check("...different types, the wiki's exceptions (Darkfire + fire, divine + Bles
        ["Permanent essence: 1d6 Divine", "Holy Sword"])], [0, 0, 0, 0])
 check("Throwing axes do 1d6 (PGCC)", G.weapons()["Throwing Axe"]["damage"], "1d6")
 check("Enhancement +1 imbued on blank gloves: 10 motes, 16 free", _imb("Gloves", ["Enhancement Bonus: +1"]), (10, 16))
-check("...and on a weapon: 10 motes", EN.item_motes(G.Item("Main hand", "Enhancement Bonus: +1", "x", "Longsword"),
-      G.weapons()["Longsword"])[0], 10)
+# what you add keeps its cost to add (user, 2026-11-29); what the item came with has the wiki's own costs
+_lsw = G.weapons()["Longsword"]
+
+
+def _both(line):
+    it = G.Item("Main hand", line, "x", "Longsword")
+    return EN.capacity(30, 3, it, _lsw, added=[line])["used"], EN.capacity(30, 3, it, _lsw)["used"]
+
+
+check("Imbued / built in on a longsword: enhancement 10 / 6, 1d4 fire 8 / 9, massive criticals 1d8 8 / 9, AB 4 / 4",
+      [_both(x) for x in ("Enhancement Bonus: +1", "Damage Bonus: Fire 1d4", "Massive Criticals: 1d8", "Attack Bonus: +1")],
+      [(10, 6), (8, 9), (8, 9), (4, 4)])
+check("Every aspect, once imbued, uses exactly the motes it cost to add",
+      [(sl, lbl, ch) for sl, w in (("Ring 1", None), ("Gloves", None), ("Ammo", None), ("Main hand", _lsw), ("Main hand", G.weapons()["Longbow"]))
+       for lbl, a in EN.aspects(sl, w) for ch in EN.choices(a) or [""]
+       if ch or a["group"] != "Skills"
+       for ln in [EN.aspect_line(a, ch, sl)]
+       if EN.capacity(30, 3, G.Item(sl, ln, "x"), w, added=[ln])["used"] != EN.aspect_motes(a, w)], [])
+check("Built-in enhancement and an imbued 1d4: 6 + 8",
+      [EN.capacity(30, 3, G.Item("Main hand", "Enhancement Bonus: +1\nDamage Bonus: Fire 1d4", "x", "Longsword"), _lsw,
+                   added=["Damage Bonus: Fire 1d4"])[k] for k in ("native", "added", "free")], [6, 8, 12])
 check("Throwing daggers are tiny and piercing (Base Item: Dart)",
       (G.weapons()["Throwing Dagger"]["size"], G.weapon_damage_type("Throwing Dagger")), (1, "Piercing"))
 _td = bardb([("Ranger", 30)])
