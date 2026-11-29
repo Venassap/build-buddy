@@ -1,6 +1,7 @@
 """Assembly Templates: how ammunition and thrown weapons are enchanted on Arelith. The basin charges gold for every item
 in the stack (user, 2026-11-29: 50 throwing axes, 8 motes = 120,000 gold), so nobody uses it for these. Rules in
-data/wiki/assembly_template.json (wiki Assembly Template page; not tested in game yet)."""
+data/wiki/assembly_template.json (wiki Assembly Template page). PGCC (user, 2026-11-29): Darkfire, Greater Magic Weapon
+and Deafening Clang as the wiki says, Blade Thirst isn't; throwing daggers work."""
 import json
 import os
 import re
@@ -57,15 +58,15 @@ def spell(option):
 
 
 def physical_type(base):
-    """The damage the physical spells add: Slashing on piercing ammunition, Piercing on slashing or bludgeoning. (The
-    wiki doesn't list throwing daggers; they're taken as piercing.)"""
+    """The damage the physical spells add: Slashing on piercing ammunition (throwing daggers too: PGCC), Piercing on
+    slashing or bludgeoning."""
     own = G.AMMO_DAMAGE.get(base) or G.weapon_damage_type(base or "")
     return "Piercing" if own in ("Slashing", "Bludgeoning") else "Slashing"
 
 
 def effects(option, level, base):
-    """{"damage": [(amount, type, only vs or "")], "vampiric": n, "wounding": DC} of one slot."""
-    out = {"damage": [], "vampiric": 0, "wounding": 0}
+    """{"damage": [(amount, type, only vs or "")], "wounding": DC} of one slot."""
+    out = {"damage": [], "wounding": 0}
     m = re.match(r"(?:Permanent|Temporary) essence: (\S+) (\w+)$", option or "")
     if m:
         out["damage"].append((m.group(1), m.group(2), ""))
@@ -78,7 +79,7 @@ def effects(option, level, base):
     for d in step["damage"]:
         t = physical_type(base) if d[1] == "Physical" else pick.group(1) if d[1] == "*" and pick else d[1]
         out["damage"].append((d[0], t, d[2] if len(d) > 2 else ""))
-    out["vampiric"], out["wounding"] = step.get("vampiric", 0), step.get("wounding", 0)
+    out["wounding"] = step.get("wounding", 0)
     return out
 
 
@@ -92,12 +93,17 @@ def problems(slots, base, level=30):
     out = []
     phys = [s for s in slots if (spell(s) or {}).get("physical")]
     if len(phys) > 1:
-        out.append("Magic Weapon, Greater Magic Weapon and Keen Edge can't be combined (" + ", ".join(phys) + ")")
-    for i, s in enumerate(slots):
-        if s == "Deafening Clang" and any(t == "Sonic" for j, o in enumerate(slots) if j != i
-                                          for _, t, _ in effects(o, level, base)["damage"]):
-            out.append("Deafening Clang can't go on a template that already has sonic damage")
-            break
+        out.append("Only one spell that adds physical damage fits on a template (" + ", ".join(phys) + ")")
+    # PGCC (user, 2026-11-29): a temporary sonic essence is refused with "This template already has an essence of that
+    # energy type" - so essences and Deafening Clang can't share a type. Darkfire can join a fire essence (wiki)
+    seen = set()
+    for s in slots:
+        if "essence: " in s or s == "Deafening Clang":
+            kind = effects(s, level, base)["damage"][0][1]
+            if kind in seen:
+                out.append(f"The template already has an essence of that energy type ({kind})"
+                           + (", and Deafening Clang counts as one" if "Deafening Clang" in slots and kind == "Sonic" else ""))
+            seen.add(kind)
     return out
 
 
@@ -124,10 +130,10 @@ def result(slots, level, base, own_text=""):
     """(lines, notes): the property lines the template puts on the ammunition. Damage of one type doesn't add up: the
     highest counts (wiki). own_text: the ammunition's own properties."""
     best, order, dropped = {}, [], []
-    vamp = wound = 0
+    wound = 0
     for s in slots:
         e = effects(s, level, base)
-        vamp, wound = max(vamp, e["vampiric"]), max(wound, e["wounding"])
+        wound = max(wound, e["wounding"])
         for amount, kind, vs in e["damage"]:
             key = (kind, vs)
             if key not in best:
@@ -158,10 +164,8 @@ def result(slots, level, base, own_text=""):
     if ("Divine", "") in best and any(k == "Divine" and vs for k, vs in best):
         notes.append("The Divine essence doesn't add to the Divine damage against those targets (" +
                      ", ".join(vs for k, vs in order if k == "Divine" and vs) + "); it counts against everyone else")
-    if vamp:
-        lines.append(f"Vampiric Regeneration: +{vamp}")
     if wound:
-        lines.append(f"On Hit: Wounding DC {wound}")
+        lines.append(f"On Hit: Bleeding Wound DC={wound}")      # as the game words it
     return lines, notes
 
 

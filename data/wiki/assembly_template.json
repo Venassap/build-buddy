@@ -19,10 +19,11 @@
     {"name": "Blackstaff", "classes": ["Wizard", "Sorcerer"], "item": "scroll", "steps": [
       [1, {"damage": [["1", "Magical"]]}], [11, {"damage": [["2", "Magical"]]}], [21, {"damage": [["3", "Magical"]]}]]},
     {"name": "Blade Thirst", "classes": ["Ranger"], "item": "wand or scroll",
-     "note": "the wiki says both +3 and +4 vampiric regeneration at level 21 and up: the lower one is used, not tested",
+     "physical": true,
+     "note": "in game it's physical damage and a bleeding wound, not the wiki's negative and vampiric (PGCC, level 30). Not tested: lower levels (the wiki's damage is used, and no wound below 21), and with another physical spell (blocked here)",
      "steps": [
-      [1, {"damage": [["2", "Negative"]], "vampiric": 2}], [11, {"damage": [["1d4", "Negative"]], "vampiric": 3}],
-      [21, {"damage": [["1d6", "Negative"]], "vampiric": 3}]]},
+      [1, {"damage": [["2", "Physical"]]}], [11, {"damage": [["1d4", "Physical"]]}],
+      [21, {"damage": [["1d6", "Physical"]], "wounding": 22}]]},
     {"name": "Darkfire", "classes": ["Cleric", "Favored Soul", "Harbinger"], "item": "wand or scroll", "steps": [
       [1, {"damage": [["1", "Fire"], ["1", "Negative"]]}], [11, {"damage": [["2", "Fire"], ["2", "Negative"]]}],
       [21, {"damage": [["3", "Fire"], ["3", "Negative"]]}]]},
@@ -31,7 +32,7 @@
       [21, {"damage": [["4", "Sonic"]]}], [28, {"damage": [["5", "Sonic"]]}]]},
     {"name": "Elemental Weapon", "classes": ["Wizard", "Sorcerer"], "item": "wand or scroll",
      "choices": ["Acid", "Cold", "Electrical", "Fire"],
-     "note": "the caster's -stream picks the element (the wiki doesn't list which ones: these four are a guess)",
+     "note": "the caster's -stream picks the element: Fire fire, Water cold, Earth or Ooze acid, Air electrical (PGCC)",
      "steps": [
       [1, {"damage": [["1d4", "*"]]}], [11, {"damage": [["1d6", "*"]]}], [21, {"damage": [["1d8", "*"]]}]]},
     {"name": "Greater Magic Weapon", "classes": ["Bard", "Cleric", "Paladin", "Sorcerer", "Wizard", "Favored Soul"],

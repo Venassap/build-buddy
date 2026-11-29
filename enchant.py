@@ -240,7 +240,7 @@ def without_ac(text, slot):
 def aspects(slot, weapon=None):
     """The aspects this slot can take: [(label, aspect dict)]. Gloves take every weapon aspect (the basin, user
     2026-11-29, a blank gauntlet: enhancement 10, AB 4, damage 2 / 1d4 8, keen 4, massive criticals 4 / 1d8 8, vampiric
-    4; bracers not checked). Thrown weapons don't take damage, but arrows do."""
+    4); bracers work the same. Thrown weapons don't take damage, but arrows do."""
     out = []
     gloves = slot == "Gloves"
     melee = gloves or weapon is not None and not set(weapon.get("groups", [])) <= {"Missile", "Thrown"}

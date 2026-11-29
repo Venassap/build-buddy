@@ -1160,20 +1160,26 @@ class Numbers:
         page; soft AB, so no DR piercing). Unarmed: chosen on gloves, then kept without them (PGCC)."""
         return 2 if self.has("Improved Method: Signature Weapon Mastery") else 1
 
+    def gloves(self):
+        """The gloves or bracers you're wearing, or None."""
+        return self.gear.items["Gloves"] if hasattr(self, "gear") and self.gear.worn("Gloves") else None
+
     def unarmed_notes(self):
         """Brawler / Pugilist (wiki Liberator page; Monk 1, Liberator 1 / 3, Vigilante 1 / 3, or a general feat):
         +1 attack a round unarmed at BAB 4, +2 at BAB 9; one lost in armour (Pugilist: light armour is fine), one
         more with a shield. Pugilist: unarmed damage 1.5 x Str. Not for werewolves or shapeshifted characters."""
         out = []
-        # gloves take weapon aspects at the basin (user, 2026-11-29); how they work unarmed, and with Ki Strike, isn't
-        # tested: listed, not added
-        gl = self.gear.items["Gloves"] if hasattr(self, "gear") and self.gear.worn("Gloves") else None
+        gl = self.gloves()      # gloves and bracers (PGCC, user, 2026-11-29: enhancement adds bludgeoning, keen works)
         if gl:
-            bits = ([f"enhancement +{gl.enhancement}"] if gl.enhancement else []) + \
-                ([f"AB +{gl.attack}"] if gl.attack > gl.enhancement else []) + list(gl.damage) + \
-                (["keen"] if gl.keen else []) + ([f"massive criticals {gl.massive}"] if gl.massive else [])
+            bits = ([f"{gl.enhancement} Bludgeoning (enhancement)"] if gl.enhancement else []) + list(gl.damage)
             if bits:
-                out.append("On your gloves, not added above (how they work unarmed isn't tested yet): " + ", ".join(bits))
+                out.append(f"{gl.name or 'Gloves'}, unarmed damage: + " + ", + ".join(bits))
+            if gl.keen or gl.massive:
+                lo = 20 - (1 if gl.keen else 0) - (1 if self.has("Improved Critical (Unarmed)") else 0)
+                out.append(f"Unarmed critical {f'{lo}-20' if lo < 20 else '20'} / x2" + (" (keen)" if gl.keen else "") +
+                           (f" (+{gl.massive} massive)" if gl.massive else ""))
+        if self.ki_strike():
+            out.append("Against damage reduction only your gloves' bonus counts, not Ki Strike's (feat text)")
         if self.has("Brawler"):
             bab = self.p.bab(self.level)
             n = (bab >= 4) + (bab >= 9)
@@ -1238,6 +1244,12 @@ class Numbers:
                 parts.append((f, v))
         fi = self.classes.get("Fighter", 0)
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
+        # PGCC (user, 2026-11-29, Monk 23, Body Master): +23 / +18 / +13 bare, +24 / +19 / +14 and "+1 Bludgeoning
+        # Damage" with enhancement +1 gauntlets: it stacks with Ki Strike (feat text: so does a gauntlet's AB)
+        gl = self.gloves()
+        if gl and max(gl.enhancement, gl.attack):
+            parts.append((f"{gl.name or 'Gloves'} ({'enhancement' if gl.enhancement >= gl.attack else 'attack bonus'})",
+                          max(gl.enhancement, gl.attack)))
         if fab and hasattr(self, "gear") and self.gear.worn("Gloves"):
             parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
         # PGCC (user, 2026-11-27, Monk 30, Body and Martial Master): the sheet shows +26 (BAB 20 + Str 3 + Ki Strike 3),
@@ -1396,6 +1408,9 @@ def creature_size(planner):
 
 def size_mod(planner):
     return {2: 1, 4: -1}.get(creature_size(planner), 0)
+
+
+WOUND = r"(?:bleeding wound|wounding)\s+DC\s*=?\s*(\d+)"      # in game: "On Hit: Bleeding Wound DC=22"
 
 
 class Geared(Numbers):
@@ -2191,6 +2206,9 @@ class Geared(Numbers):
         if asn and self.has("Assassinate"):      # wiki Assassin page: on the marked target, not on crits
             extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "
                          "only vs your marked target; not on crits")
+        wound = re.search(WOUND, it.text, re.I)
+        if wound:
+            notes.append(f"On hit: Bleeding Wound, DC {wound.group(1)}.")
         # ammunition: its damage counts on bow, crossbow and sling shots
         kind = self.G.ammo_for(w["name"]) if slot == "Main hand" else None
         ammo = self.gear.ammo() if kind else None
@@ -2206,9 +2224,9 @@ class Geared(Numbers):
                     notes.append(f"Ammo massive criticals {ammo.massive}.")
                 if ammo.vampiric:
                     notes.append(f"Ammo vampiric regeneration +{ammo.vampiric}.")
-                wound = re.search(r"wounding\s+DC\s+(\d+)", ammo.text, re.I)
+                wound = re.search(WOUND, ammo.text, re.I)
                 if wound:
-                    notes.append(f"Ammo on hit: Wounding, DC {wound.group(1)}.")
+                    notes.append(f"Ammo on hit: Bleeding Wound, DC {wound.group(1)}.")
         elif kind and not re.search(r"unlimited ammo", it.text, re.I):
             notes.append(f"No ammo set: add your {kind}s in the Gear tab's Ammo slot to count their damage.")
         sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])

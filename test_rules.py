@@ -2277,8 +2277,28 @@ check("Gold is for the whole stack: 1 axe 2,400, 50 axes 120,000 (Str +1) and 15
       (EN.gold(0, 8), EN.gold(0, 8, 50), EN.gold(0, 10, 50)), (2400, 120000, 150000))
 _gu = bardb([("Fighter", 10)])
 _gu.gear = {"Gloves": {"name": "Gauntlet", "text": "Enhancement Bonus: +1\nDamage Bonus: Cold 1d4"}}
-check("Glove weapon properties are listed by the unarmed attack",
-      [x for x in N.Geared(R.Planner(D, _gu), 10).unarmed_notes() if x.endswith("enhancement +1, 1d4 Cold")] != [], True)
+check("Glove enhancement and damage are listed by the unarmed attack",
+      "Gauntlet, unarmed damage: + 1 Bludgeoning (enhancement), + 1d4 Cold" in N.Geared(R.Planner(D, _gu), 10).unarmed_notes(), True)
+# PGCC (user, 2026-11-29): Monk 23, Body Master, Dex 16: +23 / +18 / +13 bare; +24 / +19 / +14 with enhancement +1 gauntlets
+_mk = bardb([("Monk", 23)])
+_mk.base = {"Str": 13, "Dex": 16, "Con": 12, "Int": 8, "Wis": 13, "Cha": 8}
+for _lv, _t in ((2, "Novice"), (7, "Practitioner"), (13, "Adept"), (21, "Master")):
+    _mk.levels[_lv - 1]["feats"]["bonus"] = D.feat_by_name[f"Discipline: Body ({_t})"]["id"]
+
+
+def _mkab(text):
+    _mk.gear = {"Gloves": {"name": "Gauntlet", "text": text}} if text else {}
+    n = N.Geared(R.Planner(D, _mk), 23)
+    return n.attack_unarmed()[2], n.unarmed_notes()
+
+
+check("Monk 23 (Body Master) bare: +23 / +18 / +13", _mkab("")[0], "+23/+18/+13")
+check("...enhancement +1 gauntlets stack with Ki Strike: +24 / +19 / +14 (the sheet)",
+      _mkab("On Hit: Unique Power (OnHit) Level 1 (Temporary)\nEnhancement Bonus: +1")[0], "+24/+19/+14")
+check("...and so does an attack bonus (feat text); the higher one counts",
+      [_mkab(t)[0] for t in ("Attack Bonus: +1", "Attack Bonus: +1\nEnhancement Bonus: +1")], ["+24/+19/+14"] * 2)
+check("...keen gloves: unarmed criticals on 19-20", "Unarmed critical 19-20 / x2 (keen)" in _mkab("Keen")[1], True)
+check("...Ki Strike doesn't count against damage reduction (feat text)", any("damage reduction only your gloves" in x for x in _mkab("")[1]), True)
 
 # Assembly Templates (wiki, 2026-11-29)
 import assembly as AT
@@ -2305,9 +2325,33 @@ _df, _dn = AT.result(["Permanent essence: 4 Fire", "Darkfire"], 30, "Arrow")
 _dfi = G.Item("Ammo", "\n".join(_df), "x", "Arrow")
 check("4 fire essence + Darkfire: 4 fire, Darkfire's fire is lost, its negative counts",
       (_dfi.damage, len(_dn)), (["4 Fire", "3 Negative Energy"], 1))
-check("Deafening Clang can't join a sonic essence; only one physical spell",
-      [len(AT.problems(x, "Arrow")) for x in (["Permanent essence: 1d6 Sonic", "Deafening Clang"], ["Keen Edge", "Magic Weapon"],
-                                             ["Darkfire", "Keen Edge"])], [1, 1, 0])
+check("No two essences of one type, Deafening Clang counts as sonic (PGCC); only one physical spell; Darkfire can join fire",
+      [len(AT.problems(x, "Arrow")) for x in (["Permanent essence: 1d6 Sonic", "Deafening Clang"],
+       ["Deafening Clang", "Temporary essence: 1d4 Sonic"], ["Permanent essence: 4 Acid", "Temporary essence: 1d6 Acid"],
+       ["Keen Edge", "Magic Weapon"], ["Darkfire", "Keen Edge"], ["Permanent essence: 4 Fire", "Darkfire"], [AT.EMPTY, AT.EMPTY])],
+      [1, 1, 1, 1, 0, 0, 0])
+_bt = AT.result(["Blade Thirst"], 30, "Throwing Dagger")[0]
+check("Blade Thirst at 30 on throwing daggers (the item's window, PGCC): 1d6 slashing, Bleeding Wound DC=22",
+      (_bt[1:], G.Item("Main hand", "\n".join(_bt), "x", "Throwing Dagger").damage), (["On Hit: Bleeding Wound DC=22"], ["1d6 Slashing"]))
+check("...and piercing on throwing axes", AT.effects("Blade Thirst", 30, "Throwing Axe")["damage"], [("1d6", "Piercing", "")])
+check("Throwing daggers are tiny and piercing (Base Item: Dart)",
+      (G.weapons()["Throwing Dagger"]["size"], G.weapon_damage_type("Throwing Dagger")), (1, "Piercing"))
+_td = bardb([("Ranger", 30)])
+_td.gear = {"Main hand": {"name": "Daggers", "base": "Throwing Dagger", "text": "\n".join(_bt)}}
+check("A throwing dagger's whole item window reads, with nothing unread",
+      G.Item("Main hand", """Base Damage: 1d4
+Base Critical Threat: x2
+Base Damage Type: Piercing
+Weapon Size: Tiny
+Proficiency Required: Simple, Rogue, Druid, or Primitive
+Weapon Focus: Thrown
+Base Item: Dart
+Weight: 0.0
+Special Properties:
+Damage Bonus: Slashing 1d6 Damage
+On Hit: Bleeding Wound DC=22""", "Throwing Dagger (Bronze) (Physical)", "Throwing Dagger").unread, [])
+check("Numbers: a thrown weapon's bleeding wound is noted",
+      "On hit: Bleeding Wound, DC 22." in N.Geared(R.Planner(D, _td), 30).weapon_attack()["notes"], True)
 _bl, _bn = AT.result(["Permanent essence: 1d6 Divine", "Bless Weapon"], 30, "Arrow")
 check("Bless Weapon at 30: 2d4 divine vs undead, outsiders and dragons; a divine essence doesn't add to it there",
       (G.Item("Ammo", "\n".join(_bl), "x", "Arrow").vs, any("doesn't add" in n for n in _bn)),
@@ -2319,11 +2363,11 @@ check("Holy Sword has no wand or scroll: a Fighter is warned, a Paladin isn't",
       [AT.sources(["Holy Sword"], c)[0][1] for c in (("Fighter",), ("Paladin",))], [True, False])
 _ab2 = bardb([("Ranger", 30)])
 _ab2.gear = {"Main hand": {"name": "Bow", "base": "Longbow", "text": ""},
-             "Ammo": {"name": "Arrows", "base": "Arrow", "text": "\n".join(AT.result(["Blade Thirst", "Keen Edge"], 30, "Arrow")[0])}}
+             "Ammo": {"name": "Arrows", "base": "Arrow", "text": "\n".join(AT.result(["Darkfire", "Keen Edge"], 30, "Arrow")[0])}}
 _aw = N.Geared(R.Planner(D, _ab2), 30).weapon_attack()
-check("Numbers: template damage, vampiric regeneration and wounding on the bow's shots",
-      ([x in _aw["extra"] for x in ("1d6 Negative Energy (Arrows)", "1d6 Slashing (Arrows)")],
-       [x in _aw["notes"] for x in ("Ammo vampiric regeneration +3.", "Ammo on hit: Wounding, DC 26.")]), ([True, True], [True, True]))
+check("Numbers: template damage and the bleeding wound on the bow's shots",
+      ([x in _aw["extra"] for x in ("3 Negative Energy (Arrows)", "1d6 Slashing (Arrows)")],
+       "Ammo on hit: Bleeding Wound, DC 26." in _aw["notes"]), ([True, True], True))
 
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",

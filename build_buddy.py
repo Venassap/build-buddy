@@ -2335,7 +2335,7 @@ class AssemblyTemplate(Dialog):
         top.pack(fill="x", padx=12, pady=(10, 4))
         app.label(top, d.get("name") or self.base or slot, ACCENT, app.bold).pack(anchor="w")
         app.label(top, "Essences and weapon spells stored on a template, put on a bundle of ammunition or thrown "
-                       "weapons. From the wiki, not tested in game yet.", DIM, app.small, justify="left",
+                       "weapons. From the wiki, partly tested in game.", DIM, app.small, justify="left",
                   wraplength=S(720)).pack(anchor="w")
         names = [t["name"] for t in AT.data()["templates"]]
         self.tpl = tk.StringVar(value=saved.get("name") if saved.get("name") in names else "Stable")

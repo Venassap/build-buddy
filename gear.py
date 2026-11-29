@@ -42,7 +42,8 @@ def weapon_damage_type(name):
         except (OSError, ValueError, KeyError):
             _DMG_TYPES[""] = ""
     # the weapon table's names differ from the game's for a few ("*Pike", "Warmace", "Light Mace")
-    alias = {"Mace (Light Mace)": "Light Mace", "War Mace": "Warmace", "Lance (Small)": "Short Lance"}.get(name, name)
+    alias = {"Mace (Light Mace)": "Light Mace", "War Mace": "Warmace", "Lance (Small)": "Short Lance",
+             "Throwing Dagger": "Dart"}.get(name, name)
     return _DMG_TYPES.get(alias) or _DMG_TYPES.get("*" + alias) or "Physical"
 
 
@@ -161,6 +162,9 @@ def weapons():
         try:
             with open(os.path.join(R.DATA, "wiki", "weapons.json"), encoding="utf-8") as f:
                 _WEAPONS = {w["name"]: w for w in json.load(f)["weapons"]}
+            # the item window (user, 2026-11-29): "Base Item: Dart", "Weapon Size: Tiny" (the wiki table says small)
+            if "Throwing Dagger" in _WEAPONS:
+                _WEAPONS["Throwing Dagger"]["size"] = 1
         except OSError:
             _WEAPONS = {}
     return _WEAPONS
@@ -820,7 +824,8 @@ def recipe_level(name):
             _RECIPE_LEVELS[""] = 0
     return _RECIPE_LEVELS.get((name or "").strip().lower())
 LATER_IGNORE = re.compile(r"^(light\b|mote(ful|less)\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
-                          r"base item weight|base weight|restoration \(|this has not been)", re.I)
+                          r"base item weight|base weight|restoration \(|this has not been|base damage( type)?\s*:|"
+                          r"base critical threat\s*:|weapon size\s*:|proficiency required\s*:|weapon focus\s*:)", re.I)
 ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", "ln": "Lawful Neutral",
                "tn": "True Neutral", "n": "True Neutral", "cn": "Chaotic Neutral", "le": "Lawful Evil",
                "ne": "Neutral Evil", "ce": "Chaotic Evil"}

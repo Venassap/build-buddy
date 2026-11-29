@@ -950,10 +950,23 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Blank boots: cap 26, and it stays 26 with an aspect prepared ("Motes to Add" counts those). SR can only be added as 10
   (2 motes, 600 gold; aspect and motes greyed out). The basin has a "Revert Recent Dweomers" button.
 - Gauntlets (blank) take every weapon aspect: enhancement +1 10, AB +1 4, damage 2 / 1d4 8, keen 4, massive criticals 4
-  / 1d8 8, vampiric +1 4. Not checked: bracers, and what these do unarmed (Numbers lists them without adding them).
+  / 1d8 8, vampiric +1 4. Bracers work the same (user).
+- Glove enchants unarmed (PGCC, Monk 23, Body Master, Dex 16): +23 / +18 / +13, 2-20 + 1, +3 Physical bare; enhancement
+  +1 gauntlets: +24 / +19 / +14 and "+1 Bludgeoning Damage". Keen works (user; the range is worked out as for weapons).
+  Ki Strike's feat text: its AB stacks with Gauntlet AB; DR piercing uses only the Gauntlet AB. Not tested: both
+  enhancement and AB on one pair (the higher is used, as on weapons), and whether enhancement counts 6 or 10 once imbued.
 - Gold is per item in the stack: Throwing Axe (Bronze), Str +1: 2,400 for 1, 120,000 for 50; enhancement +1 150,000 for
   50. Axes don't get damage, arrows do (2 acid = 8 motes; 500 arrows: Coin Cost Sum blank, 1.2 million by this rule).
 - Players enchant ammunition and thrown weapons with Assembly Templates (wiki Assembly_Template, read 2026-11-29):
-  assembly.py + data/wiki/assembly_template.json. From the wiki, not tested: all of it. Unclear there: Blade Thirst
-  vampiric +3 or +4 at 21+ (+3 used), Elemental Weapon's -stream elements (four assumed), throwing daggers (taken as
-  piercing), whether sonic clashes with Deafening Clang from unstable slots too (assumed).
+  assembly.py + data/wiki/assembly_template.json. PGCC (user, same day):
+  - Darkfire, Greater Magic Weapon and Deafening Clang are as the wiki says.
+  - Blade Thirst isn't (wiki: negative damage and vampiric). At level 30, cast or from a scroll, on Stable and Standard
+    templates: physical 1d6 (slashing on piercing weapons, piercing on slashing ones), Wounding DC 22; on the item
+    "Damage Bonus: Slashing 1d6 Damage", "On Hit: Bleeding Wound DC=22". Not tested: lower levels, and with another
+    physical spell.
+  - Elemental Weapon by -stream: Fire fire, Water cold, Earth acid, Air electrical, Ooze acid.
+  - Throwing daggers work: "Base Item: Dart", Tiny, piercing, 1d4 (the wiki's weapon table says small: fixed).
+  - Temporary sonic essence and Deafening Clang: refused, "This template already has an essence of that energy type."
+    Build Buddy blocks any two essences of one type, and Clang with sonic. Not tested: an essence with an Elemental
+    Weapon of its type (allowed, the higher counts).
+  - Open: the Throwing Axe (Bronze) window says 1d6, the wiki and the game data say 1d8 (kept at 1d8).
