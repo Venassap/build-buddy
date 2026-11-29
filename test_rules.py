@@ -2210,6 +2210,22 @@ _hr2 = G.Item("Helmet", EN.without_ac(_hr.text, "Helmet") + "\n+1 AC", "Headband
 check("...after swapping its AC +2 for an added AC +1: 7 free (as the basin showed)",
       EN.capacity(30, 3, _hr2, added=["+1 AC"])["free"], 7)
 
+# the basin (user, 2026-11-29): Warded Leather Suit (no rune) 30 motes, "Motes Cap: -4"; blank boots 26
+_wl = G.Item("Armour", """Base Armor Class: 1
+Armor Bonus: +2 (AC Armor Modifier)
+Improved Saving Throws: Death +2
+Improved Saving Throws: Fear +2
+Improved Saving Throws: Mind Affecting +2
+Improved Saving Throws: Will +3
+Material: Leather
+Spell Resistance: 16""", "Warded Leather Suit")
+check("Warded Leather Suit: every mote as the basin lists it (Death / Mind +2 are 2 each, SR 16 is 6)",
+      (_wl.unread, sorted(v for _, v in EN.item_motes(_wl)[1]), EN.item_motes(_wl)[0]), ([], [2, 2, 2, 6, 6, 12], 30))
+check("...no rune: the cap goes below 0 (26 - 30 = -4)", EN.capacity(30, 3, _wl)["free"], -4)
+check("Blank boots: 26 free; SR 10 costs 2 to add and 2 once on the item",
+      (EN.capacity(30, 3, G.Item("Boots", "", "Boots"))["free"],
+       EN.item_motes(G.Item("Boots", "Spell Resistance: 10", "Boots"))[0]), (26, 2))
+
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
              "Tower Shield (Bronze)", "Tower Shield")

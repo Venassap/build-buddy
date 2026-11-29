@@ -9,7 +9,8 @@
              "3": {"name": "Glowing", "crafted": 6, "natural": 8, "ilr": 26}},
     "max": {"crafted_rune": 32, "naturally_runic": 34},
     "notes": ["Moteful / Moteless item properties raise / lower it.",
-              "Existing properties count against the level + tier part; the rune's motes are always free on top (in game, user's screenshots 2026-11-21).",
+              "Existing properties count against the level + tier part; a natural rune's motes are always free on top (in game, user's screenshots 2026-11-21).",
+              "Without a rune the cap goes below 0 (Warded Leather Suit: 26 - 30 = -4, user 2026-11-29). A crafted rune on an item past its cap: not tested.",
               "A naturally runic item can't take a crafted rune.",
               "Crafted runes add an item level requirement (16 / 21 / 26); pre-runed items don't."]
   },
@@ -65,8 +66,8 @@
     "Damage": "2 x average + 4", "Damage vs": "2 x average",
     "Damage Immunity": {"physical": 2, "other": 5, "per": "5%"},
     "Damage Reduction": "1 per 5 soak x pierce (5/+1 = 1, 5/+5 = 5, 10/+5 = 10)",
-    "Damage Resistance": "2 per 5/-", "Darkvision": 2, "Spell Resistance": "SR - 8",
-    "Saving Throws, specific": {"Universal": 6, "Death / Mind": 2, "other": 1},
+    "Damage Resistance": "2 per 5/-", "Darkvision": 2, "Spell Resistance": "SR - 10, at least 2 (basin: 16 = 6, 10 = 2; the wiki says SR - 8)",
+    "Saving Throws, specific": {"Universal": 6, "Death / Mind": "1, at least 2 in all (basin: +2 = 2; the wiki says 2 per +1; +3 and up not tested)", "other": 1},
     "Saving Throws, general": 2, "Keen": "4 / 6 / 8", "Light": 0, "Mighty": 2, "Regeneration": 4, "Skill": 1,
     "Attack Bonus": 4, "Attack Bonus vs": 2, "Vampiric Regeneration": 4, "Massive Criticals": "2 x average",
     "free": ["Damage / defensive essences", "Coral runes", "Cobbler's Spur", "item spells", "decreases", "spell immunity", "material / quality", "use limitations"]

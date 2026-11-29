@@ -2256,8 +2256,9 @@ class Enchanter(Dialog):
             total_m += m
             total_g += g
             self.lst.insert("", "end", iid=str(i), values=(f"{lbl}   ->  {line}", m, f"{g:,}"))
-        over = total_m > cap["free"]
-        self.tot_lbl.configure(text=f"Prepared: {total_m} of {cap['free']} free motes, {total_g:,} gold" +
+        over = total_m > max(0, cap["free"])    # the cap can be below 0 (the basin shows it too): a rune can still go on
+        room = f" of {cap['free']} free motes" if cap["free"] >= 0 else f" motes (the item is {-cap['free']} over its cap)"
+        self.tot_lbl.configure(text=f"Prepared: {total_m}{room}, {total_g:,} gold" +
                                ("  - too many motes for this item" if over else ""), fg=ERROR if over else TEXT)
         self.imbue_btn.configure(state="disabled" if over or not self.prepared and not self._rune_added() else "normal")
         lbl, a = self._current()
@@ -2270,7 +2271,7 @@ class Enchanter(Dialog):
         return bool(r and r != "(none)")
 
     def imbue(self):
-        if sum(p[3] for p in self.prepared) > self._cap()[0]["free"]:
+        if sum(p[3] for p in self.prepared) > max(0, self._cap()[0]["free"]):
             return
         lines = [p[4] for p in self.prepared]
         if self._rune_added():

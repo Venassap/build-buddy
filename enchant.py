@@ -118,8 +118,11 @@ def item_motes(item, weapon=None):
         m = re.match(r"\+(\d+) vs (.+)", x)
         if m:
             n, what = int(m.group(1)), m.group(2)
-            add((x, (2 if re.match(r"(death|mind)", what, re.I) else 1) * n))
-    if item.sr:     # the basin (user, 2026-11-28): SR 26 = 16 motes (the wiki says SR - 8 = 18); SR 10 = 2 (aspect)
+            # the basin (user, 2026-11-29): Death +2 and Mind +2 are 2 motes each (the wiki: 2 per +1, so 4); adding
+            # +1 costs 2 (wiki). At least 2 fits both; +3 and up isn't tested
+            add((x, max(2, n) if re.match(r"(death|mind)", what, re.I) else n))
+    # the basin: SR 16 = 6 motes, SR 10 = 2 (user, 2026-11-29), not the wiki's SR - 8
+    if item.sr:
         add((f"Spell resistance {item.sr}", max(2, item.sr - 10)))
     for x in item.immunities:
         m = re.match(r"(.+?) (\d+)%", x)
@@ -188,10 +191,12 @@ def keen_motes(weapon):
 
 
 def capacity(level, tier_n, item, weapon=None, added=()):
-    """{free, used, ...}: free = max(0, level part + tier part + moteful - the motes the item came with) + rune motes
-    - the motes you added. The basin (user, 2026-11-28, Headband of Protection, naturally runic T3): 33 built in -> 8
-    free; its AC +2 swapped for an added AC +1 -> 21 built in, 6 added -> 5 + 8 - 6 = 7 free. `added`: the lines you
-    imbued (build.gear[slot]["added"])."""
+    """{free, used, ...}: free = level part + tier part + moteful - the motes the item came with + rune motes - the
+    motes you added. On a naturally runic item the part before the rune can't go below 0, so its rune's motes are
+    always there. The basin: Headband of Protection (naturally runic T3, user 2026-11-28) 33 built in -> 8 free; its
+    AC +2 swapped for an added AC +1 -> 21 built in, 6 added -> 5 + 8 - 6 = 7. Warded Leather Suit (no rune, user
+    2026-11-29) 30 built in -> "Motes Cap: -4". Not tested: a crafted rune on an item past its cap (here it just adds
+    its motes). `added`: the lines you imbued (build.gear[slot]["added"])."""
     lv_part = min(20, level) // 2 * 2
     t_part = 2 * tier_n
     added = [a.strip() for a in added if a.strip()]
@@ -202,9 +207,12 @@ def capacity(level, tier_n, item, weapon=None, added=()):
     rt, nat = rune(item)
     rm = data()["mote_cap"]["rune"][str(rt)]["natural" if nat else "crafted"] if rt else 0
     mf = moteful(item)
+    left = lv_part + t_part + mf - used
+    if rm and nat:
+        left = max(0, left)
     return {"level": lv_part, "tier": t_part, "rune": rm, "moteful": mf, "used": used + add_used, "native": used,
             "added": add_used, "parts": parts + [(f"{w} (added)", v) for w, v in add_parts],
-            "free": max(0, max(0, lv_part + t_part + mf - used) + rm - add_used), "rune_tier": rt, "natural": nat}
+            "free": left + rm - add_used, "rune_tier": rt, "natural": nat}
 
 
 def gold(used_before, motes):
