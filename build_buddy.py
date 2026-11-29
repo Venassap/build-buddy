@@ -2135,6 +2135,8 @@ class Enchanter(Dialog):
                   + f" - at level {self.level}", DIM, app.small, justify="left", wraplength=S(720)).pack(anchor="w")
         self.cap_lbl = app.label(top, "", TEXT, app.small, justify="left", wraplength=S(720))
         self.cap_lbl.pack(anchor="w", pady=(4, 0))
+        self.hint_lbl = app.label(top, "", WARN, app.small, justify="left", wraplength=S(720))
+        self.hint_lbl.pack(anchor="w")
         # rune
         rt, nat = EN.rune(self.item)
         rf = tk.Frame(self, bg=PANEL)
@@ -2274,6 +2276,10 @@ class Enchanter(Dialog):
                                f", built in {cap['native']}" + (f", you added {cap['added']}" if cap["added"] else "") +
                                f" ({used_lines})" +
                                (f"; rune +{cap['rune']} on top" if cap["rune"] else "") + f"  ->  free: {cap['free']}")
+        # a pasted item doesn't say what was added to it in game, and some properties cost different motes when added
+        self.hint_lbl.configure(text="Already enchanted this item in game? Everything listed as built in is counted as "
+                                     "if the item came with it, so the free motes can be wrong. Delete the lines you "
+                                     "added from the item's text, then add them here." if cap["native"] else "")
         for r in self.lst.get_children():
             self.lst.delete(r)
         run = cap["used"]
