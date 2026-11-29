@@ -28,6 +28,16 @@ ADDED = ("Pale Master", "Harper Scout", "Harper Paragon", "Harper Priest", "Harp
          "Zhentarim Operative", "Zhentarim Enforcer", "Zhentarim Naug-adar", "Zhentarim Fear Speaker")
 
 
+def tier_cap(level):
+    """The highest Dweomercraft tier at this character level (2 from 12, 3 from 21)."""
+    return 1 + (level >= 12) + (level >= 21)
+
+
+def rune_level(rune_tier, natural=False):
+    """The character level a crafted rune needs to wear the item (16 / 21 / 26), or 0: a natural rune adds none."""
+    return data()["mote_cap"]["rune"][str(rune_tier)]["ilr"] if rune_tier and not natural else 0
+
+
 def tier(nums):
     """(tier 0-3, "magic" / "mundane" / "", [(why, tiers)]): magic and mundane don't stack; the best counts, capped by
     level (tier 2 from 12, tier 3 from 21)."""
@@ -56,7 +66,7 @@ def tier(nums):
     mundane = ([(f"Craft Mastery {ranks} hard ranks", ranks // 10)] if ranks >= 10 else []) + \
         [(x, v) for x, v in craft if x in ("Skill Focus (Craft Mastery)", "Epic Skill Focus (Craft Mastery)",
                                            "Improved Dweomercrafting")]
-    cap = 1 + (nums.level >= 12) + (nums.level >= 21)
+    cap = tier_cap(nums.level)
     m, u = min(cap, sum(v for _, v in magic)), min(cap, sum(v for _, v in mundane))
     if not m and not u:
         return 0, "", []

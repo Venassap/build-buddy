@@ -991,5 +991,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Templates: Darkfire takes fire and negative essences with it (all three in one Standard template); Bless Weapon / Holy
   Sword take a divine essence. Against their targets only the higher divine damage counts. Bless Weapon is "Divine (2d6)
   vs Undead, Outsiders and Dragons", not the wiki's 2d4.
-- Open: the Dire Maca's window says "Weapon Focus: Edged or Two-Handed" and slashing; the wiki's weapon table says
-  Concussion + Two-Handed (kept). A One-Handed Edged focus on it would settle it.
+- Dire Maca: Concussion alone works and One-Handed Edged alone works (PGCC, user); its window says "Weapon Focus:
+  Edged or Two-Handed", the wiki's table Concussion + Two-Handed, the game data Two-Handed. Build Buddy: all three.
+- Ashwood Longbow: Dex +2 16, AB +3 8, massive criticals 2d10 22, Mighty +4 8, materials 0 = 54, cap 8 (so it must be
+  naturally runic T3 and readable: the rune isn't in the screenshots). Confirms AB = 2 x bonus + 2 on a new value.
+- Players can only add +1 enhancement; the user found no weapons with built-in +2, +3 or +5, so the formula stands.

@@ -2109,7 +2109,7 @@ class Enchanter(Dialog):
     imbue them - the lines are added to the item's text, so Numbers and the Overview read them like any property."""
 
     def __init__(self, app, slot):
-        super().__init__(app, f"Enchant: {slot}", "760x620")
+        super().__init__(app, f"Enchant: {slot}", "760x660")
         import enchant as EN
         self.EN, self.slot = EN, slot
         app._gear_save()
@@ -2133,6 +2133,28 @@ class Enchanter(Dialog):
         app.label(top, (f"Your Dweomercraft tier: {self.tier} ({self.kind}: {why})" if self.tier else
                         "Your Dweomercraft tier: 0 (caster levels, crafting feats or 10 Craft Mastery hard ranks give one)")
                   + f" - at level {self.level}", DIM, app.small, justify="left", wraplength=S(720)).pack(anchor="w")
+        # someone else can do the enchanting: their level, tier and rune languages count (saved with the build)
+        c = app.build.overrides.get("crafter") or {}
+        self.other = tk.BooleanVar(value=bool(c.get("on")))
+        self.c_level, self.c_tier = tk.StringVar(value=str(c.get("level", 30))), tk.StringVar(value=str(c.get("tier", 3)))
+        self.c_improved = tk.BooleanVar(value=bool(c.get("improved")))
+        ttk.Checkbutton(top, text="Someone else enchants it", variable=self.other,
+                        command=self._crafter_changed).pack(anchor="w")
+        self.c_box = tk.Frame(top, bg=PANEL)            # shown when it's ticked (c_row inside it)
+        self.c_box.pack(fill="x")
+        tk.Frame(self.c_box, bg=PANEL, height=1).pack()      # or it keeps its height once its rows are hidden
+        self.c_row = tk.Frame(self.c_box, bg=PANEL)
+        app.label(self.c_row, "Their level", DIM, app.small).pack(side="left")
+        tk.Spinbox(self.c_row, from_=1, to=30, textvariable=self.c_level, width=4, bg=BG, fg=TEXT, relief="flat",
+                   buttonbackground=HOVER_BG, insertbackground=TEXT, font=app.small).pack(side="left", padx=(6, 12))
+        app.label(self.c_row, "Dweomercraft tier", DIM, app.small).pack(side="left")
+        ccb = ttk.Combobox(self.c_row, textvariable=self.c_tier, values=["0", "1", "2", "3"], state="readonly", width=3)
+        ccb.pack(side="left", padx=(6, 12))
+        ccb.bind("<<ComboboxSelected>>", lambda e: self._crafter_changed())
+        ttk.Checkbutton(self.c_row, text="Improved Dweomercrafting (reads every rune)", variable=self.c_improved,
+                        command=self._crafter_changed).pack(side="left")
+        self.c_level.trace_add("write", lambda *a: self._crafter_changed())
+        self.c_note = app.label(self.c_box, "", WARN, app.small)
         self.cap_lbl = app.label(top, "", TEXT, app.small, justify="left", wraplength=S(720))
         self.cap_lbl.pack(anchor="w", pady=(4, 0))
         self.hint_lbl = app.label(top, "", WARN, app.small, justify="left", wraplength=S(720))
@@ -2143,18 +2165,23 @@ class Enchanter(Dialog):
         rf.pack(fill="x", padx=12, pady=4)
         self.rune = tk.StringVar(value="")
         self.script = EN.script(self.item) if rt else ""
-        self.knows = tk.BooleanVar(value=self.script in (app.build.overrides.get("rune_scripts") or []))
+        self.knows = tk.BooleanVar(value=self.script in self._scripts())
+        self.rune_box = tk.Frame(self, bg=PANEL)        # the rune language tick box and the level warning
+        self.rune_box.pack(fill="x", padx=12)
+        self.know_box = tk.Frame(self.rune_box, bg=PANEL)
+        self.know_box.pack(fill="x")
+        tk.Frame(self.know_box, bg=PANEL, height=1).pack()      # or it keeps its height once its rows are hidden
+        self.know_row = tk.Frame(self.know_box, bg=PANEL)
+        self.ilr_lbl = app.label(self.rune_box, "", WARN, app.small, justify="left", wraplength=S(720))
         if rt:
             kind = ("naturally runic" if nat else "crafted") + (f", {self.script}" if self.script else "")
             app.label(rf, f"Rune: Tier {rt} ({kind})", DIM, app.small).pack(side="left")
-            if not EN.reads(self.script, self.nums.feats):
+            if not EN.reads(self.script):
                 langs = ", ".join(EN.data()["runic_scripts"][self.script])
-                rk = tk.Frame(self, bg=PANEL)
-                rk.pack(fill="x", padx=12)
-                ttk.Checkbutton(rk, text=f"My character knows a {self.script} language", variable=self.knows,
-                                command=self._script_known).pack(anchor="w")
-                app.label(rk, f"Without one, the rune gives no motes. Any of: {langs}.", DIM, app.small, justify="left",
-                          wraplength=S(720)).pack(anchor="w")
+                self.know_cb = ttk.Checkbutton(self.know_row, variable=self.knows, command=self._script_known)
+                self.know_cb.pack(anchor="w")
+                app.label(self.know_row, f"Without one, the rune gives no motes. Any of: {langs}.", DIM, app.small,
+                          justify="left", wraplength=S(720)).pack(anchor="w")
         else:
             app.label(rf, "Add a crafted rune", DIM, app.small).pack(side="left")
             runes = ["(none)"] + [f"Tier {t} {v['name']}: +{v['crafted']} motes, needs level {v['ilr']}"
@@ -2192,7 +2219,7 @@ class Enchanter(Dialog):
         # prepared list
         lf = tk.Frame(self, bg=PANEL)
         lf.pack(fill="both", expand=True, padx=12, pady=6)
-        self.lst = ttk.Treeview(lf, columns=("aspect", "motes", "gold"), show="headings", height=8, selectmode="browse")
+        self.lst = ttk.Treeview(lf, columns=("aspect", "motes", "gold"), show="headings", height=4, selectmode="browse")
         for c, h, w in (("aspect", "Prepared aspects", 420), ("motes", "Motes", 70), ("gold", "Gold", 100)):
             self.lst.heading(c, text=h)
             self.lst.column(c, width=S(w), anchor="w" if c == "aspect" else "e")
@@ -2212,17 +2239,68 @@ class Enchanter(Dialog):
             self._aspect_changed()
         self.refresh()
 
+    def _scripts(self):
+        """The rune scripts whoever enchants it can read (saved with the build: yours, and the other crafter's)."""
+        ov = self.app.build.overrides
+        return list(((ov.get("crafter") or {}).get("scripts") if self.other.get() else ov.get("rune_scripts")) or [])
+
     def _script_known(self):
-        """Saved with the build: it's the character who knows the language."""
-        known = [s for s in self.app.build.overrides.get("rune_scripts") or [] if s != self.script]
-        if self.knows.get():
-            known.append(self.script)
-        if known:
-            self.app.build.overrides["rune_scripts"] = known
+        known = [s for s in self._scripts() if s != self.script] + ([self.script] if self.knows.get() else [])
+        ov = self.app.build.overrides
+        if self.other.get():
+            ov["crafter"] = dict(ov.get("crafter") or {}, scripts=known)
+        elif known:
+            ov["rune_scripts"] = known
         else:
-            self.app.build.overrides.pop("rune_scripts", None)
+            ov.pop("rune_scripts", None)
         self.app.mark_dirty(refresh=False)
         self.refresh()
+
+    def _crafter(self):
+        """(level, tier, feats) of whoever enchants it."""
+        if not self.other.get():
+            return self.level, self.tier, self.nums.feats
+        n = self.c_level.get().strip()
+        lv = min(30, max(1, int(n))) if n.isdigit() else 1
+        return lv, min(int(self.c_tier.get()), self.EN.tier_cap(lv)), {"Improved Dweomercrafting"} if self.c_improved.get() else set()
+
+    def _crafter_changed(self):
+        if self.c_level.get().strip().isdigit():        # not while the level is being retyped
+            old = self.app.build.overrides.get("crafter")
+            new = dict(old or {}, on=self.other.get(), level=min(30, max(1, int(self.c_level.get()))),
+                       tier=int(self.c_tier.get()), improved=self.c_improved.get())
+            if new != old:
+                self.app.build.overrides["crafter"] = new
+                self.app.mark_dirty(refresh=False)
+        self.knows.set(self.script in self._scripts())
+        self.refresh()
+
+    def _draw_crafter(self):
+        """Show the rows that fit who's enchanting, and warn about a rune this build's character can't wear yet."""
+        lv, tier_n, feats = self._crafter()
+        if self.other.get():
+            self.c_row.pack(anchor="w", padx=(16, 0))
+        else:
+            self.c_row.pack_forget()
+        low = self.other.get() and tier_n < int(self.c_tier.get())
+        self.c_note.configure(text=f"At level {lv} the highest tier is {tier_n}, so that's what counts." if low else "")
+        if low:
+            self.c_note.pack(anchor="w", padx=(16, 0))
+        else:
+            self.c_note.pack_forget()
+        if self.script and not self.EN.reads(self.script, feats):
+            self.know_cb.configure(text=f"{'The crafter' if self.other.get() else 'My character'} knows a {self.script} language")
+            self.know_row.pack(fill="x")
+        else:
+            self.know_row.pack_forget()
+        rt, nat = self.EN.rune(self._cap()[1])
+        need = self.EN.rune_level(rt, nat)
+        if need > self.level:
+            self.ilr_lbl.configure(text=f"A crafted Tier {rt} rune makes the item need level {need}, and your build is level "
+                                        f"{self.level}. You can still add it, but your character can't use the item until then.")
+            self.ilr_lbl.pack(anchor="w")
+        else:
+            self.ilr_lbl.pack_forget()
 
     def _base(self):
         """The item's text as it'll be, without the lines the prepared aspects replace."""
@@ -2243,10 +2321,11 @@ class Enchanter(Dialog):
         if r and r != "(none)":
             t = r.split()[1].rstrip(":")
             it = G.Item(self.slot, self._base() + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
-        return EN.capacity(self.level, self.tier, it, self.weapon, self._added(), self._reads()), it
+        lv, tier_n, _ = self._crafter()
+        return EN.capacity(lv, tier_n, it, self.weapon, self._added(), self._reads()), it
 
     def _reads(self):
-        return self.EN.reads(self.script, self.nums.feats, [self.script] if self.knows.get() else [])
+        return self.EN.reads(self.script, self._crafter()[2], [self.script] if self.knows.get() else [])
 
     def _current(self):
         i = next((n for n, (lbl, a) in enumerate(self.aspects) if self.asp.get().startswith(lbl + "  (")), None)
@@ -2301,6 +2380,7 @@ class Enchanter(Dialog):
 
     def refresh(self):
         EN = self.EN
+        self._draw_crafter()
         cap, _ = self._cap()
         used_lines = ", ".join(f"{w}: {v}" for w, v in cap["parts"]) or "nothing"
         self.cap_lbl.configure(text=f"Cap: level {cap['level']} + tier {cap['tier']}" +
@@ -2318,7 +2398,7 @@ class Enchanter(Dialog):
             self.lst.delete(r)
         # the gold goes by the motes before anything is replaced (the basin, user 2026-11-29: a dagger with 18 motes,
         # AB +2 -> +1: 8,278 for motes 19-22)
-        run = EN.capacity(self.level, self.tier, self.item, self.weapon, self.added)["used"]
+        run = EN.capacity(*self._crafter()[:2], self.item, self.weapon, self.added)["used"]
         total_m = total_g = 0
         for i, (lbl, a, ch, m, line) in enumerate(self.prepared):
             g = EN.gold(run, m, self._stack()) if m else \

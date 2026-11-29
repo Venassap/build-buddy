@@ -167,6 +167,10 @@ def weapons():
                 _WEAPONS["Throwing Dagger"]["size"] = 1
             # every throwing axe on the PGCC is 1d6 (user, 2026-11-29); the wiki and the game data say 1d8. The live
             # server isn't checked
+            # PGCC (user, 2026-11-29): Weapon Focus (Concussion) and (One-Handed Edged) each work alone on a Dire Maca;
+            # its window says "Edged or Two-Handed" and the game data and the wiki have Two-Handed
+            if "Dire Maca" in _WEAPONS:
+                _WEAPONS["Dire Maca"]["groups"] = ["Concussion", "One-Handed Edged", "Two-Handed"]
             if "Throwing Axe" in _WEAPONS:
                 _WEAPONS["Throwing Axe"]["damage"] = "1d6"
         except OSError:
@@ -829,7 +833,7 @@ def recipe_level(name):
     return _RECIPE_LEVELS.get((name or "").strip().lower())
 LATER_IGNORE = re.compile(r"^(light\b|mote(ful|less)\b|visual effect|sequencer|spell:|restricted:?$|weigh(t)? reduction|carry weight|"
                           r"base item weight|base weight|restoration \(|this has not been|base damage( type)?\s*:|"
-                          r"base critical threat\s*:|weapon size\s*:|finesse size\s*:|proficiency required\s*:|weapon focus\s*:)", re.I)
+                          r"base critical threat\s*:|ammunitions\s*:|weapon size\s*:|finesse size\s*:|proficiency required\s*:|weapon focus\s*:)", re.I)
 ALIGN_CODES = {"lg": "Lawful Good", "ng": "Neutral Good", "cg": "Chaotic Good", "ln": "Lawful Neutral",
                "tn": "True Neutral", "n": "True Neutral", "cn": "Chaotic Neutral", "le": "Lawful Evil",
                "ne": "Neutral Evil", "ce": "Chaotic Evil"}

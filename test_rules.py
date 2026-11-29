@@ -2419,6 +2419,28 @@ check("Suit + a crafted T3 rune: cap 2", EN.capacity(30, 3, G.Item("Armour", _wl
 check("...an unread crafted rune adds nothing and has no floor",
       EN.capacity(30, 3, G.Item("Armour", _wl.text + "\nTier 3 Rune (crafted, Dethek)", "s"), can_read=False)["free"], -4)
 
+_AB = """Base Damage: 1d8
+Base Critical Threat: x3
+Ammunitions: Arrows
+Proficiency Required: Martial or Elf
+Weapon Focus: Missile
+Base Item: Longbow
+Special Properties:
+Attack Bonus: +3
+Enhancement Bonus: Dexterity +2
+Massive Criticals: 2d10 Damage
+Material: Wood, Ancient Yew
+Mighty +4"""
+check("Ashwood Longbow: Dex +2 16, AB +3 8, massive criticals 2d10 22, mighty +4 8 = 54",
+      _basin("Ashwood Longbow", "Longbow", _AB)[::2], ([8, 8, 16, 22], []))
+check("...cap 8 with a natural Tier 3 rune (the rune isn't in the screenshots: worked out from the cap)",
+      _basin("Ashwood Longbow", "Longbow", _AB + "\nTier 3 Rune (Thorass)")[1], 8)
+check("Dire Maca: Concussion, One-Handed Edged and Two-Handed feats all count (PGCC; window and game data)",
+      G.weapons()["Dire Maca"]["groups"], ["Concussion", "One-Handed Edged", "Two-Handed"])
+check("Highest tier by level: 1 at 11, 2 at 12 and 20, 3 at 21", [EN.tier_cap(x) for x in (11, 12, 20, 21)], [1, 2, 2, 3])
+check("A crafted rune needs level 16 / 21 / 26; a natural one or none adds nothing",
+      [EN.rune_level(1), EN.rune_level(2), EN.rune_level(3), EN.rune_level(3, True), EN.rune_level(0)], [16, 21, 26, 0, 0])
+
 # a new property replaces the same one that's there, even a better one (the basin, user, 2026-11-29)
 _asp = lambda g, n=None: next(a for a in EN.data()["aspects"] if a["group"] == g and (n is None or a["name"] == n))
 
