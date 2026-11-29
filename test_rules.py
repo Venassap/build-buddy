@@ -2247,6 +2247,21 @@ check("Death +1 imbued on blank boots: 2 motes used, 24 free, Mind +1 next for 6
 check("AC +1 on blank boots costs 1,800 gold", EN.gold(0, 6), 1800)
 check("...then Dex +1 and Str +1 together: within 5 gold of the basin's 14,151", abs(EN.gold(6, 16) - 14151) <= 5, True)
 
+# blank gauntlets (user, 2026-11-29): Con, Wis and Cha +1 = 24 motes, 20,951 gold (the wiki's table: 20,948), then
+# cap 2; the boots with AC, Str and Dex +1: cap 4
+check("Con + Wis + Cha on blank gauntlets: 24 motes, within 5 gold of the basin's 20,951", abs(EN.gold(0, 24) - 20951) <= 5, True)
+
+
+def _imb(slot, lines):
+    c = EN.capacity(30, 3, G.Item(slot, "\n".join(lines), "x"), added=lines)
+    return c["used"], c["free"]
+
+
+_ab = next(a for a in EN.data()["aspects"] if a["group"] == "Ability")
+check("...once imbued: 24 used, cap 2", _imb("Gloves", [EN.aspect_line(_ab, x, "Gloves") for x in ("Con", "Wis", "Cha")]), (24, 2))
+check("Boots with AC, Str and Dex +1 imbued: 22 used, cap 4",
+      _imb("Boots", ["+1 AC"] + [EN.aspect_line(_ab, x, "Boots") for x in ("Str", "Dex")]), (22, 4))
+
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
              "Tower Shield (Bronze)", "Tower Shield")

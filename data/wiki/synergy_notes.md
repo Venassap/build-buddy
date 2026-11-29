@@ -938,7 +938,12 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   (user's figure). The running total incl. the motes already imbued (7-22 by the wiki's table) gives 14,148; 3 off,
   perhaps rounding in the table. Not a price per aspect, and the imbued motes count towards it.
 - Revert, same boots: 500 gold each for AC, Dex and Str, whatever they cost to add, one property at a time - even for
-  Dex and Str imbued together. The order it goes in isn't confirmed.
+  Dex and Str imbued together. It goes from the bottom of the imbued list up: boots listed AC, Str, Dex -> Dex first;
+  gauntlets listed Con, Wis, Cha -> Cha, Wis, Con. The gauntlets were prepared Con, Wis, Cha, shown newest on top (Cha,
+  Wis, Con) and listed Con, Wis, Cha once imbued, so that's newest first.
+- Blank gauntlets: Con, Wis and Cha +1 = 24 motes, 20,951 gold (the table: 20,948), cap 2 after. 3 off again, like the
+  boots' 14,151: both cover all of motes 14-21, so the 3 gold is in those prices (which of them isn't known).
+  The boots with AC, Str and Dex: cap 4.
 - Death / Mind saves: built-in +3 and up not checked.
 - "Motes Cap: -4" = 26 - 30: without a rune the cap isn't stopped at 0. The naturally runic items (Brigandine, headband)
   still get all 8. Open: a crafted T3 rune on this suit - 2 free (just +6) or 6 (like a natural rune)? Build Buddy: 2.
