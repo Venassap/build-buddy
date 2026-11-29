@@ -119,7 +119,7 @@ def item_motes(item, weapon=None):
         if m:
             n, what = int(m.group(1)), m.group(2)
             # the basin (user, 2026-11-29): Death +2 and Mind +2 are 2 motes each (the wiki: 2 per +1, so 4); adding
-            # +1 costs 2 (wiki). At least 2 fits both; +3 and up isn't tested
+            # +1 costs 2 (basin, same day). At least 2 fits both; +3 and up isn't tested
             add((x, max(2, n) if re.match(r"(death|mind)", what, re.I) else n))
     # the basin: SR 16 = 6 motes, SR 10 = 2 (user, 2026-11-29), not the wiki's SR - 8
     if item.sr:

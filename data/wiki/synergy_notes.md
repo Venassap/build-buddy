@@ -928,7 +928,9 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 ## Dweomercraft basin check (user, 2026-11-29, Warded Leather Suit and blank boots; cap 26 = level 20 + tier 6)
 - Warded Leather Suit (no rune; taken as all built in): AC +2 12, Death +2 2, Fear +2 2, Mind Affecting +2 2, Will +3 6,
   SR 16 6, Material 0 = "Imbued Dweomer Motes: [30]". SR - 10 confirmed (the wiki's SR - 8 is wrong), so Force 5% is 5.
-  Death / Mind +2 cost 2 in all (the wiki says 2 per +1 = 4): Build Buddy uses max(2, bonus). +1 and +3 not checked.
+  Death / Mind +2 cost 2 in all (the wiki says 2 per +1 = 4): Build Buddy uses max(2, bonus). Adding them (blank item): only +1
+  is offered; Death / Mind +1 2 motes, Disease / Positive / Acid +1 1 each, together "Motes to Add: 7", 2,100 gold.
+  Not checked: +3 and up, and what an imbued +1 counts as afterwards.
 - "Motes Cap: -4" = 26 - 30: without a rune the cap isn't stopped at 0. The naturally runic items (Brigandine, headband)
   still get all 8. Open: a crafted T3 rune on this suit - 2 free (just +6) or 6 (like a natural rune)? Build Buddy: 2.
 - Blank boots: cap 26, and it stays 26 with an aspect prepared ("Motes to Add" counts those). SR can only be added as 10

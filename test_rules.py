@@ -2226,6 +2226,15 @@ check("Blank boots: 26 free; SR 10 costs 2 to add and 2 once on the item",
       (EN.capacity(30, 3, G.Item("Boots", "", "Boots"))["free"],
        EN.item_motes(G.Item("Boots", "Spell Resistance: 10", "Boots"))[0]), (26, 2))
 
+# the basin (user, 2026-11-29): Disease, Positive, Mind Affecting, Acid, Death +1 prepared = 7 motes, 2,100 gold
+_sv = [(next(a for a in EN.data()["aspects"] if a["name"] == n), c) for n, c in
+       (("Other +1", "Disease"), ("Other +1", "Positive"), ("Death / Mind +1", "Mind-affecting"), ("Other +1", "Acid"),
+        ("Death / Mind +1", "Death"))]
+check("Saves to add: Death / Mind +1 are 2 motes, the others 1 (7 in all, 2,100 gold)",
+      ([EN.aspect_motes(a) for a, c in _sv], EN.gold(0, sum(EN.aspect_motes(a) for a, c in _sv))), ([1, 1, 2, 1, 2], 2100))
+check("...and once on the item they count the same",
+      [EN.item_motes(G.Item("Boots", EN.aspect_line(a, c, "Boots"), "Boots"))[0] for a, c in _sv], [1, 1, 2, 1, 2])
+
 # shields and armour (user, 2026-11-28): base AC isn't a property - +1 AC adds; only an "Armor Bonus" line is replaced
 _ts = G.Item("Off hand", "Base Armor Class: +3\nArmor Check Penalty: -10\nDamage Immunity: Piercing 5% Immunity Bonus",
              "Tower Shield (Bronze)", "Tower Shield")
