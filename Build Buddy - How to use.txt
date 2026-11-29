@@ -121,9 +121,12 @@ RIGHT: tabs
   Problems  Everything wrong with the build (red), worth a look
             (yellow) or a reminder (blue). Click one to jump to its
             level.
-  Numbers   HP, attacks, AC and saves at the level you've selected,
-            with a breakdown of every number: naked, with your gear,
-            and with your buffs.
+  Numbers   HP, attacks, AC and saves, with a breakdown of every
+            number, including your gear and buffs. "Show numbers
+            for" starts on your full build. You can pick one level
+            instead, or "Level selected in the table" to follow the
+            row you click (Build Buddy remembers whether you use
+            the full build or the table).
   Gear      Your items, slot by slot. "Overview" (top of the list)
             shows every item and the totals. "Enchant..." adds
             Dweomercraft aspects within the item's free motes. On

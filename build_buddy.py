@@ -413,7 +413,8 @@ class App:
         if sel:
             self.sel_level = int(sel[0])
             self.draw_editor()
-            self.draw_numbers()
+            if self.num_mode == "table":        # otherwise Numbers doesn't change (and keeps its place)
+                self.draw_numbers()
 
     def draw_editor(self):
         for w in self.editor.winfo_children():
@@ -581,10 +582,18 @@ class App:
         # numbers (unbuffed)
         nf = tk.Frame(nb, bg=PANEL)
         nb.insert(1, nf, text="Numbers")
-        self.num_head = self.label(nf, "", font=self.bold)
-        self.num_head.pack(anchor="w", padx=8, pady=(8, 0))
-        self.label(nf, "Naked and unbuffed, at the level selected in the Levels table. Gear and buffs come next.",
-                   DIM, self.small, justify="left", wraplength=S(420)).pack(anchor="w", padx=8)
+        # which level Numbers shows: "full" (the build's last level), "table" (the selected row) or a level number.
+        # "full" / "table" are remembered; one level only lasts until another build is opened
+        self.num_mode = "table" if self.settings.get("numbers_level") == "table" else "full"
+        self.num_build = None
+        nr = tk.Frame(nf, bg=PANEL)
+        nr.pack(fill="x", padx=8, pady=(8, 2))
+        self.label(nr, "Show numbers for", DIM, self.small).pack(side="left")
+        self.num_pick = ttk.Combobox(nr, state="readonly", width=30, height=16)
+        self.num_pick.pack(side="left", padx=8)
+        self.num_pick.bind("<<ComboboxSelected>>", self._num_level_picked)
+        self.num_head = self.label(nf, "", font=self.bold, justify="left", wraplength=S(420))
+        self.num_head.pack(anchor="w", padx=8)
         self.num_text = tk.Text(nf, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6)
         self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
@@ -1429,12 +1438,34 @@ class App:
                   + ([f"Memento Mori: +{cls['Dirgesinger']}d4 Entropy on every target ({cls['Dirgesinger']}d6 vs undead)"]
                      if cls.get("Dirgesinger", 0) >= 2 else []))
 
+    def _num_level_picked(self, e=None):
+        i = self.num_pick.current()
+        self.num_mode = "full" if i == 0 else "table" if i == 1 else i - 1
+        if i in (0, 1):
+            self.settings["numbers_level"] = self.num_mode
+        self.num_pick.selection_clear()
+        self.draw_numbers()
+
+    def _num_level(self, last):
+        """The level Numbers shows (0: no classes yet); fills the level picker too."""
+        if self.num_build is not self.build:        # another build: back to the remembered choice
+            self.num_build = self.build
+            if isinstance(self.num_mode, int):
+                self.num_mode = "table" if self.settings.get("numbers_level") == "table" else "full"
+        if isinstance(self.num_mode, int) and self.num_mode > last:     # that level was cleared
+            self.num_mode = "table" if self.settings.get("numbers_level") == "table" else "full"
+        self.num_pick.configure(values=["Full build" + (f" (level {last})" if last else ""), "Level selected in the table"]
+                                + [f"Level {i}" for i in range(1, last + 1)])
+        self.num_pick.current({"full": 0, "table": 1}.get(self.num_mode, 1 + self.num_mode if isinstance(self.num_mode, int) else 0))
+        return min({"full": last, "table": self.sel_level}.get(self.num_mode, self.num_mode), last)
+
     def draw_numbers(self, p=None):
         p = p or R.Planner(self.data, self.build)
         t = self.num_text
         t.configure(state="normal")
         t.delete("1.0", "end")
-        lv = min(self.sel_level, p.last_level())
+        last = p.last_level()
+        lv = self._num_level(last)
         if not lv:
             self.num_head.configure(text="Numbers")
             t.insert("end", "Pick classes first.", "dim")
@@ -1442,10 +1473,14 @@ class App:
             return
         n0 = N.Numbers(p, lv)
         buffed = self.buffs_on()
-        geared = buffed or any(G.Gear(self.data, self.build.gear).worn(sl) for sl in G.SLOTS)
+        worn = any(G.Gear(self.data, self.build.gear).worn(sl) for sl in G.SLOTS)
+        geared = buffed or worn
         n = N.Buffed(p, lv) if buffed else N.Geared(p, lv) if geared else n0
-        self.num_head.configure(text=f"At level {lv}" + (", with your gear and buffs" if buffed else
-                                                         ", with your gear" if geared else ", naked"))
+        self.num_head.configure(text=f"Level {lv}" + (", with your gear and buffs" if buffed and worn else
+                                                      ", with your buffs" if buffed else
+                                                      ", with your gear" if geared else ", without gear or buffs") +
+                                (f" (you've selected level {self.sel_level}, but the build stops at {last})"
+                                 if self.num_mode == "table" and self.sel_level > last else ""))
         for name, need in getattr(n, "too_low", []):
             t.insert("end", f"Not worn yet: {name} needs level {need}.\n", "bad")
         if getattr(n, "too_low", []):
