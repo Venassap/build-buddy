@@ -955,8 +955,8 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
   +1 gauntlets: +24 / +19 / +14 and "+1 Bludgeoning Damage". Keen works (user; the range is worked out as for weapons).
   Ki Strike's feat text: its AB stacks with Gauntlet AB; DR piercing uses only the Gauntlet AB. Not tested: both
   enhancement and AB on one pair (the higher is used, as on weapons). Enhancement +1 on
-  gloves: the user's "cost 10 motes" is taken as the imbued count (the question asked), so max(10, 6 per +1) is used;
-  weapons, and +2 and up, not tested.
+  gloves: the user's "cost 10 motes" is taken as the imbued count (the question asked), so max(10, 6 per +1) is used.
+  Weapons: 10 too (user, read the same way). +2 and up not tested.
 - Gold is per item in the stack: Throwing Axe (Bronze), Str +1: 2,400 for 1, 120,000 for 50; enhancement +1 150,000 for
   50. Axes don't get damage, arrows do (2 acid = 8 motes; 500 arrows: Coin Cost Sum blank, 1.2 million by this rule).
 - Players enchant ammunition and thrown weapons with Assembly Templates (wiki Assembly_Template, read 2026-11-29):

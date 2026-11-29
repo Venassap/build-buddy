@@ -2344,6 +2344,8 @@ check("...different types, the wiki's exceptions (Darkfire + fire, divine + Bles
        ["Permanent essence: 1d6 Divine", "Holy Sword"])], [0, 0, 0, 0])
 check("Throwing axes do 1d6 (PGCC)", G.weapons()["Throwing Axe"]["damage"], "1d6")
 check("Enhancement +1 imbued on blank gloves: 10 motes, 16 free", _imb("Gloves", ["Enhancement Bonus: +1"]), (10, 16))
+check("...and on a weapon: 10 motes", EN.item_motes(G.Item("Main hand", "Enhancement Bonus: +1", "x", "Longsword"),
+      G.weapons()["Longsword"])[0], 10)
 check("Throwing daggers are tiny and piercing (Base Item: Dart)",
       (G.weapons()["Throwing Dagger"]["size"], G.weapon_damage_type("Throwing Dagger")), (1, "Piercing"))
 _td = bardb([("Ranger", 30)])
