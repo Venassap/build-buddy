@@ -157,15 +157,26 @@ class App:
         s.configure("Treeview.Heading", background=PANEL, foreground=DIM, relief="flat", font=self.small)
         s.map("Treeview.Heading", background=[("active", HOVER_BG)])
         s.configure("TCombobox", fieldbackground=BG, background=PANEL, foreground=TEXT, arrowcolor=TEXT)
-        s.map("TCombobox", fieldbackground=[("readonly", BG)], foreground=[("readonly", TEXT)])
+        s.map("TCombobox", fieldbackground=[("readonly", BG)], foreground=[("disabled", DIM), ("readonly", TEXT)],
+              background=[("disabled", PANEL), ("active", HOVER_BG)], arrowcolor=[("disabled", DIM)],
+              selectbackground=[("readonly", BG)], selectforeground=[("readonly", TEXT)])
         self.root.option_add("*TCombobox*Listbox.background", BG)
         self.root.option_add("*TCombobox*Listbox.foreground", TEXT)
         self.root.option_add("*TCombobox*Listbox.selectBackground", SELECTED_BG)
         s.configure("TNotebook", background=PANEL, borderwidth=0)
         s.configure("TNotebook.Tab", background=BG, foreground=DIM, padding=(12, 4))
         s.map("TNotebook.Tab", background=[("selected", PANEL)], foreground=[("selected", TEXT)])
-        s.configure("TCheckbutton", background=PANEL, foreground=TEXT)
+        s.configure("TCheckbutton", background=PANEL, foreground=TEXT, focuscolor=PANEL,
+                    indicatorbackground=BG, indicatorforeground=TEXT)
+        # the theme's own hover and disabled colours are nearly white, with our light text on top. Tick boxes: only the
+        # box itself changes, not the text's background
+        s.map("TCheckbutton", background=[("disabled", PANEL), ("active", PANEL)],
+              foreground=[("disabled", DIM), ("active", TEXT)],
+              indicatorbackground=[("disabled", PANEL), ("pressed", SELECTED_BG), ("active", HOVER_BG)])
+        s.configure("TButton", background=HOVER_BG, foreground=TEXT, focuscolor=HOVER_BG)
+        s.map("TButton", background=[("disabled", PANEL), ("active", SELECTED_BG)], foreground=[("disabled", DIM)])
         s.configure("Vertical.TScrollbar", background=PANEL, troughcolor=BG, arrowcolor=DIM)
+        s.map("Vertical.TScrollbar", background=[("disabled", PANEL), ("active", HOVER_BG)])
 
     def _row_height(self):
         """Table rows fit the text; Compact rows trims the space around it (the text stays the same size)."""
