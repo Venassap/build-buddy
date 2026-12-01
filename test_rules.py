@@ -2580,6 +2580,35 @@ _rc.buffs = {"active": ["Rallying Cry"]}
 check("Rallying Cry is named once on the weapon's damage",
       [x for x in N.Buffed(R.Planner(D, _rc), 30).weapon_attack()["extra"] if "Rallying Cry" in x and x.count("Rallying Cry") == 1] != [], True)
 
+# windows stay on the screen, above the taskbar (screens.py, 2026-12-01)
+import screens as SC
+_bad = []
+for _sc in (1, 1.25, 1.5, 1.75, 2):
+    for _sw, _sh in ((1366, 768), (1920, 1080), (1920, 1200), (2560, 1440), (3840, 2160)):
+        for _ox in (0, -_sw):                                   # the main screen, and one on its left
+            _area = (_ox, 0, _sw, _sh - int(48 * _sc))
+            _fr = SC.frame_size(_sc)
+            for _ww, _wh in ((760, 660), (900, 600), (1400, 860), (380, 150)):
+                for _c in ((_ox + _sw // 2, _sh // 2), (_ox, 0), (_ox + _sw, _sh), (_ox + 5000, 5000)):
+                    _w, _h, _x, _y = SC.fit(int(_ww * _sc), int(_wh * _sc), _area, _c, _fr)
+                    if (_x < _ox or _y < 0 or _x + _w + _fr[0] > _ox + _sw or _y + _h + _fr[1] > _area[3]
+                            or _w > _ww * _sc or _h > _wh * _sc or min(_w, _h) < 100):
+                        _bad.append((_sc, _sw, _sh, _ww, _wh, _c))
+check("Windows fit on every screen and scaling, wherever they'd open", _bad, [])
+check("A window that fits keeps its size, centred", SC.fit(700, 500, (0, 0, 1920, 1032), (960, 516), (16, 40)), (700, 500, 602, 246))
+check("The Enchanter at 150% on 1920x1080: shorter, all of it above the taskbar (1008)",
+      (lambda r: (r[1] < 990, r[3] + r[1] + 60 <= 1008))(SC.fit(1140, 990, (0, 0, 1920, 1008), (960, 900), (24, 60))), (True, True))
+_pos = []
+for _g in ((1400, 860, 100, 50), (1401, 861, 101, 51), (1333, 700, -1900, 7)):       # opened and closed 20 times
+    _now, _ar = _g, (-1920 if _g[2] < 0 else 0, 0, 1920, 1008)
+    for _ in range(20):
+        _now = SC.fit(_now[0], _now[1], _ar, SC.centre_of(*_now, (17, 39)), (17, 39))
+    _pos.append(_now == _g)
+check("A window that fits reopens exactly where it was, every time", _pos, [True] * 3)
+check("Saved positions read (also left of or above the main screen); nonsense doesn't",
+      [SC.parse(x) for x in ("1400x860+100+50", "1400x860+-1900+-8", "", None, "big", "1400x860")],
+      [(1400, 860, 100, 50), (1400, 860, -1900, -8), None, None, None, None])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

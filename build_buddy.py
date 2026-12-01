@@ -18,6 +18,7 @@ import bb_numbers as N
 import gear as G
 import buffs as BF
 import casting as CA
+import screens as SC
 import shortcuts
 
 APP_NAME = "Build Buddy"
@@ -97,9 +98,16 @@ class App:
         self._style()
         root.title(f"{APP_NAME} {VERSION}")
         root.configure(bg=BG)
+        # where it was last time, or centred: always inside a screen and above its taskbar
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
-        root.geometry(self.settings.get("geometry") or f"{min(S(1400), sw - 40)}x{min(S(860), sh - 80)}")
-        root.minsize(min(S(1100), sw - 40), min(S(680), sh - 80))
+        was = SC.parse(self.settings.get("geometry"))
+        w, h = was[:2] if was else (S(1400), S(860))
+        frame = SC.frame_size(SCALE)
+        centre = SC.centre_of(*was, frame) if was else (sw // 2, sh // 2)
+        area = SC.area_at(root, *centre, SCALE)
+        root.minsize(min(S(1100), area[2] - frame[0]), min(S(680), area[3] - frame[1]))
+        w, h, x, y = SC.fit(w, h, area, centre, frame)
+        root.geometry(f"{w}x{h}+{x}+{y}")
         try:
             if os.path.exists(shortcuts.ICON):
                 root.iconbitmap(default=shortcuts.ICON)
@@ -1901,11 +1909,23 @@ class Dialog(tk.Toplevel):
         self.app = app
         self.title(title)
         self.configure(bg=PANEL)
-        w, h = (int(x) for x in size.split("x"))
-        self.geometry(f"{S(w)}x{S(h)}")
+        # over the main window, but never off its screen or under the taskbar
+        w, h = (S(int(x)) for x in size.split("x"))
+        r = app.root
+        centre = (r.winfo_rootx() + r.winfo_width() // 2, r.winfo_rooty() + r.winfo_height() // 2)
+        w, h, x, y = SC.fit(w, h, SC.area_at(r, *centre, SCALE), centre, SC.frame_size(SCALE))
+        self.geometry(f"{w}x{h}+{x}+{y}")
         self.transient(app.root)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
+
+    def keep_at_bottom(self, *rows):
+        """These rows (lowest first) always get their space: in a short window the rest shrinks, not the buttons."""
+        for row in reversed(rows):
+            first = next((x for x in self.pack_slaves() if x not in rows), None)
+            row.pack_configure(side="bottom", **({"before": first} if first else {}))
+        for low, above in zip(rows, rows[1:]):
+            above.pack_configure(after=low)
 
 
 class ChoicePicker(Dialog):
@@ -2027,6 +2047,7 @@ class FeatPicker(Dialog):
         body.add(self.detail)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
+        self.keep_at_bottom(bot)
         app.button(bot, "Take this feat", self.take).pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
         self.lst.bind("<<TreeviewSelect>>", self.show)
@@ -2128,6 +2149,7 @@ class DeityPicker(Dialog):
         body.add(self.detail)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
+        self.keep_at_bottom(bot)
         app.button(bot, "Choose this deity", self.take).pack(side="right")
         app.button(bot, "No deity", self.clear).pack(side="right", padx=8)
         app.button(bot, "Cancel", self.destroy).pack(side="right")
@@ -2332,6 +2354,7 @@ class Enchanter(Dialog):
         self.tot_lbl.pack(anchor="w", padx=12)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=12, pady=10)
+        self.keep_at_bottom(bot, self.tot_lbl)
         app.button(bot, "Close", self.destroy).pack(side="right")
         self.imbue_btn = app.button(bot, "Imbue Dweomers", self.imbue)
         self.imbue_btn.pack(side="right", padx=8)
@@ -2582,6 +2605,7 @@ class AssemblyTemplate(Dialog):
         self.slot_frame.pack(fill="x", padx=12, pady=4)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(side="bottom", fill="x", padx=12, pady=10)
+        self.keep_at_bottom(bot)
         app.button(bot, "Close", self.destroy).pack(side="right")
         self.apply_btn = app.button(bot, "Put it on the item", self.apply)
         self.apply_btn.pack(side="right", padx=8)
@@ -2697,6 +2721,7 @@ class RecipePicker(Dialog):
         body.add(self.detail)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
+        self.keep_at_bottom(bot)
         app.label(bot, f"{len(self.all)} recipes fit this slot (Arelith wiki, via Arelith Buddy's crafting data).",
                   DIM, app.small).pack(side="left")
         app.button(bot, "Use this item", self.take).pack(side="right")
@@ -2777,6 +2802,7 @@ class CustomBuff(Dialog):
         self.text.bind("<KeyRelease>", lambda e: self.preview())
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
+        self.keep_at_bottom(bot)
         app.button(bot, "Save", self.save).pack(side="right")
         app.button(bot, "Add property…", lambda: AddProperty(app, self.text, self.preview, lambda: "Buff",
                                                               buff=True)).pack(side="left", padx=(0, 6))
@@ -2847,6 +2873,7 @@ class AddProperty(Dialog):
         self.read.pack(anchor="w", padx=12)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", side="bottom", padx=12, pady=10)
+        self.keep_at_bottom(bot)
         app.button(bot, "Close", self.destroy).pack(side="right")
         self.add_btn = app.button(bot, "Add", self.add)
         self.add_btn.pack(side="right", padx=8)
@@ -2949,6 +2976,7 @@ class CompendiumPicker(Dialog):
         self.lst.bind("<Double-1>", lambda e: self.take())
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=12, pady=10)
+        self.keep_at_bottom(bot)
         app.button(bot, "Import", self.take).pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
         self.q.trace_add("write", lambda *a: self.fill())
