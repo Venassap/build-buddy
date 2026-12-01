@@ -1,12 +1,20 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.2.0)
+                         (Alpha 1.2.1)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.2.1
+  - Windows fit small and scaled screens (Windows display scaling at
+    125% or more): the main window and every pop-up stay above the
+    taskbar. Pop-ups always keep their buttons in view (at 150% on a
+    1080p screen, the Enchanter's could be partly hidden).
+  - If Build Buddy was last open on a screen that's gone (an
+    unplugged monitor, say), it comes back into view.
 
 WHAT'S NEW IN 1.2.0
   - Numbers shows your full build from the start. "Show numbers for"
@@ -39,20 +47,6 @@ WHAT'S NEW IN 1.2.0
     daggers are tiny, throwing axes 1d6 (PGCC); Dire Macas use
     Concussion, One-Handed Edged and Two-Handed feats.
   - No more white flash behind tick boxes, drop-downs and scroll bars.
-
-WHAT'S NEW IN 1.1.1
-  - The Enchanter (Dweomercraft): an "Enchant..." button on every gear
-    slot. It works out your Dweomercraft tier from your build, the
-    item's free motes (its built-in properties, a rune - natural ones
-    from "runes that glow" - and what you've added before) and the gold
-    per mote, like the basin. Pick aspects, then Imbue. Checked against
-    real basin screenshots (a Headband of Protection: 8 free, 7 after
-    swapping its AC). Adding AC replaces the item's own AC bonus.
-  - Gear Overview: every item's properties in one place, and totals
-    (Str +7, Discipline +12...) with the items each one comes from.
-  - Off-hand holdables: lanterns, bells, censers, tomes, instruments,
-    poppets... Add property's AC now uses the slot's own type (boots
-    dodge, amulet natural...); an off-hand weapon's AC is deflection.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
