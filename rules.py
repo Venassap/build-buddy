@@ -17,6 +17,8 @@ MIN_CLASS_RUN = 3                       # a new class is taken for at least 3 le
 POINT_BUY = 30
 POINT_COST = {8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 6, 15: 8, 16: 10, 17: 13, 18: 16}
 GENERAL_FEAT_LEVELS = (1,) + tuple(range(3, MAX_LEVEL + 1, 3))
+# feats still in the game files that Arelith took out (wiki: Feat changes, Paladin)
+ARELITH_REMOVED = {f"Great Smiting {n}": "Great Smiting stops at IV on Arelith" for n in ("V", "VI", "VII", "VIII", "IX", "X")}
 ABILITY_INCREASE_LEVELS = tuple(range(4, MAX_LEVEL + 1, 4))
 ABILITY_GIFTS = {"Gift of Might": "Str", "Gift of Grace": "Dex", "Gift of Endurance": "Con",
                  "Gift of Learning": "Int", "Gift of Insight": "Wis", "Gift of Confidence": "Cha"}
@@ -759,6 +761,8 @@ class Planner:
         if fid in owned and fid not in self.granted_at(level):
             why.append("already have it")
         name = f["name"]
+        if name in ARELITH_REMOVED:
+            return [f"not available on Arelith ({ARELITH_REMOVED[name]})"]
         for group in self.PATH_GROUPS:
             if name in group:
                 other = sorted({self.d.feat_name(o) for o in owned} & set(group) - {name})
@@ -1387,6 +1391,8 @@ class Planner:
                     where.append(f"{cn}: granted at {lvl}" if how == "granted" and lvl else f"{cn}: {how}")
                 if f["all_classes"]:
                     where.insert(0, "anyone (general)")
+                if f["name"] in ARELITH_REMOVED:
+                    where = [f"not on Arelith: {ARELITH_REMOVED[f['name']]}"]
                 if f["id"] in self.d.script_granted and not where:
                     where.append("given by Arelith's scripts (not a pick): see the wiki for when")
                 out.append((f, where))

@@ -2133,6 +2133,19 @@ _pb.levels[23]["feats"]["bonus"] = _fid("Precision Blast")
 check("Precision Blast taken at Warlock 24: no problems at that level",
       [p for p in R.Planner(D, _pb).check_feat(_fid("Precision Blast"), 24, R.Planner(D, _pb).owned_for_pick(24, "bonus"))], [])
 
+# Smites: Arelith merged Smite Evil / Good into Divine Smite and stops Great Smiting at IV (wiki Feat changes, Paladin)
+_ps = bardb([("Paladin", 30)])
+_ps.base.update({"Str": 18, "Cha": 18, "Wis": 14})
+for _i in (3, 7, 11, 15, 19, 23, 27):
+    _ps.levels[_i]["increase"] = "Cha"
+_PS = R.Planner(D, _ps)
+check("Paladin: Divine Smite at 2, Great Smiting I at 30 (Cha 25)",
+      (_fid("Divine Smite") in _PS.owned_before(3), _PS.check_feat(_fid("Great Smiting I"), 30)), (True, []))
+check("Great Smiting V: not on Arelith (not 'needs Smite Evil')", _PS.check_feat(_fid("Great Smiting V"), 30),
+      ["not available on Arelith (Great Smiting stops at IV on Arelith)"])
+check("...and Feat search says so", dict((f["name"], w) for f, w in _PS.search_feats("great smiting x"))["Great Smiting X"],
+      ["not on Arelith: Great Smiting stops at IV on Arelith"])
+
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
 wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]
