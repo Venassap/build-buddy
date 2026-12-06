@@ -2147,6 +2147,28 @@ check("Great Smiting V: not on Arelith (not 'needs Smite Evil')", _PS.check_feat
 check("...and Feat search says so", dict((f["name"], w) for f, w in _PS.search_feats("great smiting x"))["Great Smiting X"],
       ["not on Arelith: Great Smiting stops at IV on Arelith"])
 
+# path tokens: Knight 1 and Cleric 3 must pick their path at that level (wiki; in game the level-up is undone),
+# Ranger and Spellsword get a reminder (a builder's Rogue 4 / Knight 10 / Liberator 16 with Knockdown at Knight 1)
+_kt = bardb([("Rogue", 3), ("Knight", 7), ("Liberator", 20)])
+_kt.levels[3]["feats"]["bonus"] = _fid("Knockdown")
+_tp = lambda b: [(p.level, p.kind) for p in R.Planner(D, b).problems() if "path" in p.text]
+check("Knockdown at Knight 1: error, must pick a Knightly Tradition", _tp(_kt), [(4, "error")])
+_kt.levels[3]["feats"]["bonus"] = _fid("Knight Protector")
+check("...Knight Protector there: fine", _tp(_kt), [])
+_kt.levels[3]["feats"] = {}
+check("...nothing picked yet: error too", _tp(_kt), [(4, "error")])
+_ct = bardb([("Cleric", 30)])
+check("Cleric 3 without a Path: error", _tp(_ct), [(3, "error")])
+_ct.levels[2]["feats"]["bonus"] = _fid("Path of the Cleric")
+check("...Path of the Cleric at 3: fine", _tp(_ct), [])
+_rt = bardb([("Ranger", 30)])
+check("Ranger: reminders at 2 (path) and 12 (specialization)", _tp(_rt), [(2, "warning"), (12, "warning")])
+_rt.levels[4]["feats"]["bonus"] = _fid("Ranger Path: Marksman")
+_rt.levels[14]["feats"]["bonus"] = _fid("Ranger Spec: Foe-Slayer")
+check("...picked later (5 and 15): no reminders", _tp(_rt), [])
+check("Spellsword 11: a reminder", _tp(bardb([("Spellsword", 15), ("Fighter", 15)])), [(11, "warning")])
+check("Rogue / Fighter: nothing", _tp(bardb([("Rogue", 15), ("Fighter", 15)])), [])
+
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
 wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]

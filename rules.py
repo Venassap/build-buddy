@@ -750,6 +750,43 @@ class Planner:
         ("Path of the Abjurant Champion", "Path of the Arcane Marauder", "Path of the Bladesinger"),
     )
 
+    # path tokens: the class grants one, and its paths need it. Knight and Cleric must pick the path at that very
+    # level (wiki: "Upon taking your first Knight level, you must select...", "A Cleric must select a Path... at
+    # this level"; in game a level-up without it is undone). The others: just a reminder to pick one.
+    PATH_TOKENS = {"Knightly Tradition (Path Token)": "error", "Cleric Path Token": "error",
+                   "Ranger Path Token": "warning", "Ranger Specialization Token": "warning",
+                   "Spellsword Path Token": "warning"}
+
+    def path_token_problems(self):
+        out = []
+        d, b, last = self.d, self.b, self.last_level()
+        for tname, kind in self.PATH_TOKENS.items():
+            tok = d.feat_by_name.get(tname)
+            if not tok:
+                continue
+            paths = [f["id"] for f in d.feats.values() if tok["id"] in feat_requires(d, f).get("feats", [])]
+            for cid, (how, at) in d.feat_classes.get(tok["id"], {}).items():
+                if how != "granted" or not at:
+                    continue
+                lv = next((x for x in range(1, last + 1) if b.levels[x - 1]["class"] == cid
+                           and self.classes_up_to(x)[cid] == at), None)
+                if lv is None:
+                    continue
+                cname = d.classes[cid]["name"]
+                names = [d.feat_name(x) for x in paths]
+                choice = ", ".join(names[:-1]) + " or " + names[-1] if len(names) > 1 else "".join(names)
+                picked = lambda x: set(b.levels[x - 1]["feats"].values()) & set(paths)
+                if kind == "error":
+                    pick = b.levels[lv - 1]["feats"].get("bonus")
+                    if not picked(lv):
+                        what = (f"{d.feat_name(pick)} won't do: " if pick else "")
+                        out.append(Problem(lv, "error", f"{what}{cname} {at} must pick its path here ({choice}). "
+                                                        f"In game the level-up is undone without it.", "bonus"))
+                elif not any(picked(x) for x in range(lv, last + 1)):
+                    out.append(Problem(lv, "warning", f"{tname} at {cname} {at}: no path picked yet ({choice}).",
+                                       "bonus"))
+        return out
+
     def check_feat(self, fid, level, owned=None):
         """Reasons this feat can't be taken at `level` ([] = fine). Warnings are prefixed '~'."""
         f = self.d.feats.get(fid)
@@ -903,6 +940,7 @@ class Planner:
         out.extend(self.faith_problems())
         out.extend(self.race_alignment_problems())
         out.extend(self.starting_caster_problems())
+        out.extend(self.path_token_problems())
         # classes: at most 3, each run at least 3 levels, prestige requirements, class max level
         seen, order = {}, []
         for lv in range(1, last + 1):
