@@ -755,12 +755,11 @@ class Planner:
     )
 
     # path tokens: the class grants one, and its paths need it. "error": the path must be picked at that very level
-    # (in game a level-up without it is undone: Knight 1 - wiki, a builder's test; Ranger 2 - tested in the PGCC
-    # 2026-12-06). "slot": the same, and the game offers nothing but the paths there (Cleric 3, PGCC). "warning":
-    # not tested yet, a reminder to pick one.
+    # (in game a level-up without it is undone: Knight 1 - wiki, a builder's test; Ranger 2 and 12 - tested in the
+    # PGCC 2026-12-06). "slot": the same, and the game offers nothing but the paths there (Cleric 3, PGCC).
+    # "warning": a reminder to pick one. The Spellsword Path Token isn't here: its paths are optional (PGCC).
     PATH_TOKENS = {"Knightly Tradition (Path Token)": "error", "Cleric Path Token": "slot",
-                   "Ranger Path Token": "error", "Ranger Specialization Token": "warning",
-                   "Spellsword Path Token": "warning"}
+                   "Ranger Path Token": "error", "Ranger Specialization Token": "error"}
 
     def token_paths(self, tname):
         """The path feats a token unlocks, as ids."""

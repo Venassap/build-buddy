@@ -96,8 +96,8 @@ check("Ranger BAB 30", p.bab(30), 25)
 check("Ranger base saves", p.base_saves(30), (17, 11, 11))
 check("Ranger Str 30", p.abilities(30)["Str"], 30)
 check("Ranger skill points", p.skill_points_total(), 297)
-check("Ranger: only the path the sheet leaves out at Ranger 2 (the PGCC undoes that level-up without one)",
-      [e.split(" (")[0] for e in errors(p)], ["Ranger 2 must pick its path here"])
+check("Ranger: only the path and specialization the sheet leaves out: the PGCC undoes those level-ups",
+      [e.split(" (")[0] for e in errors(p)], ["Ranger 12 must pick its path here", "Ranger 2 must pick its path here"])
 check("Ranger: ESF Move Silently gives ESF Hide", D.feat_by_name["Epic Skill Focus (Hide)"]["id"] in p.owned_all(), True)
 
 # Loremaster: base Intelligence 16 (server check), Lore 8 and Skill Focus (Lore) (class table)
@@ -2149,7 +2149,7 @@ check("...and Feat search says so", dict((f["name"], w) for f, w in _PS.search_f
       ["not on Arelith: Great Smiting stops at IV on Arelith"])
 
 # path tokens: Knight 1 and Cleric 3 must pick their path at that level (wiki; in game the level-up is undone),
-# Ranger and Spellsword get a reminder (a builder's Rogue 4 / Knight 10 / Liberator 16 with Knockdown at Knight 1)
+# so do Ranger 2 and 12 (PGCC); Spellsword paths are optional (PGCC) (a builder's Rogue 4 / Knight 10 / Liberator 16 with Knockdown at Knight 1)
 _kt = bardb([("Rogue", 3), ("Knight", 7), ("Liberator", 20)])
 _kt.levels[3]["feats"]["bonus"] = _fid("Knockdown")
 _tp = lambda b: [(p.level, p.kind) for p in R.Planner(D, b).problems() if "path" in p.text]
@@ -2163,18 +2163,22 @@ check("Cleric 3 without a Path: error", _tp(_ct), [(3, "error")])
 _ct.levels[2]["feats"]["bonus"] = _fid("Path of the Cleric")
 check("...Path of the Cleric at 3: fine", _tp(_ct), [])
 _rt = bardb([("Ranger", 30)])
-check("Ranger 2 without a path: error (PGCC: the level-up is undone); a reminder at 12 (specialization)", _tp(_rt),
-      [(2, "error"), (12, "warning")])
+check("Ranger 2 without a path, 12 without a specialization: errors (PGCC: the level-up is undone)", _tp(_rt),
+      [(2, "error"), (12, "error")])
 _rt.levels[1]["feats"]["bonus"] = _fid("Ranger Path: Marksman")
 _rt.levels[14]["feats"]["bonus"] = _fid("Ranger Spec: Foe-Slayer")
-check("...path at 2, specialization later (15): fine", _tp(_rt), [])
+_rt.levels[14]["feats"] = {}
+check("...specialization at 15 instead of 12: still an error at 12", _tp(_rt), [(12, "error")])
+_rt.levels[1]["feats"]["bonus"] = _fid("Ranger Path: Marksman")
+_rt.levels[11]["feats"]["bonus"] = _fid("Ranger Spec: Foe-Slayer")
+check("...path at 2, specialization at 12: fine", _tp(_rt), [])
 _ct2 = bardb([("Barbarian", 17), ("Cleric", 13)])           # the PGCC test: Barbarian 17 / Cleric 3
 _CP = R.Planner(D, _ct2)
 check("Cleric 3's bonus slot takes only the Paths (PGCC: nothing else offered)",
       (_CP.slot_allows("bonus", D.class_by_name["Cleric"]["id"], _fid("Path of the Healer"), 20)[0],
        _CP.slot_allows("bonus", D.class_by_name["Cleric"]["id"], _fid("Automatic Quicken Spell I"), 20)),
       (True, (False, "Cleric 3's bonus feat is its path, nothing else")))
-check("Spellsword 11: a reminder", _tp(bardb([("Spellsword", 15), ("Fighter", 15)])), [(11, "warning")])
+check("Spellsword: its paths are optional, nothing asked", _tp(bardb([("Spellsword", 15), ("Fighter", 15)])), [])
 check("Rogue / Fighter: nothing", _tp(bardb([("Rogue", 15), ("Fighter", 15)])), [])
 
 # Weapon Master page pass (2026-11-28)
