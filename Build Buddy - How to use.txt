@@ -1,12 +1,22 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.2.1)
+                         (Alpha 1.2.2)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.2.2
+  - Build Buddy always opens fully on your screen: once its window is
+    up, it checks where it really is and pulls it back in (shrinking
+    it if it has to), so the buttons at the top and the tabs on the
+    right can always be reached, at any Windows display scaling.
+  - F11: full screen. F11 again, or Esc, puts it back as it was.
+    "Full screen (F11)" and "Fit to screen" (fills the screen above
+    the taskbar) are also buttons at the top right.
+  - If you close it maximised, it opens maximised next time.
 
 WHAT'S NEW IN 1.2.1
   - Windows fit small and scaled screens (Windows display scaling at
