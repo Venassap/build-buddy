@@ -2609,6 +2609,118 @@ check("Saved positions read (also left of or above the main screen); nonsense do
       [SC.parse(x) for x in ("1400x860+100+50", "1400x860+-1900+-8", "", None, "big", "1400x860")],
       [(1400, 860, 100, 50), (1400, 860, -1900, -8), None, None, None, None])
 
+# never off screen: the friend's window opened with its menu above the screen and its tabs past the right edge
+# (2026-12-06). pull_in() measures what's really showing; then the real window, on pretend smaller scaled screens.
+check("Already inside: nothing to do", SC.pull_in((100, 100, 900, 700), (0, 0, 1920, 1152)), (0, 0, 0, 0))
+check("Menu above the screen and tabs past its right edge: moved down and left",
+      SC.pull_in((300, -120, 2300, 900), (0, 0, 2048, 1104)), (0, 0, -252, 120))
+check("Bigger than the screen: shrunk to fit and moved in",
+      SC.pull_in((-50, -60, 2560, 1440), (0, 0, 1707, 912)), (903, 588, 50, 60))
+check("On a screen left of the main one", SC.pull_in((-1800, 900, -100, 1300), (-1920, 0, 1920, 1032)), (0, 0, 0, -268))
+_bad = []
+for _sc in (1, 1.25, 1.5, 1.75, 2):
+    for _sw, _sh in ((1366, 768), (1920, 1080), (2560, 1440), (3840, 2160)):
+        _ar = (0, 0, _sw, _sh - int(48 * _sc))
+        for _seen in ((-500, -300, 3000, 1800), (200, -90, 200 + 2000, 1100), (_sw - 50, _sh - 20, _sw + 900, _sh + 600)):
+            _dw, _dh, _dx, _dy = SC.pull_in(_seen, _ar)
+            _l, _t, _r, _b = _seen[0] + _dx, _seen[1] + _dy, _seen[2] - _dw + _dx, _seen[3] - _dh + _dy
+            if not (_l >= 0 and _t >= 0 and _r <= _ar[2] and _b <= _ar[3]):
+                _bad.append((_sc, _sw, _seen))
+check("pull_in() always lands inside, every screen and scaling", _bad, [])
+
+import tempfile
+import time
+import tkinter as tk
+import build_buddy as BB
+_real_areas, _real_work, _real_frame = SC.monitor_areas, SC.work_area, SC.frame_size
+BB.SETTINGS = os.path.join(tempfile.mkdtemp(), "build_buddy_settings.json")       # never the user's own
+
+
+def _open(scale, area, settings, frame_wrong=False):
+    """Build Buddy's real window, on a pretend screen (area) at this Windows scaling, with these saved settings."""
+    with open(BB.SETTINGS, "w", encoding="utf-8") as f:
+        json.dump(settings, f)
+    SC.work_area = lambda x, y: area
+    SC.monitor_areas = lambda root: (area, (area[0], area[1], area[2], area[3] + 48))
+    if frame_wrong:                     # as if the frame estimate were badly off: only the measuring can save it
+        SC.frame_size = lambda scale=1.0: (0, 0)
+    root = tk.Tk()
+    root.tk.call("tk", "scaling", scale * 96 / 72)
+    app = BB.App(root)
+    for _ in range(8):
+        root.update()
+        time.sleep(0.05)
+    app.keep_on_screen()
+    for _ in range(8):
+        root.update()
+        time.sleep(0.05)
+    SC.frame_size = _real_frame
+    return root, app
+
+
+def _inside(root, area):
+    l, t, r, b = SC.window_rect(root)
+    return l >= area[0] and t >= area[1] and r <= area[0] + area[2] and b <= area[1] + area[3]
+
+
+try:
+    try:
+        from ctypes import windll
+        windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
+    _res = []
+    for _scale, _area, _saved, _wrong in (
+            (1.25, (0, 0, 1366, 720), "2560x1380+300+-200", False),     # saved on a big screen, opened on a laptop
+            (1.5, (0, 0, 1280, 648), "1920x1145+0+0", False),           # saved maximised at 100%
+            (1.5, (200, 100, 1500, 900), "2100x1290+-2500+-400", False),  # saved on a screen that's gone
+            (1.25, (0, 0, 1600, 852), "", False),                         # first start: the default size
+            (1.25, (0, 0, 1366, 720), "2560x1380+300+-200", True)):       # estimates wrong: measured and fixed
+        _root, _app = _open(_scale, _area, {"geometry": _saved} if _saved else {}, _wrong)
+        _res.append(_inside(_root, _area))
+        _root.destroy()
+    check("Opens fully on screen, title bar and menu showing: laptop, scaled, lost screen, first start, bad estimate",
+          _res, [True] * 5)
+
+    SC.monitor_areas, SC.work_area = _real_areas, _real_work
+    _root, _app = _open(1.0, _real_work(100, 100), {"geometry": "900x600+120+80"})
+    SC.monitor_areas, SC.work_area = _real_areas, _real_work
+    _before = _root.geometry()
+    _app.toggle_full_screen()
+    for _ in range(6):
+        _root.update()
+        time.sleep(0.05)
+    _mon = SC.monitor_areas(_root)[1]
+    _l, _t, _r, _b = SC.window_rect(_root)
+    check("F11: full screen, the whole monitor, no title bar",
+          (bool(int(_root.attributes("-fullscreen"))), (_l, _t, _r - _l, _b - _t)), (True, _mon))
+    _root.focus_force()
+    _root.update()
+    _root.event_generate("<Escape>", when="tail")
+    for _ in range(6):
+        _root.update()
+        time.sleep(0.05)
+    check("Esc: back to the size and place it had", (bool(int(_root.attributes("-fullscreen"))), _root.state(),
+                                                      _root.geometry()), (False, "normal", _before))
+    _app.toggle_full_screen()
+    _app.toggle_full_screen()
+    _app.fit_to_screen()
+    _root.update()
+    check("F11 twice, then Fit to screen: maximised", (bool(int(_root.attributes("-fullscreen"))), _root.state()),
+          (False, "zoomed"))
+    _app.toggle_full_screen()
+    _app.dirty = False
+    _app.quit()                                                  # closed while full screen
+    _saved = json.load(open(BB.SETTINGS, encoding="utf-8"))
+    check("Closed in full screen: remembers it was maximised, not the full-screen size", _saved.get("maximised"), True)
+    _root, _app = _open(1.0, _real_work(100, 100), _saved)
+    check("...and opens maximised again", _root.state(), "zoomed")
+    _root.destroy()
+except tk.TclError as _e:
+    check(f"Build Buddy's window opens (no screen to test on? {_e})", False, True)
+finally:
+    SC.monitor_areas, SC.work_area, SC.frame_size = _real_areas, _real_work, _real_frame
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

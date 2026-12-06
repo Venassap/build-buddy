@@ -58,3 +58,75 @@ def parse(geometry):
     """(width, height, x, y) of a saved "1400x860+100+-8", or None."""
     m = re.fullmatch(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", str(geometry or ""))
     return tuple(int(v) for v in m.groups()) if m else None
+
+
+def _user32():
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.WinDLL("user32")
+    u.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+    u.MonitorFromWindow.restype = wintypes.HMONITOR
+    u.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    return u
+
+
+def _hwnd(root):
+    """The Windows handle of a Tk window's frame (title bar and borders included)."""
+    return int(root.wm_frame(), 16)
+
+
+def window_rect(root):
+    """(left, top, right, bottom) of the part of the window you can see, title bar included, in real pixels; None if
+    Windows can't say. (Windows 10 and 11 put invisible borders round windows: they're left out.)"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        hwnd = _hwnd(root)
+        r = wintypes.RECT()
+        try:
+            if ctypes.WinDLL("dwmapi").DwmGetWindowAttribute(hwnd, 9, ctypes.byref(r), ctypes.sizeof(r)) == 0:
+                return r.left, r.top, r.right, r.bottom
+        except (AttributeError, OSError):
+            pass
+        if _user32().GetWindowRect(hwnd, ctypes.byref(r)):
+            return r.left, r.top, r.right, r.bottom
+    except (ImportError, AttributeError, OSError, ValueError, TypeError):
+        pass
+    return None
+
+
+def monitor_areas(root):
+    """((x, y, width, height) without the taskbar, (x, y, width, height) of the whole screen) of the screen this
+    window is on (or the nearest one), in real pixels; None if Windows can't say."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class MonitorInfo(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT),
+                        ("dwFlags", wintypes.DWORD)]
+
+        u = _user32()
+        u.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(MonitorInfo)]
+        info = MonitorInfo()
+        info.cbSize = ctypes.sizeof(info)
+        screen = u.MonitorFromWindow(_hwnd(root), 2)                            # 2: the nearest one
+        if not screen or not u.GetMonitorInfoW(screen, ctypes.byref(info)):
+            return None
+        box = lambda r: (r.left, r.top, r.right - r.left, r.bottom - r.top)
+        return box(info.rcWork), box(info.rcMonitor)
+    except (ImportError, AttributeError, OSError, ValueError, TypeError):
+        return None
+
+
+def pull_in(seen, area):
+    """How to get a window back on screen: (shrink width by, shrink height by, move right by, move down by), all 0
+    when it's already inside. seen is the (left, top, right, bottom) you can see of it, area the screen's
+    (x, y, width, height) without its taskbar."""
+    left, top, right, bottom = seen
+    ax, ay, aw, ah = area
+    dw, dh = max(0, (right - left) - aw), max(0, (bottom - top) - ah)
+    right, bottom = right - dw, bottom - dh
+    dx = ax - left if left < ax else min(0, ax + aw - right)
+    dy = ay - top if top < ay else min(0, ay + ah - bottom)
+    return dw, dh, dx, dy

@@ -108,6 +108,13 @@ class App:
         root.minsize(min(S(1100), area[2] - frame[0]), min(S(680), area[3] - frame[1]))
         w, h, x, y = SC.fit(w, h, area, centre, frame)
         root.geometry(f"{w}x{h}+{x}+{y}")
+        if self.settings.get("maximised"):
+            root.state("zoomed")
+        self.full = None            # (size and place, "normal" or "zoomed") from before full screen, while it's on
+        root.bind("<F11>", self.toggle_full_screen)
+        root.bind("<Escape>", lambda e: self.leave_full_screen() if self.full else None)
+        # the size above is worked out from estimates: once it's showing, measure it and pull it fully on screen
+        root.after(150, self.keep_on_screen)
         try:
             if os.path.exists(shortcuts.ICON):
                 root.iconbitmap(default=shortcuts.ICON)
@@ -213,14 +220,26 @@ class App:
                           ("Save as…", self.save_as), ("Import from compendium…", self.import_compendium),
                           ("Make shortcut", self.make_shortcut)):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
+        # on the right, packed before the note so a narrow window squeezes the note, not these
+        for text, cmd in (("Full screen (F11)", self.toggle_full_screen), ("Fit to screen", self.fit_to_screen)):
+            self.button(bar, text, cmd).pack(side="right", padx=(6, 0))
         self.label(bar, "Build name", DIM).pack(side="left", padx=(14, 4))
         self.name_var = tk.StringVar(value=self.build.name)
         e = tk.Entry(bar, textvariable=self.name_var, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
                      width=34, font=self.font)
         e.pack(side="left", ipady=3)
         self.name_var.trace_add("write", lambda *a: self._set_name())
-        self.label(bar, "Planning aid: the PGCC is the final word on what's legal.", DIM, self.small
-                   ).pack(side="right")
+        note = self.label(bar, "Planning aid: the PGCC is the final word on what's legal.", DIM, self.small)
+        note.pack(side="right")
+
+        def room(e):                        # the note only when there's room for it beside the buttons
+            others = sum(w.winfo_reqwidth() + S(6) for w in bar.pack_slaves() if w is not note) + S(20)
+            if bar.winfo_width() >= others + note.winfo_reqwidth():
+                if not note.winfo_ismapped():
+                    note.pack(side="right")
+            elif note.winfo_ismapped():
+                note.pack_forget()
+        bar.bind("<Configure>", room)
 
     def _set_name(self):
         if self.build.name != self.name_var.get():
@@ -1894,10 +1913,64 @@ class App:
             return
         CompendiumPicker(self)
 
+    # ------------------------------------------------------------ window: on screen, full screen
+    def keep_on_screen(self, tries=2):
+        """Pulls the window inside its screen, above the taskbar, shrinking it if it has to: measured in real pixels,
+        so its title bar and buttons can always be reached."""
+        r = self.root
+        if self.full or r.state() != "normal":
+            return
+        r.update_idletasks()
+        seen, areas, now = SC.window_rect(r), SC.monitor_areas(r), SC.parse(r.geometry())
+        if not (seen and areas and now):
+            return
+        dw, dh, dx, dy = SC.pull_in(seen, areas[0])
+        if dw or dh or dx or dy:
+            w, h = max(S(300), now[0] - dw), max(S(200), now[1] - dh)
+            mw, mh = r.minsize()
+            r.minsize(min(mw, w), min(mh, h))
+            r.geometry(f"{w}x{h}+{now[2] + dx}+{now[3] + dy}")
+            if tries > 1:
+                r.after(100, lambda: self.keep_on_screen(tries - 1))
+
+    def toggle_full_screen(self, event=None):
+        """F11: the whole screen the window is on, no title bar or taskbar; F11 or Esc again puts it back."""
+        if self.full:
+            return self.leave_full_screen()
+        r = self.root
+        state = r.state()
+        if state == "zoomed":                   # its size and place before it was maximised, to go back to
+            r.state("normal")
+            r.update_idletasks()
+        self.full = (r.geometry(), state)
+        r.attributes("-fullscreen", True)
+        return "break"
+
+    def leave_full_screen(self):
+        if not self.full:
+            return None
+        geometry, state = self.full
+        self.full = None
+        r = self.root
+        r.attributes("-fullscreen", False)
+        r.state("normal")
+        r.geometry(geometry)
+        if state == "zoomed":
+            r.state("zoomed")
+        else:
+            r.after(100, self.keep_on_screen)
+        return "break"
+
+    def fit_to_screen(self):
+        """Fills the screen the window is on, above the taskbar (maximised): for when it's too big or half off."""
+        self.leave_full_screen()
+        self.root.state("zoomed")
+
     def quit(self):
         if not self.confirm_discard():
             return
-        self.settings["geometry"] = self.root.geometry()
+        geometry, state = self.full or (self.root.geometry(), self.root.state())
+        self.settings["geometry"], self.settings["maximised"] = geometry, state == "zoomed"
         self.settings["editor_height"] = self.ed_frame.winfo_height()
         save_settings(self.settings)
         self.root.destroy()
