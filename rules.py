@@ -707,6 +707,10 @@ class Planner:
             return False, "unknown feat"
         lists = self.d.feat_classes.get(fid, {})
         if kind == "bonus":
+            at = self.classes_up_to(level).get(cid, 0)
+            only = self.path_only_slot(cid, at)
+            if only is not None and fid not in only:
+                return False, f"{self.d.classes[cid]['name']} {at}'s bonus feat is its path, nothing else"
             how = lists.get(cid, (None,))[0]
             if how in ("general or bonus", "bonus only"):
                 return True, ""
@@ -750,12 +754,30 @@ class Planner:
         ("Path of the Abjurant Champion", "Path of the Arcane Marauder", "Path of the Bladesinger"),
     )
 
-    # path tokens: the class grants one, and its paths need it. Knight and Cleric must pick the path at that very
-    # level (wiki: "Upon taking your first Knight level, you must select...", "A Cleric must select a Path... at
-    # this level"; in game a level-up without it is undone). The others: just a reminder to pick one.
-    PATH_TOKENS = {"Knightly Tradition (Path Token)": "error", "Cleric Path Token": "error",
-                   "Ranger Path Token": "warning", "Ranger Specialization Token": "warning",
+    # path tokens: the class grants one, and its paths need it. "error": the path must be picked at that very level
+    # (in game a level-up without it is undone: Knight 1 - wiki, a builder's test; Ranger 2 - tested in the PGCC
+    # 2026-12-06). "slot": the same, and the game offers nothing but the paths there (Cleric 3, PGCC). "warning":
+    # not tested yet, a reminder to pick one.
+    PATH_TOKENS = {"Knightly Tradition (Path Token)": "error", "Cleric Path Token": "slot",
+                   "Ranger Path Token": "error", "Ranger Specialization Token": "warning",
                    "Spellsword Path Token": "warning"}
+
+    def token_paths(self, tname):
+        """The path feats a token unlocks, as ids."""
+        cache = self.d.__dict__.setdefault("_token_paths", {})
+        if tname not in cache:
+            tok = self.d.feat_by_name.get(tname)
+            cache[tname] = [f["id"] for f in self.d.feats.values()
+                            if tok and tok["id"] in feat_requires(self.d, f).get("feats", [])]
+        return cache[tname]
+
+    def path_only_slot(self, cid, n):
+        """The path feats a class's bonus slot at class level n is limited to (Cleric 3), or None."""
+        for tname, kind in self.PATH_TOKENS.items():
+            tok = self.d.feat_by_name.get(tname)
+            if kind == "slot" and tok and self.d.feat_classes.get(tok["id"], {}).get(cid) == ("granted", n):
+                return self.token_paths(tname)
+        return None
 
     def path_token_problems(self):
         out = []
@@ -764,7 +786,7 @@ class Planner:
             tok = d.feat_by_name.get(tname)
             if not tok:
                 continue
-            paths = [f["id"] for f in d.feats.values() if tok["id"] in feat_requires(d, f).get("feats", [])]
+            paths = self.token_paths(tname)
             for cid, (how, at) in d.feat_classes.get(tok["id"], {}).items():
                 if how != "granted" or not at:
                     continue
@@ -776,7 +798,7 @@ class Planner:
                 names = [d.feat_name(x) for x in paths]
                 choice = ", ".join(names[:-1]) + " or " + names[-1] if len(names) > 1 else "".join(names)
                 picked = lambda x: set(b.levels[x - 1]["feats"].values()) & set(paths)
-                if kind == "error":
+                if kind in ("error", "slot"):
                     pick = b.levels[lv - 1]["feats"].get("bonus")
                     if not picked(lv):
                         what = (f"{d.feat_name(pick)} won't do: " if pick else "")
