@@ -1,12 +1,25 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.2.3)
+                         (Alpha 1.3.0)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.3.0
+  - Import your own spreadsheet: "Import build..." (top left), then
+    "My own spreadsheet..." at the bottom. Copy your build's cells in
+    Google Sheets or Excel and paste them in, or open the sheet saved
+    as .xlsx or .csv. See "Import build..." further down.
+  - Path picks the game insists on, checked in the PGCC: Knight 1
+    must take a Knightly Tradition, Ranger 2 a Ranger Path and Ranger
+    12 a Ranger Specialization, or the game undoes that level-up. Now
+    an error in Problems. Cleric 3's bonus feat offers only the Paths,
+    as in game.
+  - Great Smiting V-X are shown as not on Arelith (it stops at IV),
+    not "needs Smite Evil".
 
 WHAT'S NEW IN 1.2.3
   - Warlocks: a Pact now gives you its hidden "Pacted Warlock" feat,
@@ -24,38 +37,6 @@ WHAT'S NEW IN 1.2.2
     "Full screen (F11)" and "Fit to screen" (fills the screen above
     the taskbar) are also buttons at the top right.
   - If you close it maximised, it opens maximised next time.
-
-WHAT'S NEW IN 1.2.0
-  - Numbers shows your full build from the start. "Show numbers for"
-    can pick any level, or follow the row you click in the table.
-  - Add up your damage: in Numbers, click the lines that apply (songs,
-    arrows, sneak attack...) to see "1d6 +0 (+25)" and your average
-    normal hit. Your ticks are saved with the build.
-  - Assembly Templates for ammunition and thrown weapons: "Enchant..."
-    opens them there. Pick a template, its essences and weapon spells.
-    From the wiki, partly tested in game: Blade Thirst (tested at 30)
-    and Bless Weapon follow the game, not the wiki, and each damage
-    type fits once (Darkfire, Bless Weapon and Holy Sword have
-    exceptions).
-  - The Enchanter, checked against many more real basin screenshots:
-    corrected mote costs (attack bonus, enhancement, dice, Death /
-    Mind saves), caps below 0, gold for every item in a stack, weapon
-    properties on gloves and bracers. A new property replaces the one
-    of the same kind, even a better one, and you're told (some kinds
-    aren't tested).
-  - Runes: one in a script other than Thorass only counts if you tick
-    that your character knows one of its languages (or with Improved
-    Dweomercrafting). Older builds: tick it once. There's a warning
-    if a crafted rune needs a higher level than your build's.
-  - "Someone else enchants it": use another crafter's level, tier and
-    rune languages.
-  - Unarmed: glove enhancement or attack bonus adds AB (enhancement
-    stacks with Ki Strike, tested). Glove damage and keen are listed.
-  - Fixed: two-weapon fighting gave the off hand too much AB (+6, now
-    +2); Monk disciplines need Monk 2 / 7 / 13 / 21 / 25; throwing
-    daggers are tiny, throwing axes 1d6 (PGCC); Dire Macas use
-    Concussion, One-Handed Edged and Two-Handed feats.
-  - No more white flash behind tick boxes, drop-downs and scroll bars.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
