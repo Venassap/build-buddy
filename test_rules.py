@@ -4,6 +4,7 @@ Run: python test_rules.py   (prints each check and ends with "N passed, M failed
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2760,6 +2761,93 @@ except tk.TclError as _e:
     check(f"Build Buddy's window opens (no screen to test on? {_e})", False, True)
 finally:
     SC.monitor_areas, SC.work_area, SC.frame_size = _real_areas, _real_work, _real_frame
+
+# builders' own spreadsheets (2026-12-06): the compendium's real sheets, as pasted cells, .csv and .xlsx files,
+# import exactly like the compendium itself
+import csv as _csv
+import zipfile as _zf
+from xml.sax.saxutils import escape as _esc
+
+
+def _xlsx(path, tabs):
+    """A minimal real .xlsx (what Excel or Google Sheets' Download writes, cut down): shared strings, numbers, 2 tabs."""
+    strings, idx = [], {}
+
+    def cell(r, c, v):
+        ref = ""
+        n = c + 1
+        while n:
+            n, m = divmod(n - 1, 26)
+            ref = chr(65 + m) + ref
+        ref += str(r + 1)
+        v = str(v)
+        if re.fullmatch(r"\d+", v):
+            return f'<c r="{ref}"><v>{v}.0</v></c>' if int(v) % 2 else f'<c r="{ref}"><v>{v}</v></c>'
+        if v not in idx:
+            idx[v] = len(strings)
+            strings.append(v)
+        return f'<c r="{ref}" t="s"><v>{idx[v]}</v></c>'
+    main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    with _zf.ZipFile(path, "w") as z:
+        sheets = []
+        for i, (name, rows) in enumerate(tabs, 1):
+            body = "".join(f'<row r="{r + 1}">' + "".join(cell(r, c, v) for c, v in enumerate(row) if str(v) != "")
+                           + "</row>" for r, row in enumerate(rows))
+            z.writestr(f"xl/worksheets/sheet{i}.xml", f'<worksheet xmlns="{main}"><sheetData>{body}</sheetData></worksheet>')
+            sheets.append(f'<sheet name="{_esc(name)}" sheetId="{i}" r:id="rId{i}"/>')
+        z.writestr("xl/workbook.xml", f'<workbook xmlns="{main}" xmlns:r="{rel}"><sheets>{"".join(sheets)}</sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels",
+                   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + "".join(
+                       f'<Relationship Id="rId{i}" Type="{rel}/worksheet" Target="worksheets/sheet{i}.xml"/>'
+                       for i in range(1, len(tabs) + 1)) + "</Relationships>")
+        z.writestr("xl/sharedStrings.xml", f'<sst xmlns="{main}">' + "".join(
+            f"<si><t>{_esc(x)}</t></si>" for x in strings) + "</sst>")
+
+
+def _same(b1, b2):
+    return ([(l["class"], l["increase"], sorted(l["feats"].items())) for l in b1.levels], b1.race) == \
+           ([(l["class"], l["increase"], sorted(l["feats"].items())) for l in b2.levels], b2.race)
+
+
+_tmp = tempfile.mkdtemp()
+_diff, _n = [], 0
+for _s in COMP["sheets"].values():
+    for _t in _s["tabs"]:
+        _rows = _t["rows"]
+        if not I.level_rows(D, _rows):
+            continue
+        _n += 1
+        _want, _ = I.from_rows(D, _rows, "x")
+        _pasted = I.rows_from_text("\r\n".join("\t".join(str(c) for c in r) for r in _rows))
+        with open(os.path.join(_tmp, "b.csv"), "w", encoding="utf-8-sig", newline="") as _f:
+            _csv.writer(_f).writerows(_rows)
+        _xlsx(os.path.join(_tmp, "b.xlsx"), [("Notes", [["About this build"], ["nothing here"]]), (_t["name"], _rows)])
+        _xt = I.tabs_from_file(os.path.join(_tmp, "b.xlsx"))
+        for _how, _r in (("pasted", _pasted), ("csv", I.tabs_from_file(os.path.join(_tmp, "b.csv"))[0][1]),
+                         ("xlsx", _xt[1][1])):
+            if not _same(I.from_rows(D, _r, "x")[0], _want):
+                _diff.append((_s["title"], _t["name"], _how))
+check(f"Every compendium sheet ({_n}) pasted, as .csv and as .xlsx imports the same as from the compendium", _diff, [])
+check("...the .xlsx's tabs are read with their names; the notes tab has no levels, the build tab has",
+      ([t[0] for t in _xt], I.level_rows(D, _xt[0][1]) == 0, I.level_rows(D, _xt[1][1]) > 0), (["Notes", _t["name"]], True, True))
+check("A sheet's name comes from its title cell", I.sheet_title([["", "Barbarian 26 Fighter 4 - Horc"], ["", "1", "Barbarian"]]),
+      "Barbarian 26 Fighter 4 - Horc")
+_mine = I.rows_from_text("My Weapon Master\n\nLevel\tClass\tFeat\tFeat\tStat\n1\tFighter\tPower Attack\tWeapon Focus: Longsword\n"
+                         "2\tFighter\tCleave\n3\tFighter\tDodge\n4\tFighter\t\t\tSTR +1\n")
+_mb, _mn = I.from_rows(D, _mine, I.sheet_title(_mine))
+check("A typed-up sheet: 4 levels of Fighter, Power Attack and Cleave, +1 Str at 4, named from its title",
+      (I.level_rows(D, _mine), _mb.name, [l["class"] for l in _mb.levels[:4]] == [D.class_by_name["Fighter"]["id"]] * 4,
+       _mb.levels[3]["increase"], {D.feat_name(f) for l in _mb.levels[:2] for f in l["feats"].values()} >= {"Power Attack", "Cleave"}),
+      (4, "My Weapon Master", True, "Str", True))
+check("Semicolon .csv (European Excel) reads too", I.rows_from_text("1;Fighter;Dodge\n2;Fighter;Mobility\n")[1], ["2", "Fighter", "Mobility"])
+check("Not a sheet: no levels found", I.level_rows(D, I.rows_from_text("hello there\nthis is a shopping list")), 0)
+try:
+    I.tabs_from_file(os.path.join(_tmp, "b.csv").replace(".csv", ".ods"))
+    _odsmsg = None
+except ValueError as _e:
+    _odsmsg = str(_e)
+check("An .ods / .xls file: asks for .xlsx or .csv", "xlsx" in (_odsmsg or ""), True)
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

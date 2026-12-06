@@ -189,11 +189,15 @@ RIGHT: tabs
   Feat search  Find any feat: which classes get it, when, and what it
             needs.
 
-"Import from compendium..." loads any build from the Arelith Discord
-Build Compendium (saved in Build Buddy). Levels, classes, feats and
-ability increases come in; set race, point buy, Gifts and skills
-yourself. Anything it couldn't match is in the build's Notes.
-Builders' sheets can be out of date: check the Problems tab.
+"Import build..." loads any build from the Arelith Discord Build
+Compendium (saved in Build Buddy), or your own spreadsheet with "My own
+spreadsheet..." at the bottom: copy the build's cells in Google Sheets
+or Excel and paste them in, or open the sheet saved as .xlsx or .csv
+(Google Sheets: File > Download). It reads rows laid out like the
+compendium's: level | class | feats | ability increase. Levels,
+classes, feats and ability increases come in; set race, point buy,
+Gifts and skills yourself. Anything it couldn't match is in the
+build's Notes. Sheets can be out of date: check the Problems tab.
 
 
 ---------------------------------------------------------------------

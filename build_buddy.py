@@ -217,7 +217,7 @@ class App:
         bar = tk.Frame(self.root, bg=BG)
         bar.pack(fill="x", padx=8, pady=8)
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
-                          ("Save as…", self.save_as), ("Import from compendium…", self.import_compendium),
+                          ("Save as…", self.save_as), ("Import build…", self.import_compendium),
                           ("Make shortcut", self.make_shortcut)):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
         # on the right, packed before the note so a narrow window squeezes the note, not these
@@ -3021,7 +3021,7 @@ class CompendiumPicker(Dialog):
     """Load one of the Build Compendium's sheets (saved in data\\builds) as a new build."""
 
     def __init__(self, app):
-        super().__init__(app, "Import from the Build Compendium", "760x520")
+        super().__init__(app, "Import a build", "760x520")
         try:
             with open(os.path.join(R.DATA, "builds", "arelith_build_compendium.json"), encoding="utf-8") as f:
                 comp = json.load(f)
@@ -3035,6 +3035,8 @@ class CompendiumPicker(Dialog):
                 if t.get("rows"):
                     self.items.append((f"{s['title']}  ·  {t['name']}", t["rows"]))
         self.items.sort(key=lambda x: x[0].lower())
+        app.label(self, "From the Arelith Discord's Build Compendium, or \"My own spreadsheet…\" at the bottom.",
+                  font=app.font).pack(anchor="w", padx=12, pady=(10, 0))
         app.label(self, "Pick a build. Its levels, classes, feats and ability increases come in; set race, point buy,\n"
                         "Gifts and skills yourself (sheets write those many different ways). Anything the importer\n"
                         "couldn't match goes in the build's notes. Builders' sheets can be out of date: check the Problems.",
@@ -3052,6 +3054,7 @@ class CompendiumPicker(Dialog):
         self.keep_at_bottom(bot)
         app.button(bot, "Import", self.take).pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        app.button(bot, "My own spreadsheet…", self.own_sheet).pack(side="left")
         self.q.trace_add("write", lambda *a: self.fill())
         self.fill()
 
@@ -3061,6 +3064,11 @@ class CompendiumPicker(Dialog):
         self.lst.delete(0, "end")
         for name, rows in self.shown:
             self.lst.insert("end", name)
+
+    def own_sheet(self):
+        app = self.app
+        self.destroy()
+        SheetImport(app)
 
     def take(self):
         sel = self.lst.curselection()
@@ -3072,6 +3080,105 @@ class CompendiumPicker(Dialog):
         self.app.sel_level = 1
         self.destroy()
         self.app.refresh()
+
+
+class SheetImport(Dialog):
+    """A build from the player's own spreadsheet: cells pasted from Google Sheets / Excel, or a .xlsx / .csv file."""
+
+    def __init__(self, app):
+        super().__init__(app, "Import my own spreadsheet", "720x560")
+        self.tabs, self.file = [], None
+        app.label(self, "Copy your build's cells in Google Sheets or Excel (select them all, Ctrl+C) and paste them\n"
+                        "below with Ctrl+V. Or open the sheet saved as a file: .xlsx (Google Sheets: File > Download >\n"
+                        "Microsoft Excel) or .csv.", font=app.font, justify="left").pack(anchor="w", padx=12, pady=(10, 2))
+        app.label(self, "Build Buddy reads rows laid out like the Build Compendium's: level | class | feats | ability\n"
+                        "increase. Set race, point buy, Gifts and skills yourself. Anything it can't read goes in the\n"
+                        "build's Notes for you to check.", DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(0, 6))
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=12, pady=2)
+        app.button(top, "Open file…", self.open_file).pack(side="left")
+        self.file_lbl = app.label(top, "", DIM, app.small)
+        self.file_lbl.pack(side="left", padx=8)
+        self.tab_var = tk.StringVar()
+        self.tab_box = ttk.Combobox(top, textvariable=self.tab_var, state="readonly", width=28)
+        self.text = tk.Text(self, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="none", font=app.small,
+                            height=12, undo=True)
+        self.text.pack(fill="both", expand=True, padx=12, pady=6)
+        self.text.bind("<<Modified>>", self._typed)
+        self.text.focus_set()
+        bot = tk.Frame(self, bg=PANEL)
+        bot.pack(fill="x", padx=12, pady=10)
+        self.keep_at_bottom(bot)
+        app.button(bot, "Import", self.take).pack(side="right")
+        app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        app.button(bot, "Back to the compendium", self.back).pack(side="left")
+
+    def back(self):
+        app = self.app
+        self.destroy()
+        CompendiumPicker(app)
+
+    def _typed(self, e=None):
+        """Pasting or typing replaces a file picked before."""
+        if self.text.edit_modified():
+            self.text.edit_modified(False)
+            if self.file and self.text.get("1.0", "end-1c").strip():
+                self.file, self.tabs = None, []
+                self.file_lbl.config(text="")
+                self.tab_box.pack_forget()
+
+    def open_file(self):
+        path = filedialog.askopenfilename(parent=self, title="Open your build's spreadsheet",
+                                          filetypes=[("Spreadsheets", "*.xlsx *.csv *.tsv *.txt"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            tabs = I.tabs_from_file(path)
+        except (ValueError, OSError) as e:
+            messagebox.showwarning(APP_NAME, f"Build Buddy couldn't read that file: {e}", parent=self)
+            return
+        # the tabs that look like a build first
+        tabs = sorted(tabs, key=lambda t: -I.level_rows(self.app.data, t[1]))
+        self.file, self.tabs = path, tabs
+        self.text.delete("1.0", "end")
+        self.text.edit_modified(False)
+        self.file_lbl.config(text=os.path.basename(path))
+        if len(tabs) > 1:
+            self.tab_box.config(values=[t[0] for t in tabs])
+            self.tab_var.set(tabs[0][0])
+            self.tab_box.pack(side="right")
+        else:
+            self.tab_box.pack_forget()
+
+    def rows(self):
+        """(name, rows) to import: the picked file's tab, or the pasted text."""
+        if self.file:
+            for name, rows in self.tabs:
+                if name == self.tab_var.get() or len(self.tabs) == 1:
+                    return I.sheet_title(rows, os.path.splitext(os.path.basename(self.file))[0]), rows
+            return None, []
+        rows = I.rows_from_text(self.text.get("1.0", "end-1c"))
+        return I.sheet_title(rows), rows
+
+    def take(self):
+        name, rows = self.rows()
+        found = I.level_rows(self.app.data, rows)
+        if not found:
+            messagebox.showwarning(APP_NAME, "No levels found. Build Buddy looks for rows that start with a level number "
+                                   "(1 to 30) followed by a class name, like the Build Compendium's sheets:\n\n"
+                                   "1    Fighter    Power Attack    Cleave\n2    Fighter    Dodge\n...\n\n"
+                                   "Copy those rows (with the columns after them) and try again.", parent=self)
+            return
+        b, notes = I.from_rows(self.app.data, rows, name)
+        app = self.app
+        app.build, app.path, app.dirty = b, None, True
+        app.sel_level = 1
+        self.destroy()
+        app.refresh()
+        messagebox.showinfo(APP_NAME, f"Imported \"{name}\": {found} levels read."
+                            + (f"\n\n{len(notes)} thing(s) to check are in the build's Notes (bottom left)."
+                               if notes else "") + "\n\nCheck the Problems tab: sheets can be out of date.",
+                            parent=app.root)
 
 
 def main():

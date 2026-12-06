@@ -246,3 +246,122 @@ def _assign(p, lv, ids, notes):
         if best is None or bad < best[0]:
             best = (bad, perm)
     p.b.levels[lv - 1]["feats"] = {slots[s][0]: fid for s, fid in zip(best[1], ids)}
+
+
+# ------------------------------------------------------------ builders' own sheets: pasted cells, .csv, .xlsx
+def rows_from_text(text):
+    """Rows of cells from text copied out of Google Sheets or Excel (tab-separated) or a .csv file's text."""
+    import csv
+    import io
+    text = (text or "").replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff")
+    lines = [ln for ln in text.split("\n")]
+    if any("\t" in ln for ln in lines):
+        return [ln.split("\t") for ln in lines]
+    sample = "\n".join(lines[:40])
+    delim = ";" if sample.count(";") > sample.count(",") else ","
+    return [row for row in csv.reader(io.StringIO(text), delimiter=delim)]
+
+
+def _col(ref):
+    """0 for the A in "A12", 27 for "AB3"."""
+    n = 0
+    for ch in re.match(r"[A-Z]+", ref).group(0):
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def tabs_from_xlsx(path):
+    """[(tab name, rows)] of an Excel .xlsx file (Google Sheets: File > Download > Microsoft Excel), read with
+    Python's own zip and XML readers. Raises ValueError if it isn't one."""
+    import zipfile
+    import xml.etree.ElementTree as ET
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+          "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+          "p": "http://schemas.openxmlformats.org/package/2006/relationships"}
+    try:
+        z = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError) as e:
+        raise ValueError(f"not an Excel .xlsx file ({e})")
+    with z:
+        names = set(z.namelist())
+        shared = []
+        if "xl/sharedStrings.xml" in names:
+            for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
+                shared.append("".join(t.text or "" for t in si.iter(f"{{{ns['m']}}}t")))
+        rels = {}
+        if "xl/_rels/workbook.xml.rels" in names:
+            for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels")).findall("p:Relationship", ns):
+                target = r.get("Target", "").lstrip("/")
+                rels[r.get("Id")] = target if target.startswith("xl/") else "xl/" + target
+        if "xl/workbook.xml" not in names:
+            raise ValueError("not an Excel .xlsx file (no workbook inside)")
+        out = []
+        for sh in ET.fromstring(z.read("xl/workbook.xml")).iter(f"{{{ns['m']}}}sheet"):
+            part = rels.get(sh.get(f"{{{ns['r']}}}id"))
+            if part not in names:
+                continue
+            grid = {}
+            for c in ET.fromstring(z.read(part)).iter(f"{{{ns['m']}}}c"):
+                ref, kind = c.get("r"), c.get("t")
+                v = c.find("m:v", ns)
+                if kind == "inlineStr":
+                    val = "".join(t.text or "" for t in c.iter(f"{{{ns['m']}}}t"))
+                elif v is None or v.text is None:
+                    continue
+                elif kind == "s":
+                    val = shared[int(v.text)] if v.text.isdigit() and int(v.text) < len(shared) else ""
+                elif kind in ("str", "e", "b"):
+                    val = v.text
+                else:                                    # a number: 1.0 -> "1"
+                    try:
+                        f = float(v.text)
+                        val = str(int(f)) if f.is_integer() else v.text
+                    except ValueError:
+                        val = v.text
+                if ref:
+                    row = int(re.search(r"\d+", ref).group(0)) - 1
+                    grid.setdefault(row, {})[_col(ref)] = val
+            rows = []
+            for r in range(max(grid) + 1 if grid else 0):
+                cells = grid.get(r, {})
+                rows.append([cells.get(i, "") for i in range(max(cells) + 1)] if cells else [])
+            out.append((sh.get("name", "Sheet"), rows))
+        return out
+
+
+def tabs_from_file(path):
+    """[(tab name, rows)] of a spreadsheet file: .xlsx, or .csv / .tsv / .txt text. Raises ValueError."""
+    import os
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xlsx", ".xlsm"):
+        return tabs_from_xlsx(path)
+    if ext in (".xls", ".ods", ".numbers"):
+        raise ValueError("save it as .xlsx or .csv first (in Excel or Google Sheets: Download / Save as)")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            text = f.read()
+    except UnicodeDecodeError:
+        with open(path, encoding="cp1252") as f:
+            text = f.read()
+    return [(os.path.splitext(os.path.basename(path))[0], rows_from_text(text))]
+
+
+def level_rows(data, rows):
+    """How many rows read as "level | class": 0 means it isn't laid out as a build sheet."""
+    n = 0
+    for row in rows:
+        cells = [str(c).strip() for c in row]
+        idx = next((i for i, c in enumerate(cells) if c.isdigit() and 1 <= int(c) <= R.MAX_LEVEL), None)
+        if idx is not None and idx <= 2 and idx + 1 < len(cells) and find_class(data, cells[idx + 1]) is not None:
+            n += 1
+    return n
+
+
+def sheet_title(rows, fallback="Imported build"):
+    """The build's name from the first cell with words in it (sheets usually start with a title), else fallback."""
+    for row in rows[:3]:
+        for c in row:
+            c = str(c).strip()
+            if re.search(r"[A-Za-z]{3}", c) and len(c) <= 80:
+                return c
+    return fallback
