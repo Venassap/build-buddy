@@ -1,5 +1,5 @@
 {
- "source": "wiki.nwnarelith.com/Category:Automatically_Granted_Feats (20 pages, read 2026-11-21); Monk disciplines from the Monk rework doc (data\\wiki\\monk_rework_notes.md), which is newer than the wiki",
+ "source": "wiki.nwnarelith.com/Category:Automatically_Granted_Feats (20 pages, read 2026-11-21); Monk disciplines from the Monk rework doc (data\\wiki\\monk_rework_notes.md), which is newer than the wiki; Pacted / Greater Pacted / Epic Pacted Warlock come with any Pact / Greater Pact / Epic Pact (their game descriptions, wiki Warlock page)",
  "by_class": [
   [
    "Possess Creature",
@@ -39,6 +39,69 @@
   ],
   "Weapon Focus (Thrown)": [
    "Create Ammunition"
+  ],
+  "Pact (Abyssal)": [
+   "Pacted Warlock"
+  ],
+  "Pact (Fathomless)": [
+   "Pacted Warlock"
+  ],
+  "Pact (Infernal)": [
+   "Pacted Warlock"
+  ],
+  "Pact (Night Hag)": [
+   "Pacted Warlock"
+  ],
+  "Pact (Star)": [
+   "Pacted Warlock"
+  ],
+  "Pact (Undying)": [
+   "Pacted Warlock"
+  ],
+  "Pact (Unseelie Fey)": [
+   "Pacted Warlock"
+  ],
+  "Greater Pact (Abyssal)": [
+   "Greater Pacted Warlock"
+  ],
+  "Greater Pact (Fathomless)": [
+   "Greater Pacted Warlock"
+  ],
+  "Greater Pact (Infernal)": [
+   "Greater Pacted Warlock"
+  ],
+  "Greater Pact (Night Hag)": [
+   "Greater Pacted Warlock"
+  ],
+  "Greater Pact (Star)": [
+   "Greater Pacted Warlock"
+  ],
+  "Greater Pact (Undying)": [
+   "Greater Pacted Warlock"
+  ],
+  "Greater Pact (Unseelie Fey)": [
+   "Greater Pacted Warlock"
+  ],
+  "Epic Pact (Abyssal)": [
+   "Epic Pacted Warlock"
+  ],
+  "Epic Pact (Fathomless)": [
+   "Epic Pacted Warlock"
+  ],
+  "Epic Pact (Infernal)": [
+   "Epic Pacted Warlock"
+  ],
+  "Epic Pact (Night Hag)": [
+   "Epic Pacted Warlock"
+  ],
+  "Epic Pact (Star)": [
+   "Epic Pacted Warlock"
+  ],
+  "Epic Pact (Undying)": [
+   "Epic Pacted Warlock"
+  ],
+  "Epic Pact (Unseelie Fey)": [
+   "Epic Pacted Warlock"
   ]
  },
  "disciplines": {

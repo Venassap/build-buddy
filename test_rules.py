@@ -2106,6 +2106,33 @@ check("Warlock 30 Eldritch Blast 15d6", dict(_wn.warlock_lines())["Eldritch Blas
 wlb.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 4\nArcane Spell Failure: 20%"}}
 check("Warlock spell failure -20%", N.Geared(R.Planner(D, wlb), 30).spell_failure()[0], 0)
 
+# Pacts give the hidden Pacted / Greater Pacted / Epic Pacted Warlock feats that invocations and blast feats need
+# (a builder: "Precision Blast for warlock can't be taken even with prereqs", 2026-12-06)
+_pb = bardb([("Warlock", 30)])
+_pb.base.update({"Cha": 18, "Dex": 18})
+for _i in (3, 7, 11, 15, 19, 23):
+    _pb.levels[_i]["increase"] = "Dex"                                  # Dex 24 by level 24
+_pb.levels[0]["feats"]["bonus"] = D.feat_by_name["Pact (Abyssal)"]["id"]
+_PB = R.Planner(D, _pb)
+_fid = lambda n: D.feat_by_name[n]["id"]
+check("Pact (Abyssal): Devil's Sight and Eldritch Summon can be taken", (_PB.check_feat(_fid("Devil's Sight"), 5),
+      _PB.check_feat(_fid("Eldritch Summon"), 5)), ([], []))
+check("...See the Unseen still needs a Greater Pact", _PB.check_feat(_fid("See the Unseen"), 15), ["needs Greater Pacted Warlock"])
+check("...Precision Blast still needs an Epic Pact", _PB.check_feat(_fid("Precision Blast"), 30), ["needs Epic Pacted Warlock"])
+_pb.levels[9]["feats"]["bonus"] = D.feat_by_name["Greater Pact (Abyssal)"]["id"]
+_pb.levels[19]["feats"]["bonus"] = D.feat_by_name["Epic Pact (Abyssal)"]["id"]
+_PB = R.Planner(D, _pb)
+check("Greater Pact: See the Unseen", _PB.check_feat(_fid("See the Unseen"), 15), [])
+check("Epic Pact (Any) and Dex 24: Precision Blast (wiki Warlock page)", _PB.check_feat(_fid("Precision Blast"), 30), [])
+check("...Agonizing Blast still needs Cha 24", _PB.check_feat(_fid("Agonizing Blast"), 30), ["needs Cha 24 (you'd have 18 hard)"])
+check("Every pact, every tier, gives its Pacted Warlock feat",
+      sorted({n for x in ("Abyssal", "Fathomless", "Infernal", "Night Hag", "Star", "Undying", "Unseelie Fey")
+              for t in ("Pact", "Greater Pact", "Epic Pact") for n in _PB.pick_grants(_fid(f"{t} ({x})"))}),
+      ["Epic Pacted Warlock", "Greater Pacted Warlock", "Pacted Warlock"])
+_pb.levels[23]["feats"]["bonus"] = _fid("Precision Blast")
+check("Precision Blast taken at Warlock 24: no problems at that level",
+      [p for p in R.Planner(D, _pb).check_feat(_fid("Precision Blast"), 24, R.Planner(D, _pb).owned_for_pick(24, "bonus"))], [])
+
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
 wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]
