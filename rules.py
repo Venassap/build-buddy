@@ -16,6 +16,7 @@ MAX_CLASSES = 3
 MIN_CLASS_RUN = 3                       # a new class is taken for at least 3 levels in a row
 POINT_BUY = 30
 POINT_COST = {8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 6, 15: 8, 16: 10, 17: 13, 18: 16}
+EPIC_LEVEL = 21          # the first epic character level
 GENERAL_FEAT_LEVELS = (1,) + tuple(range(3, MAX_LEVEL + 1, 3))
 # feats still in the game files that Arelith took out (wiki: Feat changes, Paladin)
 ARELITH_REMOVED = {f"Great Smiting {n}": "Great Smiting stops at IV on Arelith" for n in ("V", "VI", "VII", "VIII", "IX", "X")}
@@ -989,6 +990,13 @@ class Planner:
             mx = d.classes[cid]["max_level"]
             if mx and n > mx:
                 out.append(Problem(lv, "error", f"{d.classes[cid]['name']} only goes to level {mx}.", "class"))
+            # prestige classes stop at their epic level (10) until the character is epic (wiki: their level
+            # tables split at 11 under "Epic ..."; the game's EpicLevel)
+            el = d.classes[cid].get("epic_level") or 0
+            if 0 < el and n == el + 1 and lv < EPIC_LEVEL:
+                out.append(Problem(lv, "error", f"{d.classes[cid]['name']} {n} needs an epic character (level "
+                                                f"{EPIC_LEVEL}+): before that {d.classes[cid]['name']} stops at {el}.",
+                                   "class"))
         if len(order) > MAX_CLASSES:
             out.append(Problem(seen[order[MAX_CLASSES]], "error", f"At most {MAX_CLASSES} classes.", "class"))
         if last < MAX_LEVEL:

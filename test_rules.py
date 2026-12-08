@@ -2181,6 +2181,18 @@ check("Cleric 3's bonus slot takes only the Paths (PGCC: nothing else offered)",
 check("Spellsword: its paths are optional, nothing asked", _tp(bardb([("Spellsword", 15), ("Fighter", 15)])), [])
 check("Rogue / Fighter: nothing", _tp(bardb([("Rogue", 15), ("Fighter", 15)])), [])
 
+# prestige classes stop at 10 until the character is epic (wiki: the tables split at 11 under "Epic ..."; a builder's
+# Blackguard 11 before level 21, 2026-12-08)
+_ep = lambda split: [(p.level, p.text.split(" needs")[0]) for p in R.Planner(D, bardb(split)).problems() if "epic character" in p.text]
+check("Blackguard 11 at character level 17: error", _ep([("Fighter", 6), ("Blackguard", 14), ("Fighter", 10)]), [(17, "Blackguard 11")])
+check("Blackguard 11 at character level 21: fine", _ep([("Fighter", 10), ("Blackguard", 20)]), [])
+check("Blackguard 10, Fighter, then Blackguard 11+ after 20: fine",
+      _ep([("Fighter", 6), ("Blackguard", 10), ("Fighter", 4), ("Blackguard", 10)]), [])
+check("Weapon Master 11 at 18 and Shadowdancer 11 at 20: errors",
+      (_ep([("Fighter", 7), ("Weapon Master", 23)]), _ep([("Rogue", 9), ("Shadowdancer", 21)])),
+      ([(18, "Weapon Master 11")], [(20, "Shadowdancer 11")]))
+check("Base classes have no such cap: Fighter 20 then Rogue 10", _ep([("Fighter", 20), ("Rogue", 10)]), [])
+
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
 wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]
