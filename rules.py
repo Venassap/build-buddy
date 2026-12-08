@@ -993,7 +993,7 @@ class Planner:
             # prestige classes stop at their epic level (10) until the character is epic (wiki: their level
             # tables split at 11 under "Epic ..."; the game's EpicLevel)
             el = d.classes[cid].get("epic_level") or 0
-            if 0 < el and n == el + 1 and lv < EPIC_LEVEL:
+            if 0 < el and n == el + 1 and lv < EPIC_LEVEL and not (mx and mx <= el):     # Knight: 10 at most anyway
                 out.append(Problem(lv, "error", f"{d.classes[cid]['name']} {n} needs an epic character (level "
                                                 f"{EPIC_LEVEL}+): before that {d.classes[cid]['name']} stops at {el}.",
                                    "class"))

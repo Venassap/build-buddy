@@ -2192,6 +2192,10 @@ check("Weapon Master 11 at 18 and Shadowdancer 11 at 20: errors",
       (_ep([("Fighter", 7), ("Weapon Master", 23)]), _ep([("Rogue", 9), ("Shadowdancer", 21)])),
       ([(18, "Weapon Master 11")], [(20, "Shadowdancer 11")]))
 check("Base classes have no such cap: Fighter 20 then Rogue 10", _ep([("Fighter", 20), ("Rogue", 10)]), [])
+check("Earthkin Defender 11 at 18: error (wiki table splits at 11 too)", _ep([("Fighter", 7), ("Earthkin Defender", 23)]),
+      [(18, "Earthkin Defender 11")])
+_kn = [p.text for p in R.Planner(D, bardb([("Fighter", 7), ("Knight", 13), ("Fighter", 10)])).problems() if "Knight" in p.text and p.level == 18]
+check("Knight 11: only 'Knight only goes to level 10', not 'needs an epic character'", _kn, ["Knight only goes to level 10."])
 
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
