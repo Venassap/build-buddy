@@ -2210,6 +2210,23 @@ _og.race = D.race_by_name["Human"]["id"]
 check("...the tick means nothing for a race without a pact", R.Planner(D, _og).start_abilities()["Cha"], 10)
 check("...and it's saved with the build", R.Build.from_json(_og.to_json()).overrides.get("bloodline_pact"), True)
 
+# Warpriest's free Weapon Specialization at Cleric 12 is a real feat, so Epic Weapon Specialization can follow
+# (a builder: "can't pick Epic Weapon Spec", 2026-12-09). Epic WS is on the Fighter and Divine Champion lists only.
+_wp = bardb([("Fighter", 2), ("Cleric", 28)])
+_wp.base.update({"Str": 16, "Wis": 16})
+_wp.levels[4]["feats"]["bonus"] = _fid("Path of the Warpriest")              # Cleric 3
+_wp.levels[0]["feats"]["general"] = _fid("Weapon Focus (One-Handed Edged)")
+_wp.levels[20]["feats"]["general"] = _fid("Epic Weapon Focus (One-Handed Edged)")
+_wp.levels[23]["feats"]["general"] = _fid("Epic Weapon Specialization (One-Handed Edged)")
+_WP = R.Planner(D, _wp)
+_wsid = _fid("Weapon Specialization (One-Handed Edged)")
+check("Warpriest: Weapon Specialization (One-Handed Edged) from Cleric 12 (level 14), not before",
+      (_wsid in _WP.owned_at(13), _wsid in _WP.owned_at(14)), (False, True))
+check("...so Fighter 2 / Cleric 28 Warpriest can take Epic Weapon Specialization at 24",
+      [p.text for p in _WP.problems() if p.level == 24 and "Weapon" in p.text], [])
+check("...and it counts in Numbers (+2 damage from Weapon Specialization)",
+      "Weapon Specialization (One-Handed Edged)" in N.Numbers(_WP, 30).feats, True)
+
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
 wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]

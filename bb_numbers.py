@@ -107,11 +107,6 @@ class Numbers:
         self.level = level or planner.last_level() or 1
         self.hard = planner.abilities(self.level)
         self.feats = {self.d.feat_name(f) for f in planner.owned_at(self.level)}
-        # Warpriest: Weapon Specialization for every Weapon Focus at Cleric 12 (wiki Cleric page)
-        if "Path of the Warpriest" in self.feats and planner.classes_up_to(self.level).get(
-                planner.d.class_by_name["Cleric"]["id"], 0) >= 12:
-            self.feats |= {f.replace("Weapon Focus", "Weapon Specialization") for f in self.feats
-                           if f.startswith("Weapon Focus (")}
         self.classes = {self.d.classes[c]["name"]: n for c, n in planner.classes_up_to(self.level).items()}
         if (getattr(planner.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
             self.feats.add("Path: Shadow Mage")      # the -path choice, saved in the build (not a game feat)

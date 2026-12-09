@@ -590,6 +590,15 @@ class Planner:
             for at, names in (PATH_GRANTS.get(path) or {}).items():
                 if before < at <= eff or (first and at <= eff):
                     out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
+            if path == "Path of the Warpriest" and (before < 12 <= eff or (first and 12 <= eff)):
+                # wiki Cleric page: "Weapon Specialization feat(s) at 12th level will be gained for any existing
+                # Weapon Focus feats" - real feats, so Epic Weapon Specialization can follow
+                for lv in range(1, level + 1):
+                    for fid in self.b.levels[lv - 1]["feats"].values():
+                        nm = self.d.feat_name(fid)
+                        ws = self.d.feat_by_name.get(nm.replace("Weapon Focus (", "Weapon Specialization (", 1))
+                        if nm.startswith("Weapon Focus (") and ws:
+                            out.append(ws["id"])
         if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
             path = self.cleric_path(level)
             if path == "Path of the Cloistered" and n == 3:
