@@ -464,6 +464,27 @@ class Planner:
         return out
 
     # ------------------------------------------------------------ feats
+    def _warpriest_specializations(self, level):
+        """Warpriest: a real Weapon Specialization for every Weapon Focus once Cleric (+ Favored Soul) reaches 12 -
+        the ones you have then (wiki Cleric page), and each one taken later, at any class's level (PGCC, user
+        2026-12-09). Real feats, so Epic Weapon Specialization can follow."""
+        if self.cleric_path(level) != "Path of the Warpriest":
+            return []
+        ids = [self.d.class_by_name[k]["id"] for k in ("Cleric", "Favored Soul") if k in self.d.class_by_name]
+        eff = sum(self.classes_up_to(level).get(i, 0) for i in ids)
+        before = sum(self.classes_up_to(level - 1).get(i, 0) for i in ids) if level > 1 else 0
+        if eff < 12:
+            return []
+        first = before < 12 or self.cleric_path(level - 1) != "Path of the Warpriest"
+        out = []
+        for lv in (range(1, level + 1) if first else [level]):
+            for fid in self.b.levels[lv - 1]["feats"].values():
+                nm = self.d.feat_name(fid)
+                ws = self.d.feat_by_name.get(nm.replace("Weapon Focus (", "Weapon Specialization (", 1))
+                if nm.startswith("Weapon Focus (") and ws:
+                    out.append(ws["id"])
+        return out
+
     def cleric_path(self, level=MAX_LEVEL):
         """The Cleric Path picked at or before `level`, or None."""
         for lv in range(1, min(level, MAX_LEVEL) + 1):
@@ -590,15 +611,7 @@ class Planner:
             for at, names in (PATH_GRANTS.get(path) or {}).items():
                 if before < at <= eff or (first and at <= eff):
                     out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
-            if path == "Path of the Warpriest" and (before < 12 <= eff or (first and 12 <= eff)):
-                # wiki Cleric page: "Weapon Specialization feat(s) at 12th level will be gained for any existing
-                # Weapon Focus feats" - real feats, so Epic Weapon Specialization can follow
-                for lv in range(1, level + 1):
-                    for fid in self.b.levels[lv - 1]["feats"].values():
-                        nm = self.d.feat_name(fid)
-                        ws = self.d.feat_by_name.get(nm.replace("Weapon Focus (", "Weapon Specialization (", 1))
-                        if nm.startswith("Weapon Focus (") and ws:
-                            out.append(ws["id"])
+        out += self._warpriest_specializations(level)
         if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
             path = self.cleric_path(level)
             if path == "Path of the Cloistered" and n == 3:

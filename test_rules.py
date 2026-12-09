@@ -2224,6 +2224,16 @@ check("Warpriest: Weapon Specialization (One-Handed Edged) from Cleric 12 (level
       (_wsid in _WP.owned_at(13), _wsid in _WP.owned_at(14)), (False, True))
 check("...so Fighter 2 / Cleric 28 Warpriest can take Epic Weapon Specialization at 24",
       [p.text for p in _WP.problems() if p.level == 24 and "Weapon" in p.text], [])
+_wp2 = bardb([("Cleric", 20), ("Fighter", 10)])
+_wp2.base.update({"Str": 16, "Wis": 16})
+_wp2.levels[2]["feats"]["bonus"] = _fid("Path of the Warpriest")
+_wp2.levels[14]["feats"]["general"] = _fid("Weapon Focus (Two-Handed)")             # at Cleric 15
+_wp2.levels[21]["feats"]["bonus"] = _fid("Weapon Focus (One-Handed Edged)")         # at a Fighter level (22)
+_W2 = R.Planner(D, _wp2)
+check("Weapon Focus taken after Cleric 12 (at Cleric 15, and at a Fighter level) gets its Specialization too (PGCC)",
+      [(_fid(n) in _W2.owned_at(lv - 1), _fid(n) in _W2.owned_at(lv)) for n, lv in
+       (("Weapon Specialization (Two-Handed)", 15), ("Weapon Specialization (One-Handed Edged)", 22))],
+      [(False, True), (False, True)])
 check("...and it counts in Numbers (+2 damage from Weapon Specialization)",
       "Weapon Specialization (One-Handed Edged)" in N.Numbers(_WP, 30).feats, True)
 
