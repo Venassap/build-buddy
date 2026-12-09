@@ -173,6 +173,11 @@ def weapons():
                 _WEAPONS["Dire Maca"]["groups"] = ["Concussion", "One-Handed Edged", "Two-Handed"]
             if "Throwing Axe" in _WEAPONS:
                 _WEAPONS["Throwing Axe"]["damage"] = "1d6"
+            # the Ogre's Giant Armament is its own weapon type in the game data (base item 243, with its own Weapon
+            # of Choice); the wiki's weapon table leaves it out. 3d6, 20 / x2, Two-Handed group, simple or primitive
+            _WEAPONS.setdefault("Giant Armament", {
+                "name": "Giant Armament", "finesse": [], "size": 5, "damage": "3d6", "threat": 20, "mult": 2,
+                "proficiency": ["Simple", "Primitive"], "groups": ["Two-Handed"], "double": False})
         except OSError:
             _WEAPONS = {}
     return _WEAPONS

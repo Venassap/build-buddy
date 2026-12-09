@@ -1194,7 +1194,9 @@ class Numbers:
 
     def woc(self, w):
         """Is `w` one of the build's Weapons of Choice (Weapon Master)?"""
-        return bool(w) and self.has(f"Weapon of Choice ({w['name'].lower()})")
+        # the game data spells most in lower case ("(longsword)") but the newer ones not ("(Colossal Sword)")
+        want = f"weapon of choice ({w['name'].lower()})" if w else None
+        return bool(w) and any(f.lower() == want for f in self.feats)
 
     def signature_bonus(self):
         """Method: Signature Weapon +1 AB / damage, +2 with Improved Method: Signature Weapon Mastery (wiki Liberator
@@ -2093,6 +2095,11 @@ class Geared(Numbers):
             sw = (1 if self.has("Superior Weapon Focus") else 0) +                 ((wm - 10) // 3 if self.has("Epic Superior Weapon Focus") and wm >= 13 else 0)
             if sw:     # wiki table: +1 at 5, +2 at 13, +3 at 16, +4 at 19 (+1 every 3 levels after 13)
                 parts.append(("Superior Weapon Focus (Weapon of Choice)", sw))
+        else:
+            woc = sorted(f[len("Weapon of Choice ("):-1] for f in self.feats if f.startswith("Weapon of Choice ("))
+            if woc:
+                notes.append(f"Not your Weapon of Choice ({', '.join(woc)}): no Weapon Master bonuses with a "
+                             f"{w['name']}.")
         wa_attr, wa = self.weave_affinity()
         if wa and self.spellsword_path() == "Arcane Marauder" and not (w["size"] > self.size and not w["double"]):
             wa = 0
@@ -2216,7 +2223,7 @@ class Geared(Numbers):
         keen = it.keen or any(x.weapon_keen for x in allit)
         mult = 1 + (1 if keen else 0) + (1 if self.has_group_feat("Improved Critical", w) else 0)
         lo = 21 - width * mult
-        if self.has("Ki Critical") and self.has(f"Weapon of Choice ({w['name'].lower()})"):
+        if self.has("Ki Critical") and self.woc(w):
             lo -= 2       # Weapon Master's Ki Critical: +2 threat with the Weapon of Choice (PGCC: Bladesinger longsword 17-20)
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         cmult = w["mult"] + (1 if self.has("Increased Multiplier") and self.woc(w) else 0)

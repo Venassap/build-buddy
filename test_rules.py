@@ -2227,6 +2227,34 @@ check("...Githzerai: Wis +2, no reminder", (R.Planner(D, _og).race_abilities()["
       [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text]), (2, []))
 check("Every Bloodline is for a race Build Buddy knows", [r for r in R.RACE_BLOODLINES if r not in D.race_by_name], [])
 
+# Weapon Master with an Ogre's Giant Armament (user, 2026-12-09: Fighter 10 / Weapon Master 20 Ogre "only 49 AB").
+# Giant Armament is its own base item with its own Weapon of Choice; Colossal / Giant Armament Weapon of Choice feats
+# are capitalised in the game data, where older ones are lower case
+_wmo = bardb([("Fighter", 10), ("Weapon Master", 20)])
+_wmo.race = D.race_by_name["Ogre"]["id"]
+_wmo.base.update({"Str": 18, "Dex": 10, "Con": 12, "Int": 13, "Wis": 8, "Cha": 8})
+for _lv, _f in ((0, "Weapon Focus (Two-Handed)"), (1, "Dodge"), (2, "Expertise"), (5, "Weapon Proficiency (Primitive)"),
+                (10, "Weapon of Choice (Giant Armament)")):
+    _slot = "general" if _lv in (0, 2, 5) else "bonus"
+    if _lv == 10:
+        _slot = next(iter(R.Planner(D, _wmo).slots_at(11)), "bonus")
+    _wmo.levels[_lv]["feats"][_slot] = _fid(_f)
+_wmo.gear = {"Main hand": {"name": "Ogre club", "text": "", "base": "Giant Armament"}}
+_WMO = R.Planner(D, _wmo)
+check("Giant Armament is a weapon Build Buddy knows (3d6, 20 / x2, Two-Handed)",
+      {k: G.weapons()["Giant Armament"][k] for k in ("damage", "threat", "mult", "groups")},
+      {"damage": "3d6", "threat": 20, "mult": 2, "groups": ["Two-Handed"]})
+_woc = "Weapon of Choice (Giant Armament)" in N.Numbers(_WMO, 30).feats
+_wa = N.Geared(_WMO, 30).weapon_attack()
+check("Weapon Master 20 with Weapon of Choice (Giant Armament): +4 Superior Weapon Focus and x3",
+      (_woc, dict(_wa["parts"]).get("Superior Weapon Focus (Weapon of Choice)"), _wa["crit"].split(" / ")[1][:2]),
+      (True, 4, "x3"))
+_wmo.gear = {"Main hand": {"name": "Big sword", "text": "", "base": "Colossal Sword"}}
+_wa = N.Geared(R.Planner(D, _wmo), 30).weapon_attack()
+check("...with a Colossal Sword instead: no Weapon Master bonus, and a note says why",
+      ("Superior Weapon Focus (Weapon of Choice)" in dict(_wa["parts"]), [n for n in _wa["notes"] if "Choice" in n]),
+      (False, ["Not your Weapon of Choice (Giant Armament): no Weapon Master bonuses with a Colossal Sword."]))
+
 # Warpriest's free Weapon Specialization at Cleric 12 is a real feat, so Epic Weapon Specialization can follow
 # (a builder: "can't pick Epic Weapon Spec", 2026-12-09). Epic WS is on the Fighter and Divine Champion lists only.
 _wp = bardb([("Fighter", 2), ("Cleric", 28)])
