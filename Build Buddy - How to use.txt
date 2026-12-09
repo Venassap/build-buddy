@@ -1,12 +1,24 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.3.1)
+                         (Alpha 1.3.2)
 =====================================================================
 
 This is an ALPHA version for builders to test: it works, but it's new
 and still being checked. If a number or a rule looks wrong, please
 send a report (see "Something not right?" at the bottom). Every report
 makes it better.
+
+WHAT'S NEW IN 1.3.2
+  - Race Bloodlines: a "Bloodline" drop-down under Race for the races
+    that have one (from the wiki's race tables): Ogre and Orog Pact,
+    Orog Seer, Firbolg Moon-Seer, the Half-Giant Bloodlines, Bugbear
+    Skirmisher, Grodd Goblin Adept, Snow Goblin Warlord and Minotaur
+    Mystic. Their ability changes and ECL are added on top of the
+    race's own. Gith now pick Githyanki (Str +2) or Githzerai (Wis +2).
+  - Path of the Warpriest: the free Weapon Specialization at Cleric 12
+    is now a real feat, for every Weapon Focus you have then and every
+    one you take later (any class), so Epic Weapon Specialization can
+    follow (it needs a Fighter or Divine Champion level).
 
 WHAT'S NEW IN 1.3.1
   - Prestige classes stop at level 10 until your character is epic
@@ -27,13 +39,6 @@ WHAT'S NEW IN 1.3.0
     as in game.
   - Great Smiting V-X are shown as not on Arelith (it stops at IV),
     not "needs Smite Evil".
-
-WHAT'S NEW IN 1.2.3
-  - Warlocks: a Pact now gives you its hidden "Pacted Warlock" feat,
-    as in the game, so the feats that need one can be taken. Precision
-    Blast and Agonizing Blast (Epic Pact), the invocations, Eldritch
-    Armor, Dark Blessing, the Eldritch Summons and more were locked
-    even with the right pact.
 
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
