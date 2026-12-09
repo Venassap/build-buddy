@@ -80,6 +80,11 @@ def alignment_allowed(k, align):
     return bool(hit) if k.get("align_invert") else not hit
 
 
+# a race's Bloodline Pact: picked at character creation, changes its ability scores on top of the race's own
+# (wiki race pages' "Other: Bloodline Pact"; Ogre, 2026-12-09)
+RACE_BLOODLINES = {"Ogre": {"abilities": {"Cha": 6, "Str": -4, "Dex": -2}, "ecl": 1}}
+
+
 # what each Cleric Path grants by Cleric level (wiki Cleric page and the game's feat texts, 2026-11-26)
 PATH_GRANTS = {
     "Path of the Cleric": {},
@@ -406,13 +411,27 @@ class Planner:
     def point_buy_used(self):
         return sum(POINT_COST.get(v, 99) for v in self.b.base.values())
 
-    def start_abilities(self):
-        """Scores at level 1: point buy + race + ability Gifts (hard)."""
+    def bloodline(self):
+        """The race's Bloodline Pact, if the build took it and the race has one: {"abilities": ..., "ecl": ...}."""
         r = self.race()
+        if r and (getattr(self.b, "overrides", None) or {}).get("bloodline_pact"):
+            return RACE_BLOODLINES.get(r["name"])
+        return None
+
+    def race_abilities(self):
+        """The race's ability changes, its Bloodline Pact included."""
+        r = self.race()
+        out = {a: (r["abilities"].get(a, 0) if r else 0) for a in ABILITIES}
+        for a, v in (self.bloodline() or {}).get("abilities", {}).items():
+            out[a] += v
+        return out
+
+    def start_abilities(self):
+        """Scores at level 1: point buy + race (and its Bloodline Pact) + ability Gifts (hard)."""
         out = dict(self.b.base)
+        race = self.race_abilities()
         for a in ABILITIES:
-            if r:
-                out[a] += r["abilities"].get(a, 0)
+            out[a] += race[a]
         for g in self.b.gifts:
             if g in ABILITY_GIFTS:
                 out[ABILITY_GIFTS[g]] += 2

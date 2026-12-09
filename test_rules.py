@@ -2197,6 +2197,19 @@ check("Earthkin Defender 11 at 18: error (wiki table splits at 11 too)", _ep([("
 _kn = [p.text for p in R.Planner(D, bardb([("Fighter", 7), ("Knight", 13), ("Fighter", 10)])).problems() if "Knight" in p.text and p.level == 18]
 check("Knight 11: only 'Knight only goes to level 10', not 'needs an epic character'", _kn, ["Knight only goes to level 10."])
 
+# Ogre Bloodline Pact (wiki Ogre page, "Other": +6 Cha, -4 Str, -2 Dex, +1 ECL on top of the race's own; 2026-12-09)
+_og = bardb([("Fighter", 30)])
+_og.race = D.race_by_name["Ogre"]["id"]
+_og.base.update({"Str": 10, "Dex": 10, "Con": 10, "Int": 10, "Wis": 10, "Cha": 10})
+check("Ogre: Str 16, Dex 8, Con 12, Int 8, Cha 6", R.Planner(D, _og).start_abilities(),
+      {"Str": 16, "Dex": 8, "Con": 12, "Int": 8, "Wis": 10, "Cha": 6})
+_og.overrides["bloodline_pact"] = True
+check("Ogre with the Bloodline Pact: Str 12, Dex 6, Con 12, Int 8, Cha 12", R.Planner(D, _og).start_abilities(),
+      {"Str": 12, "Dex": 6, "Con": 12, "Int": 8, "Wis": 10, "Cha": 12})
+_og.race = D.race_by_name["Human"]["id"]
+check("...the tick means nothing for a race without a pact", R.Planner(D, _og).start_abilities()["Cha"], 10)
+check("...and it's saved with the build", R.Build.from_json(_og.to_json()).overrides.get("bloodline_pact"), True)
+
 # Weapon Master page pass (2026-11-28)
 wmb = bardb([("Fighter", 10), ("Weapon Master", 20)])
 wmb.levels[10]["feats"]["bonus"] = D.feat_by_name["Weapon of Choice (longsword)"]["id"]

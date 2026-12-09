@@ -259,6 +259,12 @@ class App:
         cb.bind("<<ComboboxSelected>>", lambda e: self.set_race())
         self.race_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.race_info.pack(anchor="w", pady=(2, 8), **pad)
+        # a race's Bloodline Pact (Ogre): shown only for races that have one
+        self.pact_var = tk.BooleanVar()
+        self.pact_box = tk.Checkbutton(f, text="", variable=self.pact_var, command=self.set_pact, bg=PANEL, fg=TEXT,
+                                       selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small,
+                                       bd=0, highlightthickness=0, anchor="w", justify="left", wraplength=S(250))
+        self.pact_pad = pad
 
         faith = tk.Frame(f, bg=PANEL)
         faith.pack(fill="x", pady=(0, 8), **pad)
@@ -359,6 +365,13 @@ class App:
     def set_race(self):
         r = self.data.race_by_name.get(self.race_var.get())
         self.build.race = r["id"] if r else None
+        self.mark_dirty()
+
+    def set_pact(self):
+        if self.pact_var.get():
+            self.build.overrides["bloodline_pact"] = True
+        else:
+            self.build.overrides.pop("bloodline_pact", None)
         self.mark_dirty()
 
     def set_alignment(self):
@@ -1727,12 +1740,23 @@ class App:
         r = p.race()
         self.race_var.set(r["name"] if r else "")
         if r:
-            adj = ", ".join(f"{a} {v:+d}" for a, v in r["abilities"].items() if v)
+            adj = ", ".join(f"{a} {v:+d}" for a, v in p.race_abilities().items() if v)
             allow = p.gift_allowance()
-            self.race_info.configure(text=(adj or "No ability changes") + (f"   ECL {r['ecl']}" if r.get("ecl") else "")
+            ecl = (r.get("ecl") or 0) + (p.bloodline() or {}).get("ecl", 0)
+            self.race_info.configure(text=(adj or "No ability changes") + (f"   ECL {ecl}" if ecl else "")
+                                     + (" (Bloodline Pact)" if p.bloodline() else "")
                                      + (f"\nGifts: {allow[0]} Major + {allow[1]} Minor" if allow else ""))
         else:
             self.race_info.configure(text="")
+        pact = R.RACE_BLOODLINES.get(r["name"]) if r else None
+        if pact:
+            self.pact_box.configure(text="Bloodline Pact: " + ", ".join(
+                f"{a} {v:+d}" for a, v in pact["abilities"].items()) + f", ECL +{pact['ecl']}")
+            self.pact_var.set(bool(b.overrides.get("bloodline_pact")))
+            if not self.pact_box.winfo_manager():
+                self.pact_box.pack(anchor="w", after=self.race_info, pady=(0, 8), **self.pact_pad)
+        elif self.pact_box.winfo_manager():
+            self.pact_box.pack_forget()
         self.align_var.set(R.ALIGNMENT_NAMES.get(b.alignment, ""))
         dei = self.data.deities.get(b.deity) if b.deity else None
         self.deity_btn.configure(text=b.deity or "Choose…", fg=TEXT if b.deity else DIM)
