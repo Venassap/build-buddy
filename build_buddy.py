@@ -259,12 +259,15 @@ class App:
         cb.bind("<<ComboboxSelected>>", lambda e: self.set_race())
         self.race_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.race_info.pack(anchor="w", pady=(2, 8), **pad)
-        # a race's Bloodline Pact (Ogre): shown only for races that have one
-        self.pact_var = tk.BooleanVar()
-        self.pact_box = tk.Checkbutton(f, text="", variable=self.pact_var, command=self.set_pact, bg=PANEL, fg=TEXT,
-                                       selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small,
-                                       bd=0, highlightthickness=0, anchor="w", justify="left", wraplength=S(250))
-        self.pact_pad = pad
+        # a race's Bloodline choices (Ogre Pact, Firbolg Moon-Seer, Githyanki...): shown only for races that have them
+        self.blood_row = tk.Frame(f, bg=PANEL)
+        self.label(self.blood_row, "Bloodline", DIM, self.small).pack(side="left", padx=(0, 6))
+        self.blood_var = tk.StringVar()
+        self.blood_cb = ttk.Combobox(self.blood_row, textvariable=self.blood_var, state="readonly", height=8)
+        self.blood_cb.pack(side="left", fill="x", expand=True)
+        self.blood_cb.bind("<<ComboboxSelected>>", lambda e: self.set_bloodline())
+        self.blood_pad = pad
+        self.blood_shown = {}               # what the drop-down shows -> the Bloodline's name (None: no Bloodline)
 
         faith = tk.Frame(f, bg=PANEL)
         faith.pack(fill="x", pady=(0, 8), **pad)
@@ -364,14 +367,19 @@ class App:
 
     def set_race(self):
         r = self.data.race_by_name.get(self.race_var.get())
+        if (r["id"] if r else None) != self.build.race:      # another race: its Bloodline goes
+            self.build.overrides.pop("bloodline", None)
+            self.build.overrides.pop("bloodline_pact", None)
         self.build.race = r["id"] if r else None
         self.mark_dirty()
 
-    def set_pact(self):
-        if self.pact_var.get():
-            self.build.overrides["bloodline_pact"] = True
+    def set_bloodline(self):
+        name = self.blood_shown.get(self.blood_var.get())
+        self.build.overrides.pop("bloodline_pact", None)
+        if name:
+            self.build.overrides["bloodline"] = name
         else:
-            self.build.overrides.pop("bloodline_pact", None)
+            self.build.overrides.pop("bloodline", None)
         self.mark_dirty()
 
     def set_alignment(self):
@@ -1744,19 +1752,23 @@ class App:
             allow = p.gift_allowance()
             ecl = (r.get("ecl") or 0) + (p.bloodline() or {}).get("ecl", 0)
             self.race_info.configure(text=(adj or "No ability changes") + (f"   ECL {ecl}" if ecl else "")
-                                     + (" (Bloodline Pact)" if p.bloodline() else "")
+                                     + (f" ({p.bloodline_name()})" if p.bloodline() else "")
                                      + (f"\nGifts: {allow[0]} Major + {allow[1]} Minor" if allow else ""))
         else:
             self.race_info.configure(text="")
-        pact = R.RACE_BLOODLINES.get(r["name"]) if r else None
-        if pact:
-            self.pact_box.configure(text="Bloodline Pact: " + ", ".join(
-                f"{a} {v:+d}" for a, v in pact["abilities"].items()) + f", ECL +{pact['ecl']}")
-            self.pact_var.set(bool(b.overrides.get("bloodline_pact")))
-            if not self.pact_box.winfo_manager():
-                self.pact_box.pack(anchor="w", after=self.race_info, pady=(0, 8), **self.pact_pad)
-        elif self.pact_box.winfo_manager():
-            self.pact_box.pack_forget()
+        lines = R.RACE_BLOODLINES.get(r["name"]) if r else None
+        if lines:
+            self.blood_shown = {} if r["name"] in R.RACE_MUST_CHOOSE else {"None": None}
+            for name, bl in lines.items():
+                bits = [f"{a} {v:+d}" for a, v in bl["abilities"].items()] + ([f"ECL +{bl['ecl']}"] if bl["ecl"] else [])
+                self.blood_shown[f"{name} ({', '.join(bits)})"] = name
+            self.blood_cb.configure(values=list(self.blood_shown))
+            cur = p.bloodline_name()
+            self.blood_var.set(next((k for k, v in self.blood_shown.items() if v == cur), ""))
+            if not self.blood_row.winfo_manager():
+                self.blood_row.pack(fill="x", after=self.race_info, pady=(0, 8), **self.blood_pad)
+        elif self.blood_row.winfo_manager():
+            self.blood_row.pack_forget()
         self.align_var.set(R.ALIGNMENT_NAMES.get(b.alignment, ""))
         dei = self.data.deities.get(b.deity) if b.deity else None
         self.deity_btn.configure(text=b.deity or "Choose…", fg=TEXT if b.deity else DIM)

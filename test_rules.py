@@ -2197,18 +2197,35 @@ check("Earthkin Defender 11 at 18: error (wiki table splits at 11 too)", _ep([("
 _kn = [p.text for p in R.Planner(D, bardb([("Fighter", 7), ("Knight", 13), ("Fighter", 10)])).problems() if "Knight" in p.text and p.level == 18]
 check("Knight 11: only 'Knight only goes to level 10', not 'needs an epic character'", _kn, ["Knight only goes to level 10."])
 
-# Ogre Bloodline Pact (wiki Ogre page, "Other": +6 Cha, -4 Str, -2 Dex, +1 ECL on top of the race's own; 2026-12-09)
+# race Bloodlines (wiki Category:Race tables, "Other", read 2026-12-09): on top of the race's own changes
 _og = bardb([("Fighter", 30)])
 _og.race = D.race_by_name["Ogre"]["id"]
 _og.base.update({"Str": 10, "Dex": 10, "Con": 10, "Int": 10, "Wis": 10, "Cha": 10})
 check("Ogre: Str 16, Dex 8, Con 12, Int 8, Cha 6", R.Planner(D, _og).start_abilities(),
       {"Str": 16, "Dex": 8, "Con": 12, "Int": 8, "Wis": 10, "Cha": 6})
-_og.overrides["bloodline_pact"] = True
+_og.overrides["bloodline"] = "Pact"
 check("Ogre with the Bloodline Pact: Str 12, Dex 6, Con 12, Int 8, Cha 12", R.Planner(D, _og).start_abilities(),
       {"Str": 12, "Dex": 6, "Con": 12, "Int": 8, "Wis": 10, "Cha": 12})
+_og.overrides = {"bloodline_pact": True}
+check("...an Ogre saved with the earlier tick box still has its Pact", R.Planner(D, _og).bloodline_name(), "Pact")
 _og.race = D.race_by_name["Human"]["id"]
-check("...the tick means nothing for a race without a pact", R.Planner(D, _og).start_abilities()["Cha"], 10)
-check("...and it's saved with the build", R.Build.from_json(_og.to_json()).overrides.get("bloodline_pact"), True)
+check("...a Bloodline means nothing for a race without one", R.Planner(D, _og).start_abilities()["Cha"], 10)
+_og.overrides = {"bloodline": "Seer"}
+_og.race = D.race_by_name["Orog"]["id"]
+check("Orog Seer: Str +2, Dex -2, Con +2, Int +2, Wis +2 (-4 + 6)", R.Planner(D, _og).race_abilities(),
+      {"Str": 2, "Dex": -2, "Con": 2, "Int": 2, "Wis": 2, "Cha": 0})
+check("...and it's saved with the build", R.Build.from_json(_og.to_json()).overrides.get("bloodline"), "Seer")
+_og.overrides = {"bloodline": "Fire Praetor"}
+_og.race = D.race_by_name["Fire Half-Giant"]["id"]
+check("Fire Half-Giant Fire Praetor: Str +2, Dex -4, Con +2, Cha +2", R.Planner(D, _og).race_abilities(),
+      {"Str": 2, "Dex": -4, "Con": 2, "Int": 0, "Wis": 0, "Cha": 2})
+_og.race, _og.overrides = D.race_by_name["Gith"]["id"], {}
+check("Gith with no -yanki / -zerai: a reminder", [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text],
+      ["Gith: pick Githyanki or Githzerai (under Race)."])
+_og.overrides = {"bloodline": "Githzerai"}
+check("...Githzerai: Wis +2, no reminder", (R.Planner(D, _og).race_abilities()["Wis"],
+      [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text]), (2, []))
+check("Every Bloodline is for a race Build Buddy knows", [r for r in R.RACE_BLOODLINES if r not in D.race_by_name], [])
 
 # Warpriest's free Weapon Specialization at Cleric 12 is a real feat, so Epic Weapon Specialization can follow
 # (a builder: "can't pick Epic Weapon Spec", 2026-12-09). Epic WS is on the Fighter and Divine Champion lists only.

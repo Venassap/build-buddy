@@ -80,9 +80,28 @@ def alignment_allowed(k, align):
     return bool(hit) if k.get("align_invert") else not hit
 
 
-# a race's Bloodline Pact: picked at character creation, changes its ability scores on top of the race's own
-# (wiki race pages' "Other: Bloodline Pact"; Ogre, 2026-12-09)
-RACE_BLOODLINES = {"Ogre": {"abilities": {"Cha": 6, "Str": -4, "Dex": -2}, "ecl": 1}}
+# a race's Bloodline choices (picked at character creation): ability changes on top of the race's own, and extra ECL
+# (wiki Category:Race tables, "Other: Bloodline ...", read 2026-12-09). Gith pick -yanki or -zerai (Subrace table).
+def _bl(ecl=0, **ab):
+    return {"abilities": ab, "ecl": ecl}
+
+
+RACE_BLOODLINES = {
+    "Firbolg": {"Moon-Seer": _bl(1, Str=-2, Wis=2)},
+    "Cloud Half-Giant": {"Fog": _bl(1, Dex=2, Cha=-2)},
+    "Fire Half-Giant": {"Priest": _bl(1, Wis=2, Str=-2), "Fire Praetor": _bl(1, Cha=4, Str=-2, Dex=-2)},
+    "Frost Half-Giant": {"Shaman": _bl(1, Wis=2, Con=-2), "Frost Skald": _bl(1, Cha=4, Dex=-2, Con=-2)},
+    "Stone Half-Giant": {"Stone Augur": _bl(1, Con=-2, Wis=2)},
+    "Storm Half-Giant": {"Sage": _bl(1, Wis=2, Cha=-2)},
+    "Bugbear": {"Skirmisher": _bl(Dex=2, Con=-2)},
+    "Grodd Goblin": {"Adept": _bl(Wis=2, Int=-2)},
+    "Snow Goblin": {"Warlord": _bl(Cha=2, Con=-2)},
+    "Orog": {"Pact": _bl(Cha=2, Str=-2), "Seer": _bl(Int=2, Wis=6, Dex=-2)},
+    "Ogre": {"Pact": _bl(1, Cha=6, Str=-4, Dex=-2)},
+    "Minotaur": {"Mystic": _bl(Wis=4, Str=-2, Dex=-2)},
+    "Gith": {"Githyanki": _bl(Str=2), "Githzerai": _bl(Wis=2)},
+}
+RACE_MUST_CHOOSE = {"Gith": "Githyanki or Githzerai"}       # no "none" for these
 
 
 # what each Cleric Path grants by Cleric level (wiki Cleric page and the game's feat texts, 2026-11-26)
@@ -411,12 +430,17 @@ class Planner:
     def point_buy_used(self):
         return sum(POINT_COST.get(v, 99) for v in self.b.base.values())
 
-    def bloodline(self):
-        """The race's Bloodline Pact, if the build took it and the race has one: {"abilities": ..., "ecl": ...}."""
+    def bloodline_name(self):
+        """The race's Bloodline the build took ("Pact", "Moon-Seer", "Githyanki"...), or None."""
         r = self.race()
-        if r and (getattr(self.b, "overrides", None) or {}).get("bloodline_pact"):
-            return RACE_BLOODLINES.get(r["name"])
-        return None
+        ov = getattr(self.b, "overrides", None) or {}
+        name = ov.get("bloodline") or ("Pact" if ov.get("bloodline_pact") else None)    # 1.3.1 dev builds: a tick
+        return name if r and name in RACE_BLOODLINES.get(r["name"], {}) else None
+
+    def bloodline(self):
+        """The Bloodline's {"abilities": ..., "ecl": ...}, or None."""
+        name = self.bloodline_name()
+        return RACE_BLOODLINES[self.race()["name"]][name] if name else None
 
     def race_abilities(self):
         """The race's ability changes, its Bloodline Pact included."""
@@ -1004,6 +1028,9 @@ class Planner:
         out.extend(self.race_alignment_problems())
         out.extend(self.starting_caster_problems())
         out.extend(self.path_token_problems())
+        r = self.race()
+        if r and r["name"] in RACE_MUST_CHOOSE and not self.bloodline_name():
+            out.append(Problem(1, "warning", f"{r['name']}: pick {RACE_MUST_CHOOSE[r['name']]} (under Race).", "race"))
         # classes: at most 3, each run at least 3 levels, prestige requirements, class max level
         seen, order = {}, []
         for lv in range(1, last + 1):
