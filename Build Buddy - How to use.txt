@@ -157,6 +157,11 @@ RIGHT: tabs
             type shorthand like "+1 Str, Con, Wis" or "+1 AC".
             Under the text it shows what it understood, and anything
             it didn't, in yellow.
+            "Shopping list..." (bottom of the Gear tab) lists what to
+            get in game: which items to craft from a recipe, which
+            to make from a plain base item, what to enchant onto each
+            and the motes and gold. Copy it or save it as a text file.
+            It's for the level picked under "Show numbers for".
   Buffs     Tick what's on. Set the caster level (blank = your level)
             and potions. Divine Power and Divine Favor follow your
             Cleric path. Buffs that don't stack (War Cry and

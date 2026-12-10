@@ -916,6 +916,10 @@ class App:
         self.label(f, "Paste each item's properties from its item window (or type shorthand like\n"
                       "\"+1 Str, Con, Wis\" or \"+1 AC\"). Gear is planned for level 30.", DIM, self.small,
                    justify="left").pack(anchor="w", padx=8, pady=(8, 4))
+        foot = tk.Frame(f, bg=PANEL)
+        foot.pack(side="bottom", fill="x", padx=6, pady=(4, 6))
+        self.button(foot, "Shopping list…", lambda: ShoppingList(self)).pack(side="left")
+        self.label(foot, "what to craft and enchant, to copy or save", DIM, self.small).pack(side="left", padx=8)
         body = tk.Frame(f, bg=PANEL)
         body.pack(fill="both", expand=True, padx=6)
         self.gear_list = tk.Listbox(body, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, relief="flat", width=14,
@@ -2035,6 +2039,49 @@ class Dialog(tk.Toplevel):
             row.pack_configure(side="bottom", **({"before": first} if first else {}))
         for low, above in zip(rows, rows[1:]):
             above.pack_configure(after=low)
+
+
+class ShoppingList(Dialog):
+    """The gear as a shopping list (shopping.py): what to craft, what to enchant onto what, motes and gold. Copy it or
+    save it as a text file (user, 2026-12-10)."""
+
+    def __init__(self, app):
+        super().__init__(app, "Gear shopping list", "720x640")
+        import shopping as SH
+        p = R.Planner(app.data, app.build)
+        last = p.last_level() or 1
+        lv = app.num_mode if isinstance(getattr(app, "num_mode", None), int) and app.num_mode <= last else last
+        self.list_text = SH.text(app.build, N.Geared(p, lv))
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=10, pady=8)
+        app.button(bar, "Copy", self.copy).pack(side="left")
+        app.button(bar, "Save as…", self.save).pack(side="left", padx=6)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.msg = app.label(bar, "", DIM, app.small)
+        self.msg.pack(side="left", padx=8)
+        box = tk.Text(self, bg=BG, fg=TEXT, relief="flat", wrap="none", font=("Consolas", app.small[1]),
+                      padx=10, pady=8)
+        sb = ttk.Scrollbar(self, orient="vertical", command=box.yview)
+        box.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        box.pack(fill="both", expand=True, padx=(10, 0), pady=(0, 10))
+        box.insert("1.0", self.list_text)
+        box.configure(state="disabled")
+
+    def copy(self):
+        self.clipboard_clear()
+        self.clipboard_append(self.list_text)
+        self.msg.configure(text="Copied: paste it into Discord, Notepad...")
+
+    def save(self):
+        safe = "".join(c for c in self.app.build.name if c not in '\\/:*?"<>|').strip() or "build"
+        path = filedialog.asksaveasfilename(parent=self, initialdir=self.app.builds_dir(),
+                                            initialfile=safe + " - shopping list.txt", defaultextension=".txt",
+                                            filetypes=[("Text files", "*.txt")])
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.list_text + "\n")
+            self.msg.configure(text="Saved: " + os.path.basename(path))
 
 
 class ChoicePicker(Dialog):

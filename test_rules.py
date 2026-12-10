@@ -2227,6 +2227,28 @@ check("...Githzerai: Wis +2, no reminder", (R.Planner(D, _og).race_abilities()["
       [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text]), (2, []))
 check("Every Bloodline is for a race Build Buddy knows", [r for r in R.RACE_BLOODLINES if r not in D.race_by_name], [])
 
+# Gear shopping list (user, 2026-12-10): recipe items say how they're crafted, plain items what to enchant and the gold
+import shopping as SHOP
+_sb = bardb([("Fighter", 17)])
+_sb.name = "Shop test"
+_sb.gear = {"Armour": {"name": "Templar Armor", "base": 7,
+                       "text": "Armor Bonus: +3 (AC Armor Modifier)\nDamage Immunity: 10% Slashing Immunity Bonus\n"
+                               "Enhancement Bonus: Charisma +3"},
+            "Ring 1": {"name": "My ring", "text": "Enhancement Bonus: Strength +1\nEnhancement Bonus: Charisma +1"}}
+_st = SHOP.text(_sb, N.Geared(R.Planner(D, _sb), 17))
+_es = {e["slot"]: e for e in SHOP.entries(_sb, 17, 0)}
+check("Shopping list: Templar Armor is a Smithing recipe (level 14), nothing to enchant, no cap warning",
+      (_es["Armour"]["how"], _es["Armour"]["get"], _es["Armour"]["over"]),
+      ("Craft: Smithing, recipe level 14 (Half Plate Armor)", [], False))
+check("...a plain ring: both lines to enchant, 16 motes and the gold",
+      (_es["Ring 1"]["get"], _es["Ring 1"]["motes"], _es["Ring 1"]["gold"] > 0), (
+          ["Enhancement Bonus: Strength +1", "Enhancement Bonus: Charisma +1"], 16, True))
+check("...the text has both sections and a total",
+      all(x in _st for x in ("CRAFTED FROM RECIPES", "MADE FROM A PLAIN BASE ITEM", "Enchanting: 16 motes")), True)
+_sb.gear["Armour"]["text"] += "\nSkill Bonus: Discipline +2"
+check("...a line the recipe doesn't have is to enchant", SHOP.entries(_sb, 17, 0)[0]["get"],
+      ["Skill Bonus: Discipline +2"])
+
 # Divine Might / Divine Shield use Cha with the other buffs on (user, 2026-12-10: Vorbulk showed +8, Cha 32 = +11)
 _dm = bardb([("Fighter", 6), ("Blackguard", 10)])
 _dm.base.update({"Str": 16, "Cha": 16})
