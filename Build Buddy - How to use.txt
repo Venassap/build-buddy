@@ -157,6 +157,13 @@ RIGHT: tabs
             type shorthand like "+1 Str, Con, Wis" or "+1 AC".
             Under the text it shows what it understood, and anything
             it didn't, in yellow.
+            Essences: a melee weapon in Main hand or Off hand has a
+            Permanent and a Temporary essence drop-down. They add
+            their damage and use no motes. A buff that puts damage on
+            the weapon (Corrupt Weapon, Elemental Weapon, Darkfire...)
+            removes the temporary one, and a permanent one replaces
+            elemental damage the weapon came with: Build Buddy warns
+            you about both.
             "Shopping list..." (bottom of the Gear tab) lists what to
             get in game: which items to craft from a recipe, which
             to make from a plain base item, what to enchant onto each

@@ -3,6 +3,7 @@ enchant) and what has to be enchanted onto it, with the motes and gold. Plain te
 import re
 
 import enchant as EN
+import essences as ES
 import gear as G
 
 _RECIPES = {}
@@ -71,7 +72,9 @@ def slot_entry(slot, saved, level, tier_n):
     cap = EN.capacity(level, tier_n, item, weapon, get)
     return {"slot": slot, "name": name or slot, "how": how, "get": get, "motes": motes, "gold": gold,
             # a recipe item comes over its cap with what it has; only what you add has to fit
-            "over": bool(get) and cap["free"] < 0, "free": cap["free"], "recipe": rec, "built_in": built_in}
+            "over": bool(get) and cap["free"] < 0, "free": cap["free"], "recipe": rec, "built_in": built_in,
+            "essences": {k: v for k, v in ES.of(saved, slot).items() if v},
+            "essence_warn": ES.lines(saved, slot, item.damage)[2]}
 
 
 def entries(build, level, tier_n):
@@ -110,8 +113,12 @@ def text(build, nums):
         if e["get"]:
             rows.append(f"    {'':<{w}}  Enchant on ({e['motes']} motes, {e['gold']:,} gold):")
             rows += [f"    {'':<{w}}    - {l}" for l in e["get"]]
-        elif e["recipe"]:
+        elif e["recipe"] and not e["essences"]:
             rows.append(f"    {'':<{w}}  Nothing to enchant: the recipe has it all.")
+        if e["essences"]:
+            rows.append(f"    {'':<{w}}  Essences (no motes):")
+            rows += [f"    {'':<{w}}    - {k.title()}: {v}" for k, v in e["essences"].items()]
+            rows += [f"    {'':<{w}}  ! {x}" for x in e["essence_warn"]]
         if e["over"]:
             rows.append(f"    {'':<{w}}  ! {-e['free']} motes over this item's cap: needs a rune, a higher tier or level.")
         return rows + [""]

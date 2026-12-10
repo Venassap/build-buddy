@@ -1,0 +1,81 @@
+"""Weapon essences (user, 2026-12-10): a melee weapon in the main or off hand takes one permanent and one temporary
+damage essence. They don't use Dweomercraft motes. The amounts and damage types are the Alchemy ones the Assembly
+Template uses (data/wiki/assembly_template.json).
+
+- A buff that puts temporary damage on the weapon (Corrupt Weapon, Elemental Weapon, Darkfire, Deafening Clang,
+  Bless Weapon...) removes the temporary essence.
+- Some weapons come with their permanent essence used: a built-in elemental damage property (1d10 Acid on a high
+  level weapon). A permanent essence replaces it, which is usually worse.
+Saved as build.gear[slot]["essences"] = {"permanent": "1d6 Acid", "temporary": "1d4 Fire"}."""
+import re
+
+import assembly as AT
+import gear as G
+
+KINDS = ("permanent", "temporary")
+PHYSICAL = ("bludgeoning", "piercing", "slashing", "physical")
+# weapon buffs whose damage goes in the temporary essence's place (user, 2026-12-10: "anything that gives a temporary
+# damage bonus, such as Corrupt Weapon")
+TEMP_DAMAGE_BUFFS = ("Corrupt Weapon", "Elemental Weapon", "Darkfire", "Deafening Clang", "Bless Weapon (Paladin)",
+                     "Bless Weapon (scroll, +3)", "Bless Weapon (Sun domain)", "Bless Weapon (Moon domain)")
+
+
+def options(kind):
+    """["1d4 Acid", "4 Acid", ...] for "permanent" or "temporary"."""
+    e = AT.data()[kind]
+    return [f"{a} {t}" for t in e["types"] for a in e["amounts"]]
+
+
+def can_take(slot, base):
+    """A melee weapon in a hand. Not shields, torches..., not launchers (their ammunition takes the damage) and not
+    thrown weapons (those get an Assembly Template)."""
+    if slot not in ("Main hand", "Off hand") or not base:
+        return False
+    w = G.weapons().get(base)
+    return bool(w) and not ({"Missile", "Thrown"} & set(w["groups"]))
+
+
+def of(saved, slot):
+    """{"permanent": "1d6 Acid" or None, "temporary": ...} for this slot's saved item (nothing if it can't take any)."""
+    saved = saved or {}
+    if not can_take(slot, saved.get("base")):
+        return {k: None for k in KINDS}
+    e = saved.get("essences") or {}
+    return {k: (e.get(k) if e.get(k) in options(k) else None) for k in KINDS}
+
+
+def _is_elemental(line):
+    m = re.match(r"\s*(\d+d\d+|\d+)\s+(.+)$", line)
+    return bool(m) and not any(p in m.group(2).lower() for p in PHYSICAL) and " vs" not in line.lower()
+
+
+def replaced_line(item_damage):
+    """The built-in damage line a permanent essence takes the place of: the item's first elemental damage, or None."""
+    return next((d for d in item_damage if _is_elemental(d)), None)
+
+
+def temp_removers(buff_names):
+    """The active buffs that knock the temporary essence off."""
+    return [b for b in buff_names if b in TEMP_DAMAGE_BUFFS]
+
+
+def lines(saved, slot, item_damage=(), buff_names=()):
+    """(damage lines to add, damage lines to drop from the item, warnings) for Numbers and the Gear tab."""
+    e = of(saved, slot)
+    add, drop, warn = [], [], []
+    if e["permanent"]:
+        add.append(f"{e['permanent']} (permanent essence)")
+        old = replaced_line(item_damage)
+        if old:
+            drop.append(old)
+            warn.append(f"The permanent essence replaces the weapon's own {old} damage"
+                        + (": that's worse than what it had." if AT.average(old.split()[0]) >
+                           AT.average(e["permanent"].split()[0]) else ".") + " Numbers leaves the old one out.")
+    if e["temporary"]:
+        gone = temp_removers(buff_names)
+        if gone:
+            warn.append(f"{', '.join(gone)} removes the temporary essence ({e['temporary']}): Numbers leaves it out "
+                        "while that's on.")
+        else:
+            add.append(f"{e['temporary']} (temporary essence)")
+    return add, drop, warn

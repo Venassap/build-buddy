@@ -952,11 +952,29 @@ class App:
         self.gear_base = tk.StringVar()
         self.gear_base_cb = ttk.Combobox(row, textvariable=self.gear_base, state="readonly", height=24)
         self.gear_base_cb.pack(side="left", fill="x", expand=True)
+        # weapon essences (essences.py): melee weapons in a hand only; they use no motes
+        import essences as ES
+        self.ess_row = tk.Frame(ed, bg=PANEL)
+        self.ess_vars = {}
+        for kind in ES.KINDS:
+            line = tk.Frame(self.ess_row, bg=PANEL)
+            line.pack(fill="x", pady=(0, 2))
+            self.label(line, "Essence" if kind == "permanent" else "", DIM, self.small, width=6,
+                       anchor="w").pack(side="left")
+            self.label(line, kind.title(), DIM, self.small, width=9, anchor="w").pack(side="left")
+            v = tk.StringVar()
+            cb = ttk.Combobox(line, textvariable=v, state="readonly", width=16, height=24,
+                              values=["(none)"] + ES.options(kind))
+            cb.pack(side="left")
+            cb.bind("<<ComboboxSelected>>", lambda e: self._gear_save())
+            self.ess_vars[kind] = v
+        self.ess_warn = self.label(ed, "", WARN, self.small, justify="left", anchor="w")
+        ed.bind("<Configure>", lambda e: self.ess_warn.configure(wraplength=max(S(150), e.width - S(10))), add="+")
         self.gear_text = tk.Text(ed, height=12, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
                                  font=self.small, undo=True)
         self.gear_text.pack(fill="both", expand=True)
         self.gear_text.bind("<KeyRelease>", lambda e: self._gear_live())
-        self.gear_base_cb.bind("<<ComboboxSelected>>", lambda e: self._gear_live())
+        self.gear_base_cb.bind("<<ComboboxSelected>>", lambda e: (self._gear_live(), self._ess_show()))
         self.gear_name_entry_bind()
         self.gear_read = self.reading_box(ed)
         top2 = tk.Frame(ed, bg=PANEL)            # two rows: the panel can be narrow
@@ -1014,8 +1032,11 @@ class App:
             self.ammo_btn.pack(side="right", padx=(6, 0))
         else:
             self.ammo_btn.pack_forget()
+        for kind, v in self.ess_vars.items():
+            v.set((it.get("essences") or {}).get(kind) or "(none)")
         self.gear_text.delete("1.0", "end")
         self.gear_text.insert("1.0", it.get("text", ""))
+        self._ess_show()
         self._gear_preview(G.Item(self.gear_slot, it.get("text", ""), it.get("name", ""), it.get("base")))
 
     def _gear_overview_draw(self):
@@ -1255,6 +1276,9 @@ class App:
             added = [a for a in old.get("added", []) if a.strip() in kept]      # lines you imbued (the Enchanter)
             if added:
                 self.build.gear[self.gear_slot]["added"] = added
+            ess = {k: v.get() for k, v in self.ess_vars.items() if v.get() and v.get() != "(none)"}
+            if ess and self.gear_slot in ("Main hand", "Off hand"):
+                self.build.gear[self.gear_slot]["essences"] = ess
             tpl = old.get("template")               # the Assembly Template: the lines of it that are still there
             if tpl:
                 left = [l for l in tpl.get("lines", []) if l.strip() in kept]
@@ -1263,7 +1287,30 @@ class App:
         else:
             self.build.gear.pop(self.gear_slot, None)
         self._gear_preview(G.Item(self.gear_slot, d["text"], d["name"], d["base"]))
+        self._ess_show()
         self.mark_dirty()
+
+    def _ess_show(self):
+        """The essence row for a melee weapon in a hand, and what to watch out for."""
+        import essences as ES
+        base = self.gear_base.get() or None
+        if self.gear_slot and ES.can_take(self.gear_slot, base):
+            if not self.ess_row.winfo_manager():
+                self.ess_row.pack(fill="x", pady=(0, 4), after=self.gear_base_row)
+            saved = dict(self.build.gear.get(self.gear_slot) or {}, base=base,
+                         essences={k: v.get() for k, v in self.ess_vars.items()})
+            item = G.Item(self.gear_slot, self.gear_text.get("1.0", "end-1c"), self.gear_name.get(), base)
+            on = (self.build.buffs or {}).get("active", []) if self.buffs_on() else []
+            warn = ES.lines(saved, self.gear_slot, item.damage, on)[2]
+            self.ess_warn.configure(text="\n".join(warn))
+            if warn and not self.ess_warn.winfo_manager():
+                self.ess_warn.pack(fill="x", pady=(0, 4), after=self.ess_row)
+            elif not warn and self.ess_warn.winfo_manager():
+                self.ess_warn.pack_forget()
+        else:
+            for wdg in (self.ess_row, self.ess_warn):
+                if wdg.winfo_manager():
+                    wdg.pack_forget()
 
     def _gear_clear(self):
         if self.gear_slot:

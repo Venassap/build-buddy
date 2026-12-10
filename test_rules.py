@@ -2227,6 +2227,39 @@ check("...Githzerai: Wis +2, no reminder", (R.Planner(D, _og).race_abilities()["
       [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text]), (2, []))
 check("Every Bloodline is for a race Build Buddy knows", [r for r in R.RACE_BLOODLINES if r not in D.race_by_name], [])
 
+# Weapon essences (user, 2026-12-10): melee weapons in a hand; no motes; Corrupt Weapon & co. remove the temporary one;
+# a permanent essence replaces a built-in elemental damage property
+import essences as ESS
+check("Essences: a scimitar takes them; a tower shield, a longbow and throwing axes don't",
+      [ESS.can_take(sl, b) for sl, b in (("Main hand", "Scimitar"), ("Off hand", "Tower Shield"),
+                                         ("Main hand", "Longbow"), ("Main hand", "Throwing Axe"))],
+      [True, False, False, False])
+_es = bardb([("Fighter", 6), ("Blackguard", 10)])
+_es.base.update({"Str": 16, "Cha": 16})
+_es.levels[6]["feats"]["general"] = _fid("Power Attack")
+_es.gear = {"Main hand": {"name": "Big blade", "base": "Scimitar", "text": "Keen\nDamage Bonus: Acid 1d10",
+                          "essences": {"permanent": "1d6 Psychic", "temporary": "1d6 Sonic"}}}
+_EP = R.Planner(D, _es)
+_wa = N.Geared(_EP, 16).weapon_attack()
+check("...both essences add their damage; the permanent one replaces the built-in 1d10 Acid, with a warning",
+      ([x for x in _wa["extra"] if "essence" in x or "Acid" in x], [n for n in _wa["notes"] if "essence" in n]),
+      (["1d6 Psychic (permanent essence)", "1d6 Sonic (temporary essence)"],
+       ["The permanent essence replaces the weapon's own 1d10 Acid damage: that's worse than what it had. "
+        "Numbers leaves the old one out."]))
+_es.buffs = {"active": ["Elemental Weapon"]}
+_wa = N.Buffed(R.Planner(D, _es), 16).weapon_attack()
+check("...Elemental Weapon on: the temporary essence is gone, and a note says so",
+      ("1d6 Sonic (temporary essence)" in _wa["extra"],
+       [n for n in _wa["notes"] if "temporary essence" in n]),
+      (False, ["Elemental Weapon removes the temporary essence (1d6 Sonic): Numbers leaves it out while that's on."]))
+check("...essences aren't item properties, so they use no motes (the item's text is untouched)",
+      (_es.gear["Main hand"]["text"], [l for l in N.Geared(R.Planner(D, _es), 16).gear.items["Main hand"].damage]),
+      ("Keen\nDamage Bonus: Acid 1d10", ["1d10 Acid"]))
+check("...and they're saved with the build",
+      R.Build.from_json(json.loads(json.dumps(dict(json.loads(json.dumps(_es.to_json())), gear={"Main hand": {
+          "base": "Scimitar", "essences": {"temporary": "1d4 Fire"}}})))).gear["Main hand"]["essences"],
+      {"temporary": "1d4 Fire"})
+
 # Gear shopping list (user, 2026-12-10): recipe items say how they're crafted, plain items what to enchant and the gold
 import shopping as SHOP
 _sb = bardb([("Fighter", 17)])

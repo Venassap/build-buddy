@@ -2230,11 +2230,17 @@ class Geared(Numbers):
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{cmult}" + (f" (+{massive} massive)" if massive else "")
         if two_handed:
             notes.append("Two-handed for your size: +1 AB (Arelith) - always in the combat log; the character sheet often leaves it out.")
+        # weapon essences (essences.py): not in the item's text, so they use no motes
+        import essences as ES
+        ess_add, ess_drop, ess_warn = ES.lines((self.p.b.gear or {}).get(it.slot), it.slot, it.damage,
+                                               [x.name for x in allit if x.slot == "Buff"])
+        own_damage = [d for d in it.damage if d not in ess_drop] + ess_add
+        notes += ess_warn
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + ([rage_line] if rage_line else []) \
-            + list(it.damage) + [d if d.endswith(f"({x.name})") else f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
+            + own_damage + [d if d.endswith(f"({x.name})") else f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
         if self.has("Spirited Charge") and self.classes.get("Cavalier"):
             extra += self.spirited_charge(w, two_handed)
