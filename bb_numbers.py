@@ -2331,6 +2331,14 @@ class Buffed(Geared):
             for a, v in (getattr(it, "shape_abil", None) or {}).items():
                 self.ab[a] = v + self.soft.get(a, 0)
         self.mods = {a: R.mod(v) for a, v in self.ab.items()}
+        # Divine Might / Divine Shield use your Cha as it is with the other buffs on (Eagle's Splendor, potions...);
+        # the buff items were made before those were added (user, 2026-12-10: Vorbulk +8 with Cha 32)
+        cha = max(0, self.mods["Cha"])
+        for it in self.buff_items:
+            if it.name == "Divine Might":
+                it.dmg_bonus = [f"{cha} Divine (Cha)"]
+            elif it.name == "Divine Shield":
+                it.ac = [("dodge", cha) if kind == "dodge" else (kind, v) for kind, v in it.ac]
 
     def mounted(self):
         return any(getattr(it, "mounted", False) for it in getattr(self, "buff_items", []))

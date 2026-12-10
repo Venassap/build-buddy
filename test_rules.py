@@ -2227,6 +2227,18 @@ check("...Githzerai: Wis +2, no reminder", (R.Planner(D, _og).race_abilities()["
       [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text]), (2, []))
 check("Every Bloodline is for a race Build Buddy knows", [r for r in R.RACE_BLOODLINES if r not in D.race_by_name], [])
 
+# Divine Might / Divine Shield use Cha with the other buffs on (user, 2026-12-10: Vorbulk showed +8, Cha 32 = +11)
+_dm = bardb([("Fighter", 6), ("Blackguard", 10)])
+_dm.base.update({"Str": 16, "Cha": 16})
+for _lv, _f in ((5, "Power Attack"), (8, "Divine Might"), (11, "Divine Shield")):
+    _dm.levels[_lv]["feats"]["general"] = _fid(_f)
+_dm.buffs = {"active": ["Divine Might", "Divine Shield"], "potions": {"Cha": 6}}
+_DMB = N.Buffed(R.Planner(D, _dm), 16)
+check("Divine Might and Divine Shield with a +6 Cha potion: Cha 22 -> +6, not the unbuffed +3",
+      (_DMB.ab["Cha"], [i.dmg_bonus for i in _DMB.buff_items if i.name == "Divine Might"],
+       [i.ac for i in _DMB.buff_items if i.name == "Divine Shield"]),
+      (22, [["6 Divine (Cha)"]], [[("dodge", 6)]]))
+
 # Weapon Master with an Ogre's Giant Armament (user, 2026-12-09: Fighter 10 / Weapon Master 20 Ogre "only 49 AB").
 # Giant Armament is its own base item with its own Weapon of Choice; Colossal / Giant Armament Weapon of Choice feats
 # are capitalised in the game data, where older ones are lower case
