@@ -2260,6 +2260,18 @@ check("...and they're saved with the build",
           "base": "Scimitar", "essences": {"temporary": "1d4 Fire"}}})))).gear["Main hand"]["essences"],
       {"temporary": "1d4 Fire"})
 
+_es2 = bardb([("Fighter", 21)])
+_es2.gear = {"Main hand": {"name": "Storm God's Drum Hammer", "base": "Warhammer",
+                           "text": "Damage Bonus: 1d8 Electric\nDamage Bonus: 1d8 Sonic",
+                           "essences": {"permanent": "1d6 Fire"}}}
+_wa = N.Geared(R.Planner(D, _es2), 21).weapon_attack()
+check("Two built-in elemental damages (Storm God's Drum Hammer): the warning names both; the first is left out",
+      ([x for x in _wa["extra"] if "Sonic" in x or "Electric" in x or "Fire" in x],
+       [n for n in _wa["notes"] if "elemental damages" in n]),
+      (["1d8 Sonic", "1d6 Fire (permanent essence)"],
+       ["This weapon has 2 elemental damages built in (1d8 Electrical, 1d8 Sonic). A permanent essence replaces one "
+        "of them, but which one isn't known (test it in the PGCC). Numbers leaves out the first, 1d8 Electrical."]))
+
 # Gear shopping list (user, 2026-12-10): recipe items say how they're crafted, plain items what to enchant and the gold
 import shopping as SHOP
 _sb = bardb([("Fighter", 17)])

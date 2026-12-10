@@ -49,9 +49,16 @@ def _is_elemental(line):
     return bool(m) and not any(p in m.group(2).lower() for p in PHYSICAL) and " vs" not in line.lower()
 
 
+def elemental_lines(item_damage):
+    """The item's built-in elemental damage lines. Most weapons have one at most; a few have two (wiki Melee Weapons,
+    read 2026-12-10: Storm God's Drum Hammer, Heavenly Fire, Avernus' Rebuttal, Plumed King's Feather, Icon of the
+    Hunt, Stormchaser, Maw of the Depths, Scepter of Dawn). Which one a permanent essence replaces there isn't known."""
+    return [d for d in item_damage if _is_elemental(d)]
+
+
 def replaced_line(item_damage):
-    """The built-in damage line a permanent essence takes the place of: the item's first elemental damage, or None."""
-    return next((d for d in item_damage if _is_elemental(d)), None)
+    """The built-in damage line a permanent essence takes the place of (the first, if there are two), or None."""
+    return next(iter(elemental_lines(item_damage)), None)
 
 
 def temp_removers(buff_names):
@@ -65,8 +72,14 @@ def lines(saved, slot, item_damage=(), buff_names=()):
     add, drop, warn = [], [], []
     if e["permanent"]:
         add.append(f"{e['permanent']} (permanent essence)")
-        old = replaced_line(item_damage)
-        if old:
+        own = elemental_lines(item_damage)
+        old = own[0] if own else None
+        if len(own) > 1:
+            drop.append(old)
+            warn.append(f"This weapon has {len(own)} elemental damages built in ({', '.join(own)}). A permanent "
+                        f"essence replaces one of them, but which one isn't known (test it in the PGCC). Numbers "
+                        f"leaves out the first, {old}.")
+        elif old:
             drop.append(old)
             warn.append(f"The permanent essence replaces the weapon's own {old} damage"
                         + (": that's worse than what it had." if AT.average(old.split()[0]) >
