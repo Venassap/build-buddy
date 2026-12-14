@@ -2272,6 +2272,14 @@ check("Two built-in elemental damages (Storm God's Drum Hammer): the warning nam
        ["This weapon has 2 elemental damages built in (1d8 Electrical, 1d8 Sonic). A permanent essence replaces one "
         "of them, but which one isn't known (test it in the PGCC). Numbers leaves out the first, 1d8 Electrical."]))
 
+_es3 = bardb([("Fighter", 16)])
+_es3.gear = {"Main hand": {"name": "My scimitar", "base": "Scimitar", "text": "Damage bonus: 1d4 psychic\nKeen",
+                           "essences": {"permanent": "1d6 Sonic"}}}
+_wa = N.Geared(R.Planner(D, _es3), 16).weapon_attack()
+check("A 1d4 damage on a non-recipe weapon is an enchantment: the permanent essence doesn't replace it (Vorbulk)",
+      ([x for x in _wa["extra"] if "Psychic" in x or "Sonic" in x], [n for n in _wa["notes"] if "replaces" in n]),
+      (["1d4 Psychic", "1d6 Sonic (permanent essence)"], []))
+
 # Gear shopping list (user, 2026-12-10): recipe items say how they're crafted, plain items what to enchant and the gold
 import shopping as SHOP
 _sb = bardb([("Fighter", 17)])

@@ -56,6 +56,21 @@ def elemental_lines(item_damage):
     return [d for d in item_damage if _is_elemental(d)]
 
 
+def built_in(saved, slot, item_damage):
+    """The item's damage lines it came with, so not what was enchanted on (user, 2026-12-14: Vorbulk's 1d4 Psychic is
+    an enchantment and stays with a permanent essence). A recipe item: what its recipe has. Anything else: not what
+    the Enchanter added, and not a Dweomercraft-sized damage (1d4 or 2: those are most likely enchanted)."""
+    import shopping as SH
+    saved = saved or {}
+    rec = SH.recipe(saved.get("name"))
+    if rec:
+        own = G.Item(slot, "\n".join(l.strip() for l in (rec.get("pr") or "").split(";")), rec["n"],
+                     saved.get("base")).damage
+        return [d for d in item_damage if d in own]
+    added = G.Item(slot, "\n".join(saved.get("added") or []), "", saved.get("base")).damage
+    return [d for d in item_damage if d not in added and d.split()[0] not in ("1d4", "2")]
+
+
 def replaced_line(item_damage):
     """The built-in damage line a permanent essence takes the place of (the first, if there are two), or None."""
     return next(iter(elemental_lines(item_damage)), None)
@@ -72,7 +87,7 @@ def lines(saved, slot, item_damage=(), buff_names=()):
     add, drop, warn = [], [], []
     if e["permanent"]:
         add.append(f"{e['permanent']} (permanent essence)")
-        own = elemental_lines(item_damage)
+        own = elemental_lines(built_in(saved, slot, item_damage))
         old = own[0] if own else None
         if len(own) > 1:
             drop.append(old)
