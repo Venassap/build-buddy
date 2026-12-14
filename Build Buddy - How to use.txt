@@ -40,6 +40,9 @@ WHAT'S NEW IN 1.3.0
   - Great Smiting V-X are shown as not on Arelith (it stops at IV),
     not "needs Smite Evil".
 
+There's a picture guide too: "Build Buddy - How to use.pdf", next to
+this file.
+
 Build Buddy plans an Arelith build level by level, the way builders do
 in spreadsheets, but it knows the rules: it checks every class, feat,
 skill and ability pick as you make it, and works out the numbers

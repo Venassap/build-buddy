@@ -1,0 +1,291 @@
+{
+ "format": "Build Buddy build",
+ "version": 1,
+ "name": "Grimjaw (example)",
+ "race": 5,
+ "gifts": [
+  "Gift of Might",
+  "Gift of Confidence",
+  "Gift of the Gab"
+ ],
+ "base_abilities": {
+  "Str": 16,
+  "Dex": 8,
+  "Con": 12,
+  "Int": 14,
+  "Wis": 8,
+  "Cha": 16
+ },
+ "levels": [
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {
+    "general": 28,
+    "bonus": 408
+   }
+  },
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {
+    "bonus": 389
+   }
+  },
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {
+    "general": 2071
+   }
+  },
+  {
+   "class": 4,
+   "increase": "Cha",
+   "feats": {
+    "bonus": 2083
+   }
+  },
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {
+    "general": 40,
+    "bonus": 23
+   }
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 31,
+   "increase": "Cha",
+   "feats": {}
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {
+    "general": 413
+   }
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 31,
+   "increase": "Cha",
+   "feats": {
+    "general": 414
+   }
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 31,
+   "increase": null,
+   "feats": {
+    "general": 2077
+   }
+  },
+  {
+   "class": 31,
+   "increase": "Cha",
+   "feats": {}
+  },
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": 4,
+   "increase": null,
+   "feats": {
+    "general": 17,
+    "bonus": 390
+   }
+  },
+  {
+   "class": 8,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  },
+  {
+   "class": null,
+   "increase": null,
+   "feats": {}
+  }
+ ],
+ "skills": {
+  "Tumble": 20,
+  "Bluff": 22,
+  "Craft Mastery": 22,
+  "Discipline": 21,
+  "Lore": 22,
+  "Spellcraft": 10,
+  "Heal": 11
+ },
+ "notes": "An example build for the guide: a Half-Orc Fighter / Blackguard with a scimitar and a tower shield.",
+ "alignment": "CE",
+ "deity": "Bane",
+ "domains": [],
+ "school": null,
+ "status": "Free",
+ "gear": {
+  "Armour": {
+   "name": "Templar Armor",
+   "base": 7,
+   "text": "Armor Bonus: +3 (AC Armor Modifier)\nDamage Immunity: 10% Slashing Immunity Bonus\nEnhancement Bonus: Charisma +3"
+  },
+  "Cloak": {
+   "name": "Sargeant's Cloak",
+   "text": "Enhancement Bonus: Constitution +1\nEnhancement Bonus: Strength +1\nImproved Saving Throws: Fear +3\nSkill Bonus: Discipline +3\nRemove Fear (2) 1 use/day\nMundane Item"
+  },
+  "Amulet": {
+   "name": "Custom Amulet",
+   "text": "Enhancement Bonus: Charisma +1\nEnhancement Bonus: Strength+1"
+  },
+  "Helmet": {
+   "name": "Helm of the Villain",
+   "text": "Armor Bonus: +1 (AC Deflection Modifier\nArmor Bonus vs.: Good +2 (AC Deflection Modifier\nDamage Immunity: Bludgeoning 10% Immunity Bonus\nEnhancement Bonus: Charisma +1\nEnhancement Bonus: Constitution +1\nSkill Bonus: Bluff +2\nSkill Bonus: Intimidate +1\nSkill Bonus: Leadership +1\nSkill Bonus: Perform +2\nSkill Bonus: Taunt +1\nOnly Useable by: Evil"
+  },
+  "Main hand": {
+   "name": "Grimjaw's scimitar",
+   "base": "Scimitar",
+   "text": "Damage bonus: 1d4 psychic\nKeen",
+   "essences": {
+    "permanent": "1d6 Sonic"
+   }
+  },
+  "Off hand": {
+   "name": "Tower shield (Mithral)",
+   "base": "Tower Shield",
+   "text": "Armor Bonus: +2 (AC Shield Modifier)\nDamage Immunity: Piercing 10% Immunity Bonus\nImproved Saving Throws: Universal +1\nWeight Reduction: 80% of Weight (36.0 lbs)"
+  },
+  "Ring 1": {
+   "name": "Custom ring 1",
+   "text": "Enhancement Bonus: Charisma +1\nEnhancement Bonus: Strength+1"
+  },
+  "Ring 2": {
+   "name": "Custom ring 2",
+   "text": "Enhancement Bonus: Charisma +1\nEnhancement Bonus: Strength+1"
+  },
+  "Gloves": {
+   "name": "Custom gloves",
+   "text": "Enhancement Bonus: Strength+1\nEnhancement Bonus: Constitution +1"
+  },
+  "Belt": {
+   "name": "Custom blet",
+   "text": "Enhancement Bonus: Strength+1\nEnhancement Bonus: Constitution +1"
+  },
+  "Boots": {
+   "name": "Custom boots",
+   "text": "Enhancement Bonus: Strength+1\n+1 AC\nEnhancement Bonus: Constitution +1",
+   "added": [
+    "Enhancement Bonus: Constitution +1"
+   ]
+  }
+ },
+ "buffs": {
+  "active": [
+   "Corrupt Weapon",
+   "Haste",
+   "Mage Armor",
+   "Shield",
+   "Barkskin (wand, +4)",
+   "Divine Shield",
+   "Divine Might"
+  ],
+  "cl": null,
+  "potions": {
+   "Str": 5,
+   "Dex": 5,
+   "Con": 5,
+   "Wis": 5,
+   "Cha": 5
+  }
+ },
+ "overrides": {
+  "damage_picks": {
+   "Main hand": [
+    "physical (enhancement)",
+    "Psychic",
+    "Sonic (permanent essence)",
+    "Divine (Cha) (Divine Might)"
+   ]
+  }
+ }
+}
