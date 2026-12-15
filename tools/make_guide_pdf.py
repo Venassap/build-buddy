@@ -672,11 +672,10 @@ target's resistances. You decide what stacks.</li>
 </ul>
 <h2>Checked against the game</h2>
 <p>Real PGCC characters (Wizard / Loremaster / Specialist, Fighter / Loremaster, Cleric / Bard, Rogue /
-Invisible Blade, Rangers, Blackguards and more): naked, geared and buffed HP, AB, AC, saves, damage and
+Invisible Blade, Rangers, Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves, damage and
 critical range all match.</p>
 <h2>Not covered yet</h2>
-<ul><li>Monk AC (Ki Barrier and the disciplines).</li>
-<li>Animal companions and summons.</li>
+<ul><li>Animal companions and summons.</li>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
 <h2>Something not right?</h2>

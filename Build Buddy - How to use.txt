@@ -103,11 +103,10 @@ WHAT IT KNOWS (AND WHAT IT DOESN'T YET)
 
 Checked against real PGCC characters (Wizard/Loremaster/Specialist,
 Fighter/Loremaster, Cleric/Bard, Rogue/Invisible Blade, Rangers,
-Blackguards and more): naked, geared and buffed HP, AB, AC, saves,
+Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves,
 damage and critical range all match.
 
 Not covered yet:
-  - Monk AC (Ki Barrier and the disciplines).
   - Animal companions and summons.
   - Some spells' exact numbers: if one is off, use a custom buff and
     please report it.
