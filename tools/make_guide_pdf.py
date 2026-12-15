@@ -180,6 +180,7 @@ def all_shots(out):
     s.snap("main", W)
     s.mark(s.find(W, "New"), "b")
     s.mark(s.find(W, "Import build…"), "b")
+    s.mark(app.undo_btn, "b")
     s.mark(app.more_btn, "b")
     s.mark(app.left, "c", 0, -60)
     s.mark(app.tree, "c", 60, 0)
@@ -241,6 +242,7 @@ def all_shots(out):
     s.settle()
     s.snap("numbers", W, crop=right_crop(app, s, 640))
     s.mark(app.num_pick, "r", 10)
+    s.mark(app.num_sum, "l")
     s.mark(text_at(app.num_text, "Hit points"), "l")
     s.mark(text_at(app.num_text, "Attack: "), "l")
     s.mark(text_at(app.num_text, "Damage "), "l")
@@ -533,6 +535,8 @@ comes back.</p>""", version))
         f"{ui('New')}, {ui('Open…')}, {ui('Save')} and {ui('Save as…')}: your builds, in the Builds folder. "
         "<span class=\"k\">Ctrl+S</span> saves, <span class=\"k\">Ctrl+O</span> opens.",
         f"{ui('Import build…')}: any build from the Arelith Discord Build Compendium, or your own spreadsheet.",
+        f"{ui('↶ Undo')} and {ui('↷ Redo')} (<span class=\"k\">Ctrl+Z</span>, <span class=\"k\">Ctrl+Y</span>): "
+        "your last 100 changes to the build.",
         f"{ui('☰')}: {ui('Fit to screen')}, {ui('Full screen')} (<span class=\"k\">F11</span>) and "
         f"{ui('Make shortcut')} (Desktop and Start menu).",
         "<b>Character</b>: race, alignment, deity, Gifts and ability scores.",
@@ -582,6 +586,7 @@ breaks Divine Might and Divine Shield too.</p></div></div>""", version))
                   f'<div class="row"><div style="width:96mm">{S("numbers", 96)}</div><div class="col">' + key([
         "<b>Show numbers for</b>: your full build, one level, or <b>Level selected in the table</b> to follow "
         "the row you click.",
+        "<b>At a glance</b>: HP, attack, damage, AC and saves. Click one to jump to its breakdown.",
         "<b>Hit points</b>, with gear and buffs, and naked.",
         "<b>Attack</b> for each weapon: the whole sequence, then where every point comes from.",
         "<b>Damage</b>: the dice and the bonus.",
@@ -650,7 +655,21 @@ sheets write those in too many different ways. Anything Build Buddy couldn't mat
 after importing.</div>""", version))
 
     p.append(page(12, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
-                  """
+                  f"""
+<h2>Gear tips</h2>
+<ul>
+<li><b>Runes</b>: {ui("Add a crafted rune")} in the Enchanter offers Lesser, Greater and Masterwork (tiers 1-3)
+and says which kind to get (Bejeweled for jewellery, Blade for melee weapons; Woven, Forged or Etched by what
+the item is made of). A rune in a script other than Thorass only counts if your character knows one of its
+languages (Improved Dweomercrafting reads them all).</li>
+<li><b>Already enchanted in game?</b> Paste it as it is, unless it's naturally runic and over its cap (the
+Enchanter tells you): then paste only what it came with and add your own properties with
+{ui("Enchant…")}.</li>
+<li><b>Ammunition and thrown weapons</b>: {ui("Enchant…")} opens the Assembly Template instead (template,
+essences and weapon spells).</li>
+<li><b>Ticked damage</b>: dice count as their average, the total is rounded down, and it's before the
+target's resistances. You decide what stacks.</li>
+</ul>
 <h2>Checked against the game</h2>
 <p>Real PGCC characters (Wizard / Loremaster / Specialist, Fighter / Loremaster, Cleric / Bard, Rogue /
 Invisible Blade, Rangers, Blackguards and more): naked, geared and buffed HP, AB, AC, saves, damage and
