@@ -904,6 +904,17 @@ def sung(split, song, perform=70, esf=True):
             "imm": it.immunities, "ac_vs": it.ac_vs, "notes": it.notes}
 
 
+def song_note(active, perform=7):
+    b = bardb([("Bard", 20), ("Knight", 10)])
+    b.base["Cha"], b.skills = 12, {"Perform": perform}
+    n = N.Buffed(R.Planner(D, b), 30, state={"active": active + ["Bard Song: Selfish Solo"]})
+    return [x for x in n.buff_items if x.name.startswith("Bard Song")][0].notes[0]
+
+
+_a, _b = song_note([]), song_note(["Eagle's Splendor"])
+check("A Bard Song's level uses Perform with Eagle's Splendor's Cha (Sythoril: level 4 -> 6 after the potion)", int(_b.split(", ")[1].split()[0]) > int(_a.split(", ")[1].split()[0]),
+      True)
+
 x = sung([("Bard", 20), ("Knight", 10)], "Sentinel's Song")
 check("Sentinel's Song at 30 (Brando): AB 3, dodge 5, saves 2, bludgeoning 2, skills 5, DR 5/+5, See Invisibility",
       (x["ab"], x["dodge"], x["save"], x["dmg"], x["skills"], x["dr"], "See Invisibility" in x["notes"]),
