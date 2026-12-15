@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                          (Alpha 1.4)
+                         (Alpha 1.4.1)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,15 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.4.1
+  - Free feats now count where a picked one did:
+      - Path of the Warpriest: a Weapon Focus your race gives you (a
+        Minotaur's Two-Handed) gets the free Weapon Specialization
+        too, so Epic Weapon Specialization can follow.
+      - Paladin Oaths: a free Power Attack (Orog, Gnoll, Ranger Path:
+        Highlander) counts for Oath of Vengeance's Divine Might and
+        Oath of Reckoning's Divine Shield at 16.
 
 WHAT'S NEW IN 1.4
   - A picture guide: "Build Buddy - How to use.pdf", 13 pages with
@@ -40,15 +49,6 @@ WHAT'S NEW IN 1.4
   - Weapon Master's Weapon of Choice works with Giant Armament.
   - A tidier window: easier-to-read grey text, and Fit to screen,
     Full screen and Make shortcut in the menu at the top right.
-
-WHAT'S NEW IN 1.3.2
-  - Race Bloodlines: a "Bloodline" drop-down under Race for the races
-    that have one (Ogre and Orog Pact, Orog Seer, Firbolg Moon-Seer,
-    the Half-Giant Bloodlines and more). Gith pick Githyanki or
-    Githzerai.
-  - Path of the Warpriest: the free Weapon Specialization at Cleric 12
-    is a real feat, for every Weapon Focus then and later, so Epic
-    Weapon Specialization can follow.
 
 
 ---------------------------------------------------------------------
