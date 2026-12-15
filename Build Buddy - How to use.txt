@@ -85,13 +85,14 @@ STEP 2 - RUN BUILD BUDDY
      behind it: leave it open, closing it closes Build Buddy.
 
 To start it from the Desktop, the Start menu or the taskbar: click
-"Make shortcut" at the top. It puts a Build Buddy shortcut (with its own
-icon) on your Desktop and in the Start menu. To pin it to the taskbar,
+the menu button (three lines) at the top right, then "Make shortcut".
+It puts a Build Buddy shortcut (with its own icon) on your Desktop and
+in the Start menu. To pin it to the taskbar,
 right-click the Desktop shortcut and choose "Pin to taskbar" (on
 Windows 11 it may be under "Show more options").
 
 Your builds are saved in a "Builds" folder next to build_buddy.py
-(Save / Open at the top). A build is one small .json file, easy to
+(Save / Open at the top, or Ctrl+S / Ctrl+O). A build is one small .json file, easy to
 send to a friend.
 
 

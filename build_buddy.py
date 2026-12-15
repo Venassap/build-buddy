@@ -24,7 +24,8 @@ import shortcuts
 APP_NAME = "Build Buddy"
 VERSION = "Alpha 1.3.2"
 # Arelith Buddy's colours, so the two look like one family
-BG, PANEL, TEXT, DIM = "#1b1c1e", "#26282b", "#dcdde0", "#6c7077"
+# DIM was #6c7077 (Arelith Buddy's), too faint for small hint text: this one is readable on BG and PANEL (4.5:1+)
+BG, PANEL, TEXT, DIM = "#1b1c1e", "#26282b", "#dcdde0", "#8c9099"
 READ_OK = "#7fbf7f"
 HOVER_BG, SELECTED_BG, EDGE = "#373a3f", "#454950", "#373a3f"
 ERROR, WARN, OK, INFO, ACCENT = "#ff5c8a", "#ffd166", "#7bd88f", "#6fb3ff", "#f2a541"
@@ -112,6 +113,17 @@ class App:
             root.state("zoomed")
         self.full = None            # (size and place, "normal" or "zoomed") from before full screen, while it's on
         root.bind("<F11>", self.toggle_full_screen)
+        # Ctrl+S / Ctrl+O, Ctrl+Shift+S for Save as: in the main window only (not in a dialog that's open)
+        def key(fn):
+            def go(e):
+                if e.widget.winfo_toplevel() is root:
+                    fn()
+                return "break"
+            return go
+        root.bind_class("Text", "<Control-o>", lambda e: None)     # Tk's "open a new line" there, not wanted
+        root.bind_all("<Control-s>", key(lambda: self.save()))
+        root.bind_all("<Control-S>", key(lambda: self.save_as()))
+        root.bind_all("<Control-o>", key(lambda: self.open()))
         root.bind("<Escape>", lambda e: self.leave_full_screen() if self.full else None)
         # the size above is worked out from estimates: once it's showing, measure it and pull it fully on screen
         root.after(150, self.keep_on_screen)
@@ -217,12 +229,18 @@ class App:
         bar = tk.Frame(self.root, bg=BG)
         bar.pack(fill="x", padx=8, pady=8)
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
-                          ("Save as…", self.save_as), ("Import build…", self.import_compendium),
-                          ("Make shortcut", self.make_shortcut)):
+                          ("Save as…", self.save_as), ("Import build…", self.import_compendium)):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
-        # on the right, packed before the note so a narrow window squeezes the note, not these
-        for text, cmd in (("Full screen (F11)", self.toggle_full_screen), ("Fit to screen", self.fit_to_screen)):
-            self.button(bar, text, cmd).pack(side="right", padx=(6, 0))
+        # the rarely used ones in a menu on the right (packed before the note so a narrow window squeezes the note)
+        self.more_menu = m = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG,
+                                     activeforeground=TEXT, relief="flat", font=self.font)
+        m.add_command(label="Fit to screen", command=self.fit_to_screen)
+        m.add_command(label="Full screen", accelerator="F11", command=self.toggle_full_screen)
+        m.add_separator()
+        m.add_command(label="Make shortcut (Desktop and Start menu)", command=self.make_shortcut)
+        self.more_btn = self.button(bar, "☰", lambda: m.tk_popup(self.more_btn.winfo_rootx(),
+                                                                 self.more_btn.winfo_rooty() + self.more_btn.winfo_height()))
+        self.more_btn.pack(side="right", padx=(6, 0))
         self.label(bar, "Build name", DIM).pack(side="left", padx=(14, 4))
         self.name_var = tk.StringVar(value=self.build.name)
         e = tk.Entry(bar, textvariable=self.name_var, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",

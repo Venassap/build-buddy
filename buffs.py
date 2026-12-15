@@ -663,7 +663,7 @@ def best_caster_level(nums):
 
 
 # buffs that read an ability or a skill: Buffed makes them again once the other buffs are on (bb_numbers)
-READS_BUFFED = ("Bard Song: ", "Rallying Cry", "Divine Wrath", "Epic Second Wind", "Ioun stone (")
+READS_BUFFED = ("Bard Song: ", "Divine Might", "Divine Shield", "Rallying Cry", "Divine Wrath", "Epic Second Wind", "Ioun stone (")
 
 
 def items(state, nums):

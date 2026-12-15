@@ -180,8 +180,7 @@ def all_shots(out):
     s.snap("main", W)
     s.mark(s.find(W, "New"), "b")
     s.mark(s.find(W, "Import build…"), "b")
-    s.mark(s.find(W, "Make shortcut"), "b")
-    s.mark(s.find(W, "Full screen (F11)"), "b")
+    s.mark(app.more_btn, "b")
     s.mark(app.left, "c", 0, -60)
     s.mark(app.tree, "c", 60, 0)
     s.mark(app.ed_frame, "c", 60, 0)
@@ -517,7 +516,7 @@ click {ui("Install Now")}. If you already run Arelith Buddy, you have Python: sk
 all.</li>
 <li><h3>Start it</h3>Double-click <b>build_buddy.py</b>. A black console window may open behind Build
 Buddy: leave it open, closing it closes Build Buddy.</li>
-<li><h3>Make a shortcut</h3>Click {ui("Make shortcut")} at the top. It puts Build Buddy, with its own icon,
+<li><h3>Make a shortcut</h3>Click {ui("☰")} at the top right, then {ui("Make shortcut")}. It puts Build Buddy, with its own icon,
 on your Desktop and in the Start menu. To pin it to the taskbar, right-click the Desktop shortcut and choose
 {ui("Pin to taskbar")} (on Windows 11 it may be under {ui("Show more options")}).</li>
 </ol>
@@ -525,16 +524,17 @@ on your Desktop and in the Start menu. To pin it to the taskbar, right-click the
 <p>Builds are saved in a <b>Builds</b> folder next to build_buddy.py ({ui("Save")} and {ui("Open…")} at the
 top). A build is one small .json file, easy to send to a friend.</p>
 <h2>Window off the screen?</h2>
-<p>Build Buddy always opens on your screen. {ui("Fit to screen")} fills it, and <span class="k">F11</span>
-(or {ui("Full screen (F11)")}) goes full screen; <span class="k">F11</span> or <span class="k">Esc</span>
+<p>Build Buddy always opens on your screen. {ui("☰")} › {ui("Fit to screen")} fills it, and
+<span class="k">F11</span> (or {ui("☰")} › {ui("Full screen")}) goes full screen; <span class="k">F11</span> or <span class="k">Esc</span>
 comes back.</p>""", version))
 
     p.append(page(2, "The main window", "Your character on the left, its 30 levels in the middle, everything "
                   "it adds up to on the right.", S("main", 178) + key([
-        f"{ui('New')}, {ui('Open…')}, {ui('Save')} and {ui('Save as…')}: your builds, in the Builds folder.",
+        f"{ui('New')}, {ui('Open…')}, {ui('Save')} and {ui('Save as…')}: your builds, in the Builds folder. "
+        "<span class=\"k\">Ctrl+S</span> saves, <span class=\"k\">Ctrl+O</span> opens.",
         f"{ui('Import build…')}: any build from the Arelith Discord Build Compendium, or your own spreadsheet.",
-        f"{ui('Make shortcut')}: Desktop and Start menu shortcuts.",
-        f"{ui('Fit to screen')} and {ui('Full screen (F11)')}.",
+        f"{ui('☰')}: {ui('Fit to screen')}, {ui('Full screen')} (<span class=\"k\">F11</span>) and "
+        f"{ui('Make shortcut')} (Desktop and Start menu).",
         "<b>Character</b>: race, alignment, deity, Gifts and ability scores.",
         "<b>Levels</b>: one row per level, with its class, BAB, ability increase and feats. A ✓ means the level "
         "is fine; ✗ and ! point at a problem. Click a row to edit that level.",
