@@ -750,6 +750,9 @@ def kbuff(b, name):
 check("Rallying Cry, Valiant 10 with Cha 10: +1 (at least 1, at most Cha mod)", kbuff(knight("Valiant"), "Rallying Cry").ab_bonus, 1)
 check("Rallying Cry, Valiant 10 with Cha 16: +3", kbuff(knight("Valiant", 16), "Rallying Cry").ab_bonus, 3)
 check("Rallying Cry, Vanguard: +1", kbuff(knight("Vanguard", 16), "Rallying Cry").ab_bonus, 1)
+check("Rallying Cry, Valiant 10 with Cha 10 and Eagle's Splendor: +2 (Cha with the other buffs on)",
+      [it for it in N.Buffed(R.Planner(D, knight("Valiant")), 30, state={"active": ["Eagle's Splendor", "Rallying Cry"]})
+       .buff_items if it.name == "Rallying Cry"][0].ab_bonus, 2)
 check("Inspire Courage, Protector 10: +4 saves", kbuff(knight("Protector"), "Inspire Courage (Knight)").saves, {"Fort": 4, "Ref": 4, "Will": 4})
 check("Inspire Courage, Valiant: +2 saves", kbuff(knight("Valiant"), "Inspire Courage (Knight)").saves["Will"], 2)
 check("Oath of Wrath, Valiant 10: 3 magic damage vs the target's race",

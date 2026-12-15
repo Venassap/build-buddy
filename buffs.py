@@ -662,6 +662,10 @@ def best_caster_level(nums):
     return max(levels) if levels else nums.level
 
 
+# buffs that read an ability or a skill: Buffed makes them again once the other buffs are on (bb_numbers)
+READS_BUFFED = ("Bard Song: ", "Rallying Cry", "Divine Wrath", "Epic Second Wind", "Ioun stone (")
+
+
 def items(state, nums):
     """Pseudo-items for the active buffs. `nums` is the Geared numbers (class levels, feats, Cha, gear...)."""
     cl = state.get("cl") or best_caster_level(nums)

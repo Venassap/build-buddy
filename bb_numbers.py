@@ -2345,15 +2345,15 @@ class Buffed(Geared):
             for a, v in (getattr(it, "shape_abil", None) or {}).items():
                 self.ab[a] = v + self.soft.get(a, 0)
         self.mods = {a: R.mod(v) for a, v in self.ab.items()}
-        # a Bard Song's level needs Perform, and that's Perform with the other buffs on: Eagle's Splendor's Cha
-        # raises it (user's Sythoril, 2026-12-15: Selfish Solo level 4 -> 6 after the potion). Made again here,
-        # without the song's own bonuses (it isn't sung yet when its level is set).
+        # buffs whose strength reads an ability or a skill read it with the other buffs on: they were made before
+        # Eagle's Splendor, potions etc. were added. A Bard Song's level needs Perform (user's Sythoril, 2026-12-15:
+        # Selfish Solo level 4 -> 6 after the potion); Rallying Cry (Valiant) and Divine Wrath's rounds use Cha,
+        # Epic Second Wind's heal Con, an Ioun stone your UMD. Made again here, each without its own bonuses.
         for i, it in enumerate(self.buff_items):
-            if it.name.startswith("Bard Song: "):
+            if it.name.startswith(B.READS_BUFFED):
                 del self.buff_items[i]
-                new = self.G.Item("Buff", "", it.name)
-                B._song(new, self, self.feats, it.name[11:])
-                self.buff_items.insert(i, new)
+                st = dict(self.state, active=[it.name])
+                self.buff_items.insert(i, (B.items(st, self) or [it])[0])
         # Divine Might / Divine Shield use your Cha as it is with the other buffs on (Eagle's Splendor, potions...);
         # the buff items were made before those were added (user, 2026-12-10: Vorbulk +8 with Cha 32)
         cha = max(0, self.mods["Cha"])
