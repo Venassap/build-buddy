@@ -2386,6 +2386,18 @@ check("Warpriest: Weapon Specialization (One-Handed Edged) from Cleric 12 (level
       (_wsid in _WP.owned_at(13), _wsid in _WP.owned_at(14)), (False, True))
 check("...so Fighter 2 / Cleric 28 Warpriest can take Epic Weapon Specialization at 24",
       [p.text for p in _WP.problems() if p.level == 24 and "Weapon" in p.text], [])
+# ...and a free Weapon Focus counts too: a Minotaur's Two-Handed (bug report, 2026-12-15)
+_wpm = bardb([("Cleric", 23), ("Fighter", 7)])
+_wpm.race = D.race_by_name["Minotaur"]["id"]
+_wpm.base.update({"Str": 16, "Wis": 16})
+_wpm.levels[2]["feats"]["bonus"] = _fid("Path of the Warpriest")
+_wpm.levels[22]["feats"]["bonus"] = _fid("Epic Weapon Focus (Two-Handed)")
+_wpm.levels[23]["feats"]["general"] = _fid("Epic Weapon Specialization (Two-Handed)")
+_WPM = R.Planner(D, _wpm)
+check("Minotaur Warpriest: Weapon Specialization (Two-Handed) from the race's free Weapon Focus",
+      _fid("Weapon Specialization (Two-Handed)") in _WPM.owned_at(12), True)
+check("...so Epic Weapon Specialization (Two-Handed) can follow at 24",
+      [p.text for p in _WPM.problems() if p.level == 24 and "Weapon" in p.text], [])
 _wp2 = bardb([("Cleric", 20), ("Fighter", 10)])
 _wp2.base.update({"Str": 16, "Wis": 16})
 _wp2.levels[2]["feats"]["bonus"] = _fid("Path of the Warpriest")

@@ -502,7 +502,13 @@ class Planner:
         first = before < 12 or self.cleric_path(level - 1) != "Path of the Warpriest"
         out = []
         for lv in (range(1, level + 1) if first else [level]):
-            for fid in self.b.levels[lv - 1]["feats"].values():
+            # free Weapon Focus feats count too (a Minotaur's Two-Handed at 1; bug report, user 2026-12-15)
+            self._in_warpriest = True
+            try:
+                free = self.granted_at(lv)
+            finally:
+                self._in_warpriest = False
+            for fid in list(self.b.levels[lv - 1]["feats"].values()) + free:
                 nm = self.d.feat_name(fid)
                 ws = self.d.feat_by_name.get(nm.replace("Weapon Focus (", "Weapon Specialization (", 1))
                 if nm.startswith("Weapon Focus (") and ws:
@@ -635,7 +641,8 @@ class Planner:
             for at, names in (PATH_GRANTS.get(path) or {}).items():
                 if before < at <= eff or (first and at <= eff):
                     out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
-        out += self._warpriest_specializations(level)
+        if not getattr(self, "_in_warpriest", False):
+            out += self._warpriest_specializations(level)
         if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
             path = self.cleric_path(level)
             if path == "Path of the Cloistered" and n == 3:
