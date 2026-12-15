@@ -78,6 +78,7 @@ class App:
         self.build = R.Build()
         self.path = None
         self.dirty = False
+        self._undo, self._redo, self._undo_build, self._last = [], [], None, None     # Undo / Redo (see _track)
         self.settings = load_settings()
         self.sel_level = 1
         try:
@@ -112,6 +113,16 @@ class App:
         root.bind_all("<Control-s>", key(lambda: self.save()))
         root.bind_all("<Control-S>", key(lambda: self.save_as()))
         root.bind_all("<Control-o>", key(lambda: self.open()))
+
+        def undo_key(fn):            # in a text box Ctrl+Z undoes your typing there (Tk's own), not a build change
+            def go(e):
+                if e.widget.winfo_toplevel() is root and not isinstance(e.widget, (tk.Text, tk.Entry)):
+                    fn()
+                    return "break"
+            return go
+        root.bind_all("<Control-z>", undo_key(lambda: self.undo()))
+        root.bind_all("<Control-y>", undo_key(lambda: self.redo()))
+        root.bind_all("<Control-Z>", undo_key(lambda: self.redo()))
         root.bind("<Escape>", lambda e: self.leave_full_screen() if self.full else None)
         # the size above is worked out from estimates: once it's showing, measure it and pull it fully on screen
         root.after(150, self.keep_on_screen)
@@ -219,6 +230,10 @@ class App:
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
                           ("Save as…", self.save_as), ("Import build…", self.import_compendium)):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
+        self.undo_btn = self.button(bar, "↶ Undo", lambda: self.undo(), state="disabled", disabledforeground=DIM)
+        self.undo_btn.pack(side="left", padx=(8, 6))
+        self.redo_btn = self.button(bar, "↷ Redo", lambda: self.redo(), state="disabled", disabledforeground=DIM)
+        self.redo_btn.pack(side="left", padx=(0, 6))
         # the rarely used ones in a menu on the right (packed before the note so a narrow window squeezes the note)
         self.more_menu = m = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG,
                                      activeforeground=TEXT, relief="flat", font=self.font)
@@ -659,6 +674,9 @@ class App:
         self.num_pick.bind("<<ComboboxSelected>>", self._num_level_picked)
         self.num_head = self.label(nf, "", font=self.bold, justify="left", wraplength=S(420))
         self.num_head.pack(anchor="w", padx=8)
+        # the build at a glance: HP, attack, damage, AC, saves; click one to jump to its breakdown below
+        self.num_sum = tk.Frame(nf, bg=PANEL)
+        self.num_sum.pack(fill="x", padx=6, pady=(6, 0))
         self.num_text = tk.Text(nf, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6)
         self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
@@ -1593,11 +1611,33 @@ class App:
         self.num_pick.current({"full": 0, "table": 1}.get(self.num_mode, 1 + self.num_mode if isinstance(self.num_mode, int) else 0))
         return min({"full": last, "table": self.sel_level}.get(self.num_mode, self.num_mode), last)
 
+    def _draw_summary(self, summary):
+        """The tiles above Numbers. Each jumps to its breakdown."""
+        t = self.num_text
+        for col, (cap, val, where) in enumerate(summary):     # equal shares of the width, however narrow
+            self.num_sum.columnconfigure(col, weight=1, uniform="tile")
+            tile = tk.Frame(self.num_sum, bg=BG, cursor="hand2")
+            tile.grid(row=0, column=col, sticky="ew", padx=(0, 4 if col < len(summary) - 1 else 0))
+            v = tk.Label(tile, text=val, bg=BG, fg=ACCENT, font=self.bold, cursor="hand2", anchor="w")
+            v.pack(fill="x", padx=6, pady=(4, 0))
+            c = tk.Label(tile, text=cap, bg=BG, fg=DIM, font=self.small, cursor="hand2", anchor="w")
+            c.pack(fill="x", padx=6, pady=(0, 4))
+
+            def jump(e, where=where):
+                t.yview(where)
+            for w in (tile, v, c):
+                w.bind("<Button-1>", jump)
+                w.bind("<Enter>", lambda e, tile=tile, v=v, c=c: [x.configure(bg=HOVER_BG) for x in (tile, v, c)])
+                w.bind("<Leave>", lambda e, tile=tile, v=v, c=c: [x.configure(bg=BG) for x in (tile, v, c)])
+
     def draw_numbers(self, p=None):
         p = p or R.Planner(self.data, self.build)
         t = self.num_text
         t.configure(state="normal")
         t.delete("1.0", "end")
+        for w in self.num_sum.winfo_children():
+            w.destroy()
+        summary = []            # (caption, value, where in the text)
         last = p.last_level()
         lv = self._num_level(last)
         if not lv:
@@ -1671,6 +1711,7 @@ class App:
                     t.insert("end", f"   {lead}{x}\n", "dim")
             t.insert("end", "\n")
         hp, hp_parts = n.hp()
+        summary.append(("HP", str(hp), t.index("end-1c")))
         block("Hit points", f"{hp}" + (f"   (naked {n0.hp()[0]})" if geared else ""), hp_parts,
               (["Temporary: " + ", ".join(n.temp_hp())] if buffed and n.temp_hp() else []))
         if geared:
@@ -1682,15 +1723,29 @@ class App:
                 wa = n.weapon_attack(slot, double_offhand=dbl)
                 if wa:
                     label = "other end" if dbl else slot.lower()
+                    if not any(c.startswith("Attack") for c, _, _ in summary):
+                        where = t.index("end-1c")
+                        summary.append(("Attack", wa["seq"].split("/")[0], where))
+                        picked = (self.build.overrides.get("damage_picks") or {}).get(slot) or []
+                        found = N.damage_lines(list(wa["extra"]) + [f"Critical {wa['crit']}"] +
+                                              list(n.gear.items[slot].vs) + list(wa["notes"]))
+                        on = [d[0] for d in found if d and d[1] in picked]
+                        summary.append(("Damage", f"~{N.damage_total(wa['damage'], on)[1]}" if on
+                                        else wa["damage"], where))
                     block(f"Attack: {wa['weapon']} ({label})", wa["seq"], wa["parts"])
                     item = n.gear.items[slot]
                     damage_block("Other end" if dbl else slot, wa, item.vs)
         ab, ab_parts, seq = n.attack_unarmed()
+        if not any(c.startswith("Attack") for c, _, _ in summary):
+            summary.append(("Attack (unarmed)", seq.split("/")[0], t.index("end-1c")))
         block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes())
         ac, ac_parts, ac_notes = n.ac()
+        summary.append(("AC", str(ac), t.index("end-1c")))
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes)
+        summary.append(("Fort/Ref/Will", " / ".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
         for name, total, parts in n.saves():
             block(name, total, parts)
+        self._draw_summary(summary)
         self._draw_casting(n, block)
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)
             if not geared:
@@ -1788,8 +1843,48 @@ class App:
         t.insert("end", f["description"])
 
     # ------------------------------------------------------------ refresh
+    def _track(self):
+        """Undo: remember the build as it was before each change. Called on every change and refresh; a build that
+        was opened, imported or started new starts a fresh history."""
+        cur = json.dumps(self.build.to_json(), sort_keys=True)
+        if self._undo_build is not self.build:
+            self._undo, self._redo, self._undo_build = [], [], self.build
+        elif cur != self._last:
+            self._undo.append(self._last)
+            del self._undo[:-100]               # the last 100 changes
+            self._redo.clear()
+        self._last = cur
+        if hasattr(self, "undo_btn"):
+            self.undo_btn.configure(state="normal" if self._undo else "disabled")
+            self.redo_btn.configure(state="normal" if self._redo else "disabled")
+
+    def _restore(self, state):
+        job = getattr(self, "_gear_job", None)        # a gear edit waiting to be saved would undo the undo
+        if job:
+            self.root.after_cancel(job)
+            self._gear_job = None
+        self.build = R.Build.from_json(json.loads(state))
+        self._undo_build, self._last = self.build, json.dumps(self.build.to_json(), sort_keys=True)
+        self.dirty = True
+        self._title()
+        self.refresh()
+        if getattr(self, "gear_list", None) is not None and self.gear_list.curselection():
+            self._gear_show()                         # the gear editor shows the item as it is now
+
+    def undo(self):
+        self._track()                                 # a change not yet seen
+        if self._undo:
+            self._redo.append(self._last)
+            self._restore(self._undo.pop())
+
+    def redo(self):
+        if self._redo:
+            self._undo.append(self._last)
+            self._restore(self._redo.pop())
+
     def mark_dirty(self, refresh=True):
         self.dirty = True
+        self._track()
         self._title()
         if refresh:
             self.refresh()
@@ -1799,6 +1894,7 @@ class App:
         self.root.title(f"{APP_NAME} {VERSION} — {self.build.name} ({name}){' *' if self.dirty else ''}")
 
     def refresh(self):
+        self._track()
         p = R.Planner(self.data, self.build)
         b = self.build
         # character
