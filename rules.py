@@ -584,16 +584,28 @@ class Planner:
             ranger_lv = self.classes_up_to(level).get(rid, 0)
             if before < 7 <= now and ranger_lv < 7 and "Woodland Stride" in self.d.feat_by_name:
                 out.append(self.d.feat_by_name["Woodland Stride"]["id"])
-        if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level):
+        if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level) and \
+                not getattr(self, "_in_oath", False):
             oath = self.oath(level)
             ids = [self.d.class_by_name[k]["id"] for k in OATH_CLASSES if k in self.d.class_by_name]
             eff = sum(self.classes_up_to(level).get(i, 0) for i in ids)
             before = sum(self.classes_up_to(level - 1).get(i, 0) for i in ids) if level > 1 else 0
             first = self.oath(level - 1) is None if level > 1 else True
             picked = {self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()}
+            free_done = False
             for at, names in OATH_GRANTS[oath].items():
                 if before < at <= eff or (first and at <= eff):
                     for x in names:
+                        if isinstance(x, tuple) and not free_done:
+                            # free feats count as having the needed one (an Orog's or Gnoll's Power Attack)
+                            self._in_oath, free = True, set()
+                            try:
+                                for lv in range(1, level + 1):
+                                    free.update(self.d.feat_name(f) for f in self.granted_at(lv))
+                            finally:
+                                self._in_oath = False
+                            picked |= free
+                            free_done = True
                         if isinstance(x, tuple):
                             x = x[0] if x[1] in picked and x[0] not in picked else None
                         if x and x in self.d.feat_by_name:

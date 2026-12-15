@@ -2372,6 +2372,16 @@ check("...with a Colossal Sword instead: no Weapon Master bonus, and a note says
       ("Superior Weapon Focus (Weapon of Choice)" in dict(_wa["parts"]), [n for n in _wa["notes"] if "Choice" in n]),
       (False, ["Not your Weapon of Choice (Giant Armament): no Weapon Master bonuses with a Colossal Sword."]))
 
+# An Oath's "with Power Attack" feat counts a free Power Attack too (an Orog's; same fix as the Minotaur Warpriest)
+_ov = bardb([("Paladin", 20)])
+_ov.race = D.race_by_name["Orog"]["id"]
+_ov.levels[2]["feats"]["general"] = _fid("Oath of Vengeance")
+_OV = R.Planner(D, _ov)
+check("Orog Paladin, Oath of Vengeance: Divine Might at 16 from the race's free Power Attack, not before",
+      (_fid("Divine Might") in _OV.owned_at(15), _fid("Divine Might") in _OV.owned_at(16)), (False, True))
+_ov.race = D.race_by_name["Human"]["id"]
+check("...a Human without Power Attack doesn't get it", _fid("Divine Might") in R.Planner(D, _ov).owned_at(20), False)
+
 # Warpriest's free Weapon Specialization at Cleric 12 is a real feat, so Epic Weapon Specialization can follow
 # (a builder: "can't pick Epic Weapon Spec", 2026-12-09). Epic WS is on the Fighter and Divine Champion lists only.
 _wp = bardb([("Fighter", 2), ("Cleric", 28)])
