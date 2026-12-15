@@ -233,6 +233,14 @@ rb.gear = {"Armour": {"name": "Jousting Plate", "text": "Armor Bonus +4 (AC Armo
 gp = [x.text for x in R.Planner(D, rb).problems() if x.where == "gear"]
 check("Cavalier-only plate on a Ranger needs UMD 45", any("needs Use Magic Device 45" in t for t in gp), True)
 check("True Neutral can use a 'Good or True Neutral' weapon", any("Heavenly Fire" in t for t in gp), False)
+rb.skills = {"Use Magic Device": 25}
+rb.base = {"Str": 10, "Dex": 10, "Con": 10, "Wis": 10, "Int": 10, "Cha": 10}
+rb.gear["Amulet"] = {"name": "Charm", "text": "Skill Bonus: Use Magic Device +20"}
+gp = [x.text for x in R.Planner(D, rb).problems() if x.where == "gear" and "Jousting" in x.text]
+check("UMD 45 plate with 44 UMD: short without buffs", any("needs Use Magic Device 45" in t for t in gp), True)
+rb.buffs = {"active": ["Eagle's Splendor"]}
+gp = [x.text for x in R.Planner(D, rb).problems() if x.where == "gear" and "Jousting" in x.text]
+check("...and Eagle's Splendor's Cha counts towards the UMD to wear it", any("with your buffs covers" in t for t in gp), True)
 
 # item wordings seen on real Arelith items
 it = G.Item("Armour", "AC Bonus +3\nPassive Concealment 30%\nSkill Bonus: Hide +5\n18+ Hard Dexterity Requirement\nMundane")

@@ -1708,12 +1708,20 @@ class Geared(Numbers):
                 continue
             if umd is None:
                 umd = self.skill("Use Magic Device")[0]
+                # ticked buffs count too (Eagle's Splendor's Cha: user's Sythoril, 2026-12-15): equip it buffed
+                bumd = umd
+                if (getattr(self.p.b, "buffs", None) or {}).get("active") and not isinstance(self, Buffed):
+                    bumd = Buffed(self.p, self.level).skill("Use Magic Device")[0]
             name = it.name or it.slot
             if it.umd:
                 if umd >= it.umd:
                     out.append(("info", f"{name}: {why}; your Use Magic Device {umd} covers its {it.umd}."))
+                elif bumd >= it.umd:
+                    out.append(("info", f"{name}: {why}; your Use Magic Device {bumd} with your buffs covers its "
+                                        f"{it.umd} ({umd} without them): put it on while buffed."))
                 else:
-                    out.append(("error", f"{name}: {why}; needs Use Magic Device {it.umd}, you'd have {umd}."))
+                    more = f" ({bumd} with your buffs)" if bumd > umd else ""
+                    out.append(("error", f"{name}: {why}; needs Use Magic Device {it.umd}, you'd have {umd}{more}."))
             else:
                 out.append(("warning", f"{name}: {why}. Its UMD requirement isn't in the text: paste it to check."))
         return out
