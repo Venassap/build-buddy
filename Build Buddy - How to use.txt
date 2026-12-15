@@ -152,7 +152,11 @@ RIGHT: tabs
             Someone else enchanting your item? Tick "Someone else
             enchants it" and set their level and tier. The Enchanter
             also warns you if a crafted rune needs a higher level
-            than your build's.
+            than your build's. "Add a crafted rune" offers Lesser
+            (tier 1), Greater (tier 2) and Masterwork (tier 3), and
+            says which kind to get (Bejeweled for jewellery, Blade
+            for melee weapons; Woven, Forged or Etched by what the
+            item is made of). It's on the Shopping list too.
             "Pick from recipes..." lists
             the Arelith wiki's craftable items for that slot (search
             and filter by type). For anything else (loot, custom

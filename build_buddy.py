@@ -2513,9 +2513,13 @@ class Enchanter(Dialog):
                           justify="left", wraplength=S(720)).pack(anchor="w")
         else:
             app.label(rf, "Add a crafted rune", DIM, app.small).pack(side="left")
-            runes = ["(none)"] + [f"Tier {t} {v['name']}: +{v['crafted']} motes, needs level {v['ilr']}"
-                                  for t, v in EN.data()["mote_cap"]["rune"].items()]
+            # "Tier 2: Greater rune ..." (what players call them; the wiki's Flickering): Tier N stays first
+            runes = ["(none)"] + [f"Tier {t}: {EN.RUNE_GRADES[int(t)]} rune: +{v['crafted']} motes, needs level "
+                                  f"{v['ilr']}" for t, v in EN.data()["mote_cap"]["rune"].items()]
             cb = ttk.Combobox(rf, textvariable=self.rune, values=runes, state="readonly", width=44)
+            kind = EN.rune_kind(self.slot, self.item.base)
+            app.label(rf, f"({'a ' + kind + ' Rune' if kind else 'Woven, Forged, Etched, Blade or Bejeweled'})",
+                      DIM, app.small).pack(side="right")
             cb.pack(side="left", padx=8)
             self.rune.set(runes[0])
             cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())

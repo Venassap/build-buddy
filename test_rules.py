@@ -2282,6 +2282,7 @@ check("A 1d4 damage on a non-recipe weapon is an enchantment: the permanent esse
 
 # Gear shopping list (user, 2026-12-10): recipe items say how they're crafted, plain items what to enchant and the gold
 import shopping as SHOP
+import enchant as EN_R
 _sb = bardb([("Fighter", 17)])
 _sb.name = "Shop test"
 _sb.gear = {"Armour": {"name": "Templar Armor", "base": 7,
@@ -2301,6 +2302,13 @@ check("...the text has both sections and a total",
 _sb.gear["Armour"]["text"] += "\nSkill Bonus: Discipline +2"
 check("...a line the recipe doesn't have is to enchant", SHOP.entries(_sb, 17, 0)[0]["get"],
       ["Skill Bonus: Discipline +2"])
+
+check("Rune items by their game names: Greater Bejeweled (ring), Masterwork Blade (scimitar), Lesser for a cloak",
+      [EN_R.rune_item(2, "Ring 1"), EN_R.rune_item(3, "Main hand", "Scimitar"), EN_R.rune_item(1, "Cloak")],
+      ["Greater Bejeweled Rune", "Masterwork Blade Rune", "Lesser Woven, Forged, Etched, Blade or Bejeweled Rune"])
+_sb.gear["Ring 1"]["text"] += "\nTier 2 Rune (crafted, Thorass)"
+check("...and a crafted rune is on the shopping list",
+      SHOP.entries(_sb, 21, 0)[1]["rune"], "Greater Bejeweled Rune (tier 2)")
 
 # Divine Might / Divine Shield use Cha with the other buffs on (user, 2026-12-10: Vorbulk showed +8, Cha 32 = +11)
 _dm = bardb([("Fighter", 6), ("Blackguard", 10)])

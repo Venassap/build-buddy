@@ -73,6 +73,30 @@ def tier(nums):
     return (m, "magic", magic) if m >= u else (u, "mundane", mundane)
 
 
+# what the rune items are called in game (user, 2026-12-15): Lesser / Greater / Masterwork for tiers 1 / 2 / 3, and
+# Woven (Tailoring), Forged (Smithing), Etched (Carpentry), Blade (melee weapons) or Bejeweled (jewellery)
+RUNE_GRADES = {1: "Lesser", 2: "Greater", 3: "Masterwork"}
+RUNE_KINDS = ("Woven", "Forged", "Etched", "Blade", "Bejeweled")
+
+
+def rune_kind(slot, base=None):
+    """The kind of rune item for this slot, when it's clear: Bejeweled for rings and amulets, Blade for a melee
+    weapon. None otherwise (it goes by what the item is made of)."""
+    if slot in ("Ring 1", "Ring 2", "Amulet"):
+        return "Bejeweled"
+    w = G.weapons().get(base) if slot in ("Main hand", "Off hand") and base else None
+    if w and not ({"Missile", "Thrown"} & set(w["groups"])):
+        return "Blade"
+    return None
+
+
+def rune_item(tier_n, slot=None, base=None):
+    """ "Greater Bejeweled Rune", or "Greater Woven, Forged or Etched Rune" when the item decides."""
+    kind = rune_kind(slot, base) if slot else None
+    kinds = kind or "Woven, Forged, Etched, Blade or Bejeweled"
+    return f"{RUNE_GRADES.get(tier_n, '')} {kinds} Rune".strip()
+
+
 def rune(item):
     """(tier, natural) or (0, False). A crafted rune is written "Tier N Rune (crafted, Script)"."""
     best = (0, False)

@@ -74,6 +74,8 @@ def slot_entry(slot, saved, level, tier_n):
             # a recipe item comes over its cap with what it has; only what you add has to fit
             "over": bool(get) and cap["free"] < 0, "free": cap["free"], "recipe": rec, "built_in": built_in,
             "essences": {k: v for k, v in ES.of(saved, slot).items() if v},
+            "rune": next((EN.rune_item(int(m.group(1)), slot, base) + f" (tier {m.group(1)})"
+                          for m in (re.match(r"Tier (\d) Rune \(crafted", l, re.I) for l in lines) if m), None),
             "essence_warn": ES.lines(saved, slot, item.damage)[2]}
 
 
@@ -110,6 +112,8 @@ def text(build, nums):
 
     def block(e):
         rows = [f"[ ] {e['slot']:<{w}}  {e['name']}", f"    {'':<{w}}  {e['how']}"]
+        if e["rune"]:
+            rows.append(f"    {'':<{w}}  Rune to add: {e['rune']}")
         if e["get"]:
             rows.append(f"    {'':<{w}}  Enchant on ({e['motes']} motes, {e['gold']:,} gold):")
             rows += [f"    {'':<{w}}    - {l}" for l in e["get"]]
