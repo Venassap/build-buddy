@@ -32,25 +32,52 @@ def path(c):
     return os.path.join(R.DATA, "builds", c["file"])
 
 
+def split_label(label):
+    """("Assassins", "WM 5 Sin") from "Assassins  ·  WM 5 Sin  (also in Weapon Masters)"."""
+    label = re.sub(r"\s+\(also in .*\)$", "", label)
+    return tuple((label.split("  ·  ") + [""])[:2])
+
+
+def _levels_key(rows):
+    """A build's level rows (level, class, feats, ability): the same build saved in two class sheets matches."""
+    return json.dumps([[str(c).strip().lower() for c in r[1:6]] for r in rows
+                       if len(r) > 1 and str(r[1]).strip().isdigit()])
+
+
 def load(key, data=None):
     """[(label, rows, link)] of one compendium's build tabs, sorted by label; [] if its file is missing.
-    Tabs saved without a "build" mark (the older compendium) are checked for levels with `data` (a GameData)."""
+    Tabs saved without a "build" mark (the older compendium) are checked for levels with `data` (a GameData).
+    A build saved under two classes (Assassins · WM 5 Sin and Weapon Masters · 5 Sin) is listed once, as
+    "Assassins  ·  WM 5 Sin  (also in Weapon Masters)", with the copy that has the most filled in."""
     c = next(x for x in COMPENDIUMS if x["key"] == key)
     try:
         with open(path(c), encoding="utf-8") as f:
             comp = json.load(f)
     except (OSError, ValueError):
         return []
-    out = []
+    found = {}
     for sid, s in comp.get("sheets", {}).items():
         for t in s.get("tabs", []):
             rows = t.get("rows")
+            if not rows:
+                continue
             build = t.get("build")
             if build is None:
                 build = data is None or I.level_rows(data, rows) >= 10
-            if not rows or not build:
+            if not build:
                 continue
-            out.append((f"{s['title']}  ·  {t['name']}", rows, sheet_link(sid)))
+            k = _levels_key(rows)
+            found.setdefault(k if k != "[]" else sid + t["name"], []).append(
+                (f"{s['title']}  ·  {t['name']}", rows, sheet_link(sid)))
+    out = []
+    for copies in found.values():
+        copies.sort(key=lambda x: x[0].lower())
+        filled = max(copies, key=lambda x: sum(str(c).strip().isdigit() for r in x[1] for c in r))
+        label = copies[0][0]
+        others = sorted({split_label(x[0])[0] for x in copies[1:]} - {split_label(label)[0]})
+        if others:
+            label += f"  (also in {', '.join(others)})"
+        out.append((label, filled[1], filled[2]))
     return sorted(out, key=lambda x: x[0].lower())
 
 

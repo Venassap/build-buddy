@@ -48,9 +48,9 @@ def main():
         for label, rows, link in C.load(comp["key"], DATA):
             if I.level_rows(DATA, rows) < 10:            # not a build tab (notes, gear lists...)
                 continue
-            group, tab = (label.split("  ·  ") + [""])[:2]
+            group, tab = C.split_label(label)
             title = I.sheet_title(rows, "")
-            name = f"{title} ({tab})" if title and re.search(r"\d", title) else label.replace("  ·  ", " - ")
+            name = f"{title} ({tab})" if title and re.search(r"\d", title) else f"{group} - {tab}"
             build, notes = import_sheet(rows, name, tab)
             p = R.Planner(DATA, build)
             last = p.last_level()
@@ -66,6 +66,7 @@ def main():
                 "file": fname + ".json",
                 "list": tag,
                 "group": group,
+                "also_in": re.findall(r"\(also in (.*)\)$", label)[0].split(", ") if "(also in" in label else [],
                 "name": build.name,
                 "race": race["name"] if race else None,
                 "classes": classes,

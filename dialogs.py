@@ -1230,7 +1230,7 @@ class CompendiumPicker(Dialog):
         if not sel:
             return
         label, rows, link, title = self.shown[sel[0]]
-        group, tab = (label.split("  ·  ") + [""])[:2]
+        group, tab = self.C.split_label(label)
         name = (f"{title} ({tab})" if self.which == "top" else title) if re.search(r"\d", title or "") else label
         b, notes = I.from_rows(self.app.data, rows, name, tab=tab)
         b.notes = (b.notes + "\n\n" if b.notes else "") + f"Imported from {group} ({tab}): {link}"

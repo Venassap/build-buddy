@@ -43,6 +43,11 @@ WORDS = [  # builder shorthand -> the game's words (applied in order, on lowerca
     (r"^ki strike ([1-3])$", r"ki strike +\1"), (r"^ki strike ([45])$", r"improved ki strike +\1"),
     (r"\bedr\s*([1-3])\b", r"epic damage reduction \1"), (r"^woc\s*:?\s*(.+)$", r"weapon of choice (\1)"),
     (r"\bgrenade basics\b", "grenadier basics"), (r"\bskirimsh\b", "skirmish"), (r"\bbloodlust\b", "blood lust"),
+    # Loremaster Secrets by their nicknames (the Top-Rated sheets; the user, 2026-12-16)
+    (r"^(?:hp|health) trick$", "secret knowledge of health"), (r"^(?:ac|dodge) trick$", "secret knowledge of dodge trick"),
+    (r"^(?:ab|weapon) trick$", "secret knowledge of weapon trick"), (r"^scry(?: secret)?$", "secret knowledge of divination"),
+    (r"^conjuration secret$", "secret knowledge of summoning"), (r"^(\w+) secret$", r"secret knowledge of \1"),
+    (r"^disruptive shot$", "disrupting shot"), (r"^bladesong(?: style)?$", "path of the bladesinger"),
     (r"^abj\w* champion$", "path of the abjurant champion"), (r"^skirmish maneuvers?$", "method: skirmish maneuver"),
     (r"^eldritch mastery (?:iii|3)$", "epic eldritch mastery"), (r"^eldritch mastery (?:ii|2)$", "greater eldritch mastery"),
     (r"\bdisc\b", "discipline"),
@@ -220,6 +225,7 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
         race_note = None
     b.race = race
     fm = FeatMatcher(data)
+    fm.commands = 0
     fm.pact = next((x for x in ("abyssal", "undying", "star", "infernal", "fathomless", "night hag", "unseelie fey")
                     if x in (name + " " + tab).lower()), None)
     notes = [race_note] if race_note else []
@@ -272,6 +278,14 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
                     part = part.strip("()").strip()
                 if not part:
                     continue
+                if re.fullmatch(r"epic command", part.strip(), re.I):
+                    # the builder's "pick a Secret with a command": Warding, Summoning, Divination, Illusion or
+                    # Teleportation (the user, 2026-12-16)
+                    pick = COMMAND_SECRETS[min(fm.commands, len(COMMAND_SECRETS) - 1)]
+                    fm.commands += 1                      # a second one takes the next Secret
+                    notes.append(f"Level {lv}: 'Epic Command' is the player's choice of the Loremaster Secrets of "
+                                 f"Warding, Summoning, Divination, Illusion or Teleportation; put in {pick}.")
+                    part = "Secret Knowledge of " + pick
                 if re.search(r"\bor\b", part, re.I):         # "WF: 1h Edge or Conc": the first, and a note
                     first = re.split(r"\s*\(?\bor\b", part, flags=re.I)[0].strip(" (")
                     notes.append(f"Level {lv}: '{part}' is the player's choice; put in {first}.")
@@ -311,8 +325,78 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
         _assign(p, lv, ids, notes)
     _fill_paths(p, " ".join([name, tab] + [str(c) for r in rows[:2] for c in r]), notes)
     sheet_notes = _sheet_extras(data, rows, b, notes, tab)
+    _repair(p, notes)
     b.notes = "\n\n".join(x for x in (("Import notes:\n" + "\n".join(notes)) if notes else "", sheet_notes) if x)
     return b, notes
+
+
+COMMAND_SECRETS = ["Warding", "Summoning", "Divination", "Illusion", "Teleportation"]
+
+
+def _repair(p, notes):
+    """Mend what builders' sheets commonly get wrong, noting each change (the user, 2026-12-16: these are slips when
+    making the sheets, not the builder's intent):
+    - a feat picked again that the build already has: the pick is dropped;
+    - feats in the wrong order (Epic Weapon Specialization before Epic Weapon Focus, Divine Shield before the class
+      gives Turn Undead): swapped with the nearest later pick, only when that clears problems;
+    - skill ranks a class or feat needs (Weapon Master's Intimidate 4, Shadowdancer's Hide 10...) that the sheet left
+      out: added to the skills plan, even if that goes over the points (easy to adjust)."""
+    d, b = p.d, p.b
+    errs = lambda: [x for x in p.problems() if x.kind == "error"]
+    for x in errs():
+        m = re.match(r"(.+?): already have it\.$", x.text)
+        if m and x.level:
+            feats = b.levels[x.level - 1]["feats"]
+            slot = next((k for k, f in feats.items() if d.feat_name(f) == m.group(1)), None)
+            if slot:
+                del feats[slot]
+                notes.append(f"Level {x.level}: {m.group(1)} was picked again, but the build already has it; "
+                             "the pick is left empty.")
+    for _ in range(8):
+        cur = errs()
+        swapped = False
+        for x in cur:
+            m = re.match(r"(.+?): needs ([^,]+?)\.?$", x.text)        # one named feat, not "one of ..." or BAB
+            need = d.feat_by_name.get(m.group(2)) if m else None
+            if not need or not x.level:
+                continue
+            here = b.levels[x.level - 1]["feats"]
+            slot = next((k for k, f in here.items() if d.feat_name(f) == m.group(1)), None)
+            arrives = next((lv for lv in range(x.level + 1, len(b.levels) + 1)
+                            if need["id"] in p.owned_at(lv)), None)
+            if not slot or not arrives:
+                continue
+            # the needed feat itself when the sheet picks it later, else the nearest like-for-like pick from then on
+            tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1)
+                     for k, f in b.levels[lv - 1]["feats"].items() if f == need["id"]]
+            tries += [(lv, slot) for lv in range(arrives, len(b.levels) + 1) if slot in b.levels[lv - 1]["feats"]]
+            for lv2, slot2 in tries:
+                there = b.levels[lv2 - 1]["feats"]
+                here[slot], there[slot2] = there[slot2], here[slot]
+                if len(errs()) < len(cur):
+                    notes.append(f"Levels {x.level} and {lv2}: {d.feat_name(there[slot2])} and "
+                                 f"{d.feat_name(here[slot])} swapped (the sheet had them in the wrong order).")
+                    swapped = True
+                    break
+                here[slot], there[slot2] = there[slot2], here[slot]
+            if swapped:
+                break
+        if not swapped:
+            break
+    for _ in range(3):
+        added = False
+        for x in errs():
+            if "at most" in x.text:                       # the levels can't reach it: more ranks won't help
+                continue
+            for m in re.finditer(r"(\d+) ranks of ([A-Z][A-Za-z ]+?)(?=[,;.(]| first|$)", x.text):
+                need, sk = int(m.group(1)), m.group(2).strip()
+                if sk in d.skill_by_name and b.skills.get(sk, 0) < need:
+                    b.skills[sk] = need
+                    notes.append(f"Skills: {sk} set to {need} ranks ({x.text.split(' needs')[0]} needs them; "
+                                 "the sheet left them out).")
+                    added = True
+        if not added:
+            break
 
 
 # ------------------------------------------------------------ the rest of a sheet: stats, Gifts, skills, its numbers

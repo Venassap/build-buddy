@@ -3208,20 +3208,48 @@ with _zf.ZipFile(_dx, "w") as _z:
 check("The build directory's class links are read (not its own link)", CMP._directory_links(_dx), [("Paladins", "ABC123")])
 
 # Top-Rated sheets with wrong starting stats, corrected (the user's PGCC point buys, 2026-12-16)
-_top = {l.strip(): rows for l, rows, k in CMP.load("top")}
+_top = {"  ·  ".join(CMP.split_label(l)): rows for l, rows, k in CMP.load("top")}
 def _topb(label):
-    return I.from_rows(D, _top[label], I.sheet_title(_top[label], ""), tab=label.split("·")[1].strip())[0]
+    return I.from_rows(D, _top[label], I.sheet_title(_top[label], ""), tab=CMP.split_label(label)[1])[0]
 for _l, _want in (("Dragon Disciples  ·  WM", {"Str": 17, "Dex": 13, "Con": 12, "Int": 13, "Wis": 8, "Cha": 11}),
                   ("Liberators  ·  WM", {"Str": 16, "Dex": 13, "Con": 12, "Int": 14, "Wis": 8, "Cha": 13}),
                   ("Spellswords  ·  Str Marauder", {"Str": 16, "Dex": 8, "Con": 16, "Int": 16, "Wis": 8, "Cha": 8}),
                   ("Rangers  ·  WM", {"Str": 17, "Dex": 13, "Con": 14, "Int": 14, "Wis": 8, "Cha": 8}),
-                  ("Warlocks  ·  EDR PM", {"Str": 8, "Dex": 8, "Con": 18, "Int": 8, "Wis": 8, "Cha": 17}),
+                  ("Palemasters  ·  Warlock EDR", {"Str": 8, "Dex": 8, "Con": 18, "Int": 8, "Wis": 8, "Cha": 17}),
                   ("Warlocks  ·  Dex HBlow", {"Str": 16, "Dex": 16, "Con": 12, "Int": 8, "Wis": 8, "Cha": 14})):
-    if _l in _top:
-        check(f"Top-Rated {_l}: starting stats as on the PGCC", _topb(_l).base, _want)
+    check(f"Top-Rated {_l}: starting stats as on the PGCC", _topb(_l).base, _want)
 check("Top-Rated Dex HBlow: the Charisma Gift the sheet forgot", _topb("Warlocks  ·  Dex HBlow").gifts, ["Gift of Confidence"])
 check("No builder's own text ('Honest Assessment') in imported notes",
       sum("From the sheet" in _topb(l).notes for l in _top), 0)
+
+def _picks(b, name):
+    return [i + 1 for i, lv in enumerate(b.levels) for f in lv["feats"].values() if D.feat_name(f) == name]
+check("Doubled-up builds are listed once", (len(_top), "Weapon Masters  ·  5 Sin" in _top,
+      any("WM 5 Sin  (also in Weapon Masters)" in l for l, r, k in CMP.load("top"))), (len(_top), False, True))
+_b = _topb("Bards  ·  LM Dirge")
+check("'Epic Command' twice: two different command Secrets",
+      (_picks(_b, "Secret Knowledge of Warding"), _picks(_b, "Secret Knowledge of Summoning")), ([16], [27]))
+_b = _topb("Loremasters  ·  Wizard")
+check("'Health Trick', 'Dodge Trick', 'Scry Secret' are Loremaster Secrets",
+      (_picks(_b, "Secret Knowledge of Health"), _picks(_b, "Secret Knowledge of Dodge Trick"),
+       _picks(_b, "Secret Knowledge of Divination")), ([19], [18], [20]))
+check("'Bladesong Style' is the Bladesinger Path", _picks(_topb("Spellswords  ·  Bladesinger"), "Path of the Bladesinger"), [12])
+check("'Disruptive Shot' is Disrupting Shot", _picks(_topb("Rangers  ·  Deep Archer (Old)"), "Disrupting Shot"), [10])
+# the sheets' slips, mended (the user, 2026-12-16)
+_b = _topb("Knights  ·  Liberator")
+check("Liberator: Divine Shield moved after Liberator 3's Turn Undead", (_picks(_b, "Divine Shield"), _picks(_b, "Improved Expertise")), ([18], [12]))
+_b = _topb("Loremasters  ·  Swash")
+check("Swashbuckler: Epic Dodge moved after Swashbuckler 26's Improved Evasion", (_picks(_b, "Epic Dodge"), errors(R.Planner(D, _b))), ([30], []))
+_b = _topb("Assassins  ·  WM 5 Sin")
+check("Epic Weapon Specialization swapped to after Epic Weapon Focus",
+      (_picks(_b, "Epic Weapon Focus (One-Handed Edged)"), _picks(_b, "Epic Weapon Specialization (One-Handed Edged)")), ([24], [27]))
+_b = _topb("Rogues  ·  1h WM")
+check("Weapon Master's Intimidate 4, left off the sheet, is added", _b.skills.get("Intimidate"), 4)
+_b = _topb("Shadowdancers  ·  1h WM")
+check("Shadowdancer's Hide 10 / Move Silently 8 / Tumble 5 are added",
+      (_b.skills.get("Hide", 0) >= 10, _b.skills.get("Move Silently", 0) >= 8, _b.skills.get("Tumble", 0) >= 5), (True, True, True))
+_b = _topb("Spellswords  ·  Bladesinger")
+check("A feat picked again that the build already has is dropped", _picks(_b, "Dodge").count(15), 0)
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
