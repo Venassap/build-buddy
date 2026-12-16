@@ -3304,6 +3304,16 @@ check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
 check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
       (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
 
+import json as _json
+_clean = [v for v in _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "builds",
+          "top_rated_notes.json"), encoding="utf-8"))["notes"].values() if v]
+_bad = re.compile(r"\b(fuck\w*|shit\w*|piss|ass|cuck\w*|retard\w*|cancer\w*|pussy|cock\w*|waifu\w*|bullshit|af|idk|lowkey)\b", re.I)
+check("builder's notes: no swearing or slang left", [v[:40] for v in _clean if _bad.search(v)], [])
+check("builder's notes: no digs at Arelith's team ('nerf this')", [v[:40] for v in _clean if re.search(r"nerf this|devs?\b", v, re.I)], [])
+_b = _topb("Palemasters  ·  Harb WM")
+check("builder's notes: the cleaned note is shown with the build", "The builder's notes:\nIn my opinion, this is the strongest melee build" in _b.notes, True)
+check("builder's notes: a rewritten note isn't shown", I.builder_notes([["This is a brand new note the builder wrote later, not cleaned up yet at all."]]), [])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

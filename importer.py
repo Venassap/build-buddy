@@ -729,8 +729,41 @@ def _sheet_extras(data, rows, b, notes, tab=""):
         how = next((str(x).strip() for row in rows[:2] for x in row if str(x).strip().startswith("AB/AC/HP")), "")
         out.append("The sheet's numbers: " + ", ".join(f"{k} {nums[k]}" for k in ("HP", "AB", "AC") if k in nums) +
                    (f"\n({how})" if how else ""))
-    # the builders' own long notes ("Honest Assessment") are left out on purpose: not for the program (the user)
+    # the builders' own long notes ("Honest Assessment"): only the cleaned-up copies in data/builds/top_rated_notes.json
+    # are shown (the user, 2026-12-16: helpful for new players, but not as written). A note that isn't in the file
+    # (another sheet, or one the builder has rewritten since) is left out.
+    clean = builder_notes(rows)
+    if clean:
+        out.append("The builder's notes:\n" + "\n\n".join(clean))
     return "\n\n".join(out)
+
+
+_CLEAN_NOTES = None
+
+
+def builder_notes(rows):
+    """The cleaned-up builder's notes for a sheet's rows, in sheet order (see data/builds/top_rated_notes.json)."""
+    global _CLEAN_NOTES
+    import hashlib
+    import json
+    import os
+    if _CLEAN_NOTES is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "builds", "top_rated_notes.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _CLEAN_NOTES = json.load(f).get("notes", {})
+        except (OSError, ValueError):
+            _CLEAN_NOTES = {}
+    found = []
+    for row in rows:
+        for x in row:
+            t = str(x).strip()
+            if len(t) < 60:
+                continue
+            note = _CLEAN_NOTES.get(hashlib.sha1(t.encode("utf-8")).hexdigest()[:12])
+            if note and note not in found:
+                found.append(note)
+    return found
 
 
 def _assign(p, lv, ids, notes):

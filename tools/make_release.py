@@ -12,7 +12,8 @@ FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "
          "data/classes.json", "data/feats.json", "data/base_items.json", "data/skills.json", "data/race_feats.json", "data/recipes.json",
          "data/wiki/gifts.json", "data/wiki/auto_granted.json", "data/wiki/arelith_deities.json",
          "data/wiki/deity_rules.json", "data/wiki/race_rules.json", "data/wiki/domains.json", "data/wiki/weapons.json", "data/wiki/dweomercraft.json", "data/wiki/assembly_template.json",
-         "data/builds/arelith_build_compendium.json", "data/builds/top_rated_compendium.json"]
+         "data/builds/arelith_build_compendium.json", "data/builds/top_rated_compendium.json",
+         "data/builds/top_rated_notes.json"]
 
 
 def main():
