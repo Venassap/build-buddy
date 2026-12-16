@@ -786,6 +786,10 @@ class Planner:
     def owned_all(self):
         return self.owned_before(self.last_level() + 1)
 
+    # bonus picks the PGCC offers that the game's tables don't list (PGCC, the user 2026-12-16: Rogue 3 / Fighter 2's
+    # Fighter bonus feat offered Ambidexterity and Dirty Fighting)
+    PGCC_BONUS = {"Fighter": {"Ambidexterity", "Dirty Fighting"}}
+
     def slot_allows(self, kind, cid, fid, level):
         """Is this feat the right kind for this slot (before its requirements)?"""
         f = self.d.feats.get(fid)
@@ -799,6 +803,8 @@ class Planner:
                 return False, f"{self.d.classes[cid]['name']} {at}'s bonus feat is its path, nothing else"
             how = lists.get(cid, (None,))[0]
             if how in ("general or bonus", "bonus only"):
+                return True, ""
+            if f["name"] in self.PGCC_BONUS.get(self.d.classes[cid]["name"], ()):
                 return True, ""
             return False, f"not on the {self.d.classes[cid]['name']} bonus feat list"
         if f["all_classes"]:

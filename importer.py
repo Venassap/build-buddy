@@ -225,6 +225,49 @@ SHEET_FIXES = [
      "note": "Epic Weapon Focus moves to level 21 (swapped with Armor Skin) so it comes before Epic Weapon "
              "Specialization: a Liberator can't take Epic Weapon Specialization. Another way: swap Epic Weapon Focus "
              "with Great Dexterity at level 21 instead."},
+    {"title": "Cleric (23), Rogue (4), Vigilante (3)", "drop": ["Cause of Vigilance"],
+     "note": "Level 29: Cause of Vigilance left out (left over from a Vigilante sheet); a free pick for you."},
+    {"title": "Fighter (8), Weapon Master (7), Earthkin Defender (15)", "replace": [("Knockdown", "Dodge")],
+     "note": "Level 3: Dodge instead of Knockdown, for Mobility at 6."},
+    {"title": "Rogue (10), Shadowdancer (13), Weapon Master (7)",
+     "replace": [("Whirlwind Attack", "Toughness"), ("Spring Attack", "Whirlwind Attack"),
+                 ("Method: Signature Weapon", "Spring Attack")],
+     "note": "Weapon Master needs Whirlwind Attack before level 12: Spring Attack at 7 (instead of Signature Weapon, "
+             "1 less AB), Whirlwind Attack at 9, and Toughness at 12 (a free pick)."},
+    {"title": "Shadow Sorcerer (23), Shadowdancer (4), Blackguard (3)",
+     "replace": [("Empower Spell", "Dodge"), ("Maximize Spell", "Mobility")],
+     "note": "Shadowdancer needs Dodge and Mobility: they take the places of Empower Spell and Maximize Spell."},
+    {"title": "Enchanter Wizard (23), Shadowdancer (4), Specialist (3)",
+     "replace": [("Empower Spell", "Dodge"), ("Toughness", "Mobility")],
+     "note": "Shadowdancer needs Dodge and Mobility: they take the places of Empower Spell and Toughness."},
+    {"title": "Warlock (30), Human", "tabs": ("Fiend Summoner",),
+     "set": [(24, "bonus", "Greater Eldritch Summon")],
+     "note": "Epic Eldritch Summon at 28 needs Greater Eldritch Summon. Both it and Agonizing Blast can only be Warlock "
+             "bonus feats, so Greater Eldritch Summon takes Agonizing Blast's place at 24."},
+    {"title": "Cleric (23), Fighter (4), Specialist (3)", "tabs": ("Str Warpriest",),
+     "set": [(21, "general", "Greater Spell Focus (Abjuration)"), (27, "bonus", "Epic Spell Focus (Abjuration)"),
+             (30, "general", "Epic Spell: Elemental Avatar")],
+     "note": "A Cleric's epic bonus feats can't be Greater Spell Focus: it moves to 21, Epic Spell Focus: Abjuration "
+             "to the bonus feat at 27 and Epic Spell: Elemental Avatar to 30."},
+    {"title": "Cleric (23), Fighter (4), Rogue (3)", "tabs": ("Ranged Seeker",),
+     "set": [(26, "bonus", "Armor Skin"), (27, "general", "Epic Spell: Elemental Avatar")],
+     "note": "Epic Spell: Elemental Avatar isn't a Cleric bonus feat: it moves to 27 (instead of Epic Skill Focus: "
+             "Spot) and Armor Skin takes the bonus feat at 26."},
+    {"title": "", "tabs": ("Pure SotH",),
+     "set": [(21, "general", "Epic Reputation"), (23, "bonus", "Lasting Inspiration"), (30, "general", "Epic Skill Focus (Perform)")],
+     "note": "Lasting Inspiration needs 25 Perform and Song of the Heart needs Epic Reputation: Epic Reputation at 21, "
+             "Lasting Inspiration at 23 and Epic Skill Focus: Perform at 30 (instead of the free pick there)."},
+    {"title": "Abjuration Wizard (11), Palemaster (16), Monk (3)",
+     "set": [(23, "bonus", "Great Intelligence"), (26, "bonus", "Epic Spell Focus (Transmutation)"),
+             (30, "general", "Epic Spell: Epic Mage Armor")],
+     "note": "Epic Spell Focus needs 9th level spells, which this build casts from level 26 (Pale Master adds a caster "
+             "level every 2 levels for spells other than Necromancy): Epic Spell Focus: Transmutation at 26, "
+             "Epic Mage Armor at 30 (instead of the free pick there) and Great Intelligence at 23."},
+    {"title": "Ranger (21), Fighter (4), Weapon Master (5)", "add": [(5, "Ranger Path: Highlander")],
+     "note": "Ranger 2: Highlander Path (the sheet doesn't say; the likely one). Ranger 12 still needs a Ranger Spec: "
+             "pick the one you want."},
+    {"title": "Harbinger (7), Weapon Master (7), Palemaster (16)",
+     "note": "Hex of Hallucination needs a Dark Focus: pick the one you want at Harbinger 5."},
     {"title": "Harbinger (7), Divine Champion (16), Weapon Master (7)", "tabs": ("Harb WM",),
      "add": [(6, "Divine Patronage")],
      "note": "Divine Patronage added at level 6 (Harbinger's bonus feat): it gives the Turn Undead that Divine Might "
@@ -252,6 +295,18 @@ def _apply_fixes(p, fixes, notes):
             if a and c:
                 fa, fc = b.levels[a[0]]["feats"], b.levels[c[0]]["feats"]
                 fa[a[1]], fc[c[1]] = fc[c[1]], fa[a[1]]
+        for x, y in f.get("replace", []):
+            for lv in b.levels:
+                for k, v in list(lv["feats"].items()):
+                    if d.feat_name(v) == x:
+                        lv["feats"][k] = d.feat_by_name[y]["id"]
+        for x in f.get("drop", []):
+            for lv in b.levels:
+                for k, v in list(lv["feats"].items()):
+                    if d.feat_name(v) == x:
+                        del lv["feats"][k]
+        for lv, slot, n in f.get("set", []):
+            b.levels[lv - 1]["feats"][slot] = d.feat_by_name[n]["id"]
         for lv, n in f.get("add", []):
             fid = d.feat_by_name[n]["id"]
             free = [k for k, kind, cls in p.slots_at(lv) if k not in b.levels[lv - 1]["feats"]
@@ -442,21 +497,33 @@ def _repair(p, notes):
         cur = errs()
         swapped = False
         for x in cur:
-            m = re.match(r"(.+?): needs (?:one of )?(.+?)\.?$", x.text)    # a named feat (or one of several), not BAB
-            options = [d.feat_by_name[n] for n in re.split(r",\s*|\s+or\s+", m.group(2)) if n in d.feat_by_name] \
-                if m else []
-            if not options or not x.level:
+            m = re.match(r"(.+?): needs (?:one of )?(.+?)\.?$", x.text)    # a named feat (or one of several)
+            if not m or not x.level:
                 continue
+            options = [d.feat_by_name[n] for n in re.split(r",\s*|\s+or\s+", re.sub(r"\s*\((?:you'd|at most)[^)]*\)$", "", m.group(2)))
+                       if n in d.feat_by_name]
             here = b.levels[x.level - 1]["feats"]
             slot = next((k for k, f in here.items() if d.feat_name(f) == m.group(1)), None)
-            arrives = next((lv for lv in range(x.level + 1, len(b.levels) + 1)
-                            if any(o["id"] in p.owned_at(lv) for o in options)), None)
-            if not slot or not arrives:
+            if not slot:
                 continue
-            # the needed feat itself when the sheet picks it later, else the nearest like-for-like pick from then on
-            tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1)
-                     for k, f in b.levels[lv - 1]["feats"].items() if f in [o["id"] for o in options]]
-            tries += [(lv, slot) for lv in range(arrives, len(b.levels) + 1) if slot in b.levels[lv - 1]["feats"]]
+            kind = dict((k, kd) for k, kd, c in p.slots_at(x.level)).get(slot)
+            same = lambda lv: [k for k, kd, c in p.slots_at(lv) if k in b.levels[lv - 1]["feats"]
+                               and (k == slot or kd == kind == "general")]
+            if options:
+                arrives = next((lv for lv in range(x.level + 1, len(b.levels) + 1)
+                                if any(o["id"] in p.owned_at(lv) for o in options)), None)
+                if not arrives:
+                    continue
+                # the needed feat itself when the sheet picks it later, else the nearest like-for-like pick from then
+                tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1)
+                         for k, f in b.levels[lv - 1]["feats"].items() if f in [o["id"] for o in options]]
+                tries += [(lv, k) for lv in range(arrives, len(b.levels) + 1) for k in same(lv)]
+            elif re.match(r"(BAB \d+|spell level \d+)", m.group(2)):
+                # too early for its BAB or spell level (Weapon Focus at Rogue 1, Epic Spell Focus before 9th level
+                # spells): the nearest later like-for-like pick (the user, 2026-12-16)
+                tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1) for k in same(lv)]
+            else:
+                continue
             for lv2, slot2 in tries:
                 there = b.levels[lv2 - 1]["feats"]
                 here[slot], there[slot2] = there[slot2], here[slot]

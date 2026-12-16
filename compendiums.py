@@ -40,6 +40,10 @@ OUTDATED = [
 ]
 
 
+# builds left out of the list (the user, 2026-12-16): ("class sheet", "tab")
+DROPPED = {("Weapon Masters", "2h SD")}       # leaves Weapon Master after 2 levels, Shadowdancer 11 before epic
+
+
 def outdated(label):
     """Why a build is out of date ("out of date: the old Monk class"), or None."""
     return next((why for pat, why in OUTDATED if re.search(pat, label.lower())), None)
@@ -74,6 +78,8 @@ def load(key, data=None):
         for t in s.get("tabs", []):
             rows = t.get("rows")
             if not rows:
+                continue
+            if (s["title"], t["name"]) in DROPPED:
                 continue
             build = t.get("build")
             if build is None:

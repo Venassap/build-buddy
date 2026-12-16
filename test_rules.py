@@ -3280,6 +3280,20 @@ check("Old Monk / old Ranger builds are marked out of date",
       ["out of date: made before the Ranger update", "out of date: the old Monk class"])
 check("An out-of-date mark doesn't spoil the label", CMP.split_label("Rangers  ·  WM (Old)  [out of date: x]"), ("Rangers", "WM (Old)"))
 
+# the user's answers, 2026-12-16 (round 3)
+_b = _topb("Assassins  ·  Rogue 16 Sin")
+check("PGCC: Ambidexterity is a Fighter bonus feat (Rogue 3 / Fighter 2)", errors(R.Planner(D, _b)), [])
+check("Shaman 18 casts 9th level spells (wiki Shaman table)", CA.SPELL_LEVEL["Shaman"](18), 9)
+check("Weapon Masters · 2h SD is left out", any(CMP.split_label(l) == ("Weapon Masters", "2h SD") for l, r, k in CMP.load("top")), False)
+for _l in ("Clerics  ·  Str Warpriest", "Clerics  ·  Ranged Seeker", "Bards  ·  Pure SotH", "Palemasters  ·  Wiz Monk",
+           "Earthkin Defenders  ·  WM", "Sorcerers  ·  SD BG", "Clerics  ·  Str TWF Seeker", "Shamans  ·  Barb Melee",
+           "Rogues  ·  Vig", "Spellswords  ·  SD Abj Champ"):
+    check(f"{_l}: no errors after the fixes", errors(R.Planner(D, _topb(_l))), [])
+_b = _topb("Warlocks  ·  Fiend Summoner")
+check("Fiend Summoner: Greater Eldritch Summon at 24", (_picks(_b, "Greater Eldritch Summon"),
+      [e for e in errors(R.Planner(D, _b)) if not e.startswith("Skills")]), ([24], []))
+check("Rogue Vig: Weapon Focus moved off level 1 (BAB 0)", 1 in _picks(_topb("Rogues  ·  Vig"), "Weapon Focus (One-Handed Edged)"), False)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
