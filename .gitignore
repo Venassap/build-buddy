@@ -4,7 +4,7 @@ __pycache__/
 
 # Your own data: settings and saved builds are personal and change all the time
 build_buddy_settings.json
-Builds/
+/Builds/
 
 # Release zips are made by tools\make_release.py from what's committed
 *.zip
