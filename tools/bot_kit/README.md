@@ -8,7 +8,7 @@ for a Discord bot or any other script. It needs Python 3.10 or newer and nothing
 | | |
 |---|---|
 | `check_build.py` | **Checks a build file.** It prints the rule problems ("Level 14: needs 13 Str for Cleave") and the numbers: HP, AC, saves and attacks, with gear and buffs if the build has them. Run `python check_build.py "Some Build.json"` to try it, or `import` it in a bot and call `summary()`. |
-| `compendium_to_json.py` | **Turns the build compendiums into build files.** It writes Build Buddy `.json` builds to `builds/`, plus `builds/index.json` with each build's list (**Top-Rated** or **Other**), class group (and `also_in`: other class sections listing the same build, which is saved once; `outdated` says why a build predates a class update, else null), race, classes, error count and a link to its Google Sheet. That's a ready-made library for `/build paladin`: show the Top-Rated ones first. `--update` fetches the Top-Rated builds again from Google Sheets. It also imports your own spreadsheets laid out like the Compendium's (`import_file()`). |
+| `compendium_to_json.py` | **Turns the build compendiums into build files.** It writes Build Buddy `.json` builds to `builds/`, plus `builds/index.json` with each build's list (**Top-Rated** or **Other**), class group (and `also_in`: other class sections listing the same build, which is saved once; `outdated` says why a build predates a class update, else null), race, classes, error count, a link to its Google Sheet and `builder_notes`: the builder's own notes on how to play it (Top-Rated builds; tidied up for Build Buddy, and only shown once checked, so a note the builder has rewritten since is left out until Build Buddy is updated). That's a ready-made library for `/build paladin`: show the Top-Rated ones first. `--update` fetches the Top-Rated builds again from Google Sheets. It also imports your own spreadsheets laid out like the Compendium's (`import_file()`). |
 | `engine/` | **Build Buddy's rules and maths** (the same files Build Buddy uses, minus the window). |
 | `engine/data/` | **The game data** as plain JSON: every class, feat, race, skill and base item, the crafting recipes, deities, domains, gifts and weapon rules. They come from Arelith's game files and the Arelith wiki. |
 
@@ -63,14 +63,17 @@ n.hp(), n.ac(), n.saves(), n.weapon_attack("Main hand"), n.all_skills()
 
 ## Good to know
 
-- **Some imported builds still show "errors".** The importer reads levels, feats, starting stats, Gifts and
-  skills, but sheets sometimes leave things out (a deity, which Weapon Focus) or predate a rules change. `index.json` lists what didn't match for each build (`import_notes`). Those
-  builds are a starting point, not a finished file.
+- **A few imported builds still show "errors".** Most Top-Rated builds import clean (sheets' slips are mended,
+  and each change is listed in `import_notes`). The rest leave a choice to the player (a Ranger Spec, a Dark
+  Focus), are a few skill points over, or predate a rules change (`outdated`). The older Compendium's builds have
+  more. Those builds are a starting point, not a finished file.
 - **The PGCC is the final word.** Build Buddy is checked against real characters, but it's still an alpha.
 - **Please credit the sources:** the Arelith wiki and its editors, Arelith's game files, and the Compendium
   builders whose work the builds come from. If you plan to re-host the game data publicly, ask Arelith staff first.
-- **The Compendium copy** is dated (see `"saved"` in `engine/data/builds/arelith_build_compendium.json`). For new
-  builds, add your own `.json` files to the library.
+- **The Compendium copy** is dated (see `"saved"` in `engine/data/builds/top_rated_compendium.json` and
+  `arelith_build_compendium.json`). For new builds, add your own `.json` files to the library. For the newest
+  importer and fixes, download Build Buddy from https://github.com/Venassap/build-buddy and run
+  `py tools/make_bot_kit.py`.
 
 ## A prompt for your AI helper
 

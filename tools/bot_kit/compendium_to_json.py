@@ -75,6 +75,7 @@ def main():
                 "link": link,
                 "errors": sum(1 for x in p.problems() if x.kind == "error"),
                 "import_notes": notes,
+                "builder_notes": I.builder_notes(rows),
             })
             print(f"{tag}: {fname}")
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
