@@ -234,12 +234,6 @@ SHEET_FIXES = [
                  ("Method: Signature Weapon", "Spring Attack")],
      "note": "Weapon Master needs Whirlwind Attack before level 12: Spring Attack at 7 (instead of Signature Weapon, "
              "1 less AB), Whirlwind Attack at 9, and Toughness at 12 (a free pick)."},
-    {"title": "Shadow Sorcerer (23), Shadowdancer (4), Blackguard (3)",
-     "replace": [("Empower Spell", "Dodge"), ("Maximize Spell", "Mobility")],
-     "note": "Shadowdancer needs Dodge and Mobility: they take the places of Empower Spell and Maximize Spell."},
-    {"title": "Enchanter Wizard (23), Shadowdancer (4), Specialist (3)",
-     "replace": [("Empower Spell", "Dodge"), ("Toughness", "Mobility")],
-     "note": "Shadowdancer needs Dodge and Mobility: they take the places of Empower Spell and Toughness."},
     {"title": "Warlock (30), Human", "tabs": ("Fiend Summoner",),
      "set": [(24, "bonus", "Greater Eldritch Summon")],
      "note": "Epic Eldritch Summon at 28 needs Greater Eldritch Summon. Both it and Agonizing Blast can only be Warlock "
@@ -471,6 +465,18 @@ def _repair(p, notes):
       out: added to the skills plan, even if that goes over the points (easy to adjust)."""
     d, b = p.d, p.b
     errs = lambda: [x for x in p.problems() if x.kind == "error"]
+    # a Wizard / Sorcerer going Shadowdancer without Dodge and Mobility: the Shadow Mage path (its free Shadow Magic
+    # feat opens Shadowdancer - wiki Shadowdancer page; the user, 2026-12-16)
+    ov = getattr(b, "overrides", None)
+    if isinstance(ov, dict) and not ov.get("arcane_path") and \
+            any("Shadowdancer needs" in x.text and "Shadow Magic" in x.text for x in errs()):
+        before = len(errs())
+        ov["arcane_path"] = "Shadow Mage"
+        if len(errs()) < before:
+            notes.append("Shadow Mage path: Shadowdancer is entered with its free Shadow Magic feat (the sheet "
+                         "doesn't take Dodge and Mobility).")
+        else:
+            del ov["arcane_path"]
     for i, note in enumerate(list(notes)):
         m = re.match(r"Level (\d+): no slot left for (.+)\.$", note)
         fid = d.feat_by_name.get(m.group(2), {}).get("id") if m else None

@@ -3294,6 +3294,11 @@ check("Fiend Summoner: Greater Eldritch Summon at 24", (_picks(_b, "Greater Eldr
       [e for e in errors(R.Planner(D, _b)) if not e.startswith("Skills")]), ([24], []))
 check("Rogue Vig: Weapon Focus moved off level 1 (BAB 0)", 1 in _picks(_topb("Rogues  ·  Vig"), "Weapon Focus (One-Handed Edged)"), False)
 
+for _l in ("Sorcerers  ·  SD BG", "Wizards  ·  SD"):
+    _b = _topb(_l)
+    check(f"{_l}: the Shadow Mage path opens Shadowdancer (wiki Shadowdancer page), the sheet's feats kept",
+          (_b.overrides.get("arcane_path"), bool(_picks(_b, "Empower Spell")), errors(R.Planner(D, _b))), ("Shadow Mage", True, []))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
