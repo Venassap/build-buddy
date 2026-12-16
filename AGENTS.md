@@ -16,7 +16,8 @@ English.
 | `buffs.py` | Buffs (spells, songs, potions, class abilities). Each turns into a pseudo-item for `Buffed`. `READS_BUFFED` lists buffs rebuilt after the other buffs, because they depend on buffed scores. |
 | `casting.py`, `songs.py`, `cavalier.py`, `shapes.py` | Caster levels, Bard Songs, Cavalier, Druid shapes and totems. |
 | `enchant.py`, `assembly.py`, `essences.py`, `shopping.py` | Dweomercraft (enchanting, runes), assembly templates, weapon essences and the shopping list. |
-| `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`. |
+| `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
+| `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |
 | `build_buddy.py` | The main window (`App`). `dialogs.py` holds the dialogs, `bb_style.py` the colours and scaling, `screens.py` window placement, `shortcuts.py` Windows shortcuts. |
 | `test_rules.py` | The tests. Run `python test_rules.py`; it ends with "N passed, 0 failed". |
 | `data/` | Game data as JSON, made by `tools/` (see below). `data/wiki/` has what the wiki says, plus notes. `data/tests/` has real PGCC characters for the tests. `data/builds/` has a saved copy of the Build Compendium. |

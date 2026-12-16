@@ -36,6 +36,27 @@ WORDS = [  # builder shorthand -> the game's words (applied in order, on lowerca
     (r"\babj\w*\b|\bajuration\b", "abjuration"), (r"\bconj\b", "conjuration"), (r"\bdiv\b", "divination"),
     (r"\bench\b", "enchantment"), (r"\bevoc?\b", "evocation"), (r"\bill(?:u|us)?\b", "illusion"),
     (r"\bnecro\b", "necromancy"), (r"\btrans\b", "transmutation"),
+    (r"^(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:iii|3)$", r"epic pact (\1)"),
+    (r"^(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:ii|2)$", r"greater pact (\1)"),
+    (r"^(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:i|1)$", r"pact (\1)"),
+    (r"^banner (?:iii|3)$", "greater banner"), (r"^banner (?:ii|2)$", "improved banner"), (r"^banner (?:i|1)$", "banner"),
+    (r"^ki strike ([1-3])$", r"ki strike +\1"), (r"^ki strike ([45])$", r"improved ki strike +\1"),
+    (r"\bedr\s*([1-3])\b", r"epic damage reduction \1"), (r"^woc\s*:?\s*(.+)$", r"weapon of choice (\1)"),
+    (r"\bgrenade basics\b", "grenadier basics"), (r"\bskirimsh\b", "skirmish"), (r"\bbloodlust\b", "blood lust"),
+    (r"^abj\w* champion$", "path of the abjurant champion"), (r"^skirmish maneuvers?$", "method: skirmish maneuver"),
+    (r"^eldritch mastery (?:iii|3)$", "epic eldritch mastery"), (r"^eldritch mastery (?:ii|2)$", "greater eldritch mastery"),
+    (r"\bdisc\b", "discipline"),
+    (r"\bmounting resistance (?:iii|3)\b", "greater mounting resistance"),
+    (r"\bmounting resistance (?:ii|2)\b", "improved mounting resistance"), (r"\bmounting resistance (?:i|1)\b", "mounting resistance"),
+    (r"\bhorde ?breaker\b", "horde-breaker"), (r"\bbeast ?master\b", "beast-master"), (r"\bfoe ?slayer\b", "foe-slayer"),
+    (r"\bwild ?stalker\b", "wild-stalker"),
+    (r"^(highlander|warden|skirmisher|marksman) path$", r"ranger path: \1"),
+    (r"^(horde-breaker|beast-master|foe-slayer|wild-stalker)(?: spec(?:ialization)?)?$", r"ranger spec: \1"),
+    (r"^(valiant|vanguard|protector) path$", r"knight \1"),
+    (r"^(cleric|cloistered|warpriest|healer|evangelist|defiler|seeker|bladesinger) path$", r"path of the \1"),
+    (r"\b(great|legendary) str\b", r"\1 strength"), (r"\b(great|legendary) dex\b", r"\1 dexterity"),
+    (r"\b(great|legendary) con\b", r"\1 constitution"), (r"\b(great|legendary) int\b", r"\1 intelligence"),
+    (r"\b(great|legendary) wis\b", r"\1 wisdom"), (r"\b(great|legendary) cha\b", r"\1 charisma"),
     (r"\bgreat str\b", "great strength"), (r"\bgreat dex\b", "great dexterity"), (r"\bgreat con\b", "great constitution"),
     (r"\bgreat int\b", "great intelligence"), (r"\bgreat wis\b", "great wisdom"), (r"\bgreat cha\b", "great charisma"),
     (r"\bdisciple\b", "discipline"), (r"\bamor\b", "armor"), (r"\beldrich\b", "eldritch"), (r"\bconuit\b", "conduit"),
@@ -47,7 +68,7 @@ WORDS = [  # builder shorthand -> the game's words (applied in order, on lowerca
     (r"\bblind fight(ing)?\b", "blind-fight"), (r"\blighting\b", "lightning"),
     (r"\btwo weapon\b", "two-weapon"), (r"\bskirmisher'?s\b", "method: skirmish maneuver"),
     (r"\bsimple devices\b", "method: grenadier basics"), (r"\bstealth\b", "move silently"),
-    (r"\bmove\b(?! silently)", "move silently"), (r"\bpath\s*:\s*", "path of the "),
+    (r"\bmove\b(?! silently)", "move silently"), (r"(?<!ranger )\bpath\s*:\s*", "path of the "),
 ]
 
 
@@ -64,7 +85,9 @@ class FeatMatcher:
         for f in data.feats.values():
             if (f["requires"].get("spell_level") or 0) >= 100:      # Arelith's retired feats
                 continue
-            self.names.setdefault(norm(f["name"]), f["id"])
+            k = norm(f["name"])
+            if k not in self.names or (not data.feat_classes.get(self.names[k]) and data.feat_classes.get(f["id"])):
+                self.names[k] = f["id"]          # two feats of one name (Curse Song): the one a class can pick
         self.ambiguous = None
         self.fuzzy = None
 
@@ -75,6 +98,10 @@ class FeatMatcher:
             t = re.sub(pat, rep, t)
         if len(t) < 4:                      # too short to be a feat once shorthand is expanded
             return None
+        m = re.fullmatch(r"pact (i{1,3}|[1-3])", t)
+        if m and getattr(self, "pact", None):          # "Pact II": the build's own Pact, from its name
+            tier = len(m.group(1)) if m.group(1).startswith("i") else int(m.group(1))
+            t = ["", "pact", "greater pact", "epic pact"][tier] + f" ({self.pact})"
         t = re.sub(r"\s+([1-3])$", lambda m: " " + "I" * int(m.group(1)), t)        # "Auto Still 3" -> III
         t = re.sub(r"\b(great \w+) i$", r"\1", t)
         t = re.sub(r"\bgreat (\w+) ii$", r"legendary \1", t)                       # "Great Strength II"
@@ -142,7 +169,39 @@ def find_class(data, text):
 INCREASE = re.compile(r"(?:\+1\s*(str|dex|con|int|wis|cha))|(?:(str|dex|con|int|wis|cha)\s*\+1)", re.I)
 
 
-def from_rows(data, rows, name="Imported build", race=None):
+PATH_HINTS = {"wp": "warpriest", "ac": "abjurant champion", "marauder": "arcane marauder"}
+
+
+def _fill_paths(p, hint, notes):
+    """A Path the levels leave out but the build's title or tab names ("Str Warpriest", "Marksman"): put it in the
+    level's path slot."""
+    words = " " + re.sub(r"[^a-z]+", " ", hint.lower()) + " "
+    for short, full in PATH_HINTS.items():
+        words = words.replace(f" {short} ", f" {full} ")
+    for cid in p.classes_up_to(p.last_level() or 1):        # "Cleric (23)" in the title isn't Path of the Cleric
+        words = words.replace(" " + p.d.classes[cid]["name"].lower() + " ", " ")
+    for tname in p.PATH_TOKENS:
+        tok = p.d.feat_by_name.get(tname)
+        if not tok:
+            continue
+        paths = p.token_paths(tname)
+        if any(f in paths for lv in p.b.levels for f in lv["feats"].values()):
+            continue
+        for cid, (how, at) in p.d.feat_classes.get(tok["id"], {}).items():
+            last = p.last_level()
+            lv = next((x for x in range(1, last + 1) if p.b.levels[x - 1]["class"] == cid
+                       and p.classes_up_to(x)[cid] == at), None) if how == "granted" and at else None
+            if lv is None:
+                continue
+            key = lambda n: re.sub(r"^(path of the|ranger path|ranger spec|knight)\W*", "", n.lower()).replace("-", " ")
+            hits = [x for x in paths if f" {key(p.d.feat_name(x))} " in words]
+            feats = p.b.levels[lv - 1]["feats"]
+            if len(hits) == 1 and "bonus" not in feats and "bonus" in [k for k, _, _ in p.slots_at(lv)]:
+                feats["bonus"] = hits[0]
+                notes.append(f"Level {lv}: {p.d.feat_name(hits[0])} from the build's name (the levels don't say).")
+
+
+def from_rows(data, rows, name="Imported build", race=None, tab=""):
     """A Build from a compendium tab's rows. Returns (build, notes about what didn't match).
     The race matters for the slots (Humans have an extra feat at 1): pass it, or it's read
     from the sheet's title row when it names one."""
@@ -154,9 +213,16 @@ def from_rows(data, rows, name="Imported build", race=None):
             if re.search(r"(?<![a-z])" + re.escape(rname.lower()) + r"(?![a-z])", head):
                 race = data.race_by_name[rname]["id"]
                 break
+    if race is None and "Human" in data.race_by_name:      # the sheets are mostly Human ones
+        race = data.race_by_name["Human"]["id"]
+        race_note = "Race: the sheet doesn't say; put in Human."
+    else:
+        race_note = None
     b.race = race
     fm = FeatMatcher(data)
-    notes = []
+    fm.pact = next((x for x in ("abyssal", "undying", "star", "infernal", "fathomless", "night hag", "unseelie fey")
+                    if x in (name + " " + tab).lower()), None)
+    notes = [race_note] if race_note else []
     pending = {}
     for row in rows:
         cells = [str(c).strip() for c in row]
@@ -169,6 +235,10 @@ def from_rows(data, rows, name="Imported build", race=None):
         if not rest:
             continue
         cid = find_class(data, rest[0])
+        if cid is None and re.search(r"\bor\b", rest[0], re.I):       # "Pal or BG": the first
+            cid = find_class(data, re.split(r"\s+or\s+", rest[0], flags=re.I)[0])
+            if cid is not None:
+                notes.append(f"Level {lv}: class '{rest[0]}' is the player's choice; put in {data.classes[cid]['name']}.")
         if cid is None:
             if rest[0]:
                 notes.append(f"Level {lv}: class '{rest[0]}' not recognised.")
@@ -183,19 +253,33 @@ def from_rows(data, rows, name="Imported build", race=None):
             if m:
                 b.levels[lv - 1]["increase"] = (m.group(1) or m.group(2)).title()
                 continue
-            bare = c.strip().lower()
-            if bare in ("str", "dex", "con", "int", "wis", "cha") and lv in R.ABILITY_INCREASE_LEVELS:
-                b.levels[lv - 1]["increase"] = bare.title()            # "Str" alone in the ability column
+            bare = ABILITY_WORDS.get(c.strip().lower())
+            if bare and lv in R.ABILITY_INCREASE_LEVELS:
+                b.levels[lv - 1]["increase"] = bare                   # "Str" or "Strength" alone in the ability column
                 continue
-            c = re.sub(r"\[\s*note\s*\d+\s*\]|\((?:free|read note|see note|\d+)\)", "", c, flags=re.I).strip()
-            for part in re.split(r"\s+\+\s+|\s*/\s*(?=[A-Z])|\s*,\s*|\s+&\s+|\s+and\s+", c):   # "Dodge, Mobility"
+            c = re.sub(r"\[\s*note\s*\d+\s*\]|\((?:free|read note|see note|mandatory|\d+)\)", "", c, flags=re.I).strip()
+            c = c.rstrip("*").strip()
+            if "?" in c:                                   # "Dodge? Not much to take for an archer"
+                notes.append(f"Level {lv}: the builder wrote '{c}'.")
+                c = c.split("?")[0].strip()
+            m = re.fullmatch(r"(.+:\s*)([\w' -]+)/([\w' -]+)", c)
+            if m:                                          # "Epic Skill Focus: Hide/MS": one of the two
+                notes.append(f"Level {lv}: '{c}' is the player's choice; put in {m.group(1)}{m.group(2)}.")
+                c = m.group(1) + m.group(2)
+            for part in re.split(r"\s+\+\s+|\s*/\s*(?=[A-Z])|\s*[,;]\s*|\s+&\s+|\s+and\s+", c):   # "Dodge, Mobility"
                 part = part.strip()
                 if part.count("(") != part.count(")"):
                     part = part.strip("()").strip()
                 if not part:
                     continue
-                if re.search(r"\bor\b", part, re.I):
-                    notes.append(f"Level {lv}: '{part}' is the player's choice: pick one.")
+                if re.search(r"\bor\b", part, re.I):         # "WF: 1h Edge or Conc": the first, and a note
+                    first = re.split(r"\s*\(?\bor\b", part, flags=re.I)[0].strip(" (")
+                    notes.append(f"Level {lv}: '{part}' is the player's choice; put in {first}.")
+                    part = first
+                    if not part:
+                        continue
+                if re.match(r"(?:if|switch|\^|whatever)\b", part, re.I) or re.search(r"your choice|w/e\b", part, re.I):
+                    notes.append(f"Level {lv}: the builder wrote '{part}'.")
                     continue
                 if PLACEHOLDER.match(part):
                     notes.append(f"Level {lv}: '{part}' left open by the builder.")
@@ -225,9 +309,166 @@ def from_rows(data, rows, name="Imported build", race=None):
             great_seen.add(n)
             ids.append(fid)
         _assign(p, lv, ids, notes)
-    if notes:
-        b.notes = "Import notes:\n" + "\n".join(notes)
+    _fill_paths(p, " ".join([name, tab] + [str(c) for r in rows[:2] for c in r]), notes)
+    sheet_notes = _sheet_extras(data, rows, b, notes)
+    b.notes = "\n\n".join(x for x in (("Import notes:\n" + "\n".join(notes)) if notes else "", sheet_notes) if x)
     return b, notes
+
+
+# ------------------------------------------------------------ the rest of a sheet: stats, Gifts, skills, its numbers
+ABILITY_WORDS = {"strength": "Str", "dexterity": "Dex", "constitution": "Con", "intelligence": "Int",
+                 "wisdom": "Wis", "charisma": "Cha", "str": "Str", "dex": "Dex", "con": "Con", "int": "Int",
+                 "wis": "Wis", "cha": "Cha"}
+MINOR_GIFTS = [  # words in a "... Gift" cell under the stats -> the Gift (Build Compendium Revamped)
+    (r"hide|\bms\b|move silently|sneak", "Gift of the Sneak"), (r"perform", "Gift of Stardom"),
+    (r"spot", "Gift of the Hunter"), (r"bluff", "Gift of the Gab"), (r"elemental|\bdi\b|hardiness", "Gift of Hardiness"),
+    (r"sleight|pickpocket|lightfingers", "Gift of Lightfingers"), (r"sail", "Gift of Sailing")]
+SKILL_ALIASES = {"umd": ["Use Magic Device"], "ms": ["Move Silently"], "disc": ["Discipline"],
+                 "hide/ms": ["Hide", "Move Silently"], "ol/dt": ["Open Lock", "Disable Trap"],
+                 "open/disable": ["Open Lock", "Disable Trap"], "sleight of hand": ["Sleight-of-hand"],
+                 "pickpocket": ["Sleight-of-hand"], "set trap": ["Use Traps"], "use trap": ["Use Traps"],
+                 "conc": ["Concentration"], "cm": ["Craft Mastery"], "ae": ["Animal Empathy"]}
+
+
+def _cell(rows, r, c):
+    return str(rows[r][c]).strip() if 0 <= r < len(rows) and 0 <= c < len(rows[r]) else ""
+
+
+def _skill_names(data, label):
+    """The skills a sheet's skill label means ("UMD", "Hide/MS", "Bluff or whatever"), and whether it's a choice."""
+    t = label.strip().lower()
+    choice = bool(re.search(r"\bor\b|w/e|whatever", t))
+    t = re.split(r"\s*/?\s*\bor\b|\s+w/e|\s+whatever", t)[0].strip(" /")
+    if t in SKILL_ALIASES:
+        return SKILL_ALIASES[t], choice
+    for s in data.skill_by_name:
+        if s.lower() == t or norm(s) == norm(t):
+            return [s], choice
+    return [], choice
+
+
+def _start_stats(p, rows, notes):
+    """Point buy and ability Gifts from a "Starting Stats" block (Strength | 17 | Gift ...): the sheets give scores
+    with race and Gifts in, marking the Gifted ones. Returns {ability: (score, gift marked)}."""
+    st = {}
+    for r, row in enumerate(rows[:20]):
+        for c, x in enumerate(row):
+            a = ABILITY_WORDS.get(str(x).strip().lower())
+            v = _cell(rows, r, c + 1)
+            if a and a not in st and re.fullmatch(r"\d{1,2}", v) and len(str(x).strip()) > 3:
+                st[a] = (int(v), _cell(rows, r, c + 2).lower().startswith("gift"))
+    if len(st) != len(R.ABILITIES):
+        return {}
+    race = p.race_abilities()
+    base = {a: v - race[a] - (2 if g else 0) for a, (v, g) in st.items()}
+    gifted = [a for a, (v, g) in st.items() if g]
+    cost = lambda d: sum(R.POINT_COST.get(v, 99) for v in d.values())
+    allow = (p.gift_allowance() or (2, 1))[0]
+    if cost(base) > 30:
+        # a Gift the sheet didn't mark: the scores only add up to 30 points with one (or two) more
+        from itertools import combinations
+        fits = []
+        for k in (1, 2):
+            if len(gifted) + k > allow:
+                break
+            for extra in combinations([a for a in R.ABILITIES if a not in gifted], k):
+                trial = dict(base)
+                for a in extra:
+                    trial[a] -= 2
+                if cost(trial) == 30:
+                    fits.append(extra)
+            if fits:
+                break
+        if len(fits) == 1:
+            for a in fits[0]:
+                base[a] -= 2
+                gifted.append(a)
+                notes.append(f"Starting {a} {st[a][0]} only adds up with a Gift: read as including the "
+                             f"{a} Gift (not marked on the sheet).")
+    gift_of = {v: k for k, v in R.ABILITY_GIFTS.items()}
+    p.b.gifts = [gift_of[a] for a in R.ABILITIES if a in gifted and a in gift_of]
+    p.b.base.update({a: min(max(v, 8), 18) for a, v in base.items()})
+    used = cost(base)
+    if used > 30 or any(not 8 <= v <= 18 for v in base.values()):
+        notes.append("Starting stats " + ", ".join(f"{a} {st[a][0]}" + (" (Gift)" if st[a][1] else "")
+                                                   for a in R.ABILITIES) +
+                     f" don't make a 30-point buy for this race ({used if used < 99 else 'out of range'}): check them.")
+    return st
+
+
+def _sheet_extras(data, rows, b, notes):
+    """Read what else a Compendium sheet gives (Build Compendium Revamped layout, and the older one): starting stats
+    and Gifts, minor Gifts, skill ranks, the sheet's own HP / AB / AC and the builder's notes. Returns the notes
+    text for the build."""
+    p = R.Planner(data, b)
+    st = _start_stats(p, rows, notes)
+    out = []
+    # minor Gifts written under the stats: "Hide/MS Gift", "Gift for Spot"
+    for r, row in enumerate(rows[:24]):
+        for c, x in enumerate(row):
+            t = str(x).strip().lower()
+            if "gift" in t and len(t) < 30 and t not in ("gift", "gifts"):
+                for pat, gift in MINOR_GIFTS:
+                    if re.search(pat, t) and gift not in b.gifts:
+                        b.gifts.append(gift)
+                        break
+    # skills: the column headed "Skillpoints: N" (or "Skills"), label | points below it
+    points = {}
+    for r, row in enumerate(rows[:8]):
+        for c, x in enumerate(row):
+            t = str(x).strip().lower()
+            if t.startswith("skillpoints") or t == "skills":
+                for r2 in range(r + 1, min(r + 30, len(rows))):
+                    label, ranks = _cell(rows, r2, c), _cell(rows, r2, c + 1)
+                    if not label or not re.fullmatch(r"\d{1,2}", ranks):
+                        if label.lower().startswith(("hitpoints", "honest")):
+                            break
+                        continue
+                    names, choice = _skill_names(data, label)
+                    if not names:
+                        if not re.match(r"leftover|remaining|extra|whatever|skill \d", label, re.I):
+                            notes.append(f"Skill '{label}' ({ranks}) not recognised.")
+                        continue
+                    if choice:
+                        names = names[:1]
+                        notes.append(f"Skill '{label}' ({ranks}): the builder's choice; put in {names[0]}.")
+                    for s in names:            # "Hide/MS 64": the points of both, shared
+                        points[s] = points.get(s, 0) + int(ranks) // len(names)
+                break
+    # the sheets count skill points: a cross-class skill's rank costs 2
+    for s, pts in points.items():
+        sid = data.skill_by_name[s]["id"]
+        ranks = pts if p.is_class_skill(sid) else pts // 2
+        reach = p.reachable_ranks(sid, p.last_level()) if p.last_level() else ranks
+        if ranks > reach:
+            notes.append(f"Skill {s}: the sheet's {pts} points come to more ranks than the levels allow; set to {reach}.")
+            ranks = reach
+        if ranks:
+            b.skills[s] = ranks
+    # the sheet's own numbers, to compare with the Numbers tab
+    nums = {}
+    for r, row in enumerate(rows[:30]):
+        for c, x in enumerate(row):
+            t = str(x).strip()
+            m = re.match(r"hit\s*points?\s*:?\s*(\d+)$", t, re.I)
+            if m:
+                nums["HP"] = m.group(1)
+            elif t in ("AB", "AC") and re.fullmatch(r"\d+", _cell(rows, r, c + 1)) and t not in nums:
+                nums[t] = _cell(rows, r, c + 1)
+    if nums:
+        how = next((str(x).strip() for row in rows[:2] for x in row if str(x).strip().startswith("AB/AC/HP")), "")
+        out.append("The sheet's numbers: " + ", ".join(f"{k} {nums[k]}" for k in ("HP", "AB", "AC") if k in nums) +
+                   (f"\n({how})" if how else ""))
+    # the builder's own words: "Honest Assessment" and other long notes
+    said = []
+    for r, row in enumerate(rows):
+        for c, x in enumerate(row):
+            t = str(x).strip()
+            if len(t) >= 60 and not t.startswith(("AB/AC/HP", "(I.E.")) and t not in said:
+                said.append(t)
+    if said:
+        out.append("From the sheet:\n" + "\n\n".join(said))
+    return "\n\n".join(out)
 
 
 def _assign(p, lv, ids, notes):
@@ -361,7 +602,8 @@ def sheet_title(rows, fallback="Imported build"):
     """The build's name from the first cell with words in it (sheets usually start with a title), else fallback."""
     for row in rows[:3]:
         for c in row:
-            c = str(c).strip()
-            if re.search(r"[A-Za-z]{3}", c) and len(c) <= 80:
+            c = re.sub(r'^[^A-Za-z0-9(]+', "", str(c).strip())          # a stray '"" |' before the title
+            if re.search(r"[A-Za-z]{3}", c) and len(c) <= 80 and not c.startswith(("AB/AC/HP", "(I.E.", "Skillpoints")) \
+                    and c.lower().rstrip(":") not in ("class", "classes", "feats", "attributes", "starting stats", "skills", "level"):
                 return c
     return fallback

@@ -3123,6 +3123,90 @@ except ValueError as _e:
     _odsmsg = str(_e)
 check("An .ods / .xls file: asks for .xlsx or .csv", "xlsx" in (_odsmsg or ""), True)
 
+# Build Compendium Revamped (Top-Rated builds): starting stats, Gifts, skills as points, Paths, choices
+def revamped(title, classes, feats=None, stats=None, skills=(), extra=None, n=30):
+    """Rows laid out like a Revamped sheet: level | class | feat | feat | ability, skills as label | points,
+    starting stats as name | score (race and Gift included) | 'Gift'."""
+    rows = [["", title, "", "", "", "", "", "AB/AC/HP assuming capped +12 in the relevant stats"],
+            ["", "", "", "", "", "", "", "(I.E. no aid potions)"],
+            ["", "", "Class", "Feats", "", "Attributes", "", "Skillpoints: 100", "", "", "Starting Stats"]]
+    stats = list(stats or [])
+    skills = list(skills)
+    for lv in range(1, n + 1):
+        f = (feats or {}).get(lv, ("", ""))
+        row = ["", str(lv), classes(lv), f[0], f[1] if len(f) > 1 else "", "", ""]
+        sk = skills[lv - 1] if lv <= len(skills) else ("", "")
+        st = stats[lv - 1] if lv <= len(stats) else ("", "", "")
+        rows.append(row + [sk[0], str(sk[1]), ""] + [st[0], str(st[1]), st[2]])
+    rows += [["", ""] + (extra or [])]
+    return rows
+
+
+def rv(rows, name="x", tab="", race="Human"):
+    return I.from_rows(D, rows, name, D.race_by_name[race]["id"] if race else None, tab=tab)
+
+
+_st = [("Strength", 17, "Gift"), ("Dexterity", 8, ""), ("Constitution", 14, ""), ("Intelligence", 14, ""),
+       ("Wisdom", 8, ""), ("Charisma", 18, "Gift")]
+b, notes = rv(revamped("Paladin (30), Human", lambda lv: "Paladin", stats=_st))
+check("Revamped: scores minus 'Gift' marks give the point buy", (b.base["Str"], b.base["Cha"], b.base["Int"]), (15, 16, 14))
+check("Revamped: 'Gift' marks become Gifts", sorted(b.gifts), ["Gift of Confidence", "Gift of Might"])
+_st2 = [("Strength", 17, ""), ("Dexterity", 8, ""), ("Constitution", 14, ""), ("Intelligence", 14, ""),
+        ("Wisdom", 8, ""), ("Charisma", 16, "")]
+b, notes = rv(revamped("Paladin (30), Human", lambda lv: "Paladin", stats=_st2))
+check("Revamped: an unmarked Gift that makes 30 points is found and noted",
+      ("Gift of Might" in b.gifts, b.base["Str"], any("Gift" in x for x in notes)), (True, 15, True))
+b, notes = rv(revamped("Paladin (30), Human", lambda lv: "Paladin", stats=_st,
+                       skills=[("Discipline", 33), ("Hide", 10), ("Hide/MS", 20), ("", ""), ("Hitpoints: 400", "")]))
+check("Revamped: skills are points; cross-class costs 2 a rank; Hide/MS splits the points",
+      (b.skills.get("Discipline"), b.skills.get("Hide"), b.skills.get("Move Silently")), (33, 10, 5))
+check("Revamped: the sheet's HP goes in the notes", "HP 400" in b.notes, True)
+b, notes = rv(revamped("Cleric (30), Human", lambda lv: "Cleric", stats=_st), tab="Warpriest")
+check("Revamped: the Cleric Path (at Cleric 3) comes from the tab name ('Warpriest')", D.feat_name(b.levels[2]["feats"].get("bonus")),
+      "Path of the Warpriest")
+b, notes = rv(revamped("Fighter (6), Paladin or Blackguard (24), Human",
+                       lambda lv: "Fighter" if lv <= 6 else "Pal or BG",
+                       feats={2: ("", "WF: 1h Edge or Conc")}, stats=_st))
+check("Revamped: 'Pal or BG' puts in Paladin and notes the choice",
+      (D.classes[b.levels[6]["class"]]["name"], any("player's choice" in x and "Pal or BG" in x for x in notes)),
+      ("Paladin", True))
+check("Revamped: 'WF: 1h Edge or Conc' puts in the first choice",
+      D.feat_name(b.levels[1]["feats"].get("fighter") or b.levels[1]["feats"].get("bonus") or 0),
+      "Weapon Focus (One-Handed Edged)")
+b, notes = rv(revamped("Warlock (30), Human", lambda lv: "Warlock", feats={6: ("Pact II", "")}, stats=_st), name="Abyssal Blaster")
+check("Revamped: 'Pact II' is the build's own Pact (from its name)",
+      any(D.feat_name(f) == "Greater Pact (Abyssal)" for f in b.levels[5]["feats"].values()), True)
+b, notes = rv(revamped("Monk (30), Human", lambda lv: "Monk", feats={25: ("", "Ki Strike 4"), 3: ("Dodge (Mandatory)*", "")},
+                       stats=_st))
+check("Revamped: 'Ki Strike 4' and 'Dodge (Mandatory)*' read",
+      (D.feat_name(b.levels[24]["feats"].get("bonus") or b.levels[24]["feats"].get("monk") or 0),
+       [D.feat_name(f) for f in b.levels[2]["feats"].values()]), ("Improved Ki Strike +4", ["Dodge"]))
+b, notes = rv(revamped("Paladin (30)", lambda lv: "Paladin", stats=_st), race=None)
+check("Revamped: no race on the sheet puts in Human, with a note",
+      (D.races[b.race]["name"], any("Human" in x for x in notes)), ("Human", True))
+check("Revamped: the title skips a stray '\"\" |' and the AB/AC/HP note",
+      I.sheet_title([["", '"" | Paladin (27), Bard (3), Human', "AB/AC/HP assuming"]], ""), "Paladin (27), Bard (3), Human")
+
+# Sorcerer / Favored Soul cast level 1 spells from class level 1 (wiki class tables), so Spell Focus can come at 1
+_sb = R.Build()
+_sb.race = D.race_by_name["Human"]["id"]
+_sb.base.update({"Cha": 16})
+_sb.levels[0]["class"] = D.class_by_name["Sorcerer"]["id"]
+_sb.levels[0]["feats"]["general"] = D.feat_by_name["Spell Focus (Evocation)"]["id"]
+check("Sorcerer 1 can take Spell Focus", [x.text for x in R.Planner(D, _sb).problems() if x.level == 1 and x.kind == "error"], [])
+
+# the two build compendiums, saved in data/builds
+import compendiums as CMP
+check("Top-Rated builds are saved (100+ builds)", len(CMP.load("top")) >= 100, True)
+check("Other builds are saved (60+ builds)", len(CMP.load("other")) >= 60, True)
+import zipfile as _zf
+_dx = os.path.join(_tmp, "dir.xlsx")
+with _zf.ZipFile(_dx, "w") as _z:
+    _z.writestr("xl/worksheets/sheet1.xml", '<f>HYPERLINK(&quot;https://docs.google.com/spreadsheets/d/ABC123/edit#gid=0&quot;,'
+                                           '&quot;Paladins&quot;)</f><f>HYPERLINK(&quot;https://docs.google.com/spreadsheets/d/'
+                                           + CMP.TOP_DIRECTORY + '/edit&quot;,&quot;Home&quot;)</f>')
+check("The build directory's class links are read (not its own link)", CMP._directory_links(_dx), [("Paladins", "ABC123")])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

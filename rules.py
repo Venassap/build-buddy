@@ -7,6 +7,7 @@ The PGCC is the final word on legality; this is a planning aid.
 import json
 import re
 import os
+import casting as CA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
@@ -952,12 +953,8 @@ class Planner:
         return why
 
     # rough highest spell level by class level (Wizard-like, Sorcerer-like, Bard-like, half casters)
-    SPELL_LEVEL = {"Wizard": lambda n: min(9, (n + 1) // 2), "Cleric": lambda n: min(9, (n + 1) // 2),
-                   "Druid": lambda n: min(9, (n + 1) // 2), "Sorcerer": lambda n: min(9, n // 2),
-                   "Favored Soul": lambda n: min(9, n // 2),
-                   "Bard": lambda n: 0 if n < 2 else min(6, (n + 2) // 3),
-                   "Ranger": lambda n: max(0, min(4, (n - 1) // 3)),
-                   "Paladin": lambda n: max(0, min(4, (n - 1) // 3))}
+    # one table for the rules and the casting maths (casting.py: from the wiki class tables)
+    SPELL_LEVEL = CA.SPELL_LEVEL
 
     def arcane_spell_level(self, level):
         """Highest arcane spell level by class level at `level` (Bard, Sorcerer, Wizard), or None if no class known."""

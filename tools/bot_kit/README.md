@@ -8,7 +8,7 @@ for a Discord bot or any other script. It needs Python 3.10 or newer and nothing
 | | |
 |---|---|
 | `check_build.py` | **Checks a build file.** It prints the rule problems ("Level 14: needs 13 Str for Cleave") and the numbers: HP, AC, saves and attacks, with gear and buffs if the build has them. Run `python check_build.py "Some Build.json"` to try it, or `import` it in a bot and call `summary()`. |
-| `compendium_to_json.py` | **Turns the Discord Build Compendium into build files.** It writes 69 Build Buddy `.json` builds to `builds/`, plus `builds/index.json` with each build's race, classes and a link to its Google Sheet. That's a ready-made library for `/build paladin`. It also imports your own spreadsheets laid out like the Compendium's (`import_file()`). |
+| `compendium_to_json.py` | **Turns the build compendiums into build files.** It writes Build Buddy `.json` builds to `builds/`, plus `builds/index.json` with each build's list (**Top-Rated** or **Other**), class group, race, classes, error count and a link to its Google Sheet. That's a ready-made library for `/build paladin`: show the Top-Rated ones first. `--update` fetches the Top-Rated builds again from Google Sheets. It also imports your own spreadsheets laid out like the Compendium's (`import_file()`). |
 | `engine/` | **Build Buddy's rules and maths** (the same files Build Buddy uses, minus the window). |
 | `engine/data/` | **The game data** as plain JSON: every class, feat, race, skill and base item, the crafting recipes, deities, domains, gifts and weapon rules. They come from Arelith's game files and the Arelith wiki. |
 
@@ -63,8 +63,8 @@ n.hp(), n.ac(), n.saves(), n.weapon_attack("Main hand"), n.all_skills()
 
 ## Good to know
 
-- **Imported Compendium builds will show some "errors".** Spreadsheets usually leave out point buy, deity, domains
-  or which Weapon Focus is meant. `index.json` lists what didn't match for each build (`import_notes`). Those
+- **Some imported builds still show "errors".** The importer reads levels, feats, starting stats, Gifts and
+  skills, but sheets sometimes leave things out (a deity, which Weapon Focus) or predate a rules change. `index.json` lists what didn't match for each build (`import_notes`). Those
   builds are a starting point, not a finished file.
 - **The PGCC is the final word.** Build Buddy is checked against real characters, but it's still an alpha.
 - **Please credit the sources:** the Arelith wiki and its editors, Arelith's game files, and the Compendium
@@ -78,13 +78,13 @@ Paste this into Claude (or another AI coding helper), with this folder open:
 
 > I'm making a Discord bot for Arelith (a Neverwinter Nights server) builds. In this folder is the Build Buddy
 > Bot Kit: a Python rules engine (`engine/`), game data as JSON (`engine/data/`), `check_build.py`, which checks
-> a build file and prints its problems and numbers, and `compendium_to_json.py`, which turns the Discord Build
-> Compendium into build files plus `builds/index.json`. Read README.md, check_build.py and compendium_to_json.py
+> a build file and prints its problems and numbers, and `compendium_to_json.py`, which turns the build compendiums
+> (Top-Rated and Other) into build files plus `builds/index.json`. Read README.md, check_build.py and compendium_to_json.py
 > first. Don't change anything in `engine/`: treat it as a library.
 >
 > Please build me a bot with discord.py and slash commands:
 > 1. `/build <class> [race] [keyword]` searches `builds/index.json` (plus any `.json` files I add to `builds/`)
->    for builds containing that class (prestige classes too), and shows up to 10 as an embed: name, race, class
+>    for builds containing that class (prestige classes too), Top-Rated ones first, and shows up to 10 as an embed: name, race, class
 >    split, a link to the Compendium sheet, and a button or follow-up that sends the `.json` file, which opens
 >    in Build Buddy.
 > 2. `/check` takes an uploaded Build Buddy `.json`, runs `check_build.summary()` on it, and replies with

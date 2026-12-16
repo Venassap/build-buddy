@@ -1111,29 +1111,28 @@ class AddProperty(Dialog):
 
 
 class CompendiumPicker(Dialog):
-    """Load one of the Build Compendium's sheets (saved in data\\builds) as a new build."""
+    """Load a build from the Top-Rated builds or the older Build Compendium (both saved in data\\builds)."""
+    last = "top"                     # the list shown last time
 
     def __init__(self, app):
-        super().__init__(app, "Import a build", "760x520")
-        try:
-            with open(os.path.join(R.DATA, "builds", "arelith_build_compendium.json"), encoding="utf-8") as f:
-                comp = json.load(f)
-        except (OSError, ValueError):
-            app.label(self, "The compendium file (data\\builds\\arelith_build_compendium.json) is missing.", ERROR
-                      ).pack(padx=12, pady=12)
-            return
-        self.items = []
-        for s in comp.get("sheets", {}).values():
-            for t in s.get("tabs", []):
-                if t.get("rows"):
-                    self.items.append((f"{s['title']}  ·  {t['name']}", t["rows"]))
-        self.items.sort(key=lambda x: x[0].lower())
-        app.label(self, "From the Arelith Discord's Build Compendium, or \"My own spreadsheet…\" at the bottom.",
-                  font=app.font).pack(anchor="w", padx=12, pady=(10, 0))
-        app.label(self, "Pick a build. Its levels, classes, feats and ability increases come in; set race, point buy,\n"
-                        "Gifts and skills yourself (sheets write those many different ways). Anything the importer\n"
-                        "couldn't match goes in the build's notes. Builders' sheets can be out of date: check the Problems.",
-                  DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(10, 4))
+        super().__init__(app, "Import a build", "820x600")
+        import compendiums as C
+        self.C = C
+        self.which = CompendiumPicker.last
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=12, pady=(10, 0))
+        self.tabs = {}
+        for c in C.COMPENDIUMS:
+            b = app.button(top, ("\u2b50 " if c["key"] == "top" else "") + c["label"],
+                           lambda k=c["key"]: self.show(k))
+            b.pack(side="left", padx=(0, 6))
+            self.tabs[c["key"]] = b
+        self.about = app.label(self, "", DIM, app.small, justify="left")
+        self.about.pack(anchor="w", padx=12, pady=(6, 0))
+        app.label(self, "Pick a build. Its levels, classes, feats, starting stats, Gifts and skills come in. What the "
+                        "importer\nhad to guess, and the sheet's own HP / AB / AC and notes, go in the build's notes. "
+                        "Builders' sheets\ncan be out of date: check the Problems tab.",
+                  DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(6, 4))
         self.q = tk.StringVar()
         e = tk.Entry(self, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
         e.pack(fill="x", padx=12, pady=4, ipady=3)
@@ -1142,33 +1141,99 @@ class CompendiumPicker(Dialog):
                               font=app.font, activestyle="none")
         self.lst.pack(fill="both", expand=True, padx=12, pady=4)
         self.lst.bind("<Double-1>", lambda e: self.take())
+        self.status = app.label(self, "", DIM, app.small)
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=12, pady=10)
-        self.keep_at_bottom(bot)
+        self.status.pack(anchor="w", padx=12)
+        self.keep_at_bottom(bot, self.status)
         app.button(bot, "Import", self.take).pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
+        app.button(bot, "Open sheet", self.open_sheet).pack(side="right")
         app.button(bot, "My own spreadsheet…", self.own_sheet).pack(side="left")
+        self.update_btn = app.button(bot, "Update from Google Sheets", self.update_top)
         self.q.trace_add("write", lambda *a: self.fill())
+        self.show(self.which)
+
+    def show(self, key):
+        self.which = CompendiumPicker.last = key
+        c = next(x for x in self.C.COMPENDIUMS if x["key"] == key)
+        for k, b in self.tabs.items():
+            b.configure(bg=SELECTED_BG if k == key else HOVER_BG, fg=ACCENT if k == key else TEXT)
+        self.items = [(label, rows, link, I.sheet_title(rows, "")) for label, rows, link in self.C.load(key, self.app.data)]
+        when = self.C.saved_on(key)
+        self.about.configure(text=f"{c['about']}: {len(self.items)} builds" + (f", saved {when}." if when else ".") +
+                             ("" if self.items else "\nNot downloaded yet: click Update from Google Sheets."
+                              if key == "top" else ""))
+        if key == "top":
+            self.update_btn.pack(side="left", padx=8)
+        else:
+            self.update_btn.pack_forget()
         self.fill()
 
     def fill(self):
         q = self.q.get().lower()
-        self.shown = [it for it in self.items if q in it[0].lower()]
+        self.shown = [it for it in self.items if q in (it[0] + " " + it[3]).lower()]
         self.lst.delete(0, "end")
-        for name, rows in self.shown:
-            self.lst.insert("end", name)
+        for label, rows, link, title in self.shown:
+            self.lst.insert("end", label + (f"   \u2014   {title}" if title and title not in label else ""))
 
     def own_sheet(self):
         app = self.app
         self.destroy()
         SheetImport(app)
 
+    def open_sheet(self):
+        sel = self.lst.curselection()
+        if sel:
+            import webbrowser
+            webbrowser.open(self.shown[sel[0]][2])
+
+    def update_top(self):
+        """Download the Top-Rated builds again, in the background (the window stays usable)."""
+        import queue
+        import threading
+        q = queue.Queue()
+        self.update_btn.configure(state="disabled")
+
+        def work():
+            try:
+                q.put(("done", self.C.update_top_rated(lambda t: q.put(("say", t)))))
+            except Exception as e:           # no internet, a sheet no longer public, a changed layout...
+                q.put(("fail", str(e)))
+        threading.Thread(target=work, daemon=True).start()
+
+        def poll():
+            if not self.winfo_exists():
+                return
+            try:
+                while True:
+                    kind, what = q.get_nowait()
+                    if kind == "say":
+                        self.status.configure(text=what, fg=DIM)
+                    elif kind == "done":
+                        self.status.configure(text=f"Updated: {what[1]} builds from {what[0]} class sheets.", fg=OK)
+                        self.update_btn.configure(state="normal")
+                        self.show("top")
+                        return
+                    else:
+                        self.status.configure(text=f"Couldn't update: {what}. The saved builds are unchanged.",
+                                              fg=ERROR)
+                        self.update_btn.configure(state="normal")
+                        return
+            except queue.Empty:
+                pass
+            self.after(150, poll)
+        poll()
+
     def take(self):
         sel = self.lst.curselection()
         if not sel:
             return
-        name, rows = self.shown[sel[0]]
-        b, notes = I.from_rows(self.app.data, rows, name.split("  ·  ")[0])
+        label, rows, link, title = self.shown[sel[0]]
+        group, tab = (label.split("  ·  ") + [""])[:2]
+        name = (f"{title} ({tab})" if self.which == "top" else title) if re.search(r"\d", title or "") else label
+        b, notes = I.from_rows(self.app.data, rows, name, tab=tab)
+        b.notes = (b.notes + "\n\n" if b.notes else "") + f"Imported from {group} ({tab}): {link}"
         self.app.build, self.app.path, self.app.dirty = b, None, True
         self.app.sel_level = 1
         self.destroy()

@@ -1,9 +1,11 @@
-"""Turn the Discord Build Compendium's sheets into Build Buddy .json files, plus an index for a bot.
+"""Turn the build compendiums into Build Buddy .json files, plus an index for a bot.
 
     python compendium_to_json.py              # writes builds/*.json and builds/index.json
+    python compendium_to_json.py --update     # first fetch the Top-Rated builds again from Google Sheets
 
-The sheets come from engine/data/builds/arelith_build_compendium.json (a copy Build Buddy saved; see "saved" in it).
-Also works on your own spreadsheets laid out like the Compendium's: see import_sheet() below.
+Two lists, each build tagged in the index: "Top-Rated" (Build Compendium Revamped) and "Other" (the Arelith
+Discord's older Build Compendium). They come from engine/data/builds (copies Build Buddy saved).
+Also works on your own spreadsheets laid out like the Compendium's: see import_file() below.
 """
 import json
 import os
@@ -15,18 +17,19 @@ sys.path.insert(0, os.path.join(HERE, "engine"))
 
 import rules as R            # noqa: E402
 import importer as I         # noqa: E402
+import compendiums as C      # noqa: E402
 
 DATA = R.GameData()
 
 
-def import_sheet(rows, name=None):
+def import_sheet(rows, name=None, tab=""):
     """A Build from one spreadsheet tab's rows (a list of lists of cell text). Returns (build, notes)."""
-    return I.from_rows(DATA, rows, name or I.sheet_title(rows))
+    return I.from_rows(DATA, rows, name or I.sheet_title(rows), tab=tab)
 
 
 def import_file(path):
     """[(build, notes)] for each build-shaped tab of an .xlsx / .csv file."""
-    return [import_sheet(rows, I.sheet_title(rows, tab)) for tab, rows in I.tabs_from_file(path)
+    return [import_sheet(rows, I.sheet_title(rows, tab), tab) for tab, rows in I.tabs_from_file(path)
             if I.level_rows(DATA, rows) >= 10]
 
 
@@ -35,27 +38,24 @@ def safe(name):
 
 
 def main():
-    with open(os.path.join(HERE, "engine", "data", "builds", "arelith_build_compendium.json"), encoding="utf-8") as f:
-        comp = json.load(f)
+    if "--update" in sys.argv:
+        C.update_top_rated()
     out_dir = os.path.join(HERE, "builds")
     os.makedirs(out_dir, exist_ok=True)
-    index, used, names = [], set(), set()
-    for sheet_id, sheet in comp["sheets"].items():
-        for tab in sheet["tabs"]:
-            rows = tab["rows"]
+    index, used = [], set()
+    for comp in C.COMPENDIUMS:
+        tag = "Top-Rated" if comp["key"] == "top" else "Other"
+        for label, rows, link in C.load(comp["key"], DATA):
             if I.level_rows(DATA, rows) < 10:            # not a build tab (notes, gear lists...)
                 continue
-            name = I.sheet_title(rows)
-            if len(name.split()) < 2:                    # a header cell ("Class", "Feats"), not a title
-                name = (sheet.get("names") or [re.sub(r"\.xlsx?$", "", sheet.get("title", ""))])[0] or name
-            if name in names:                            # one sheet, several versions: add the tab's name
-                name += f" ({tab['name']})"
-            names.add(name)
-            build, notes = import_sheet(rows, name)
+            group, tab = (label.split("  ·  ") + [""])[:2]
+            title = I.sheet_title(rows, "")
+            name = f"{title} ({tab})" if title and re.search(r"\d", title) else label.replace("  ·  ", " - ")
+            build, notes = import_sheet(rows, name, tab)
             p = R.Planner(DATA, build)
             last = p.last_level()
             classes = {DATA.classes[c]["name"]: n for c, n in p.classes_up_to(last).items()} if last else {}
-            fname = safe(build.name)
+            fname = safe(f"{tag} - {group} - {tab}" if tab else f"{tag} - {name}")
             while fname in used:
                 fname += " (2)"
             used.add(fname)
@@ -64,15 +64,17 @@ def main():
             race = p.race()
             index.append({
                 "file": fname + ".json",
+                "list": tag,
+                "group": group,
                 "name": build.name,
                 "race": race["name"] if race else None,
                 "classes": classes,
                 "levels": last,
-                "link": f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit#gid={tab['gid']}",
+                "link": link,
                 "errors": sum(1 for x in p.problems() if x.kind == "error"),
                 "import_notes": notes,
             })
-            print(f"{fname}: {' / '.join(f'{c} {n}' for c, n in classes.items())}")
+            print(f"{tag}: {fname}")
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, indent=1, ensure_ascii=False)
     print(f"\n{len(index)} builds written to {out_dir}")
