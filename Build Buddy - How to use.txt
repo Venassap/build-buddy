@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.4.1)
+                         (Alpha 1.5)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,27 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.5
+  - Top-Rated builds: Import build... now has two lists. Top-Rated
+    builds are the 105 builds of the Build Compendium Revamped; Other
+    builds are the older Compendium.
+      - Most Top-Rated builds come in whole: race, starting stats,
+        Gifts, skills and feats, checked against the rules. Slips in
+        the sheets are mended, and every change is in the build's
+        Notes.
+      - Each build has its builder's notes: what it's good at and how
+        to play it (tidied up for Build Buddy).
+      - Builds made before the Ranger or Monk updates are marked
+        "out of date".
+      - "Update from Google Sheets" fetches the newest Top-Rated
+        sheets. "Open sheet" shows a build's sheet in your browser.
+  - Fighters can take Ambidexterity and Dirty Fighting as bonus feats
+    (as the PGCC shows).
+  - Pale Master needs 3 levels in one arcane caster class, as the PGCC
+    shows (a Wizard 3 can enter).
+  - Shamans now cast their spells by the right level table (9th level
+    spells at Shaman 18).
 
 WHAT'S NEW IN 1.4.1
   - Free feats now count where a picked one did:
@@ -130,7 +151,7 @@ CREDITS
 
 Rules and data: Arelith's game files and the Arelith wiki
 (wiki.nwnarelith.com) and its editors. Builds: the Arelith Discord
-Build Compendium and the builders who wrote them. Item recipes: the
-Arelith wiki, via Arelith Buddy.
+Build Compendium, the Build Compendium Revamped and the builders who
+wrote them. Item recipes: the Arelith wiki, via Arelith Buddy.
 
 Build Buddy is a fan-made planning aid, not an official Arelith tool.

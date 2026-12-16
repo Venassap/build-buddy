@@ -534,7 +534,7 @@ comes back.</p>""", version))
                   "it adds up to on the right.", S("main", 178) + key([
         f"{ui('New')}, {ui('Open…')}, {ui('Save')} and {ui('Save as…')}: your builds, in the Builds folder. "
         "<span class=\"k\">Ctrl+S</span> saves, <span class=\"k\">Ctrl+O</span> opens.",
-        f"{ui('Import build…')}: any build from the Arelith Discord Build Compendium, or your own spreadsheet.",
+        f"{ui('Import build…')}: a Top-Rated build (the Build Compendium Revamped), one from the older Build Compendium, or your own spreadsheet.",
         f"{ui('↶ Undo')} and {ui('↷ Redo')} (<span class=\"k\">Ctrl+Z</span>, <span class=\"k\">Ctrl+Y</span>): "
         "your last 100 changes to the build.",
         f"{ui('☰')}: {ui('Fit to screen')}, {ui('Full screen')} (<span class=\"k\">F11</span>) and "
@@ -646,11 +646,13 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
 
     p.append(page(11, "Importing builds", "Start from a build that's already written down.",
                   S("import", 130) + key([
-        "Search the Arelith Discord Build Compendium (saved in Build Buddy) and double-click a build.",
+        "Top-Rated builds (the Build Compendium Revamped) and Other builds (the older Compendium), saved in "
+        "Build Buddy. Search, then double-click a build.",
         f"{ui('My own spreadsheet…')}: copy your build's cells in Google Sheets or Excel and paste them in, or "
         "open the sheet saved as .xlsx or .csv (Google Sheets: File › Download)."]) + """
-<p>Levels, classes, feats and ability increases come in. Set the race, point buy, Gifts and skills yourself:
-sheets write those in too many different ways. Anything Build Buddy couldn't match goes in the build's Notes.</p>
+<p>Levels, classes, feats and ability increases come in, and from most sheets the race, starting stats, Gifts
+and skills too. Top-Rated builds bring their builder's notes. Anything Build Buddy changed or couldn't match goes
+in the build's Notes. <b>Update from Google Sheets</b> fetches the newest Top-Rated sheets.</p>
 <div class="tip"><b>Sheets can be out of date.</b> Arelith changes; old sheets don't. Check the Problems tab
 after importing.</div>""", version))
 
@@ -686,7 +688,7 @@ sheet,</li>
 <li>for an item that isn't read right: its properties text.</li></ul>
 <h2>Credits</h2>
 <p>Rules and data: Arelith's game files and the Arelith wiki (wiki.nwnarelith.com) and its editors. Builds:
-the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via
+the Build Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via
 Arelith Buddy.</p>
 <p>Build Buddy is a fan-made planning aid, not an official Arelith tool.</p>""", version))
     return p
