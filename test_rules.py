@@ -3299,6 +3299,11 @@ for _l in ("Sorcerers  ·  SD BG", "Wizards  ·  SD"):
     check(f"{_l}: the Shadow Mage path opens Shadowdancer (wiki Shadowdancer page), the sheet's feats kept",
           (_b.overrides.get("arcane_path"), bool(_picks(_b, "Empower Spell")), errors(R.Planner(D, _b))), ("Shadow Mage", True, []))
 
+check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
+      any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")), True)
+check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
+      (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -230,10 +230,9 @@ SHEET_FIXES = [
     {"title": "Fighter (8), Weapon Master (7), Earthkin Defender (15)", "replace": [("Knockdown", "Dodge")],
      "note": "Level 3: Dodge instead of Knockdown, for Mobility at 6."},
     {"title": "Rogue (10), Shadowdancer (13), Weapon Master (7)",
-     "replace": [("Whirlwind Attack", "Toughness"), ("Spring Attack", "Whirlwind Attack"),
-                 ("Method: Signature Weapon", "Spring Attack")],
-     "note": "Weapon Master needs Whirlwind Attack before level 12: Spring Attack at 7 (instead of Signature Weapon, "
-             "1 less AB), Whirlwind Attack at 9, and Toughness at 12 (a free pick)."},
+     "note": "This build doesn't work as written: Weapon Master at 12 needs Whirlwind Attack (and Spring Attack) "
+             "first, and there aren't enough general feats before then. The builder may fix it; until then, rework "
+             "the early feats yourself."},
     {"title": "Warlock (30), Human", "tabs": ("Fiend Summoner",),
      "set": [(24, "bonus", "Greater Eldritch Summon")],
      "note": "Epic Eldritch Summon at 28 needs Greater Eldritch Summon. Both it and Agonizing Blast can only be Warlock "
