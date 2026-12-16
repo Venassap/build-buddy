@@ -1,0 +1,61 @@
+# Working on Build Buddy
+
+This guide is for programmers and for AI coding assistants. Read it before changing anything.
+
+Build Buddy is an offline Arelith (NWN:EE) build planner in Python. It uses Tkinter and nothing outside Python's
+standard library. Many of its users are not programmers, so everything they see is written in plain, friendly
+English.
+
+## Layout
+
+| File | What it is |
+|---|---|
+| `rules.py` | **The rules.** `GameData` loads `data/`. `Build` is a build: race, abilities and 30 levels of class, feats and ability increase; it saves and loads JSON. `Planner` answers rule questions: `problems()`, `owned_at(level)`, `granted_at(level)`, `slots_at(level)`, `abilities(level)`. |
+| `bb_numbers.py` | **The maths.** `Numbers` (naked) → `Geared` (with gear) → `Buffed` (with gear and buffs): `hp()`, `ac()`, `saves()`, `weapon_attack(slot)`, `attack_unarmed()`, `all_skills()`. Each value comes with its breakdown. Also `gear_problems()`. |
+| `gear.py` | Item properties as the game words them, read into effects. `Gear`, `Item`, `SLOTS`. |
+| `buffs.py` | Buffs (spells, songs, potions, class abilities). Each turns into a pseudo-item for `Buffed`. `READS_BUFFED` lists buffs rebuilt after the other buffs, because they depend on buffed scores. |
+| `casting.py`, `songs.py`, `cavalier.py`, `shapes.py` | Caster levels, Bard Songs, Cavalier, Druid shapes and totems. |
+| `enchant.py`, `assembly.py`, `essences.py`, `shopping.py` | Dweomercraft (enchanting, runes), assembly templates, weapon essences and the shopping list. |
+| `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`. |
+| `build_buddy.py` | The main window (`App`). `dialogs.py` holds the dialogs, `bb_style.py` the colours and scaling, `screens.py` window placement, `shortcuts.py` Windows shortcuts. |
+| `test_rules.py` | The tests. Run `python test_rules.py`; it ends with "N passed, 0 failed". |
+| `data/` | Game data as JSON, made by `tools/` (see below). `data/wiki/` has what the wiki says, plus notes. `data/tests/` has real PGCC characters for the tests. `data/builds/` has a saved copy of the Build Compendium. |
+| `tools/` | Data builders and makers: `make_release.py` (the zip), `make_guide_pdf.py` (the picture guide), `make_bot_kit.py` (the Discord bot kit), `make_report.py`. |
+| `Build tests for Claude/` | Character sheets from real PGCC tests: what the game showed, to check numbers against. |
+
+Only the window files import tkinter. Everything else works headless, for bots, scripts and websites.
+
+## Where the data comes from
+
+- `tools/gamedata.py`, `class_data.py`, `feat_data.py`, `item_data.py` read Arelith's 2DA tables from an NWN:EE
+  install with Arelith's nwsync data. They write `data/classes.json`, `feats.json`, `skills.json`,
+  `race_feats.json` and `base_items.json`. They only read, and must never run while NWN is running. You don't
+  need them unless the game files change: the JSON is committed.
+- Wiki data (`data/wiki/`) was read from wiki.nwnarelith.com.
+- Recipes come from Arelith Buddy's crafting data (`tools/recipe_data.py`).
+
+## House rules
+
+1. **The PGCC is the truth.** When the wiki, the game files and a real character disagree, the real character
+   wins. Say where each rule comes from in a comment, for example `# wiki Cleric page` or
+   `# PGCC test 2026-12-09: Rogue 25 had +5 Spot`. Don't guess at numbers. If something can't be checked,
+   say so in the UI ("not covered yet") and in the code.
+2. **Tests pass before every commit.** Add a test for every rule you fix or add (`check("what", got, want)`).
+3. **Standard library only**, and it must run on **Python 3.10 and newer**. No f-strings that reuse their own
+   quote character inside (that's 3.12+ only): `f"{x['a']}"` is fine, `f"{x["a"]}"` is not.
+4. **Never touch the user's own files:** `build_buddy_settings.json` and the `Builds/` folder. Test with
+   scratch copies in a temporary folder.
+5. **Write UI text for players, not programmers:** short, plain, and in Arelith's own words for things.
+6. **Free feats count:** a rule that asks "does the character have feat X?" must use `owned_at()` /
+   `granted_at()`, not only the feats picked in level slots. Races and classes grant feats too.
+7. **Buffs that read buffed scores** (Bard Song from Perform, Divine Might from Cha...) go in
+   `buffs.READS_BUFFED`.
+
+## Releases
+
+1. Bump `VERSION` in `build_buddy.py`.
+2. Run `python test_rules.py`: it must show 0 failed.
+3. Update `Build Buddy - How to use.txt`: the version and "What's new", keeping the last 2 or 3 versions. Run
+   `py -B tools/make_guide_pdf.py` to rebuild the PDF (it needs Microsoft Edge).
+4. Commit as "Alpha X.Y.Z" and run `py tools/make_release.py`. Add new files to its `FILES` list first.
+5. Unzip the release into an empty folder and run it from there (`python -I -B`) before sharing it.
