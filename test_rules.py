@@ -3207,6 +3207,22 @@ with _zf.ZipFile(_dx, "w") as _z:
                                            + CMP.TOP_DIRECTORY + '/edit&quot;,&quot;Home&quot;)</f>')
 check("The build directory's class links are read (not its own link)", CMP._directory_links(_dx), [("Paladins", "ABC123")])
 
+# Top-Rated sheets with wrong starting stats, corrected (the user's PGCC point buys, 2026-12-16)
+_top = {l.strip(): rows for l, rows, k in CMP.load("top")}
+def _topb(label):
+    return I.from_rows(D, _top[label], I.sheet_title(_top[label], ""), tab=label.split("·")[1].strip())[0]
+for _l, _want in (("Dragon Disciples  ·  WM", {"Str": 17, "Dex": 13, "Con": 12, "Int": 13, "Wis": 8, "Cha": 11}),
+                  ("Liberators  ·  WM", {"Str": 16, "Dex": 13, "Con": 12, "Int": 14, "Wis": 8, "Cha": 13}),
+                  ("Spellswords  ·  Str Marauder", {"Str": 16, "Dex": 8, "Con": 16, "Int": 16, "Wis": 8, "Cha": 8}),
+                  ("Rangers  ·  WM", {"Str": 17, "Dex": 13, "Con": 14, "Int": 14, "Wis": 8, "Cha": 8}),
+                  ("Warlocks  ·  EDR PM", {"Str": 8, "Dex": 8, "Con": 18, "Int": 8, "Wis": 8, "Cha": 17}),
+                  ("Warlocks  ·  Dex HBlow", {"Str": 16, "Dex": 16, "Con": 12, "Int": 8, "Wis": 8, "Cha": 14})):
+    if _l in _top:
+        check(f"Top-Rated {_l}: starting stats as on the PGCC", _topb(_l).base, _want)
+check("Top-Rated Dex HBlow: the Charisma Gift the sheet forgot", _topb("Warlocks  ·  Dex HBlow").gifts, ["Gift of Confidence"])
+check("No builder's own text ('Honest Assessment') in imported notes",
+      sum("From the sheet" in _topb(l).notes for l in _top), 0)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

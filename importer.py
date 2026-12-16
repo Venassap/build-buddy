@@ -310,7 +310,7 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
             ids.append(fid)
         _assign(p, lv, ids, notes)
     _fill_paths(p, " ".join([name, tab] + [str(c) for r in rows[:2] for c in r]), notes)
-    sheet_notes = _sheet_extras(data, rows, b, notes)
+    sheet_notes = _sheet_extras(data, rows, b, notes, tab)
     b.notes = "\n\n".join(x for x in (("Import notes:\n" + "\n".join(notes)) if notes else "", sheet_notes) if x)
     return b, notes
 
@@ -347,7 +347,33 @@ def _skill_names(data, label):
     return [], choice
 
 
-def _start_stats(p, rows, notes):
+# Top-Rated sheets whose starting stats are wrong, checked against the PGCC (the user, 2026-12-16, with PGCC
+# screenshots of each build's point buy). Keyed by the sheet's title and tab; each fix is {ability: (what the
+# sheet says, what it should say)}, "G" marking a Gift. A fix only applies while the sheet still says the wrong
+# thing, so a corrected sheet is read as it is.
+STAT_FIXES = [
+    ("Bard (7), Red Dragon Disciple (16), Weapon Master (7), Human", None, {"Int": ("14", "13")}),
+    ("Fighter (7), Weapon Master (7), Liberator (16)", None, {"Cha": ("16G", "15G")}),
+    ("Spellsword (30), Human", "Str Marauder", {"Dex": ("9", "8")}),          # a spare point into an 8 by habit
+    ("Ranger (21), Fighter (4), Weapon Master (5), Half-Orc", None, {"Cha": ("8", "6")}),   # Half-Orcs start at 6
+    ("Warlock (20), Palemaster (10), Orog", None, {"Str": ("9", "10"), "Cha": ("21G", "19G")}),  # Orogs start Str 10
+    ("Warlock (30), Drow", "Dex HBlow", {"Cha": ("18", "18G")}),                # Cha 16 with its Gift
+]
+
+
+def _stat_fixes(rows, tab, st, notes):
+    title = sheet_title(rows, "")
+    for want, want_tab, fixes in STAT_FIXES:
+        if want.lower() not in title.lower() or (want_tab and want_tab.lower() != (tab or "").lower()):
+            continue
+        for a, (wrong, right) in fixes.items():
+            if a in st and f"{st[a][0]}{'G' if st[a][1] else ''}" == wrong:
+                st[a] = (int(right.rstrip("G")), right.endswith("G"))
+                notes.append(f"Starting {a}: the sheet says {wrong.replace('G', ' (Gift)')}; corrected to "
+                             f"{right.replace('G', ' (Gift)')} (checked on the PGCC).")
+
+
+def _start_stats(p, rows, notes, tab=""):
     """Point buy and ability Gifts from a "Starting Stats" block (Strength | 17 | Gift ...): the sheets give scores
     with race and Gifts in, marking the Gifted ones. Returns {ability: (score, gift marked)}."""
     st = {}
@@ -359,6 +385,7 @@ def _start_stats(p, rows, notes):
                 st[a] = (int(v), _cell(rows, r, c + 2).lower().startswith("gift"))
     if len(st) != len(R.ABILITIES):
         return {}
+    _stat_fixes(rows, tab, st, notes)
     race = p.race_abilities()
     base = {a: v - race[a] - (2 if g else 0) for a, (v, g) in st.items()}
     gifted = [a for a, (v, g) in st.items() if g]
@@ -396,12 +423,12 @@ def _start_stats(p, rows, notes):
     return st
 
 
-def _sheet_extras(data, rows, b, notes):
+def _sheet_extras(data, rows, b, notes, tab=""):
     """Read what else a Compendium sheet gives (Build Compendium Revamped layout, and the older one): starting stats
     and Gifts, minor Gifts, skill ranks, the sheet's own HP / AB / AC and the builder's notes. Returns the notes
     text for the build."""
     p = R.Planner(data, b)
-    st = _start_stats(p, rows, notes)
+    st = _start_stats(p, rows, notes, tab)
     out = []
     # minor Gifts written under the stats: "Hide/MS Gift", "Gift for Spot"
     for r, row in enumerate(rows[:24]):
@@ -459,15 +486,7 @@ def _sheet_extras(data, rows, b, notes):
         how = next((str(x).strip() for row in rows[:2] for x in row if str(x).strip().startswith("AB/AC/HP")), "")
         out.append("The sheet's numbers: " + ", ".join(f"{k} {nums[k]}" for k in ("HP", "AB", "AC") if k in nums) +
                    (f"\n({how})" if how else ""))
-    # the builder's own words: "Honest Assessment" and other long notes
-    said = []
-    for r, row in enumerate(rows):
-        for c, x in enumerate(row):
-            t = str(x).strip()
-            if len(t) >= 60 and not t.startswith(("AB/AC/HP", "(I.E.")) and t not in said:
-                said.append(t)
-    if said:
-        out.append("From the sheet:\n" + "\n\n".join(said))
+    # the builders' own long notes ("Honest Assessment") are left out on purpose: not for the program (the user)
     return "\n\n".join(out)
 
 

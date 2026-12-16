@@ -1130,7 +1130,7 @@ class CompendiumPicker(Dialog):
         self.about = app.label(self, "", DIM, app.small, justify="left")
         self.about.pack(anchor="w", padx=12, pady=(6, 0))
         app.label(self, "Pick a build. Its levels, classes, feats, starting stats, Gifts and skills come in. What the "
-                        "importer\nhad to guess, and the sheet's own HP / AB / AC and notes, go in the build's notes. "
+                        "importer\nhad to guess, and the sheet's own HP / AB / AC, go in the build's notes. "
                         "Builders' sheets\ncan be out of date: check the Problems tab.",
                   DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(6, 4))
         self.q = tk.StringVar()
