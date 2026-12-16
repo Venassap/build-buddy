@@ -77,8 +77,10 @@ p, notes = load("Cleric(27), Bard(3) STR", "Standard B.Cleric", "Human",
                 ["Gift of Might", "Gift of Insight"])
 check("Cleric BAB 30", p.bab(30), 20)
 check("Cleric skill points", p.skill_points_total(), 237)
-check("Cleric: guide errors (WF at 3 before the Path's proficiency; GSF in a bonus slot)", errors(p),
-      ["Greater Spell Focus (Abjuration) @26", "Weapon Focus (One-Handed Edged) @3"])
+# the WF at 3 (the Path's level: no proficiency yet - PGCC, the user 2026-12-16) is now moved to a later level on import
+check("Cleric: guide errors (GSF in a bonus slot; WF at 3 moved later, with a note)",
+      (errors(p), any("Weapon Focus (One-Handed Edged)" in n and "swapped" in n for n in notes)),
+      (["Greater Spell Focus (Abjuration) @26"], True))
 
 # Rogue 25 / Invisible Blade 5 (Human): Epic Skill Focus (Discipline) at 27 is impossible
 p, notes = load("Rogue 25 IB 5", "Human", "Human",
@@ -974,7 +976,7 @@ def reqs(split, race):
     b = bardb(split)
     b.race = D.race_by_name[race]["id"]
     return [x.text for x in R.Planner(D, b).problems()
-            if re.search(r"can't be taken with|is only for|levels in one of|spells of level", x.text)]
+            if re.search(r"can't be taken with|is only for|levels in one of|spells of level|levels in an arcane", x.text)]
 
 
 import re
@@ -983,7 +985,10 @@ check("Ranger / Arcane Archer: needs an arcane class (wiki: Ranger no longer qua
 check("Human Arcane Archer: elves and half-elves only", any("only for Elf / Half-Elf" in t for t in reqs([("Wizard", 6), ("Arcane Archer", 3)], "Human")), True)
 check("Drow Wizard / Arcane Archer: fine (drow count as elves)", reqs([("Wizard", 6), ("Arcane Archer", 3)], "Drow"), [])
 check("Druid / Pale Master: can't be mixed", any("can't be taken with Druid" in t for t in reqs([("Druid", 6), ("Pale Master", 3)], "Human")), True)
-check("Wizard 3 / Pale Master: needs level 3 arcane spells", any("spells of level 3" in t for t in reqs([("Wizard", 3), ("Pale Master", 3)], "Human")), True)
+# PGCC (the user, 2026-12-16): Pale Master at character level 4 after Wizard 3 - "Arcane Spellcasting: Level 3" is 3
+# levels in an arcane casting class, not 3rd level spells
+check("Wizard 3 / Pale Master: allowed (3 arcane caster levels)", any("Pale Master needs" in t for t in reqs([("Wizard", 3), ("Pale Master", 3)], "Human")), False)
+check("Wizard 2 / Pale Master: not yet", any("needs 3 levels in an arcane" in t for t in reqs([("Wizard", 2), ("Pale Master", 3)], "Human")), True)
 check("Liberator / Vigilante: can't be mixed", any("can't be taken with Liberator" in t for t in reqs([("Liberator", 6), ("Vigilante", 3)], "Human")), True)
 check("Svirfneblin Earthkin Defender: fine (gnome)", reqs([("Fighter", 6), ("Earthkin Defender", 3)], "Svirfneblin"), [])
 check("Arcane Archer bonus slots: Wizard 11 / AA 19 casts level 9 spells (wiki example: 18th-level slots)",
@@ -3250,6 +3255,30 @@ check("Shadowdancer's Hide 10 / Move Silently 8 / Tumble 5 are added",
       (_b.skills.get("Hide", 0) >= 10, _b.skills.get("Move Silently", 0) >= 8, _b.skills.get("Tumble", 0) >= 5), (True, True, True))
 _b = _topb("Spellswords  ·  Bladesinger")
 check("A feat picked again that the build already has is dropped", _picks(_b, "Dodge").count(15), 0)
+
+_b = _topb("Barbarians  ·  Str")
+check("Barbarian Str: Half-Orc, Str 21 / Con 19 with Gifts, the rest at their lowest",
+      (D.races[_b.race]["name"], _b.base["Str"], _b.base["Con"], _b.base["Dex"], sorted(_b.gifts), errors(R.Planner(D, _b))),
+      ("Half-Orc", 17, 17, 8, ["Gift of Endurance", "Gift of Might"], []))
+_b = _topb("Druid  ·  Human")
+check("Druid: Elemental Meteor swapped with Great Wisdom", (_picks(_b, "Elemental Meteor"), errors(R.Planner(D, _b))), ([29], []))
+_b = _topb("Rogues  ·  2h WM")
+check("Rogue 2h WM: '1h Edge' read as Two-Handed", (_picks(_b, "Weapon Focus (One-Handed Edged)"), errors(R.Planner(D, _b))), ([], []))
+_b = _topb("Liberators  ·  Dex Swash")
+check("Liberator Dex Swash: Epic Weapon Focus moved to 21", (_picks(_b, "Epic Weapon Focus (One-Handed Edged)"), errors(R.Planner(D, _b))), ([21], []))
+_b = _topb("Divine Champions  ·  Harb WM")
+check("Harbinger: Divine Patronage at 6, Crimson Count moved to Harbinger 5",
+      (_picks(_b, "Divine Patronage"), _picks(_b, "Dark Focus: Crimson Count(es)"), errors(R.Planner(D, _b))), ([6], [5], []))
+_b = _topb("Warlocks  ·  Blaster")
+check("'Pact I / II / III' with no Pact named: a Pact of choice, with its Greater and Epic Pact",
+      (_picks(_b, "Pact (Abyssal)"), _picks(_b, "Greater Pact (Abyssal)"), _picks(_b, "Epic Pact (Abyssal)")), ([1], [10], [20]))
+_b = _topb("Warlocks  ·  Fiend Summoner")
+check("'Infernal/Abyssal II': the first Pact, its tiers in order",
+      (_picks(_b, "Pact (Infernal)"), _picks(_b, "Greater Pact (Infernal)"), _picks(_b, "Epic Pact (Infernal)")), ([1], [10], [20]))
+check("Old Monk / old Ranger builds are marked out of date",
+      sorted({CMP.outdated(l) for l, r, k in CMP.load("top") if CMP.outdated(l)}),
+      ["out of date: made before the Ranger update", "out of date: the old Monk class"])
+check("An out-of-date mark doesn't spoil the label", CMP.split_label("Rangers  ·  WM (Old)  [out of date: x]"), ("Rangers", "WM (Old)"))
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

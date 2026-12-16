@@ -1233,7 +1233,9 @@ class CompendiumPicker(Dialog):
         group, tab = self.C.split_label(label)
         name = (f"{title} ({tab})" if self.which == "top" else title) if re.search(r"\d", title or "") else label
         b, notes = I.from_rows(self.app.data, rows, name, tab=tab)
-        b.notes = (b.notes + "\n\n" if b.notes else "") + f"Imported from {group} ({tab}): {link}"
+        old = self.C.outdated(label)
+        b.notes = ((f"This build is {old}: some of it may no longer work.\n\n" if old else "") +
+                   (b.notes + "\n\n" if b.notes else "") + f"Imported from {group} ({tab}): {link}")
         self.app.build, self.app.path, self.app.dirty = b, None, True
         self.app.sel_level = 1
         self.destroy()

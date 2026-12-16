@@ -32,8 +32,22 @@ def path(c):
     return os.path.join(R.DATA, "builds", c["file"])
 
 
+# builds made before a class changed (the user, 2026-12-16): still listed, but marked
+OUTDATED = [
+    (r"\(old\)", "out of date: made before the Ranger update"),
+    (r"not new monk", "out of date: the old Monk class"),
+    (r"^clerics  ·  unarmed seeker", "out of date: the old Monk class"),
+]
+
+
+def outdated(label):
+    """Why a build is out of date ("out of date: the old Monk class"), or None."""
+    return next((why for pat, why in OUTDATED if re.search(pat, label.lower())), None)
+
+
 def split_label(label):
-    """("Assassins", "WM 5 Sin") from "Assassins  ·  WM 5 Sin  (also in Weapon Masters)"."""
+    """("Assassins", "WM 5 Sin") from "Assassins  ·  WM 5 Sin  (also in Weapon Masters)  [out of date: ...]"."""
+    label = re.sub(r"\s+\[out of date.*\]$", "", label)
     label = re.sub(r"\s+\(also in .*\)$", "", label)
     return tuple((label.split("  ·  ") + [""])[:2])
 
@@ -77,6 +91,8 @@ def load(key, data=None):
         others = sorted({split_label(x[0])[0] for x in copies[1:]} - {split_label(label)[0]})
         if others:
             label += f"  (also in {', '.join(others)})"
+        if outdated(label):
+            label += f"  [{outdated(label)}]"
         out.append((label, filled[1], filled[2]))
     return sorted(out, key=lambda x: x[0].lower())
 

@@ -956,6 +956,12 @@ class Planner:
     # one table for the rules and the casting maths (casting.py: from the wiki class tables)
     SPELL_LEVEL = CA.SPELL_LEVEL
 
+    def arcane_caster_levels(self, level):
+        """The most levels in one arcane spellcasting class by `level` (Wizard, Sorcerer, Bard...), or None if none."""
+        have = self.classes_up_to(level) if level > 0 else {}
+        got = [n for cid, n in have.items() if self.d.classes[cid].get("arcane") and self.d.classes[cid].get("caster")]
+        return max(got) if got else None
+
     def arcane_spell_level(self, level):
         """Highest arcane spell level by class level at `level` (Bard, Sorcerer, Wizard), or None if no class known."""
         have = self.classes_up_to(level) if level > 0 else {}
@@ -1465,6 +1471,13 @@ class Planner:
                 class_or.append(ai)
             elif t == "RACE" and ai is not None:
                 races.append(ai)
+            elif t == "ARCSPELL" and ai is not None and self.arcane_caster_levels(level - 1) is not None:
+                # PGCC (the user, 2026-12-16): Pale Master's "Arcane Spellcasting: Level 3" is taken at character
+                # level 4 after Wizard 3 (2nd level spells), so it counts levels in an arcane casting class
+                have = self.arcane_caster_levels(level - 1)
+                if have < ai:
+                    out.append(Problem(level, "error", f"{name} needs {ai} levels in an arcane spellcasting class "
+                                                       f"first (you'd have {have}).", "class"))
             elif t in ("ARCSPELL", "SPELL") and ai is not None:
                 have = self.arcane_spell_level(level - 1) if t == "ARCSPELL" else self.spell_level(level - 1)
                 kind = "arcane " if t == "ARCSPELL" else ""

@@ -36,6 +36,9 @@ WORDS = [  # builder shorthand -> the game's words (applied in order, on lowerca
     (r"\babj\w*\b|\bajuration\b", "abjuration"), (r"\bconj\b", "conjuration"), (r"\bdiv\b", "divination"),
     (r"\bench\b", "enchantment"), (r"\bevoc?\b", "evocation"), (r"\bill(?:u|us)?\b", "illusion"),
     (r"\bnecro\b", "necromancy"), (r"\btrans\b", "transmutation"),
+    (r"^(.+?) \(or another pact\)$", r"\1"),
+    (r"^crimson count(?:ess|es|\(es\))?$", "dark focus: crimson count(es)"),
+    (r"^(cursed razor|dark seraph)$", r"dark focus: \1"),
     (r"^(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:iii|3)$", r"epic pact (\1)"),
     (r"^(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:ii|2)$", r"greater pact (\1)"),
     (r"^(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:i|1)$", r"pact (\1)"),
@@ -206,12 +209,74 @@ def _fill_paths(p, hint, notes):
                 notes.append(f"Level {lv}: {p.d.feat_name(hits[0])} from the build's name (the levels don't say).")
 
 
+# Top-Rated sheets with slips the user and the builder confirmed (2026-12-16). Matched by the sheet's title (and tab);
+# each one says what it does in the build's notes. A fix that no longer matches (the sheet was corrected) does nothing.
+SHEET_FIXES = [
+    {"title": "Barbarian (30), Half Orc/Dwarf", "tabs": ("Str",), "race": "Half-Orc",
+     "base": {"Str": 17, "Dex": 8, "Con": 17, "Int": 8, "Wis": 8, "Cha": 8}, "gifts": ["Gift of Might", "Gift of Endurance"],
+     "note": "Made a Half-Orc with Strength 21 and Constitution 19 (both with their Gifts), for Mighty Rage and "
+             "Epic Damage Reduction; the other scores are left at their lowest for you to place (4 points left)."},
+    {"title": "Druid (30), Human", "swap": [("Elemental Meteor", "Great Wisdom")],
+     "note": "Elemental Meteor needs 32 Spellcraft, so it swaps places with Great Wisdom."},
+    {"title": "Rogue (19), Fighter (4), Weapon Master (7)", "tabs": ("2h WM", "2h Rogue"),
+     "text": [(r"(?i)\b1h\s*edge[d]?\b", "2h")], "note": "The sheet's '1h Edge' feats are read as Two-Handed (a typo)."},
+    {"title": "Swashbuckler (10), Fighter (4), Liberator (16)",
+     "swap": [("Epic Weapon Focus (One-Handed Edged)", "Armor Skin")],
+     "note": "Epic Weapon Focus moves to level 21 (swapped with Armor Skin) so it comes before Epic Weapon "
+             "Specialization: a Liberator can't take Epic Weapon Specialization. Another way: swap Epic Weapon Focus "
+             "with Great Dexterity at level 21 instead."},
+    {"title": "Harbinger (7), Divine Champion (16), Weapon Master (7)", "tabs": ("Harb WM",),
+     "add": [(6, "Divine Patronage")],
+     "note": "Divine Patronage added at level 6 (Harbinger's bonus feat): it gives the Turn Undead that Divine Might "
+             "and Divine Shield need."},
+]
+
+
+def _sheet_fixes(rows, tab):
+    title = sheet_title(rows, "").lower()
+    return [f for f in SHEET_FIXES if f["title"].lower() in title
+            and (not f.get("tabs") or (tab or "").lower() in [t.lower() for t in f["tabs"]])]
+
+
+def _apply_fixes(p, fixes, notes):
+    """The per-sheet fixes that act on feats and stats, after the sheet is read."""
+    d, b = p.d, p.b
+    for f in fixes:
+        if f.get("base"):
+            b.base.update(f["base"])
+            b.gifts = list(f.get("gifts", b.gifts))
+        for x, y in f.get("swap", []):
+            find = lambda n: next(((i, k) for i, lv in enumerate(b.levels) for k, v in lv["feats"].items()
+                                   if d.feat_name(v) == n or d.feat_name(v).startswith(n + " ")), None)
+            a, c = find(x), find(y)
+            if a and c:
+                fa, fc = b.levels[a[0]]["feats"], b.levels[c[0]]["feats"]
+                fa[a[1]], fc[c[1]] = fc[c[1]], fa[a[1]]
+        for lv, n in f.get("add", []):
+            fid = d.feat_by_name[n]["id"]
+            free = [k for k, kind, cls in p.slots_at(lv) if k not in b.levels[lv - 1]["feats"]
+                    and p.slot_allows(kind, cls, fid, lv)[0]]
+            if free and fid not in p.owned_at(lv):
+                b.levels[lv - 1]["feats"][free[0]] = fid
+        notes.append(f["note"])
+
+
 def from_rows(data, rows, name="Imported build", race=None, tab=""):
     """A Build from a compendium tab's rows. Returns (build, notes about what didn't match).
     The race matters for the slots (Humans have an extra feat at 1): pass it, or it's read
     from the sheet's title row when it names one."""
     b = R.Build()
     b.name = name
+    fixes = _sheet_fixes(rows, tab)
+    for f in fixes:
+        for pat, rep in f.get("text", []):
+            rows = [r[:2] + [re.sub(pat, rep, str(c)) for c in r[2:6]] + r[6:] for r in rows]
+        if f.get("race") and race is None:
+            race = data.race_by_name[f["race"]]["id"]
+    # "Infernal/Abyssal II": the Pact of choice, kept in one piece (not split at the "/")
+    rows = [r[:2] + [re.sub(r"(?i)\b(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey)(?:/(?:abyssal|undying|star|infernal|fathomless|night hag|unseelie fey))+(\s+(?:i{1,3}|[1-3]))\b",
+                            lambda m: m.group(1) + m.group(2) + " (or another Pact)", str(c)) for c in r[2:6]] + r[6:]
+            for r in rows]
     if race is None:
         head = " ".join(str(c) for r in rows[:3] for c in r).lower().replace("horc", "half-orc")
         for rname in sorted(data.race_by_name, key=len, reverse=True):
@@ -229,6 +294,13 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
     fm.pact = next((x for x in ("abyssal", "undying", "star", "infernal", "fathomless", "night hag", "unseelie fey")
                     if x in (name + " " + tab).lower()), None)
     notes = [race_note] if race_note else []
+    cells = " | ".join(str(c).strip().lower() for r in rows for c in r[2:6])
+    if fm.pact is None and re.search(r"(?:^|[|;,] ?)pact (?:i|1)\b", cells):
+        fm.pact = "abyssal"                        # "Pact I": the warlock's Pact of choice (the user, 2026-12-16)
+        notes.append("Pact I / II / III: the player's choice of Pact (then its Greater and Epic Pact); put in Abyssal.")
+    m = re.search(r"\b(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey) (?:i|1) \(or another pact\)", cells)
+    if m:
+        notes.append(f"The sheet gives a choice of Pacts; put in {m.group(1).title()} (and its Greater and Epic Pact).")
     pending = {}
     for row in rows:
         cells = [str(c).strip() for c in row]
@@ -325,6 +397,7 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
         _assign(p, lv, ids, notes)
     _fill_paths(p, " ".join([name, tab] + [str(c) for r in rows[:2] for c in r]), notes)
     sheet_notes = _sheet_extras(data, rows, b, notes, tab)
+    _apply_fixes(p, fixes, notes)
     _repair(p, notes)
     b.notes = "\n\n".join(x for x in (("Import notes:\n" + "\n".join(notes)) if notes else "", sheet_notes) if x)
     return b, notes
@@ -343,6 +416,19 @@ def _repair(p, notes):
       out: added to the skills plan, even if that goes over the points (easy to adjust)."""
     d, b = p.d, p.b
     errs = lambda: [x for x in p.problems() if x.kind == "error"]
+    for i, note in enumerate(list(notes)):
+        m = re.match(r"Level (\d+): no slot left for (.+)\.$", note)
+        fid = d.feat_by_name.get(m.group(2), {}).get("id") if m else None
+        if fid is None or fid in p.owned_at(len(b.levels)):
+            continue
+        for lv in range(int(m.group(1)) + 1, len(b.levels) + 1):
+            free = [k for k, kind, cls in p.slots_at(lv) if k not in b.levels[lv - 1]["feats"]
+                    and p.slot_allows(kind, cls, fid, lv)[0]]
+            if free:
+                b.levels[lv - 1]["feats"][free[0]] = fid
+                notes[notes.index(note)] = (f"Level {m.group(1)}: no slot for {m.group(2)} there; put in at level {lv}, "
+                                            "the first free slot that allows it.")
+                break
     for x in errs():
         m = re.match(r"(.+?): already have it\.$", x.text)
         if m and x.level:
@@ -356,19 +442,20 @@ def _repair(p, notes):
         cur = errs()
         swapped = False
         for x in cur:
-            m = re.match(r"(.+?): needs ([^,]+?)\.?$", x.text)        # one named feat, not "one of ..." or BAB
-            need = d.feat_by_name.get(m.group(2)) if m else None
-            if not need or not x.level:
+            m = re.match(r"(.+?): needs (?:one of )?(.+?)\.?$", x.text)    # a named feat (or one of several), not BAB
+            options = [d.feat_by_name[n] for n in re.split(r",\s*|\s+or\s+", m.group(2)) if n in d.feat_by_name] \
+                if m else []
+            if not options or not x.level:
                 continue
             here = b.levels[x.level - 1]["feats"]
             slot = next((k for k, f in here.items() if d.feat_name(f) == m.group(1)), None)
             arrives = next((lv for lv in range(x.level + 1, len(b.levels) + 1)
-                            if need["id"] in p.owned_at(lv)), None)
+                            if any(o["id"] in p.owned_at(lv) for o in options)), None)
             if not slot or not arrives:
                 continue
             # the needed feat itself when the sheet picks it later, else the nearest like-for-like pick from then on
             tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1)
-                     for k, f in b.levels[lv - 1]["feats"].items() if f == need["id"]]
+                     for k, f in b.levels[lv - 1]["feats"].items() if f in [o["id"] for o in options]]
             tries += [(lv, slot) for lv in range(arrives, len(b.levels) + 1) if slot in b.levels[lv - 1]["feats"]]
             for lv2, slot2 in tries:
                 there = b.levels[lv2 - 1]["feats"]

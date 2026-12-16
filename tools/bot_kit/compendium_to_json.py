@@ -66,6 +66,7 @@ def main():
                 "file": fname + ".json",
                 "list": tag,
                 "group": group,
+                "outdated": C.outdated(label),
                 "also_in": re.findall(r"\(also in (.*)\)$", label)[0].split(", ") if "(also in" in label else [],
                 "name": build.name,
                 "race": race["name"] if race else None,
