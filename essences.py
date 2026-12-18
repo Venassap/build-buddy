@@ -6,13 +6,21 @@ Template uses (data/wiki/assembly_template.json).
   Bless Weapon...) removes the temporary essence.
 - Some weapons come with their permanent essence used: a built-in elemental damage property (1d10 Acid on a high
   level weapon). A permanent essence replaces it, which is usually worse.
-Saved as build.gear[slot]["essences"] = {"permanent": "1d6 Acid", "temporary": "1d4 Fire"}."""
+Defensive essences (wiki Alchemy page, read 2026-12-18; the user's PGCC test 2026-12-18): 5/- resistance to one
+damage type, permanent. Every gear slot takes one, weapons and shields included, but not holdable off hands (torches,
+lanterns, bells...) or ammunition. One per item: another one replaces it. A melee weapon can have a defensive and a
+damage essence. PGCC: a Bronze Dagger showed "Damage Resistance: Acid Resist 5 / -".
+
+Saved as build.gear[slot]["essences"] = {"permanent": "1d6 Acid", "temporary": "1d4 Fire", "defensive": "Acid 5/-"}."""
 import re
 
 import assembly as AT
 import gear as G
 
 KINDS = ("permanent", "temporary")
+ALL_KINDS = KINDS + ("defensive",)
+DEFENSIVE = ("Acid", "Cold", "Divine", "Electrical", "Entropy", "Fire", "Negative", "Poison", "Positive", "Psychic",
+             "Sonic")        # wiki Alchemy, Defensive Essence: all 5/-
 PHYSICAL = ("bludgeoning", "piercing", "slashing", "physical")
 # weapon buffs whose damage goes in the temporary essence's place (user, 2026-12-10: "anything that gives a temporary
 # damage bonus, such as Corrupt Weapon")
@@ -21,7 +29,9 @@ TEMP_DAMAGE_BUFFS = ("Corrupt Weapon", "Elemental Weapon", "Darkfire", "Deafenin
 
 
 def options(kind):
-    """["1d4 Acid", "4 Acid", ...] for "permanent" or "temporary"."""
+    """["1d4 Acid", "4 Acid", ...] for "permanent" or "temporary"; ["Acid 5/-", ...] for "defensive"."""
+    if kind == "defensive":
+        return [f"{t} 5/-" for t in DEFENSIVE]
     e = AT.data()[kind]
     return [f"{a} {t}" for t in e["types"] for a in e["amounts"]]
 
@@ -33,6 +43,18 @@ def can_take(slot, base):
         return False
     w = G.weapons().get(base)
     return bool(w) and not ({"Missile", "Thrown"} & set(w["groups"]))
+
+
+def can_take_defensive(slot, base):
+    """Any worn item but ammunition and holdable off hands (the user's PGCC test 2026-12-18)."""
+    return bool(slot) and slot != "Ammo" and not (slot == "Off hand" and base in G.HOLDABLES)
+
+
+def defensive(saved, slot):
+    """The defensive essence's resistance on this slot's item, "Acid 5/-", or None."""
+    saved = saved or {}
+    v = (saved.get("essences") or {}).get("defensive")
+    return v if v in options("defensive") and can_take_defensive(slot, saved.get("base")) else None
 
 
 def of(saved, slot):
@@ -52,7 +74,7 @@ def _is_elemental(line):
 def elemental_lines(item_damage):
     """The item's built-in elemental damage lines. Most weapons have one at most; a few have two (wiki Melee Weapons,
     read 2026-12-10: Storm God's Drum Hammer, Heavenly Fire, Avernus' Rebuttal, Plumed King's Feather, Icon of the
-    Hunt, Stormchaser, Maw of the Depths, Scepter of Dawn). Which one a permanent essence replaces there isn't known."""
+    Hunt, Stormchaser, Maw of the Depths, Scepter of Dawn). A permanent essence wipes all of them."""
     return [d for d in item_damage if _is_elemental(d)]
 
 
@@ -71,9 +93,10 @@ def built_in(saved, slot, item_damage):
     return [d for d in item_damage if d not in added and d.split()[0] not in ("1d4", "2")]
 
 
-def replaced_line(item_damage):
-    """The built-in damage line a permanent essence takes the place of (the first, if there are two), or None."""
-    return next(iter(elemental_lines(item_damage)), None)
+def replaced_lines(item_damage):
+    """The built-in elemental damage a permanent essence wipes: all of it (wiki Alchemy; the user's PGCC test
+    2026-12-18: Storm God's Drum Hammer lost both its 1d8 Electrical and 1d8 Sonic to a 1d4 Poison essence)."""
+    return elemental_lines(item_damage)
 
 
 def temp_removers(buff_names):
@@ -87,18 +110,14 @@ def lines(saved, slot, item_damage=(), buff_names=()):
     add, drop, warn = [], [], []
     if e["permanent"]:
         add.append(f"{e['permanent']} (permanent essence)")
-        own = elemental_lines(built_in(saved, slot, item_damage))
-        old = own[0] if own else None
-        if len(own) > 1:
-            drop.append(old)
-            warn.append(f"This weapon has {len(own)} elemental damages built in ({', '.join(own)}). A permanent "
-                        f"essence replaces one of them, but which one isn't known (test it in the PGCC). Numbers "
-                        f"leaves out the first, {old}.")
-        elif old:
-            drop.append(old)
-            warn.append(f"The permanent essence replaces the weapon's own {old} damage"
-                        + (": that's worse than what it had." if AT.average(old.split()[0]) >
-                           AT.average(e["permanent"].split()[0]) else ".") + " Numbers leaves the old one out.")
+        own = replaced_lines(built_in(saved, slot, item_damage))
+        if own:
+            drop += own
+            had = sum(AT.average(x.split()[0]) for x in own)
+            warn.append(f"The permanent essence wipes the weapon's own {' and '.join(own)} damage"
+                        + (": that's worse than what it had. Built-in damage is usually better than an essence."
+                           if had > AT.average(e["permanent"].split()[0]) else ".")
+                        + " Numbers leaves the old damage out.")
     if e["temporary"]:
         gone = temp_removers(buff_names)
         if gone:

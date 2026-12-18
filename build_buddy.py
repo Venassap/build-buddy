@@ -1074,9 +1074,11 @@ class App:
         import essences as ES
         self.ess_row = tk.Frame(ed, bg=PANEL)
         self.ess_vars = {}
-        for kind in ES.KINDS:
+        self.ess_lines = {}
+        for kind in ES.ALL_KINDS:
             line = tk.Frame(self.ess_row, bg=PANEL)
             line.pack(fill="x", pady=(0, 2))
+            self.ess_lines[kind] = line
             self.label(line, "Essence" if kind == "permanent" else "", DIM, self.small, width=6,
                        anchor="w").pack(side="left")
             self.label(line, kind.title(), DIM, self.small, width=9, anchor="w").pack(side="left")
@@ -1395,7 +1397,7 @@ class App:
             if added:
                 self.build.gear[self.gear_slot]["added"] = added
             ess = {k: v.get() for k, v in self.ess_vars.items() if v.get() and v.get() != "(none)"}
-            if ess and self.gear_slot in ("Main hand", "Off hand"):
+            if ess:
                 self.build.gear[self.gear_slot]["essences"] = ess
             tpl = old.get("template")               # the Assembly Template: the lines of it that are still there
             if tpl:
@@ -1409,12 +1411,21 @@ class App:
         self.mark_dirty()
 
     def _ess_show(self):
-        """The essence row for a melee weapon in a hand, and what to watch out for."""
+        """The essence rows: damage essences for a melee weapon in a hand, a defensive one on most items."""
         import essences as ES
         base = self.gear_base.get() or None
-        if self.gear_slot and ES.can_take(self.gear_slot, base):
-            if not self.ess_row.winfo_manager():
-                self.ess_row.pack(fill="x", pady=(0, 4), after=self.gear_base_row)
+        melee = bool(self.gear_slot) and ES.can_take(self.gear_slot, base)
+        if melee or ES.can_take_defensive(self.gear_slot, base):
+            for kind, line in self.ess_lines.items():
+                line.pack_forget()
+                if melee or kind == "defensive":
+                    line.pack(fill="x", pady=(0, 2))
+            # "Essence" goes on the first line shown
+            self.ess_lines["defensive"].winfo_children()[0].configure(text="" if melee else "Essence")
+            after = self.gear_base_row if self.gear_base_row.winfo_manager() else self.gear_name_row
+            if self.ess_row.winfo_manager():
+                self.ess_row.pack_forget()
+            self.ess_row.pack(fill="x", pady=(0, 4), after=after)
             saved = dict(self.build.gear.get(self.gear_slot) or {}, base=base,
                          essences={k: v.get() for k, v in self.ess_vars.items()})
             item = G.Item(self.gear_slot, self.gear_text.get("1.0", "end-1c"), self.gear_name.get(), base)

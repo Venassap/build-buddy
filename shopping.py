@@ -73,7 +73,8 @@ def slot_entry(slot, saved, level, tier_n):
     return {"slot": slot, "name": name or slot, "how": how, "get": get, "motes": motes, "gold": gold,
             # a recipe item comes over its cap with what it has; only what you add has to fit
             "over": bool(get) and cap["free"] < 0, "free": cap["free"], "recipe": rec, "built_in": built_in,
-            "essences": {k: v for k, v in ES.of(saved, slot).items() if v},
+            "essences": dict({k: v for k, v in ES.of(saved, slot).items() if v},
+                             **({"defensive": ES.defensive(saved, slot) + " resistance"} if ES.defensive(saved, slot) else {})),
             "rune": next((EN.rune_item(int(m.group(1)), slot, base) + f" (tier {m.group(1)})"
                           for m in (re.match(r"Tier (\d) Rune \(crafted", l, re.I) for l in lines) if m), None),
             "essence_warn": ES.lines(saved, slot, item.damage)[2]}

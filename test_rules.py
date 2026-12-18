@@ -2271,8 +2271,8 @@ _wa = N.Geared(_EP, 16).weapon_attack()
 check("...both essences add their damage; the permanent one replaces the built-in 1d10 Acid, with a warning",
       ([x for x in _wa["extra"] if "essence" in x or "Acid" in x], [n for n in _wa["notes"] if "essence" in n]),
       (["1d6 Psychic (permanent essence)", "1d6 Sonic (temporary essence)"],
-       ["The permanent essence replaces the weapon's own 1d10 Acid damage: that's worse than what it had. "
-        "Numbers leaves the old one out."]))
+       ["The permanent essence wipes the weapon's own 1d10 Acid damage: that's worse than what it had. "
+        "Built-in damage is usually better than an essence. Numbers leaves the old damage out."]))
 _es.buffs = {"active": ["Elemental Weapon"]}
 _wa = N.Buffed(R.Planner(D, _es), 16).weapon_attack()
 check("...Elemental Weapon on: the temporary essence is gone, and a note says so",
@@ -2292,12 +2292,22 @@ _es2.gear = {"Main hand": {"name": "Storm God's Drum Hammer", "base": "Warhammer
                            "text": "Damage Bonus: 1d8 Electric\nDamage Bonus: 1d8 Sonic",
                            "essences": {"permanent": "1d6 Fire"}}}
 _wa = N.Geared(R.Planner(D, _es2), 21).weapon_attack()
-check("Two built-in elemental damages (Storm God's Drum Hammer): the warning names both; the first is left out",
+check("PGCC 2026-12-18: a permanent essence wipes both of Storm God's Drum Hammer's elements, with a warning",
       ([x for x in _wa["extra"] if "Sonic" in x or "Electric" in x or "Fire" in x],
-       [n for n in _wa["notes"] if "elemental damages" in n]),
-      (["1d8 Sonic", "1d6 Fire (permanent essence)"],
-       ["This weapon has 2 elemental damages built in (1d8 Electrical, 1d8 Sonic). A permanent essence replaces one "
-        "of them, but which one isn't known (test it in the PGCC). Numbers leaves out the first, 1d8 Electrical."]))
+       [n for n in _wa["notes"] if "wipes" in n]),
+      (["1d6 Fire (permanent essence)"],
+       ["The permanent essence wipes the weapon's own 1d8 Electrical and 1d8 Sonic damage: that's worse than what it "
+        "had. Built-in damage is usually better than an essence. Numbers leaves the old damage out."]))
+# defensive essences (wiki Alchemy; the user's PGCC test 2026-12-18): 5/- on any item but holdables and ammunition
+_dg = G.Gear(D, {"Main hand": {"base": "Dagger", "text": "Damage Bonus: Cold 4 Damage",
+                               "essences": {"permanent": "4 Cold", "defensive": "Acid 5/-"}},
+                 "Helmet": {"name": "Hat", "essences": {"defensive": "Fire 5/-"}},
+                 "Off hand": {"base": "Torch", "essences": {"defensive": "Cold 5/-"}}})
+check("PGCC: a defensive essence gives 5/- on a dagger (with a damage essence) and a helmet, not on a torch",
+      (_dg.items["Main hand"].resist, _dg.items["Helmet"].resist, _dg.items["Off hand"].resist),
+      (["Acid 5/-"], ["Fire 5/-"], []))
+check("shields and ammunition: defensive yes / no", (ESS.can_take_defensive("Off hand", "Tower Shield"),
+      ESS.can_take_defensive("Ammo", "Arrow"), ESS.can_take("Off hand", "Tower Shield")), (True, False, False))
 
 _es3 = bardb([("Fighter", 16)])
 _es3.gear = {"Main hand": {"name": "My scimitar", "base": "Scimitar", "text": "Damage bonus: 1d4 psychic\nKeen",

@@ -1021,6 +1021,11 @@ class Gear:
         self.d = data
         self.items = {s: Item(s, **{k: v for k, v in (saved or {}).get(s, {}).items() if k in ("text", "name", "base")})
                       for s in SLOTS}
+        import essences as ES                    # a defensive essence: 5/- resistance, no motes
+        for s, it in self.items.items():
+            r = ES.defensive((saved or {}).get(s), s)
+            if r:
+                it.resist.append(r)
         for it in self.items.values():          # a recipe item needs its recipe's level
             if not it.needs.get("level") and recipe_level(it.name):
                 it.needs["level"] = recipe_level(it.name)
