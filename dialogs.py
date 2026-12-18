@@ -90,6 +90,125 @@ class ShoppingList(Dialog):
             self.msg.configure(text="Saved: " + os.path.basename(path))
 
 
+class LevelGuide(Dialog):
+    """The build as the steps you click in the PGCC (levelguide.py): creation, after spawning in, then each level.
+    Tick off the steps as you go; where you're up to is saved with the build (user's idea, 2026-12-18: a -relevel
+    now needs a token, so getting each level right matters)."""
+
+    def __init__(self, app):
+        super().__init__(app, "Level-up guide", "860x640")
+        import levelguide as LG
+        self.grab_release()                     # keep it open beside the game and the main window
+        p = R.Planner(app.data, app.build)
+        self.steps = LG.steps(p)
+        self.all_text = LG.as_text(p)
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=10, pady=8)
+        self.done_btn = app.button(bar, "✓ Done: next step", self.tick)
+        self.done_btn.pack(side="left")
+        app.button(bar, "Undo tick", self.untick).pack(side="left", padx=6)
+        app.button(bar, "Copy all", self.copy).pack(side="left", padx=(12, 0))
+        app.button(bar, "Save as…", self.save).pack(side="left", padx=6)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        line = tk.Frame(self, bg=PANEL)
+        line.pack(fill="x", padx=10)
+        app.label(line, "The steps in the game's order. Tick each one off as you take it in game.", DIM,
+                  app.small).pack(side="left")
+        app.info(line, "Creation: race, alignment, class, ability scores, then level 1's skills and feats. Award "
+                       "races, Gifts and Bloodlines come in a dialogue after you spawn in.\n\nA level-up: class, "
+                       "ability increase (every 4th level), skills, then feats - so a feat's skill ranks can be "
+                       "bought on the same level. Unspent skill points are saved for later.\n\nSkills: your build "
+                       "has only its final ranks, so the guide plans each level: what feats and prestige classes "
+                       "need first, then class skills (1 point a rank). A skill that's cross-class now waits for a "
+                       "class that has it, if that can still reach your ranks.\n\nSpells aren't planned yet.")\
+            .pack(side="left", padx=6)
+        self.msg = app.label(line, "", DIM, app.small)
+        self.msg.pack(side="right")
+        body = tk.Frame(self, bg=PANEL)
+        body.pack(fill="both", expand=True, padx=10, pady=(6, 10))
+        self.lst = tk.Listbox(body, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, selectforeground=TEXT,
+                              highlightthickness=0, relief="flat", activestyle="none", font=app.small,
+                              width=26, exportselection=False)
+        self.lst.pack(side="left", fill="y")
+        self.lst.bind("<<ListboxSelect>>", lambda e: self.show())
+        self.box = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=("Consolas", app.small[1]),
+                           padx=12, pady=10)
+        self.box.tag_configure("warn", foreground=WARN)
+        self.box.tag_configure("head", foreground=ACCENT)
+        sb = ttk.Scrollbar(body, orient="vertical", command=self.box.yview)
+        self.box.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.box.pack(side="left", fill="both", expand=True, padx=(8, 0))
+        self.fill()
+        at = min(self.done(), len(self.steps) - 1)
+        self.lst.selection_set(at)
+        self.lst.see(at)
+        self.show()
+
+    def done(self):
+        return int((self.app.build.overrides or {}).get("guide_done", 0) or 0)
+
+    def fill(self):
+        self.lst.delete(0, "end")
+        n = self.done()
+        for i, (key, title, lines, warn) in enumerate(self.steps):
+            self.lst.insert("end", ("✓ " if i < n else "   ") + title.replace("  ·  ", " · "))
+            if i < n:
+                self.lst.itemconfigure(i, foreground=DIM)
+        self.msg.configure(text=f"{min(n, len(self.steps))} of {len(self.steps)} done")
+
+    def show(self):
+        sel = self.lst.curselection()
+        if not sel:
+            return
+        key, title, lines, warn = self.steps[sel[0]]
+        self.box.configure(state="normal")
+        self.box.delete("1.0", "end")
+        self.box.insert("end", title + "\n\n", "head")
+        if warn:
+            self.box.insert("end", "⚠ " + warn + "\n\n", "warn")
+        for l in lines:
+            self.box.insert("end", l + "\n", "head" if l.endswith(":") and not l.startswith(" ") else ())
+        self.box.configure(state="disabled")
+
+    def _set(self, n):
+        ov = self.app.build.overrides
+        if n:
+            ov["guide_done"] = n
+        else:
+            ov.pop("guide_done", None)
+        self.app.mark_dirty(refresh=False)
+        self.fill()
+        at = min(n, len(self.steps) - 1)
+        self.lst.selection_clear(0, "end")
+        self.lst.selection_set(at)
+        self.lst.see(at)
+        self.show()
+
+    def tick(self):
+        """Everything up to the selected step is done."""
+        sel = self.lst.curselection()
+        self._set(min(len(self.steps), (sel[0] if sel else self.done()) + 1))
+
+    def untick(self):
+        self._set(max(0, self.done() - 1))
+
+    def copy(self):
+        self.clipboard_clear()
+        self.clipboard_append(self.all_text)
+        self.msg.configure(text="Copied the whole guide")
+
+    def save(self):
+        safe = "".join(c for c in self.app.build.name if c not in '\\/:*?"<>|').strip() or "build"
+        path = filedialog.asksaveasfilename(parent=self, initialdir=self.app.builds_dir(),
+                                            initialfile=safe + " - level-up guide.txt", defaultextension=".txt",
+                                            filetypes=[("Text files", "*.txt")])
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.all_text + "\n")
+            self.msg.configure(text="Saved: " + os.path.basename(path))
+
+
 class ChoicePicker(Dialog):
     """Pick one value for build.overrides[key] (the first option clears it)."""
 

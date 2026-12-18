@@ -3400,6 +3400,27 @@ _mg.feats = set(_mg.feats) | {"Technique: Beggar's Staff"}
 check("Monk: Technique: Beggar's Staff gives +1 AB with a quarterstaff",
       dict(_mg.weapon_attack()["parts"]).get("Technique: Beggar's Staff"), 1)
 
+# the level-up guide (levelguide.py; the game's order from the user's PGCC, 2026-12-18)
+import levelguide as LG
+_lb = bardb([("Fighter", 4), ("Rogue", 26)])
+_lb.skills = {"Tumble": 30, "Discipline": 7}
+_lp = R.Planner(D, _lb)
+_sk, _sv, _short = LG.plan_skills(_lp)
+_tum = {lv: t for lv, rows in _sk.items() for n, k, t in rows if n == "Tumble"}
+check("guide: Tumble (cross-class for a Fighter) waits for the Rogue levels, then reaches 30",
+      (min(_tum), max(_tum.values()), _short.get("Tumble")), (5, 30, None))
+check("guide: Discipline (a Fighter class skill) is bought in the Fighter levels",
+      max(lv for lv, rows in _sk.items() for n, k, t in rows if n == "Discipline") <= 4, True)
+check("guide: never over level + 3 ranks", all(t <= lv + 3 for lv, rows in _sk.items() for n, k, t in rows), True)
+_st = LG.steps(_lp)
+check("guide: creation first (with its warning), then the level-ups from 2",
+      (_st[0][0], "permanent" in _st[0][3], _st[1][0]), (0, True, 2))
+check("guide: utility feats every class gets aren't listed", "Pray" in LG.as_text(_lp), False)
+_lb2 = bardb([("Fighter", 30)])
+_lb2.skills = {"Tumble": 30}
+check("guide: a skill that can't be bought level by level is reported", LG.plan_skills(R.Planner(D, _lb2))[2],
+      {"Tumble": 14})
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

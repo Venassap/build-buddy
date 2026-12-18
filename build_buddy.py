@@ -21,7 +21,7 @@ import buffs as BF
 import casting as CA
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (Dialog, ShoppingList, LevelGuide, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -271,7 +271,8 @@ class App:
         bar = tk.Frame(self.root, bg=BG)
         bar.pack(fill="x", padx=8, pady=8)
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
-                          ("Save as…", self.save_as), ("Import build…", self.import_compendium)):
+                          ("Save as…", self.save_as), ("Import build…", self.import_compendium),
+                          ("Level-up guide…", lambda: LevelGuide(self))):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
         self.undo_btn = self.button(bar, "↶ Undo", lambda: self.undo(), state="disabled", disabledforeground=DIM)
         self.undo_btn.pack(side="left", padx=(8, 6))
