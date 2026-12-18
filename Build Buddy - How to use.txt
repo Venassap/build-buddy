@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                         (Alpha 1.5)
+                        (Alpha 1.5.1)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,34 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.5.1
+  - Rangers, from KenC's patches:
+      - A Maneuver DC line in Numbers (Warden Charge, Pack Strike,
+        Hordebreaker Fear), higher against your favored enemies.
+      - Hunter's Mark: +1 damage against a favored enemy (was 1d4).
+      - Foe-Slayer's Foe-Slaying strike, Wild Stalker's poison DC,
+        the Warden's main-hand torch and Beastmaster's Predator.
+      - Blood Frenzy: Rangers now take its -3 Reflex and -2 AC too.
+      - A Ranger / Druid's animal companion adds both class levels.
+  - Monks, from "The Way of the Monk" news page: the weapon
+    techniques' +1 attack, Night Fang's poison damage, and lines for
+    Katas, Advanced Katas (with your DCs) and Stance: Equipoise.
+  - Award subraces: Aasimar and Tiefling (with their Heritages),
+    Air / Earth / Fire / Water Genasi, Fey-Touched, Fey'ri, Durzagon,
+    Rakshasa and Vampire. Pick one in the race list, then the race
+    it's made from. Their feats, skills, resistances, Gifts and
+    alignment rules are counted, checked in the PGCC.
+  - No more plain Dwarf, Elf, Gnome or Halfling: Arelith only has the
+    subraces. A sheet that says "Elf" gets the subrace its starting
+    stats add up for.
+  - Bloodlines are picked under Race, not as Gifts. Grodd and Snow
+    Goblins take 2 Major + 1 Minor Gift.
+  - Defensive essences: 5/- resistance on any item (weapons and
+    shields too, not torches or lanterns).
+  - A permanent damage essence now wipes ALL the elements a weapon
+    came with, as the PGCC shows, with a warning.
+  - Tidier screens: the long hints are now behind little (i) buttons.
 
 WHAT'S NEW IN 1.5
   - Top-Rated builds: Import build... now has two lists. Top-Rated
@@ -48,28 +76,6 @@ WHAT'S NEW IN 1.4.1
       - Paladin Oaths: a free Power Attack (Orog, Gnoll, Ranger Path:
         Highlander) counts for Oath of Vengeance's Divine Might and
         Oath of Reckoning's Divine Shield at 16.
-
-WHAT'S NEW IN 1.4
-  - A picture guide: "Build Buddy - How to use.pdf", 13 pages with
-    annotated screenshots of every tab and window.
-  - Numbers at a glance: HP, attack, damage, AC and saves in a strip
-    at the top of Numbers. Click one to jump to its breakdown.
-  - Undo and Redo (buttons at the top, Ctrl+Z / Ctrl+Y) for your last
-    100 changes to the build. Ctrl+S saves, Ctrl+O opens.
-  - Gear shopping list ("Shopping list..." under Gear): what to craft
-    from recipes, what to make from a plain item and enchant onto it,
-    runes, essences, motes and gold. Copy it or save it as text.
-  - Weapon essences: a Permanent and a Temporary damage essence on a
-    melee weapon, with warnings when a buff removes the temporary one
-    or a permanent one replaces damage the weapon came with.
-  - Runes by their game names: Lesser, Greater and Masterwork (tiers
-    1-3), and which kind to get (Bejeweled, Blade, Woven...).
-  - Buffs now count each other: Eagle's Splendor raises your Bard
-    Song's level (Perform), Divine Might, Divine Shield and Rallying
-    Cry, and the Use Magic Device you need to wear a restricted item.
-  - Weapon Master's Weapon of Choice works with Giant Armament.
-  - A tidier window: easier-to-read grey text, and Fit to screen,
-    Full screen and Make shortcut in the menu at the top right.
 
 
 ---------------------------------------------------------------------
