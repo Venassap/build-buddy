@@ -1416,8 +1416,10 @@ class SheetImport(Dialog):
                   font=app.font, justify="left").pack(anchor="w", padx=12, pady=(10, 2))
         hint = tk.Frame(self, bg=PANEL)
         hint.pack(anchor="w", padx=12, pady=(0, 6))
-        app.label(hint, "Anything Build Buddy can't read goes in the build's Notes for you to check.", DIM,
-                  app.small).pack(side="left")
+        app.label(hint, "Every builder lays out their sheet differently, so this is best effort: an unusual\n"
+                        "layout may come in with gaps or mistakes. Anything Build Buddy can't read goes in\n"
+                        "the build's Notes. Always check the result against the sheet.", DIM, app.small,
+                  justify="left").pack(side="left")
         app.info(hint, "Build Buddy reads sheets laid out like the Build Compendium's: a row per level with its "
                        "class, feats and ability increase. It also reads the race, starting stats, Gifts and skills "
                        "when the sheet has them in the Compendium's places; otherwise set those yourself.").pack(side="left")
@@ -1568,5 +1570,7 @@ class SheetImport(Dialog):
         app.refresh()
         messagebox.showinfo(APP_NAME, f"Imported \"{name}\": {found} levels read."
                             + (f"\n\n{len(notes)} thing(s) to check are in the build's Notes (bottom left)."
-                               if notes else "") + "\n\nCheck the Problems tab: sheets can be out of date.",
+                               if notes else "") + "\n\nCheck it against the sheet: race, starting stats, Gifts and skills are the parts most "
+                            "likely to be missed or misread. The Problems tab shows anything that breaks the rules "
+                            "(sheets can be out of date).",
                             parent=app.root)
