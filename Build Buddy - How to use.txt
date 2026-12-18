@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.5.1)
+                         (Alpha 1.6)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,26 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.6
+  - Level-up guide (toolbar): your build as the steps you click in
+    the PGCC, in the game's order: creating the character, what to
+    pick after spawning in (award race, Heritage, Gifts), then each
+    level's class, ability, skills and feats. It plans your skill
+    points level by level and warns where a skill can't be reached.
+    Tick off each step as you go; the ticks are saved with the build.
+  - Find me a legal fix (Problems tab): Build Buddy tries to mend the
+    errors for you (feats picked twice, feats taken too early, missing
+    skill ranks). It shows every change before applying it, and one
+    Undo takes it all back.
+  - Import from a Google Sheets link: paste the link a builder shares
+    in "Import my own spreadsheet" and press Fetch. Only a screenshot?
+    Ask them for the link: it imports the real sheet.
+  - Imports read starting stats in more layouts (lower down the sheet,
+    or written "14 (16)" with the Gift). 16 more Compendium builds now
+    come in with their stats.
+  - The import window says plainly that it's best effort: sheets are
+    all laid out differently, so check the result against the sheet.
 
 WHAT'S NEW IN 1.5.1
   - Rangers, from KenC's patches:
@@ -67,16 +87,6 @@ WHAT'S NEW IN 1.5
     shows (a Wizard 3 can enter).
   - Shamans now cast their spells by the right level table (9th level
     spells at Shaman 18).
-
-WHAT'S NEW IN 1.4.1
-  - Free feats now count where a picked one did:
-      - Path of the Warpriest: a Weapon Focus your race gives you (a
-        Minotaur's Two-Handed) gets the free Weapon Specialization
-        too, so Epic Weapon Specialization can follow.
-      - Paladin Oaths: a free Power Attack (Orog, Gnoll, Ranger Path:
-        Highlander) counts for Oath of Vengeance's Divine Might and
-        Oath of Reckoning's Divine Shield at 16.
-
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)

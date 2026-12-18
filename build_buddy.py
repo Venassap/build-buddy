@@ -26,7 +26,7 @@ from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, ChoicePicker,
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
                       KIND_COLOR, KIND_MARK, S)
-VERSION = "Alpha 1.5.1"
+VERSION = "Alpha 1.6"
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
