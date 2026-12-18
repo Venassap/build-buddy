@@ -3360,13 +3360,14 @@ check("PGCC: Rakshasa (Moon Elf): Dex +2 on the Moon Elf's +2, Cha +2, 0 Major +
       (_p.race_abilities()["Dex"], _p.race_abilities()["Cha"], _p.gift_allowance(), any("must be Lawful Evil" in x.text for x in _p.problems()),
        dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Expert Skill Affinity (Bluff)")), (4, 2, (0, 1), True, 8))
 check("PGCC: a Human can't be a Rakshasa", any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Rakshasa", al="LE")).problems()), True)
-_v = _tmpl("Human", "Vampire")
+_v = _tmpl("Wood Elf", "Vampire")
 check("Vampire at 30: soft Str +2 Dex +2 Con +4, 6 regeneration; at 9: Str +1 Dex +1, 2 regeneration",
       [(lambda it: (it.abilities, it.regen))(N.Geared(R.Planner(D, _v), lv).race_items()[0]) for lv in (30, 9)],
       [({"Str": 2, "Dex": 2, "Con": 4}, 6), ({"Str": 1, "Dex": 1}, 2)])
 _p = R.Planner(D, _tmpl("Duergar", "Durzagon", al="NE"))
 check("PGCC 2026-12-18: a Durzagon is a Duergar with Str -2 Cha +4, and 1 Major + 1 Minor Gift",
       (_p.race_abilities()["Str"], _p.race_abilities()["Cha"], _p.gift_allowance()), (0, 0, (1, 1)))
+check("PGCC: a Human isn't offered Vampire", any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Vampire")).problems()), True)
 check("Fey'ri is made from a Sun Elf only", any("can't be made from a Moon Elf" in x.text
       for x in R.Planner(D, _tmpl("Moon Elf", "Fey'ri", al="CE")).problems()), True)
 check("Genasi: Earth Genasi gets Darkvision and +2 Search", [D.feat_name(x) for x in R.Planner(D, _tmpl("Human", "Earth Genasi")).granted_at(1)][-2:],
