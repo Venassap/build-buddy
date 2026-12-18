@@ -4,6 +4,7 @@ Builders write feats their own way ("Weapon Focus: 1h Edge", "SF:Abjuration", "E
 so names are matched loosely; anything that can't be matched is kept in the build's notes.
 """
 import difflib
+import json
 import re
 import rules as R
 
@@ -463,14 +464,17 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
 COMMAND_SECRETS = ["Warding", "Summoning", "Divination", "Illusion", "Teleportation"]
 
 
-def _repair(p, notes):
+def _repair(p, notes, own=False):
     """Mend what builders' sheets commonly get wrong, noting each change (the user, 2026-12-16: these are slips when
     making the sheets, not the builder's intent):
     - a feat picked again that the build already has: the pick is dropped;
     - feats in the wrong order (Epic Weapon Specialization before Epic Weapon Focus, Divine Shield before the class
       gives Turn Undead): swapped with the nearest later pick, only when that clears problems;
     - skill ranks a class or feat needs (Weapon Master's Intimidate 4, Shadowdancer's Hide 10...) that the sheet left
-      out: added to the skills plan, even if that goes over the points (easy to adjust)."""
+      out: added to the skills plan, even if that goes over the points (easy to adjust).
+    own: the player's own build ("Find me a legal fix"): a feat that's too early can also move to a later empty
+    slot, and "needs <class> level N" counts as too early. Imported sheets don't do that (their empty slots are
+    the builder's to fill)."""
     d, b = p.d, p.b
     errs = lambda: [x for x in p.problems() if x.kind == "error"]
     # a Wizard / Sorcerer going Shadowdancer without Dodge and Mobility: the Shadow Mage path (its free Shadow Magic
@@ -521,8 +525,12 @@ def _repair(p, notes):
             if not slot:
                 continue
             kind = dict((k, kd) for k, kd, c in p.slots_at(x.level)).get(slot)
-            same = lambda lv: [k for k, kd, c in p.slots_at(lv) if k in b.levels[lv - 1]["feats"]
-                               and (k == slot or kd == kind == "general")]
+            # like-for-like slots: the same slot kind (a bonus slot of the same class), filled or empty
+            same = lambda lv: [k for k, kd, c in p.slots_at(lv)
+                               if (k == slot and (kd != "bonus" or c == dict((kk, cc) for kk, _, cc in
+                                                                            p.slots_at(x.level)).get(slot)))
+                               or kd == kind == "general"]
+            filled = lambda lv, ks: [k for k in ks if own or k in b.levels[lv - 1]["feats"]]
             if options:
                 arrives = next((lv for lv in range(x.level + 1, len(b.levels) + 1)
                                 if any(o["id"] in p.owned_at(lv) for o in options)), None)
@@ -531,22 +539,36 @@ def _repair(p, notes):
                 # the needed feat itself when the sheet picks it later, else the nearest like-for-like pick from then
                 tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1)
                          for k, f in b.levels[lv - 1]["feats"].items() if f in [o["id"] for o in options]]
-                tries += [(lv, k) for lv in range(arrives, len(b.levels) + 1) for k in same(lv)]
-            elif re.match(r"(BAB \d+|spell level \d+)", m.group(2)):
+                tries += [(lv, k) for lv in range(arrives, len(b.levels) + 1) for k in filled(lv, same(lv))]
+            elif re.match(r"(BAB \d+|spell level \d+)", m.group(2)) or \
+                    (own and re.match(r"[A-Z][\w ]* level \d+", m.group(2))):
                 # too early for its BAB or spell level (Weapon Focus at Rogue 1, Epic Spell Focus before 9th level
                 # spells): the nearest later like-for-like pick (the user, 2026-12-16)
-                tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1) for k in same(lv)]
+                tries = [(lv, k) for lv in range(x.level + 1, len(b.levels) + 1) for k in filled(lv, same(lv))]
             else:
                 continue
+            def put(feats, k, f):
+                if f is None:
+                    feats.pop(k, None)
+                else:
+                    feats[k] = f
+
             for lv2, slot2 in tries:
                 there = b.levels[lv2 - 1]["feats"]
-                here[slot], there[slot2] = there[slot2], here[slot]
+                a, z = here.get(slot), there.get(slot2)
+                put(here, slot, z)
+                put(there, slot2, a)
                 if len(errs()) < len(cur):
-                    notes.append(f"Levels {x.level} and {lv2}: {d.feat_name(there[slot2])} and "
-                                 f"{d.feat_name(here[slot])} swapped (the sheet had them in the wrong order).")
+                    if z is None:
+                        notes.append(f"Level {x.level}: {d.feat_name(a)} moved to level {lv2}, its first free slot "
+                                     "where it's allowed.")
+                    else:
+                        notes.append(f"Levels {x.level} and {lv2}: {d.feat_name(a)} and {d.feat_name(z)} swapped "
+                                     "(the sheet had them in the wrong order).")
                     swapped = True
                     break
-                here[slot], there[slot2] = there[slot2], here[slot]
+                put(here, slot, a)
+                put(there, slot2, z)
             if swapped:
                 break
         if not swapped:
@@ -566,6 +588,29 @@ def _repair(p, notes):
         if not added:
             break
 
+
+
+# the importer's notes speak of "the sheet"; for the player's own build they speak of the build
+_FIX_WORDS = [("(the sheet had them in the wrong order)", "(they were in the wrong order)"),
+              ("the sheet left them out", "they weren't planned"),
+              ("(the sheet doesn't take Dodge and Mobility)", "(the build doesn't take Dodge and Mobility)")]
+
+
+def fix_build(data, build):
+    """"Find me a legal fix" (the user's idea, 2026-12-18): the importer's repairs (_repair) on a copy of the
+    player's own build. Returns (the mended copy, [what changed], errors before, errors after); nothing is changed
+    on `build` itself, so the window can show the changes first and apply them as one undoable step."""
+    copy = R.Build.from_json(json.loads(json.dumps(build.to_json())))
+    p = R.Planner(data, copy)
+    before = sum(1 for x in p.problems() if x.kind == "error")
+    notes = []
+    _repair(p, notes, own=True)
+    for a, b in _FIX_WORDS:
+        notes = [n.replace(a, b) for n in notes]
+    after = sum(1 for x in p.problems() if x.kind == "error")
+    if after > before:                     # never make it worse
+        return copy, [], before, before
+    return copy, notes, before, after
 
 # ------------------------------------------------------------ the rest of a sheet: stats, Gifts, skills, its numbers
 ABILITY_WORDS = {"strength": "Str", "dexterity": "Dex", "constitution": "Con", "intelligence": "Int",

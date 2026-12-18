@@ -3421,6 +3421,21 @@ _lb2.skills = {"Tumble": 30}
 check("guide: a skill that can't be bought level by level is reported", LG.plan_skills(R.Planner(D, _lb2))[2],
       {"Tumble": 14})
 
+# "Find me a legal fix" (importer.fix_build): the player's own build, on a copy
+_fb = bardb([("Fighter", 30)])
+_fb.base.update(Str=14, Dex=14)
+_ff = lambda n: D.feat_by_name[n]["id"]
+_fb.levels[0]["feats"] = {"general": _ff("Power Attack"), "bonus": _ff("Weapon Specialization (One-Handed Edged)")}
+_fb.levels[1]["feats"] = {"bonus": _ff("Weapon Focus (One-Handed Edged)")}
+_fb.levels[2]["feats"] = {"general": _ff("Power Attack")}
+_fx, _fn, _fbef, _faft = I.fix_build(D, _fb)
+check("legal fix: a feat picked twice goes, Focus and Specialization swap, Specialization moves to Fighter 4",
+      (_fbef, _faft, D.feat_name(_fx.levels[3]["feats"].get("bonus")), _fx.levels[2]["feats"].get("general")),
+      (4, 0, "Weapon Specialization (One-Handed Edged)", None))
+check("legal fix: the build itself isn't touched until it's applied", D.feat_name(_fb.levels[0]["feats"]["bonus"]),
+      "Weapon Specialization (One-Handed Edged)")
+check("legal fix: its notes speak of the build, not a sheet", any("sheet" in x for x in _fn), False)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -209,6 +209,45 @@ class LevelGuide(Dialog):
             self.msg.configure(text="Saved: " + os.path.basename(path))
 
 
+class FixPreview(Dialog):
+    """"Find me a legal fix" (the user's idea, 2026-12-18): shows what importer.fix_build would change, and applies it
+    as one change, so Undo puts it all back."""
+
+    def __init__(self, app):
+        fixed, self.changes, before, after = I.fix_build(app.data, app.build)
+        self.fixed = fixed
+        super().__init__(app, "Find me a legal fix", "640x420")
+        wrap = S(600)
+        if not self.changes:
+            app.label(self, "No automatic fix found.", TEXT, app.font).pack(anchor="w", padx=14, pady=(14, 6))
+            app.label(self, "What's left needs your choice: a different feat, more of a score, another class split. "
+                            "Click a problem in the list to jump to its level.", DIM, app.small, justify="left",
+                      wraplength=wrap).pack(anchor="w", padx=14)
+            app.button(self, "Close", self.destroy).pack(side="bottom", anchor="e", padx=14, pady=12)
+            return
+        left = f"{after} left" if after else "none left"
+        app.label(self, f"Errors: {before} now, {left} after these changes:", TEXT, app.font)\
+            .pack(anchor="w", padx=14, pady=(14, 6))
+        box = tk.Text(self, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small, padx=10, pady=8, height=10)
+        box.pack(fill="both", expand=True, padx=14)
+        for c in self.changes:
+            box.insert("end", "•  " + c + "\n")
+        box.configure(state="disabled")
+        if after:
+            app.label(self, "The rest need your choice.", DIM, app.small).pack(anchor="w", padx=14, pady=(6, 0))
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=12)
+        app.button(bar, "Apply these changes", self.apply).pack(side="left")
+        app.label(bar, "Undo (Ctrl+Z) puts it all back.", DIM, app.small).pack(side="left", padx=8)
+        app.button(bar, "Cancel", self.destroy).pack(side="right")
+
+    def apply(self):
+        b = self.app.build                      # the same build, so Undo has the step before
+        b.levels, b.skills, b.overrides = self.fixed.levels, self.fixed.skills, self.fixed.overrides
+        self.app.mark_dirty()
+        self.destroy()
+
+
 class ChoicePicker(Dialog):
     """Pick one value for build.overrides[key] (the first option clears it)."""
 

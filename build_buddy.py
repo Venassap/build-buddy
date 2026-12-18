@@ -21,7 +21,7 @@ import buffs as BF
 import casting as CA
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, LevelGuide, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -723,7 +723,14 @@ class App:
             self.prob_tree.tag_configure(k, foreground=c)
         self.prob_tree.pack(fill="both", expand=True, padx=6, pady=6)
         self.prob_tree.bind("<<TreeviewSelect>>", self._problem_selected)
-        self.label(pf, "Click a problem to jump to its level.", DIM, self.small).pack(anchor="w", padx=8, pady=(0, 6))
+        foot = tk.Frame(pf, bg=PANEL)
+        foot.pack(fill="x", padx=6, pady=(0, 6))
+        self.fix_btn = self.button(foot, "Find me a legal fix", lambda: FixPreview(self))
+        self.fix_btn.pack(side="left")
+        self.info(foot, "Tries the fixes that don't change what you're building: a feat picked twice is dropped, "
+                        "feats taken too early are swapped with a later pick or moved to a later free slot, and "
+                        "skill ranks a feat or class needs are added. You see every change first, and Undo puts "
+                        "it all back.\n\nClick a problem to jump to its level.").pack(side="left", padx=4)
         # skills
         sf = tk.Frame(nb, bg=PANEL)
         nb.add(sf, text="Skills")
@@ -2119,6 +2126,7 @@ class App:
         ne = sum(1 for x in probs if x.kind == "error")
         nw = sum(1 for x in probs if x.kind == "warning")
         self.nb.tab(0, text=f"Problems ({ne} ✗, {nw} !)" if probs else "Problems ✓")
+        self.fix_btn.configure(state="normal" if ne else "disabled")
         # skills
         total, spent = p.skill_points_total(), p.skill_cost()
         self.skill_head.configure(text=f"Skill points: {spent} spent of {total}  ({total - spent} left)",
