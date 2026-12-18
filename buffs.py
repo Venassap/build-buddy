@@ -30,7 +30,8 @@ user's PGCC tests.
   1d4/1d6/1d8/1d10 at CL 1/14/21/28. Elemental Weapon, Darkfire, Deafening Clang and Sun Bless Weapon share the
   weapon's temporary essence. "Restricted" enchantments (Greater Magic Weapon, Magic Weapon, Keen Edge, Darkfire,
   Elemental Weapon) don't work on a weapon that's already magical.
-- Blood Frenzy: a Ranger gets only 1d4 bleeding on the held weapon (PGCC). Others +2 AB, +2 damage, +2 Will,
+- Blood Frenzy: a Ranger gets only 1d4 bleeding on the held weapon (PGCC), and since KenC's patch (2026-12) the
+  spell's usual -3 Reflex, -2 AC too. Others +2 AB, +2 damage, +2 Will,
   -3 Reflex, -2 AC; Spell Focus (Transmutation) +3 Will; Greater +3 damage; Epic +3 AB.
 - Divine Shield: Cha bonus to AC (dodge). Divine Might: Cha bonus to weapon damage.
 - Power Attack -5 AB / +5 damage, Improved -10 / +10. Expertise +5 AC / -5 AB, Improved +10 / -10.
@@ -303,7 +304,7 @@ def describe(name, cl, level, feats=()):
         return "on a horse (6+ Ride): Mounted Combat +1 melee AB and Ride dodge AC; no Tumble AC; -50 to some skills"
     if name == "Blood Frenzy":
         if "Ranger" in feats:
-            return "Ranger: 1d4 bleeding on the weapon"
+            return "Ranger: 1d4 bleeding on the weapon; -3 Ref, -2 AC"
         return "+2 AB/dmg, +2 Will, -3 Ref, -2 AC (more with Transmutation focus)"
     return {"Haste": "+4 dodge AC, +1 attack", "Mage Armor": "+1 natural, dodge, deflection, armour",
             "Greater Mage Armor": "+2 deflection, armour, natural, dodge", "Epic Mage Armor": "+5 of each AC type",
@@ -781,7 +782,9 @@ def items(state, nums):
         elif n == "Blood Frenzy":
             if "Ranger" in nums.classes:
                 it.dmg_bonus = ["1d4 Bleeding"]
-                it.notes.append("Ranger: only the bleed, on the weapon held when cast")
+                it.saves["Ref"] -= 3            # KenC's patch: Rangers suffer the normal debuffs
+                it.ac.append(("dodge", -2))
+                it.notes.append("Ranger: the bleed, on the weapon held when cast, and the usual -3 Reflex, -2 AC")
             else:
                 sf, gsf, esf = (f"{x}Spell Focus (Transmutation)" in feats for x in ("", "Greater ", "Epic "))
                 it.ab_bonus = 3 if esf else 2

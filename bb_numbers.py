@@ -974,15 +974,24 @@ class Numbers:
         if r > self.classes["Ranger"]:
             out.append(("Shaman synergy", f"path features and feats at Ranger level {r} (+ 2/3 of Shaman levels; PGCC: "
                                           "works with the new paths)"))
-        if r >= 6:
-            out.append(("Hunter's Mark", f"the marked target counts as a favored enemy; if it already is, +{2 if r >= 21 else 1}d4 damage"))
+        if r >= 6:      # KenC's Ranger patch (Discord, 2026-12): vs a favored enemy +1 damage, was 1d4
+            out.append(("Hunter's Mark", "the marked target counts as a favored enemy; if it already is, +1 damage"
+                        + (" (it was 2d4 from Ranger 21 before the patch: check in the PGCC)" if r >= 21 else "")))
+        # KenC's Ranger patches (Discord, 2026-12): maneuver DC 15 + effective Ranger / 3 + hard Con mod; vs a favored
+        # enemy + FE bonus + hard Wis mod; +2 with Bane of Enemies. Warden Charge, Pack Strike, Hordebreaker Fear.
+        dc = 15 + r // 3 + R.mod(self.hard["Con"])
+        fe_dc = dc + fe + R.mod(self.hard["Wis"])
+        bane = 2 if self.has("Bane of Enemies") else 0
+        out.append(("Maneuver DC", f"{dc + bane}, {fe_dc + bane} vs a favored enemy (15 + Ranger {r} / 3 + hard Con; "
+                                   f"favored enemy: + FE {fe} + hard Wis" + ("; +2 Bane of Enemies" if bane else "")
+                                   + "). Warden Charge, Pack Strike, Hordebreaker Fear"))
         feats = {
             "Marksman": [(16, "Shot on the Run: no ranged AB penalties while sprinting"),
                          (21, "Manyshot: a second attack on a hit at -5 AB (2-round cooldown)"),
                          (24, "+2 ranged damage"), (28, "Keen projectiles")],
             "Skirmisher": [(2, f"dual-wielding (light / no armour): +{min(4, 1 + fe // 2)} shield AC (1 + FE / 2, max 4)"),
                            (16, "Greater Two-Weapon Fighting: an off-hand attack at " + ("-5" if r >= 24 else "-10") +
-                            " after both hands hit"),
+                            " after both hands hit (double weapons too)"),
                            (21, f"Relentless Motion: +{1 + fe // 3} dodge AC while sprinting")],
             "Highlander": [(16, f"Power Attack Mastery (two-handed, Power Attack): AB penalty -{fe // (2 if r >= 28 else 3)}"
                                 f" less, {(2 if r >= 28 else 1) * fe}% physical immunity"),
@@ -990,22 +999,31 @@ class Numbers:
                            (24, "Blade Thirst applies Massive Criticals (2d8)")],
             "Warden": [(2, f"Field Equipment (one-handed + off-hand item): shield -{1 + fe // 3 + (1 if r >= 24 else 0)} AC "
                            f"on the first enemy struck; torch fire counterattack {r // (2 if r >= 24 else 3)} + Con + FE, "
-                           f"-{1 + fe // 3} AB; lantern -{2 + fe // 2} stealth nearby"),
-                       (16, "Field Technique (shield knockdown while sprinting / torch +d6 / lantern double)"),
+                           f"-{1 + fe // 3} AB; lantern -{2 + fe // 2} stealth nearby; a main-hand torch with a shield "
+                           f"or lantern works too"),
+                       (16, "Field Technique (shield knockdown while sprinting / torch +d6 / lantern double); a shield "
+                            "bash cuts Sprint's cooldown to 30 s"),
                        (21, "Field Equipment lasts 3 rounds")],
         }.get(path, [])
         got = [t for lv, t in feats if r >= lv]
         out.append(("Path", (f"{path}: " + "; ".join(got)) if path and got else (path or "pick one at Ranger 2")))
         if r >= 12:
+            wis = max(0, R.mod(self.hard["Wis"]))
             text = {"Wild-Stalker": "Hunter's Patience (up to FE stacks of d6 Brutal Attack on the marked target); "
-                                    f"Predator +{r // 10}d6 Improved Sneak Attack; poison scaling",
+                                    f"Predator +{r // 10}d6 Improved Sneak Attack; poison DC +{(r - 12) // 3} "
+                                    "(+1 per 3 Ranger levels after 12)",
                     "Foe-Slayer": f"bleeding {fe} vs the marked target (x1.5 at 4 Hunter's Focus stacks); Predator "
-                                  f"{fe // 2} + d4 bleeding biteback",
+                                  f"{fe // 2} + d4 bleeding biteback; Foe-Slaying: hitting a target under 25% HP with 6+ "
+                                  f"Hunter's Mark stacks adds {wis} bleeding and heals you {wis} (base Wis mod); a kill "
+                                  f"regenerates {wis} every 3 s for 3 rounds; 12 s cooldown",
                     "Horde-Breaker": "a free attack each round on a nearby enemy; Predator: Cleave"
                                      + (" / Great Cleave" if r >= 24 else ""),
                     "Beast-Master": "the companion gets half your FE and Bane bonuses, Pack Strike; Predator: companion "
-                                    f"{1 + r // 12} vampiric regeneration"}.get(spec, "pick one at Ranger 12")
+                                    f"{1 + r // 12} vampiric regeneration, and Predator on your companion too"}.get(
+                spec, "pick one at Ranger 12")
             out.append(("Specialization", f"{spec}: {text}" if spec else text))
+        if self.classes.get("Druid"):        # KenC's patch: the companion's level adds Ranger and Druid levels
+            out.append(("Animal companion", f"level {self.classes['Ranger'] + self.classes['Druid']} (Ranger + Druid)"))
         return out
 
     # ------------------------------------------------------------ Paladin Oaths (wiki Paladin page)
@@ -1093,6 +1111,12 @@ class Numbers:
     MONK_WEAPONS = {"Club", "Dagger", "Great Club", "Giant Spear", "Handaxe", "Kama", "Katana", "Katar", "Wakizashi",
                     "Naginata", "Nodachi", "Sai", "Pike", "Spear", "Yari", "Cane", "Quarterstaff", "Shuriken", "Dart",
                     "Light Crossbow", "Heavy Crossbow", "Sling", "Giant Club", "Colossal Spear"}
+
+    # +1 AB with these weapons (Arelith news "The Way of the Monk", 2026-12-17)
+    TECHNIQUE_WEAPONS = {"Technique: Beggar's Staff": {"Quarterstaff", "Cane", "Great Club", "Club"},
+                         "Technique: Eight Trigram Spear": {"Spear", "Naginata", "Pike"},
+                         "Technique: Night Fang Piercer Art": {"Katar", "Kama", "Shuriken"},
+                         "Technique: Nine Sword of the Recluse": {"Sai", "Wakizashi", "Katana", "Nodachi"}}
 
     def monk_tier(self, disc):
         """0 (none) .. 5 (Ascension) in Body / Mind / Spiritual / Martial."""
@@ -1191,8 +1215,8 @@ class Numbers:
             out.append(("Flurry of Blows", f"+1 attack at your top AB, all attacks {-1 if wt >= 5 else -2} (unarmed or "
                                            "monk weapons; not darts, crossbows, slings)"))
         if self.has("Ki Sprint"):
-            out.append(("Ki Sprint", f"+{10 * bt}% speed always; active 150% for {max(1, hard_con)} + 1/3 of your "
-                                     "medium / high BAB class levels rounds, 3 min cooldown"))
+            out.append(("Ki Sprint", f"+{10 * bt}% speed always; active 150% for {max(1, hard_con)} (5 mounted) + 1/3 "
+                                     "of your medium / high BAB class levels rounds, 3 min cooldown"))
         if self.has("Wholeness of Body"):
             heal = (2 if bt < 4 else 3) * mk * (max(1, hard_con) if bt >= 3 else 1)
             if st >= 4:
@@ -1210,6 +1234,19 @@ class Numbers:
         if self.has("Quivering Palm"):
             out.append(("Quivering Palm", f"Fortitude DC {10 + mk // 2 + self.mods['Wis'] + bt}; bleeding "
                                           f"{self.mods['Str'] + self.mods['Dex'] + bt} a round for 1 turn"))
+        # Katas and Equipoise (Arelith news "The Way of the Monk", 2026-12-17)
+        if self.has("Martial Katas"):
+            out.append(("Katas", "Deflect +2 dodge AC for 1 round; Lunge +5-25% damage by charge time; Trip at -4 AB "
+                                 "(Discipline vs your attack roll + 4 per size); 10 s shared cooldown"))
+        if self.has("Advanced Katas"):
+            out.append(("Advanced Katas", f"Wide Sweep hits {wt} enemies; Pressure Point Fortitude DC "
+                                          f"{10 + 2 * bt + mk // 2} (spell failure, -1 attack a round); Shatter Guard "
+                                          "-half Dex AC (min 2), Discipline vs your AB - 4"))
+        if self.has("Stance: Equipoise"):
+            eq = max(0, self.mods["Str"]) + max(0, self.mods["Dex"])
+            soft_con = max(0, self.mods["Con"] - hard_con)
+            out.append(("Stance: Equipoise", f"{eq} bludgeoning biteback (Str + Dex mods) for "
+                                             f"{max(0, hard_con) + soft_con // 3} rounds (hard Con + soft Con / 3)"))
         for f, kind, t in (("Meridian Flow: Yang", "Divine", st), ("Meridian Flow: Yin", "Arcane", mt)):
             if self.has(f) and t >= 2:
                 out.append((f, f"+{(4, 11, 20, 25)[t - 2]} {kind} caster level vs dispels"))
@@ -2122,6 +2159,9 @@ class Geared(Numbers):
             parts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
         if self.martial_ab() and w["name"] in self.MONK_WEAPONS:
             parts.append(("Martial discipline (monk weapon)", self.martial_ab()))
+        tech = next((t for t, ws in self.TECHNIQUE_WEAPONS.items() if w["name"] in ws and self.has(t)), None)
+        if tech:
+            parts.append((tech, 1))
         if self.oath_ab():
             parts.append(("Paladin Oath (passive)", self.oath_ab()))
         if self.shaman_ab():
@@ -2285,6 +2325,11 @@ class Geared(Numbers):
         ib = self.invisible_blade_line(w, ranged)
         if ib:
             extra.append(ib)
+        # Night Fang Piercer Art: poison damage by Martial tier (Arelith news "The Way of the Monk", 2026-12-17)
+        if self.has("Technique: Night Fang Piercer Art") and w["name"] in self.TECHNIQUE_WEAPONS[
+                "Technique: Night Fang Piercer Art"] and self.monk_tier("Martial"):
+            extra.append(f"{('1d4', '1d6', '1d8', '1d10', '2d6')[self.monk_tier('Martial') - 1]} Poison (Night Fang)")
+            notes.append(f"Night Fang: +{self.monk_tier('Martial')}d6 Death Attack (1d6 per Martial tier).")
         if self.oath_damage():
             extra.append(f"{self.oath_damage()} Divine (Paladin Oath, passive)")
         smite = self.divine_smite() if not ranged else None

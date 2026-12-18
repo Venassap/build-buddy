@@ -468,6 +468,8 @@ b, want = bbuild("Ranger (30) Horc", "Build", "Half-Orc", {"Str": 17, "Dex": 8, 
 b.gear = RANGER_GEAR
 b.buffs = {"cl": 30, "potions": {"Str": 5, "Dex": 7, "Con": 5, "Wis": 5},
            "active": ["Haste", "Aid", "Blade Thirst", "Blood Frenzy", "Barkskin"]}
+# the sheet is from 2026-11-21; KenC's Ranger patch (2026-12) gives a Ranger Blood Frenzy's -3 Reflex and -2 AC too
+want = dict(want, ac=want["ac"] - 2, saves=dict(want["saves"], Ref=want["saves"]["Ref"] - 3))
 n, wa = show("Ranger 30", b, want)
 check("Ranger buffed damage 3d4 +24", wa["damage"], "3d4 +24")
 check("Ranger Blood Frenzy: only the 1d4 bleed", [x for x in wa["extra"] if "Blood Frenzy" in x], ["1d4 Bleeding (Blood Frenzy)"])
@@ -3384,6 +3386,19 @@ check("Genasi: Earth Genasi gets Darkvision and +2 Search", [D.feat_name(x) for 
       ["Darkvision", "Skill Affinity (Search)"])
 _b = R.Build.from_json(_tmpl("Human", "Aasimar", "Guardinal", "NG").to_json())
 check("an award subrace is saved and loaded", R.Planner(D, _b).race_label(), "Aasimar (Human, Guardinal Heritage)")
+
+# KenC's Ranger patches (Discord, 2026-12) and the Monk news page (2026-12-17)
+_rb = bardb([("Ranger", 30)])
+_rl = dict(N.Numbers(R.Planner(D, _rb), 30).ranger_lines())
+check("Ranger: the maneuver DC line, and Hunter's Mark +1 vs a favored enemy",
+      (_rl["Maneuver DC"].startswith(f"{15 + 10 + R.mod(R.Planner(D, _rb).abilities(30)['Con'])},"), "+1 damage" in _rl["Hunter's Mark"]),
+      (True, True))
+_mb = bardb([("Monk", 30)])
+_mb.gear = {"Main hand": {"base": "Quarterstaff"}}
+_mg = N.Geared(R.Planner(D, _mb), 30)
+_mg.feats = set(_mg.feats) | {"Technique: Beggar's Staff"}
+check("Monk: Technique: Beggar's Staff gives +1 AB with a quarterstaff",
+      dict(_mg.weapon_attack()["parts"]).get("Technique: Beggar's Staff"), 1)
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
