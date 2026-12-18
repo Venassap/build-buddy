@@ -42,6 +42,13 @@ def _load(name):
         return json.load(f)
 
 
+# the wiki Gifts page's "Bloodline of ..." Minor Gifts: the race Bloodlines (see RACE_BLOODLINES)
+BLOODLINE_GIFTS = {"Bloodline of the Magi": "Pact", "Bloodline of the Moon Seer": "Moon-Seer",
+                   "Bloodline of the Priest": "Priest", "Bloodline of the Sage": "Sage",
+                   "Bloodline of the Shaman": "Shaman"}
+# Arelith has no plain Dwarf, Elf, Gnome or Halfling: a sheet that says one means this subrace (the user, 2026-12-18)
+PLAIN_RACES = {"Dwarf": "Shield Dwarf", "Elf": "Moon Elf", "Gnome": "Rock Gnome", "Halfling": "Lightfoot Halfling"}
+
 ALIGNMENTS = ("LG", "NG", "CG", "LN", "TN", "CN", "LE", "NE", "CE")
 ALIGNMENT_NAMES = {"LG": "Lawful Good", "NG": "Neutral Good", "CG": "Chaotic Good", "LN": "Lawful Neutral",
                    "TN": "True Neutral", "CN": "Chaotic Neutral", "LE": "Lawful Evil", "NE": "Neutral Evil",
@@ -256,8 +263,14 @@ class GameData:
         rf = _load("race_feats.json")["races"]
         self.races = {r["id"]: r for r in rf}
         self.race_by_name = {r["name"]: r for r in rf}
+        # the races a character can be: Arelith has no plain Dwarf / Elf / Gnome / Halfling, only their subraces (the
+        # user, 2026-12-18); the plain ones stay in the data as base races
+        self.playable_race_names = sorted(n for n in self.race_by_name if n not in PLAIN_RACES)
         try:
             self.gifts = _load(os.path.join("wiki", "gifts.json"))
+            # the wiki Gifts page lists the Bloodlines as Minor Gifts, but they're picked under Race and don't use a
+            # Gift: PGCC test 2026-12-18 (the user), a Moon-Seer Firbolg could still take its 1 Minor Gift
+            self.gifts["gifts"] = [g for g in self.gifts.get("gifts", []) if g["name"] not in BLOODLINE_GIFTS]
         except OSError:
             self.gifts = {}
         try:
@@ -343,6 +356,10 @@ class Build:
         b.gear = dict(d.get("gear") or {})
         b.buffs = dict(d.get("buffs") or {})
         b.overrides = dict(d.get("overrides") or {})
+        # a Bloodline saved as a Gift (Build Buddy 1.5 and older offered both): it's the race's Bloodline
+        for g in [g for g in b.gifts if g in BLOODLINE_GIFTS]:
+            b.gifts.remove(g)
+            b.overrides.setdefault("bloodline", BLOODLINE_GIFTS[g])
         return b
 
 
@@ -1378,6 +1395,10 @@ class Planner:
 
     def gift_problems(self):
         out = []
+        r = self.race()
+        if r and r["name"] in PLAIN_RACES:
+            out.append(Problem(1, "error", f"Arelith has no plain {r['name']}: pick a subrace (for example "
+                                           f"{PLAIN_RACES[r['name']]}).", "race"))
         info = {g["name"]: g for g in self.d.gifts.get("gifts", [])}
         majors = [g for g in self.b.gifts if info.get(g, {}).get("major")]
         minors = [g for g in self.b.gifts if g in info and not info[g].get("major")]

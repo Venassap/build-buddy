@@ -331,11 +331,16 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
             if re.search(r"(?<![a-z])" + re.escape(rname.lower()) + r"(?![a-z])", head):
                 race = data.race_by_name[rname]["id"]
                 break
+    plain_note = None
+    if race is not None and data.races[race]["name"] in R.PLAIN_RACES:
+        plain = data.races[race]["name"]
+        race = data.race_by_name[R.PLAIN_RACES[plain]]["id"]
+        plain_note = f"Race: the sheet says {plain}; put in {R.PLAIN_RACES[plain]}. Pick the subrace you want."
     if race is None and "Human" in data.race_by_name:      # the sheets are mostly Human ones
         race = data.race_by_name["Human"]["id"]
         race_note = "Race: the sheet doesn't say; put in Human."
     else:
-        race_note = None
+        race_note = plain_note
     b.race = race
     fm = FeatMatcher(data)
     fm.commands = 0

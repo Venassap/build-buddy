@@ -3314,6 +3314,23 @@ _b = _topb("Palemasters  ·  Harb WM")
 check("builder's notes: the cleaned note is shown with the build", "The builder's notes:\nIn my opinion, this is the strongest melee build" in _b.notes, True)
 check("builder's notes: a rewritten note isn't shown", I.builder_notes([["This is a brand new note the builder wrote later, not cleaned up yet at all."]]), [])
 
+# races and Gifts (the user, 2026-12-18)
+check("no plain Dwarf / Elf / Gnome / Halfling to pick, their subraces yes",
+      ([n for n in ("Dwarf", "Elf", "Gnome", "Halfling") if n in D.playable_race_names], "Shield Dwarf" in D.playable_race_names), ([], True))
+_b = R.Build(); _b.race = D.race_by_name["Elf"]["id"]
+check("a build with a plain Elf: pick a subrace", any("no plain Elf" in x.text for x in R.Planner(D, _b).problems()), True)
+_b = _topb("Warlocks  ·  Undying Blaster")
+check("a sheet saying Halfling imports as a Lightfoot Halfling, with a note",
+      (D.races[_b.race]["name"], any("sheet says Halfling" in n for n in _b.notes.split("\n"))), ("Lightfoot Halfling", True))
+for _r in ("Grodd Goblin", "Snow Goblin"):
+    _b = R.Build(); _b.race = D.race_by_name[_r]["id"]
+    check(f"PGCC 2026-12-18: {_r} takes 2 Major + 1 Minor Gifts", R.Planner(D, _b).gift_allowance(), (2, 1))
+_b = R.Build(); _b.race = D.race_by_name["Firbolg"]["id"]; _b.overrides["bloodline"] = "Moon-Seer"; _b.gifts = ["Gift of the Gab"]
+check("PGCC 2026-12-18: a Moon-Seer Firbolg still takes its 1 Minor Gift", [x.text for x in R.Planner(D, _b).problems() if "Gift" in x.text], [])
+check("the Bloodlines aren't in the Gift list", [g["name"] for g in D.gifts["gifts"] if g["name"].startswith("Bloodline")], [])
+_b = R.Build.from_json({"race": D.race_by_name["Firbolg"]["id"], "gifts": ["Bloodline of the Moon Seer", "Gift of the Gab"]})
+check("an old build's Bloodline Gift becomes its Bloodline", (_b.gifts, R.Planner(D, _b).bloodline_name()), (["Gift of the Gab"], "Moon-Seer"))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

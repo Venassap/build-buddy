@@ -10,7 +10,7 @@
   "Racial properties are applied automatically as permanent effects (the old Gift of Subrace no longer exists)."
  ],
  "allowance": [
-  {"ecl": 0, "major": 2, "minor": 1, "races": ["Human", "Deep Imaskari", "Shield Dwarf", "Gold Dwarf", "Wild Dwarf", "Arctic Dwarf", "Moon Elf", "Avariel", "Fey'ri", "Sun Elf", "Wild Elf", "Wood Elf", "Rock Gnome", "Forest Gnome", "Lightfoot Halfling", "Ghostwise Halfling", "Strongheart Halfling", "Half-Elf", "Half-Orc", "Bugbear", "Kenku", "Goblin", "Kobold", "Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi", "Aasimar", "Tiefling"]},
+  {"ecl": 0, "major": 2, "minor": 1, "races": ["Human", "Deep Imaskari", "Shield Dwarf", "Gold Dwarf", "Wild Dwarf", "Arctic Dwarf", "Moon Elf", "Avariel", "Fey'ri", "Sun Elf", "Wild Elf", "Wood Elf", "Rock Gnome", "Forest Gnome", "Lightfoot Halfling", "Ghostwise Halfling", "Strongheart Halfling", "Half-Elf", "Half-Orc", "Bugbear", "Kenku", "Goblin", "Kobold", "Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi", "Aasimar", "Tiefling", "Grodd Goblin", "Snow Goblin"], "note": "Grodd Goblin and Snow Goblin are not in the wiki table: PGCC test 2026-12-18 (the user)"},
   {"ecl": 1, "major": 1, "minor": 1, "races": ["Aquatic Elf", "Green Hag", "Shadovar", "Duergar", "Derro", "Gnoll", "Troglodyte", "Hobgoblin", "Gith"]},
   {"ecl": 2, "major": 1, "minor": 1, "races": ["Gloaming", "Drow", "Orog", "Svirfneblin", "Durzagon"]},
   {"ecl": 3, "major": 0, "minor": 1, "races": ["Firbolg", "Fey", "Half-Giant", "Imp", "Ogre", "Yuan-ti Pureblood", "Vampire"]},

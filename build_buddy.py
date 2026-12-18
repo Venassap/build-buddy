@@ -316,7 +316,7 @@ class App:
         pad = {"padx": 12}
         self.label(f, "Character", font=self.big).pack(anchor="w", pady=(10, 6), **pad)
         self.label(f, "Race", DIM, self.small).pack(anchor="w", **pad)
-        self.race_names = sorted(self.data.race_by_name)
+        self.race_names = self.data.playable_race_names
         self.race_var = tk.StringVar()
         cb = ttk.Combobox(f, textvariable=self.race_var, values=self.race_names, state="readonly", height=24)
         cb.pack(fill="x", **pad)
