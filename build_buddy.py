@@ -7,6 +7,7 @@ import json
 import re
 import os
 import sys
+import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -223,6 +224,48 @@ class App:
     def label(self, parent, text="", fg=TEXT, font=None, **kw):
         return tk.Label(parent, text=text, bg=parent["bg"], fg=fg, font=font or self.font, **kw)
 
+    def info(self, parent, text):
+        """A small (i): click it for an explanation that would otherwise sit on screen all the time (the user,
+        2026-12-18: tidier screens). Click it again, press Esc or click elsewhere to close it. text can be a function,
+        for explanations that change with the build."""
+        icon = tk.Label(parent, text="\u24d8", bg=parent["bg"], fg=INFO, font=self.font, cursor="hand2", padx=2)
+        state = {"pop": None, "closed": 0.0}
+
+        def close(e=None):
+            if state["pop"] is not None:
+                state["pop"].destroy()
+                state["pop"] = None
+                state["closed"] = time.monotonic()
+
+        def toggle(e=None):
+            if state["pop"] is not None:
+                close()
+                return
+            if time.monotonic() - state["closed"] < 0.3:      # this click is what just closed it
+                return
+            pop = tk.Toplevel(icon)
+            pop.overrideredirect(True)
+            pop.configure(bg=EDGE)
+            body = tk.Label(pop, text=text() if callable(text) else text, bg=PANEL, fg=TEXT, font=self.small,
+                            justify="left", wraplength=S(420), padx=S(10), pady=S(8))
+            body.pack(padx=1, pady=1)
+            pop.update_idletasks()
+            x, y = icon.winfo_rootx(), icon.winfo_rooty() + icon.winfo_height() + 2
+            win = icon.winfo_toplevel()
+            if x - win.winfo_rootx() > win.winfo_width() / 2:     # on the right of its window: open leftwards
+                x = max(win.winfo_rootx(), x + icon.winfo_width() - pop.winfo_reqwidth())
+            pop.geometry(f"+{x}+{y}")
+            for w in (pop, body):
+                w.bind("<Button-1>", close)
+                w.bind("<Escape>", close)
+            pop.bind("<FocusOut>", close)
+            state["pop"] = pop
+            pop.focus_force()
+
+        icon.bind("<Button-1>", toggle)
+        icon.bind("<Destroy>", close, add="+")
+        return icon
+
     # ------------------------------------------------------------ toolbar
     def _toolbar(self):
         bar = tk.Frame(self.root, bg=BG)
@@ -344,6 +387,8 @@ class App:
         top = tk.Frame(f, bg=PANEL)
         top.pack(fill="x", **pad)
         self.label(top, "Abilities", DIM, self.small).pack(side="left")
+        self.info(top, "Start = point buy + race + Gifts.\nLvl 30 = start + ability increases + Great / Legendary "
+                       "Ability.\nThese are hard scores: gear and buffs come later, on the Numbers tab.").pack(side="left")
         self.points_lbl = self.label(top, "", font=self.bold)
         self.points_lbl.pack(side="right")
         grid = tk.Frame(f, bg=PANEL)
@@ -370,10 +415,6 @@ class App:
             end = self.label(grid, "8", ACCENT, self.bold)
             end.grid(row=r, column=4, sticky="e", padx=3)
             self.ab_rows[a] = (val, cost, start, end)
-        self.label(f, "Start = point buy + race + Gifts. Lvl 30 = start + ability increases\n"
-                      "+ Great/Legendary Ability (hard scores; gear and buffs come later).",
-                   DIM, self.small, justify="left").pack(anchor="w", **pad)
-
         self.label(f, "Notes", DIM, self.small).pack(anchor="w", pady=(10, 0), **pad)
         self.notes = tk.Text(f, height=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
                              font=self.small)
@@ -641,10 +682,13 @@ class App:
         nb.add(sf, text="Skills")
         self.skill_head = self.label(sf, "", font=self.bold)
         self.skill_head.pack(anchor="w", padx=8, pady=(8, 2))
-        self.label(sf, "Ranks at level 30. A skill costs 1 point a rank if any of your classes has it\n"
-                       "(save points for a later class), 2 if none do. Max 33 ranks, 16 cross-class.\n"
-                       "Double-click a skill (or select it and type a number) to set its ranks.",
-                   DIM, self.small, justify="left").pack(anchor="w", padx=8)
+        hint = tk.Frame(sf, bg=PANEL)
+        hint.pack(anchor="w", padx=8)
+        self.label(hint, "Double-click a skill (or select it and type a number) to set its ranks at level 30.",
+                   DIM, self.small).pack(side="left")
+        self.info(hint, "A skill costs 1 point a rank if any of your classes has it as a class skill (you can save "
+                        "points for a class you take later), and 2 points a rank if none do.\n\nMost ranks: 33, or "
+                        "16 in a cross-class skill.").pack(side="left")
         self.skill_tree = ttk.Treeview(sf, columns=("skill", "ab", "cls", "ranks", "cost", "max", "total"),
                                        show="headings", selectmode="browse")
         for c, h, w in (("skill", "Skill", 130), ("ab", "Ab", 36), ("cls", "Class?", 50), ("ranks", "Ranks", 48),
@@ -734,9 +778,11 @@ class App:
             sp.pack(side="left")
             sp.bind("<KeyRelease>", lambda ev: self._buffs_changed())
             self.pot_vars[a] = v
-        self.label(f, "Tick what's on. Two of a kind (War Cry and Battletide, Mage Armor and Greater Mage Armor, two\n"
-                      "weapon enchantments) don't stack: the one ticked last counts, like the last one cast.",
-                   DIM, self.small, justify="left").pack(anchor="w", padx=8, pady=(4, 2))
+        hint = tk.Frame(f, bg=PANEL)
+        hint.pack(anchor="w", padx=8, pady=(4, 2))
+        self.label(hint, "Tick the buffs that are on.", DIM, self.small).pack(side="left")
+        self.info(hint, "Two of a kind don't stack: War Cry and Battletide, Mage Armor and Greater Mage Armor, two "
+                        "weapon enchantments. The one ticked last counts, like the last one cast.").pack(side="left")
         flt = tk.Frame(f, bg=PANEL)
         flt.pack(fill="x", padx=8, pady=(2, 2))
         self.label(flt, "Search", DIM, self.small).pack(side="left")
@@ -769,9 +815,9 @@ class App:
         cus.pack(fill="x", pady=(6, 0))
         self.label(cus, "Custom buffs", ACCENT, self.bold).pack(side="left")
         self.button(cus, "Add…", lambda: CustomBuff(self, None)).pack(side="left", padx=8)
-        self.label(self.buff_box, "Anything not listed, or a buff whose numbers differ for you: write its effects like\n"
-                                  "item properties (\"+2 Attack Bonus\", \"+4 dodge AC\", \"Str +4\", \"Saving Throw Bonus: +2 Will\").",
-                   DIM, self.small, justify="left").pack(anchor="w")
+        self.info(cus, "For anything not listed, or a buff whose numbers differ for you. Write its effects like item "
+                       "properties: \"+2 Attack Bonus\", \"+4 dodge AC\", \"Str +4\", "
+                       "\"Saving Throw Bonus: +2 Will\".").pack(side="left")
         self.custom_box = tk.Frame(self.buff_box, bg=PANEL)
         self.custom_box.pack(fill="x")
         self.buff_groups, self.buff_rows = {}, {}
@@ -937,9 +983,11 @@ class App:
         self.mark_dirty()
 
     def _gear_panel(self, f):
-        self.label(f, "Paste each item's properties from its item window (or type shorthand like\n"
-                      "\"+1 Str, Con, Wis\" or \"+1 AC\"). Gear is planned for level 30.", DIM, self.small,
-                   justify="left").pack(anchor="w", padx=8, pady=(8, 4))
+        hint = tk.Frame(f, bg=PANEL)
+        hint.pack(anchor="w", padx=8, pady=(8, 4))
+        self.label(hint, "Paste each item's properties from its item window.", DIM, self.small).pack(side="left")
+        self.info(hint, "Copy the properties text from the item's window in game and paste it in. Shorthand works "
+                        "too: \"+1 Str, Con, Wis\" or \"+1 AC\".\n\nGear is planned for level 30.").pack(side="left")
         foot = tk.Frame(f, bg=PANEL)
         foot.pack(side="bottom", fill="x", padx=6, pady=(4, 6))
         self.button(foot, "Shopping list…", lambda: ShoppingList(self)).pack(side="left")

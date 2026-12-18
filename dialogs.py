@@ -749,9 +749,11 @@ class AssemblyTemplate(Dialog):
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=12, pady=(10, 4))
         app.label(top, d.get("name") or self.base or slot, ACCENT, app.bold).pack(anchor="w")
-        app.label(top, "Essences and weapon spells stored on a template, put on a bundle of ammunition or thrown "
-                       "weapons. From the wiki, partly tested in game.", DIM, app.small, justify="left",
-                  wraplength=S(720)).pack(anchor="w")
+        line = tk.Frame(top, bg=PANEL)
+        line.pack(anchor="w")
+        app.label(line, "Essences and weapon spells stored on a template.", DIM, app.small).pack(side="left")
+        app.info(line, "An assembly template holds essences and weapon spells, and goes on a bundle of ammunition or "
+                       "thrown weapons.\n\nFrom the Arelith wiki, partly tested in game.").pack(side="left")
         names = [t["name"] for t in AT.data()["templates"]]
         self.tpl = tk.StringVar(value=saved.get("name") if saved.get("name") in names else "Stable")
         self.lv = tk.StringVar(value=str(saved.get("level") or p.last_level() or 1))
@@ -888,8 +890,8 @@ class RecipePicker(Dialog):
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
         self.keep_at_bottom(bot)
-        app.label(bot, f"{len(self.all)} recipes fit this slot (Arelith wiki, via Arelith Buddy's crafting data).",
-                  DIM, app.small).pack(side="left")
+        app.label(bot, f"{len(self.all)} recipes fit this slot.", DIM, app.small).pack(side="left")
+        app.info(bot, "Recipes from the Arelith wiki, via Arelith Buddy's crafting data.").pack(side="left")
         app.button(bot, "Use this item", self.take).pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
         self.lst.bind("<<TreeviewSelect>>", self.show)
@@ -1129,10 +1131,13 @@ class CompendiumPicker(Dialog):
             self.tabs[c["key"]] = b
         self.about = app.label(self, "", DIM, app.small, justify="left")
         self.about.pack(anchor="w", padx=12, pady=(6, 0))
-        app.label(self, "Pick a build. Its levels, classes, feats, starting stats, Gifts and skills come in. The "
-                        "builder's notes,\nwhat the importer changed or had to guess, and the sheet's own HP / AB / AC "
-                        "go in the build's notes.\nBuilders' sheets can be out of date: check the Problems tab.",
-                  DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(6, 4))
+        hint = tk.Frame(self, bg=PANEL)
+        hint.pack(anchor="w", padx=12, pady=(6, 4))
+        app.label(hint, "Double-click a build to import it. Sheets can be out of date: check the Problems tab after.",
+                  DIM, app.small).pack(side="left")
+        app.info(hint, "A build's levels, classes, feats, starting stats, Gifts and skills come in.\n\nThe build's "
+                       "Notes get the builder's own notes, what the importer changed or had to guess, and the "
+                       "sheet's own HP / AB / AC, to compare with the Numbers tab.").pack(side="left")
         self.q = tk.StringVar()
         e = tk.Entry(self, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
         e.pack(fill="x", padx=12, pady=4, ipady=3)
@@ -1251,9 +1256,13 @@ class SheetImport(Dialog):
         app.label(self, "Copy your build's cells in Google Sheets or Excel (select them all, Ctrl+C) and paste them\n"
                         "below with Ctrl+V. Or open the sheet saved as a file: .xlsx (Google Sheets: File > Download >\n"
                         "Microsoft Excel) or .csv.", font=app.font, justify="left").pack(anchor="w", padx=12, pady=(10, 2))
-        app.label(self, "Build Buddy reads rows laid out like the Build Compendium's: level | class | feats | ability\n"
-                        "increase. Set race, point buy, Gifts and skills yourself. Anything it can't read goes in the\n"
-                        "build's Notes for you to check.", DIM, app.small, justify="left").pack(anchor="w", padx=12, pady=(0, 6))
+        hint = tk.Frame(self, bg=PANEL)
+        hint.pack(anchor="w", padx=12, pady=(0, 6))
+        app.label(hint, "Anything Build Buddy can't read goes in the build's Notes for you to check.", DIM,
+                  app.small).pack(side="left")
+        app.info(hint, "Build Buddy reads sheets laid out like the Build Compendium's: a row per level with its "
+                       "class, feats and ability increase. It also reads the race, starting stats, Gifts and skills "
+                       "when the sheet has them in the Compendium's places; otherwise set those yourself.").pack(side="left")
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=12, pady=2)
         app.button(top, "Open file…", self.open_file).pack(side="left")
