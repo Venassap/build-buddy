@@ -3322,11 +3322,16 @@ check("a build with a plain Elf: pick a subrace", any("no plain Elf" in x.text f
 _b = _topb("Warlocks  ·  Undying Blaster")
 check("a sheet saying Halfling imports as a Lightfoot Halfling, with a note",
       (D.races[_b.race]["name"], any("sheet says Halfling" in n for n in _b.notes.split("\n"))), ("Lightfoot Halfling", True))
+_rows = [["Strength", "15"], ["Dexterity", "8"], ["Constitution", "12"], ["Intelligence", "20"], ["Wisdom", "8"], ["Charisma", "8"]]
+check("a sheet saying Elf whose stats add up with +2 Int -2 Con is a Sun Elf", I._plain_race_pick(D, _rows, "Elf"), ("Sun Elf", ["Sun Elf"]))
+check("a sheet saying Elf with no stats: Moon Elf", I._plain_race_pick(D, [["Elf"]], "Elf"), ("Moon Elf", []))
 for _r in ("Grodd Goblin", "Snow Goblin"):
     _b = R.Build(); _b.race = D.race_by_name[_r]["id"]
     check(f"PGCC 2026-12-18: {_r} takes 2 Major + 1 Minor Gifts", R.Planner(D, _b).gift_allowance(), (2, 1))
 _b = R.Build(); _b.race = D.race_by_name["Firbolg"]["id"]; _b.overrides["bloodline"] = "Moon-Seer"; _b.gifts = ["Gift of the Gab"]
 check("PGCC 2026-12-18: a Moon-Seer Firbolg still takes its 1 Minor Gift", [x.text for x in R.Planner(D, _b).problems() if "Gift" in x.text], [])
+_b = R.Build(); _b.race = D.race_by_name["Fire Half-Giant"]["id"]; _b.overrides["bloodline"] = "Priest"; _b.gifts = ["Gift of the Gab"]
+check("PGCC 2026-12-18: a Priest Fire Half-Giant takes 1 Minor Gift", (R.Planner(D, _b).gift_allowance(), [x.text for x in R.Planner(D, _b).problems() if "Gift" in x.text]), ((0, 1), []))
 check("the Bloodlines aren't in the Gift list", [g["name"] for g in D.gifts["gifts"] if g["name"].startswith("Bloodline")], [])
 _b = R.Build.from_json({"race": D.race_by_name["Firbolg"]["id"], "gifts": ["Bloodline of the Moon Seer", "Gift of the Gab"]})
 check("an old build's Bloodline Gift becomes its Bloodline", (_b.gifts, R.Planner(D, _b).bloodline_name()), (["Gift of the Gab"], "Moon-Seer"))

@@ -334,8 +334,12 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
     plain_note = None
     if race is not None and data.races[race]["name"] in R.PLAIN_RACES:
         plain = data.races[race]["name"]
-        race = data.race_by_name[R.PLAIN_RACES[plain]]["id"]
-        plain_note = f"Race: the sheet says {plain}; put in {R.PLAIN_RACES[plain]}. Pick the subrace you want."
+        pick, fits = _plain_race_pick(data, rows, plain)
+        race = data.race_by_name[pick]["id"]
+        plain_note = (f"Race: the sheet says {plain}; its starting stats add up as a {pick}." if fits == [pick] else
+                      f"Race: the sheet says {plain}; its starting stats add up as any of {', '.join(fits)}: put in "
+                      f"{pick}." if fits else
+                      f"Race: the sheet says {plain}; put in {pick}. Pick the subrace you want.")
     if race is None and "Human" in data.race_by_name:      # the sheets are mostly Human ones
         race = data.race_by_name["Human"]["id"]
         race_note = "Race: the sheet doesn't say; put in Human."
@@ -619,6 +623,33 @@ def _stat_fixes(rows, tab, st, notes):
                 st[a] = (int(right.rstrip("G")), right.endswith("G"))
                 notes.append(f"Starting {a}: the sheet says {wrong.replace('G', ' (Gift)')}; corrected to "
                              f"{right.replace('G', ' (Gift)')} (checked on the PGCC).")
+
+
+def _plain_race_pick(data, rows, plain):
+    """The subrace a sheet saying a plain "Elf" (Dwarf, Gnome, Halfling) means: the one whose ability changes make
+    the sheet's starting stats a legal 30-point buy (the user, 2026-12-18: Moon Elf +2 Dex -2 Con, Sun Elf +2 Int
+    -2 Con...). Returns (the pick, [every subrace that fits])."""
+    st = {}
+    for r, row in enumerate(rows[:20]):
+        for c, x in enumerate(row):
+            a = ABILITY_WORDS.get(str(x).strip().lower())
+            v = _cell(rows, r, c + 1)
+            if a and a not in st and re.fullmatch(r"\d{1,2}", v) and len(str(x).strip()) > 3:
+                st[a] = (int(v), _cell(rows, r, c + 2).lower().startswith("gift"))
+    default = R.PLAIN_RACES[plain]
+    if len(st) != len(R.ABILITIES):
+        return default, []
+    fits = []
+    for name in R.RACE_FAMILY.get(plain.lower(), ()):
+        if name in R.PLAIN_RACES or name not in data.race_by_name:
+            continue
+        b = R.Build()
+        b.race = data.race_by_name[name]["id"]
+        race = R.Planner(data, b).race_abilities()
+        base = {a: v - race[a] - (2 if g else 0) for a, (v, g) in st.items()}
+        if all(8 <= v <= 18 for v in base.values()) and sum(R.POINT_COST.get(v, 99) for v in base.values()) == 30:
+            fits.append(name)
+    return (default if default in fits or not fits else fits[0]), fits
 
 
 def _start_stats(p, rows, notes, tab=""):
