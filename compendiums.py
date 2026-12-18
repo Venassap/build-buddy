@@ -129,6 +129,42 @@ def _download(sheet_id, folder):
     return out
 
 
+def sheet_from_link(link):
+    """The sheet a Google Sheets link points to: ("id", sheet id) for an ordinary link (.../spreadsheets/d/ID/edit...),
+    ("pub", ID) for a "Publish to web" one (.../spreadsheets/d/e/ID/pub...), or None."""
+    m = re.search(r"docs\.google\.com/spreadsheets/d/e/([A-Za-z0-9_-]{20,})", link or "")
+    if m:
+        return "pub", m.group(1)
+    m = re.search(r"docs\.google\.com/spreadsheets/d/([A-Za-z0-9_-]{20,})", link or "")
+    return ("id", m.group(1)) if m else None
+
+
+def download_link(link, folder):
+    """A build sheet shared as a Google Sheets link, downloaded as .xlsx into `folder` (the user's idea,
+    2026-12-18: people share builds as screenshots, but the link imports the real sheet). Raises ValueError for
+    something that isn't a Google Sheets link, OSError when it can't be fetched (no internet, not shared)."""
+    which = sheet_from_link(link)
+    if not which:
+        raise ValueError("That isn't a Google Sheets link (they start https://docs.google.com/spreadsheets/...).")
+    kind, sid = which
+    if kind == "id":
+        try:
+            return _download(sid, folder)
+        except OSError as e:
+            raise OSError("Google Sheets didn't send the sheet. Is it shared as \"Anyone with the link\"? "
+                          f"({e})")
+    url = f"https://docs.google.com/spreadsheets/d/e/{sid}/pub?output=xlsx"
+    req = urllib.request.Request(url, headers={"User-Agent": "Build Buddy (an offline Arelith build planner)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = r.read()
+    if not data.startswith(b"PK"):
+        raise OSError("Google Sheets didn't send the sheet (is it still published?)")
+    out = os.path.join(folder, sid[:40] + ".xlsx")
+    with open(out, "wb") as f:
+        f.write(data)
+    return out
+
+
 def _directory_links(xlsx):
     """[(label, sheet id)] from the directory's =HYPERLINK("https://docs.google.com/.../d/ID/...", "Paladins") cells."""
     out = []

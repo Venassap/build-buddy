@@ -3436,6 +3436,13 @@ check("legal fix: the build itself isn't touched until it's applied", D.feat_nam
       "Weapon Specialization (One-Handed Edged)")
 check("legal fix: its notes speak of the build, not a sheet", any("sheet" in x for x in _fn), False)
 
+# importing from a Google Sheets link (compendiums.sheet_from_link)
+check("Google Sheets links: an ordinary one, a published one, and not one",
+      [CMP.sheet_from_link(x) for x in ("https://docs.google.com/spreadsheets/d/1QQdN27KD-V_N75cnQH2fgxhAPrBrkGGyJaG3Y0IecD0/edit#gid=5",
+                                         "https://docs.google.com/spreadsheets/d/e/2PACX-1vQabcdefghijklmnopqrstuvwxyz/pubhtml",
+                                         "https://example.com/spreadsheets/d/x")],
+      [("id", "1QQdN27KD-V_N75cnQH2fgxhAPrBrkGGyJaG3Y0IecD0"), ("pub", "2PACX-1vQabcdefghijklmnopqrstuvwxyz"), None])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

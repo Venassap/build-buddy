@@ -1411,9 +1411,9 @@ class SheetImport(Dialog):
     def __init__(self, app):
         super().__init__(app, "Import my own spreadsheet", "720x560")
         self.tabs, self.file = [], None
-        app.label(self, "Copy your build's cells in Google Sheets or Excel (select them all, Ctrl+C) and paste them\n"
-                        "below with Ctrl+V. Or open the sheet saved as a file: .xlsx (Google Sheets: File > Download >\n"
-                        "Microsoft Excel) or .csv.", font=app.font, justify="left").pack(anchor="w", padx=12, pady=(10, 2))
+        app.label(self, "Paste a Google Sheets link, or copy the build's cells (select them all, Ctrl+C) and paste\n"
+                        "them in the box below with Ctrl+V. Or open the sheet saved as a file: .xlsx or .csv.",
+                  font=app.font, justify="left").pack(anchor="w", padx=12, pady=(10, 2))
         hint = tk.Frame(self, bg=PANEL)
         hint.pack(anchor="w", padx=12, pady=(0, 6))
         app.label(hint, "Anything Build Buddy can't read goes in the build's Notes for you to check.", DIM,
@@ -1421,6 +1421,20 @@ class SheetImport(Dialog):
         app.info(hint, "Build Buddy reads sheets laid out like the Build Compendium's: a row per level with its "
                        "class, feats and ability increase. It also reads the race, starting stats, Gifts and skills "
                        "when the sheet has them in the Compendium's places; otherwise set those yourself.").pack(side="left")
+        linkrow = tk.Frame(self, bg=PANEL)
+        linkrow.pack(fill="x", padx=12, pady=(2, 4))
+        app.label(linkrow, "Link", DIM, app.small).pack(side="left", padx=(0, 6))
+        self.link = tk.StringVar()
+        ent = tk.Entry(linkrow, textvariable=self.link, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat",
+                       font=app.small)
+        ent.pack(side="left", fill="x", expand=True, ipady=3)
+        ent.bind("<Return>", lambda e: self.fetch())
+        self.fetch_btn = app.button(linkrow, "Fetch", self.fetch)
+        self.fetch_btn.pack(side="left", padx=(6, 0))
+        app.info(linkrow, "A Google Sheets link someone shared (the sheet must be shared as \"Anyone with the link\"). "
+                          "Build Buddy downloads the whole sheet; pick the tab with the build if it has several.\n\n"
+                          "Only a screenshot? Ask the builder for the link: it imports the real sheet.")\
+            .pack(side="left", padx=4)
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=12, pady=2)
         app.button(top, "Open file…", self.open_file).pack(side="left")
@@ -1454,11 +1468,50 @@ class SheetImport(Dialog):
                 self.file_lbl.config(text="")
                 self.tab_box.pack_forget()
 
-    def open_file(self):
-        path = filedialog.askopenfilename(parent=self, title="Open your build's spreadsheet",
-                                          filetypes=[("Spreadsheets", "*.xlsx *.csv *.tsv *.txt"), ("All files", "*.*")])
+    def fetch(self):
+        """Download the linked Google Sheet (in the background, so the window doesn't freeze)."""
+        import threading
+        import tempfile
+        import compendiums as CM
+        link = self.link.get().strip()
+        if not CM.sheet_from_link(link):
+            messagebox.showwarning(APP_NAME, "That isn't a Google Sheets link. They look like\n"
+                                   "https://docs.google.com/spreadsheets/d/...", parent=self)
+            return
+        self.fetch_btn.config(state="disabled")
+        self.file_lbl.config(text="Fetching the sheet…")
+        box = {}
+
+        def work():
+            try:
+                box["path"] = CM.download_link(link, tempfile.mkdtemp(prefix="bb_sheet_"))
+            except (OSError, ValueError) as e:
+                box["error"] = str(e)
+
+        def wait():
+            if t.is_alive():
+                self.after(200, wait)
+                return
+            if not self.winfo_exists():
+                return
+            self.fetch_btn.config(state="normal")
+            if "error" in box:
+                self.file_lbl.config(text="")
+                messagebox.showwarning(APP_NAME, "Build Buddy couldn't fetch that sheet.\n\n" + box["error"], parent=self)
+                return
+            self.open_file(box["path"], shown="Google Sheet")
+
+        t = threading.Thread(target=work, daemon=True)
+        t.start()
+        self.after(200, wait)
+
+    def open_file(self, path=None, shown=None):
+        path = path or filedialog.askopenfilename(parent=self, title="Open your build's spreadsheet",
+                                                  filetypes=[("Spreadsheets", "*.xlsx *.csv *.tsv *.txt"),
+                                                             ("All files", "*.*")])
         if not path:
             return
+        self.shown = shown
         try:
             tabs = I.tabs_from_file(path)
         except (ValueError, OSError) as e:
@@ -1469,7 +1522,7 @@ class SheetImport(Dialog):
         self.file, self.tabs = path, tabs
         self.text.delete("1.0", "end")
         self.text.edit_modified(False)
-        self.file_lbl.config(text=os.path.basename(path))
+        self.file_lbl.config(text=shown or os.path.basename(path))
         if len(tabs) > 1:
             self.tab_box.config(values=[t[0] for t in tabs])
             self.tab_var.set(tabs[0][0])
@@ -1482,12 +1535,23 @@ class SheetImport(Dialog):
         if self.file:
             for name, rows in self.tabs:
                 if name == self.tab_var.get() or len(self.tabs) == 1:
-                    return I.sheet_title(rows, os.path.splitext(os.path.basename(self.file))[0]), rows
+                    return I.sheet_title(rows, getattr(self, "shown", None) or
+                                         os.path.splitext(os.path.basename(self.file))[0]), rows
             return None, []
         rows = I.rows_from_text(self.text.get("1.0", "end-1c"))
         return I.sheet_title(rows), rows
 
     def take(self):
+        import compendiums as CM
+        pasted = self.text.get("1.0", "end-1c").strip()
+        if not self.file and CM.sheet_from_link(pasted) and "\n" not in pasted:     # a link in the big box
+            self.link.set(pasted)
+            self.text.delete("1.0", "end")
+            self.fetch()
+            return
+        if not self.file and not pasted and CM.sheet_from_link(self.link.get()):    # a link not fetched yet
+            self.fetch()
+            return
         name, rows = self.rows()
         found = I.level_rows(self.app.data, rows)
         if not found:
