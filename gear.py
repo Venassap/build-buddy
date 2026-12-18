@@ -1144,8 +1144,9 @@ class Gear:
         if rs["race"]:
             r = (planner.race() or {}).get("name", "")
             fam = R.race_family(r)
-            if not any(x.lower() == r.lower() or (fam and (R.race_family(x) == fam or x.lower().rstrip("s") == fam))
-                       for x in rs["race"]):
+            tmpl = (planner.template() or ("",))[0].lower()       # an Aasimar Human is an Aasimar (and a Human)
+            if not any(x.lower() == r.lower() or (tmpl and x.lower() == tmpl) or
+                       (fam and (R.race_family(x) == fam or x.lower().rstrip("s") == fam)) for x in rs["race"]):
                 why.append("only " + ", ".join(rs["race"]))
         if rs["alignment"]:
             al = planner.b.alignment

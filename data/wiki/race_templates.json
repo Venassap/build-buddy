@@ -1,0 +1,40 @@
+{
+ "source": "wiki.nwnarelith.com race pages (Aasimar, Tiefling, Genasi, Fey-Touched, Fey'ri, Durzagon, Rakshasa, Vampire), read 2026-12-18; Aasimar and Tiefling heritages checked against the PGCC's creation screens (the user, 2026-12-18), which win where they differ",
+ "about": "Arelith's award subraces that sit on top of a base race: the character is made as the base race (its abilities, feats, size and skill points), then the template adds its own. Cambion and Dragon are left out: the wiki says they're no longer available.",
+ "planetouched_bases": ["Human", "Half-Elf", "Half-Orc", "Moon Elf", "Sun Elf", "Wood Elf", "Lightfoot Halfling", "Strongheart Halfling", "Rock Gnome", "Shield Dwarf", "Gold Dwarf"],
+ "templates": {
+  "Aasimar": {
+   "award": "Greater Award if Good; Major Award for Neutral or Evil",
+   "ecl": 0, "feats": ["Darkvision"],
+   "heritages": {
+    "Aasimon": {"feats": ["Skill Affinity (Leadership)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Virtue (no cooldown)"},
+    "Archon": {"not": "Chaotic", "feats": ["Skill Affinity (Listen)"], "immune": {"Electrical": 15}, "resist": {"Electrical": 10}, "innate": "Continual Flame (no cooldown), Protection from Evil (1/rest)"},
+    "Divine": {"feats": ["Skill Affinity (Leadership)"], "immune": {"Divine": 5, "Negative": 5}, "resist": {"Divine": 5, "Negative": 5}, "innate": "Sacred Flame (no cooldown)"},
+    "Eladrin": {"not": "Lawful", "feats": ["Skill Affinity (Perform)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Blur (5 minute cooldown)", "unchecked": "wiki only (the PGCC test was a Lawful character, who isn't offered it)"},
+    "Guardinal": {"feats": ["Skill Affinity (Animal Empathy)"], "immune": {"Acid": 5, "Cold": 5}, "resist": {"Acid": 5, "Cold": 5}, "innate": "One with the Land (1/rest)"}
+   }
+  },
+  "Tiefling": {
+   "award": "Greater Award if Evil; Major Award for Neutral or Good",
+   "ecl": 0, "feats": ["Darkvision"],
+   "heritages": {
+    "Abyssal": {"not": "Lawful", "feats": ["Skill Affinity (Bluff)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Electric Jolt (no cooldown)"},
+    "Infernal": {"not": "Chaotic", "feats": ["Skill Affinity (Intimidate)"], "immune": {"Fire": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Command (1 minute cooldown)", "unchecked": "wiki only (the PGCC test was a Chaotic character, who isn't offered it)"},
+    "Night Hag": {"feats": ["Skill Affinity (Bluff)", "Immunity To Sleep"], "immune": {"Cold": 5, "Fire": 5}, "resist": {"Cold": 5, "Fire": 5}, "innate": "Sleep (every minute)"},
+    "Rakshasa": {"not": "Chaotic", "feats": ["Skill Affinity (Bluff)"], "sr": 12, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Polymorph Self (5 minute cooldown), Serene Visage (1/day)", "unchecked": "wiki only (the PGCC test was a Chaotic character, who isn't offered it)"},
+    "Yugoloth": {"feats": ["Skill Affinity (Bluff)"], "immune": {"Acid": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Darkness (every 5 minutes)"}
+   }
+  },
+  "Air Genasi": {"award": "Greater Award", "ecl": 0, "feats": ["Darkvision", "Skill Affinity (Tumble)"], "immune": {"Electrical": 15}, "resist": {"Electrical": 10}, "innate": "Gust of Wind (1 minute cooldown)", "notes": ["Featherfall: half falling damage, better Climb (character level / 2)"]},
+  "Earth Genasi": {"award": "Greater Award", "ecl": 0, "feats": ["Darkvision", "Skill Affinity (Search)"], "immune": {"Acid": 15}, "resist": {"Acid": 10}, "innate": "Resistance (no cooldown)", "notes": ["Mining Luck: more ore and gems"]},
+  "Fire Genasi": {"award": "Greater Award", "ecl": 0, "feats": ["Darkvision", "Skill Affinity (Taunt)"], "immune": {"Fire": 15}, "resist": {"Fire": 10}, "innate": "Blades of Fire (no cooldown)", "notes": ["Spot Welding: repair a metal item once a rest"]},
+  "Water Genasi": {"award": "Greater Award", "ecl": 0, "feats": ["Darkvision", "Skill Affinity (Spot)"], "immune": {"Cold": 15}, "resist": {"Cold": 10}, "innate": "Ray of Frost (no cooldown)", "notes": ["Amphibious: breathes underwater"]},
+  "Fey-Touched": {"award": "Normal Award", "ecl": 0, "feats": ["Hardiness vs. Enchantments", "Low-light Vision", "Skill Affinity (Perform)"], "innate": "Vicious Mockery (no cooldown), Charm Person or Animal (1 minute cooldown)"},
+  "Fey'ri": {"award": "Major Award (DM approval)", "bases": ["Sun Elf"], "ecl": 0, "abilities": {"Cha": 2}, "feats": ["Darkvision", "Greater Skill Affinity (Bluff)"], "immune": {"Fire": 15, "Cold": 15, "Acid": 15}, "notes": ["Wings (can be hidden with -feyri)"], "unchecked": "wiki only"},
+  "Durzagon": {"award": "Award (400 points)", "bases": ["Duergar"], "ecl": 1, "abilities": {"Str": -2, "Cha": 4}, "feats": ["Skill Affinity (Leadership)"], "sr": 16, "resist": {"Acid": 10, "Cold": 10, "Electrical": 10, "Fire": 10}, "innate": "Darkness, Poison, Invisibility (shared 5 minute cooldown)", "notes": ["Immune to paralysis", "Permanent Ultravision"], "alignment": ["LE", "NE"], "unchecked": "wiki only: its stats table gives Con +2 and nothing else in total (a Duergar has Str +2, Con +2, Cha -4)"},
+  "Rakshasa": {"award": "Major Award (DM application)", "ecl": 3, "abilities": {"Dex": 2, "Cha": 2}, "feats": ["Skill Affinity (Listen)", "Skill Affinity (Spot)"], "skills": {"Bluff": 8}, "sr": 26, "dr": "5/+2", "innate": "Polymorph (any playable race's look)", "notes": ["Keen Senses; +10 to seeing track details"], "alignment": ["LE"], "unchecked": "wiki only"},
+  "Vampire": {"award": "Major Award (DM application)", "ecl": 3, "feats": ["Darkvision"],
+   "by_level": {"1": {"Str": 1, "Dex": 1, "regen": 1}, "5": {"regen": 1}, "10": {"Con": 2, "regen": 1}, "15": {"regen": 1}, "20": {"Str": 1, "Dex": 1, "regen": 1}, "25": {"regen": 1}, "30": {"Con": 2}},
+   "notes": ["Undead: immune to critical hits, sneak attacks and mind-affecting effects; immune to negative energy (healed by it); +4 turn resistance", "The Str / Dex / Con are soft (count toward the +12 cap)", "Weak to sunlight, moving water, holy magic and starvation"], "unchecked": "wiki only"}
+ }
+}

@@ -316,7 +316,8 @@ class App:
         pad = {"padx": 12}
         self.label(f, "Character", font=self.big).pack(anchor="w", pady=(10, 6), **pad)
         self.label(f, "Race", DIM, self.small).pack(anchor="w", **pad)
-        self.race_names = self.data.playable_race_names
+        # award subraces made from a base race (Aasimar, Tiefling, Genasi, Rakshasa...) are in the list too
+        self.race_names = sorted(self.data.playable_race_names + list(self.data.templates["templates"]))
         self.race_var = tk.StringVar()
         cb = ttk.Combobox(f, textvariable=self.race_var, values=self.race_names, state="readonly", height=24)
         cb.pack(fill="x", **pad)
@@ -331,6 +332,19 @@ class App:
         self.blood_cb.pack(side="left", fill="x", expand=True)
         self.blood_cb.bind("<<ComboboxSelected>>", lambda e: self.set_bloodline())
         self.blood_pad = pad
+        # an award subrace: which base race it's made from, and an Aasimar's / Tiefling's Heritage
+        self.tmpl_row = tk.Frame(f, bg=PANEL)
+        self.label(self.tmpl_row, "Made from", DIM, self.small).grid(row=0, column=0, sticky="w", padx=(0, 6), pady=1)
+        self.base_var = tk.StringVar()
+        self.base_cb = ttk.Combobox(self.tmpl_row, textvariable=self.base_var, state="readonly", height=12)
+        self.base_cb.grid(row=0, column=1, sticky="ew", pady=1)
+        self.base_cb.bind("<<ComboboxSelected>>", lambda e: self.set_template_base())
+        self.her_lbl = self.label(self.tmpl_row, "Heritage", DIM, self.small)
+        self.her_var = tk.StringVar()
+        self.her_cb = ttk.Combobox(self.tmpl_row, textvariable=self.her_var, state="readonly", height=8)
+        self.her_cb.bind("<<ComboboxSelected>>", lambda e: self.set_heritage())
+        self.tmpl_row.columnconfigure(1, weight=1)
+        self.her_shown = {}
         self.blood_shown = {}               # what the drop-down shows -> the Bloodline's name (None: no Bloodline)
 
         faith = tk.Frame(f, bg=PANEL)
@@ -428,11 +442,43 @@ class App:
             self.mark_dirty(refresh=False)
 
     def set_race(self):
-        r = self.data.race_by_name.get(self.race_var.get())
+        name = self.race_var.get()
+        ov = self.build.overrides
+        if name in self.data.templates["templates"]:          # an award subrace: keep the base race if it can be one
+            p = R.Planner(self.data, self.build)
+            bases = p.template_bases(name)
+            cur = p.race()
+            if ov.get("template") != name:
+                ov.pop("heritage", None)
+            ov["template"] = name
+            if not cur or cur["name"] not in bases:
+                base = "Human" if "Human" in bases else bases[0]
+                r = self.data.race_by_name.get(base)
+            else:
+                r = cur
+        else:
+            r = self.data.race_by_name.get(name)
+            ov.pop("template", None)
+            ov.pop("heritage", None)
         if (r["id"] if r else None) != self.build.race:      # another race: its Bloodline goes
-            self.build.overrides.pop("bloodline", None)
-            self.build.overrides.pop("bloodline_pact", None)
+            ov.pop("bloodline", None)
+            ov.pop("bloodline_pact", None)
         self.build.race = r["id"] if r else None
+        self.mark_dirty()
+
+    def set_template_base(self):
+        r = self.data.race_by_name.get(self.base_var.get())
+        if r and r["id"] != self.build.race:
+            self.build.overrides.pop("bloodline", None)
+            self.build.race = r["id"]
+            self.mark_dirty()
+
+    def set_heritage(self):
+        h = self.her_shown.get(self.her_var.get())
+        if h:
+            self.build.overrides["heritage"] = h
+        else:
+            self.build.overrides.pop("heritage", None)
         self.mark_dirty()
 
     def set_bloodline(self):
@@ -1947,11 +1993,33 @@ class App:
         b = self.build
         # character
         r = p.race()
-        self.race_var.set(r["name"] if r else "")
+        tmpl = p.template()
+        self.race_var.set(tmpl[0] if tmpl else r["name"] if r else "")
+        if tmpl:
+            bases = p.template_bases(tmpl[0])
+            self.base_cb.configure(values=bases, state="readonly" if len(bases) > 1 else "disabled")
+            self.base_var.set(r["name"] if r else "")
+            hers = tmpl[1].get("heritages") or {}
+            if hers:
+                self.her_shown = {}
+                for hn, hd in hers.items():
+                    self.her_shown[f"{hn}" + (f"  (not {hd['not']})" if hd.get("not") else "")] = hn
+                self.her_cb.configure(values=list(self.her_shown))
+                cur = (p.heritage() or (None,))[0]
+                self.her_var.set(next((k for k, v in self.her_shown.items() if v == cur), ""))
+                self.her_lbl.grid(row=1, column=0, sticky="w", padx=(0, 6), pady=1)
+                self.her_cb.grid(row=1, column=1, sticky="ew", pady=1)
+            else:
+                self.her_lbl.grid_forget()
+                self.her_cb.grid_forget()
+            if not self.tmpl_row.winfo_manager():
+                self.tmpl_row.pack(fill="x", after=self.race_info, pady=(0, 8), **self.blood_pad)
+        elif self.tmpl_row.winfo_manager():
+            self.tmpl_row.pack_forget()
         if r:
             adj = ", ".join(f"{a} {v:+d}" for a, v in p.race_abilities().items() if v)
             allow = p.gift_allowance()
-            ecl = (r.get("ecl") or 0) + (p.bloodline() or {}).get("ecl", 0)
+            ecl = (r.get("ecl") or 0) + (p.bloodline() or {}).get("ecl", 0) + (tmpl[1].get("ecl", 0) if tmpl else 0)
             self.race_info.configure(text=(adj or "No ability changes") + (f"   ECL {ecl}" if ecl else "")
                                      + (f" ({p.bloodline_name()})" if p.bloodline() else "")
                                      + (f"\nGifts: {allow[0]} Major + {allow[1]} Minor" if allow else ""))

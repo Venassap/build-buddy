@@ -274,6 +274,10 @@ class GameData:
         except OSError:
             self.gifts = {}
         try:
+            self.templates = _load(os.path.join("wiki", "race_templates.json"))
+        except OSError:
+            self.templates = {"templates": {}, "planetouched_bases": []}
+        try:
             self.auto = _load(os.path.join("wiki", "auto_granted.json"))
         except OSError:
             self.auto = {}
@@ -461,12 +465,49 @@ class Planner:
         return RACE_BLOODLINES[self.race()["name"]][name] if name else None
 
     def race_abilities(self):
-        """The race's ability changes, its Bloodline Pact included."""
+        """The race's ability changes, its Bloodline Pact and award subrace (Rakshasa...) included."""
         r = self.race()
         out = {a: (r["abilities"].get(a, 0) if r else 0) for a in ABILITIES}
         for a, v in (self.bloodline() or {}).get("abilities", {}).items():
             out[a] += v
+        for a, v in ((self.template() or (None, {}))[1].get("abilities") or {}).items():
+            out[a] += v
         return out
+
+    # ---- award subraces on a base race: Aasimar, Tiefling, Genasi, Rakshasa... (data/wiki/race_templates.json)
+    def template_bases(self, name):
+        """The base races an award subrace can be made from."""
+        t = self.d.templates["templates"].get(name) or {}
+        return t.get("bases") or self.d.templates.get("planetouched_bases", [])
+
+    def templates_for_race(self):
+        """The award subraces this build's base race can take."""
+        r = self.race()
+        return [n for n in self.d.templates["templates"] if r and r["name"] in self.template_bases(n)]
+
+    def template(self):
+        """(name, data) of the build's award subrace, or None."""
+        name = (getattr(self.b, "overrides", None) or {}).get("template")
+        t = self.d.templates["templates"].get(name) if name else None
+        return (name, t) if t else None
+
+    def heritage(self):
+        """(name, data) of an Aasimar's or Tiefling's Heritage, or None."""
+        t = self.template()
+        h = (getattr(self.b, "overrides", None) or {}).get("heritage")
+        if t and h in (t[1].get("heritages") or {}):
+            return h, t[1]["heritages"][h]
+        return None
+
+    def race_label(self):
+        """The race as players say it: "Aasimar (Human, Aasimon Heritage)", "Moon Elf"."""
+        r = self.race()
+        if not r:
+            return ""
+        t, h = self.template(), self.heritage()
+        if not t:
+            return r["name"]
+        return f"{t[0]} ({r['name']}" + (f", {h[0]} Heritage" if h else "") + ")"
 
     def start_abilities(self):
         """Scores at level 1: point buy + race (and its Bloodline Pact) + ability Gifts (hard)."""
@@ -688,6 +729,14 @@ class Planner:
                     out.append(x["id"])
         if level == 1 and self.race():
             out.extend(self.d.stand_in.get(x, x) for x in self.race()["feats"])
+            extra = list((self.template() or (None, {}))[1].get("feats", [])) + \
+                list((self.heritage() or (None, {}))[1].get("feats", []))
+            have = set(out)
+            for n in extra:                                 # the award subrace's feats (Darkvision, Skill Affinity...)
+                f = self.d.feat_by_name.get(n)
+                if f and f["id"] not in have:
+                    out.append(f["id"])
+                    have.add(f["id"])
         if cid is not None and n == 1 and self.d.classes[cid]["name"] == "Cleric" and "War" in self.b.domains:
             # War domain: "proficient with all weapons in the Martial category" (wiki)
             wp = self.d.feat_by_name.get("Weapon Proficiency (martial)")
@@ -1387,14 +1436,48 @@ class Planner:
         r = self.race()
         if not r:
             return None
-        for row in self.d.gifts.get("allowance", []):
-            for name in row["races"]:
-                if name == r["name"] or (name in r["name"] and name.startswith("Half-")):
-                    return row["major"], row["minor"]
+        t = self.template()
+        names = ([t[0]] if t else []) + [r["name"]]       # an award subrace has its own row (Aasimar, Rakshasa...)
+        for want in names:
+            for row in self.d.gifts.get("allowance", []):
+                for name in row["races"]:
+                    if name == want or (name in want and name.startswith("Half-")):
+                        return row["major"], row["minor"]
         return None
 
-    def gift_problems(self):
+    def template_problems(self):
         out = []
+        ov = getattr(self.b, "overrides", None) or {}
+        name = ov.get("template")
+        if not name:
+            return out
+        t = self.d.templates["templates"].get(name)
+        r = self.race()
+        if not t or not r:
+            return out
+        if r["name"] not in self.template_bases(name):
+            out.append(Problem(1, "error", f"{name} can't be made from a {r['name']}: pick one of "
+                                           f"{', '.join(self.template_bases(name))}.", "race"))
+        al = self.b.alignment
+        if t.get("alignment") and al and al not in t["alignment"]:
+            out.append(Problem(1, "error", f"{name} must be " +
+                               " or ".join(ALIGNMENT_NAMES[a] for a in t["alignment"]) + ".", "alignment"))
+        if t.get("heritages"):
+            h = self.heritage()
+            if not h:
+                out.append(Problem(1, "warning", f"{name}: pick a Heritage (under Race).", "race"))
+            elif h[1].get("not") and al and h[1]["not"] in ALIGNMENT_NAMES.get(al, ""):
+                out.append(Problem(1, "error", f"The {h[0]} Heritage can't be {h[1]['not']}.", "alignment"))
+        if t.get("award"):
+            out.append(Problem(1, "info", f"{name}: needs a {t['award']}.", "race"))
+        for what in [t] + ([self.heritage()[1]] if self.heritage() else []):
+            if what.get("unchecked"):
+                out.append(Problem(1, "info", f"{name}: {what['unchecked']}, not checked in game yet.", "race"))
+                break
+        return out
+
+    def gift_problems(self):
+        out = self.template_problems()
         r = self.race()
         if r and r["name"] in PLAIN_RACES:
             out.append(Problem(1, "error", f"Arelith has no plain {r['name']}: pick a subrace (for example "

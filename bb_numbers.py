@@ -330,9 +330,36 @@ class Numbers:
                   dict(regen=3, natural=5, skills={"Sail": 10}, dodge=1)],
     }
 
+    def race_items(self):
+        """A pseudo-item for an award subrace's resistances, immunities and the like (data/wiki/race_templates.json)."""
+        t = self.p.template()
+        if not t:
+            return []
+        h = self.p.heritage()
+        parts = [t[1]] + ([h[1]] if h else [])
+        it = self.G.Item("Race", "", self.p.race_label())
+        for d in parts:
+            it.immunities += [f"{k} {v}%" for k, v in (d.get("immune") or {}).items()]
+            it.resist += [f"{k} {v}/-" for k, v in (d.get("resist") or {}).items()]
+            if d.get("sr"):
+                it.sr = max(it.sr, d["sr"])
+            if d.get("dr"):
+                it.dr.append(d["dr"])
+            if d.get("innate"):
+                it.notes.append("Innate: " + d["innate"])
+            it.notes += d.get("notes", [])
+        for at, gain in sorted(((int(k), v) for k, v in (t[1].get("by_level") or {}).items())):
+            if at <= self.level:                    # Vampire: soft Str / Dex / Con and regeneration by level
+                for k, v in gain.items():
+                    if k == "regen":
+                        it.regen += v
+                    else:
+                        it.abilities[k] = it.abilities.get(k, 0) + v
+        return [it]
+
     def class_items(self):
         """Pseudo-items for class passives (shown like gear in Numbers)."""
-        out = []
+        out = list(self.race_items())
         el = self.classes.get("Elementalist", 0)
         path = next((p for p in self.INVOKER_PATHS if self.has(f"Invoker Path: {p}")), None)
         hm = self.classes.get("Hemomancer", 0)
@@ -1368,6 +1395,9 @@ class Numbers:
                 parts.append((f, b))
         if self.has("Path of the Seeker") and self.classes.get("Cleric", 0) >= 18 and name in R.SEEKER_SKILLS:
             parts.append(("Seeker path (Cleric 18)", R.SEEKER_SKILLS[name]))
+        rs = ((self.p.template() or (None, {}))[1].get("skills") or {}).get(name)
+        if rs:                                  # Rakshasa +8 Bluff (wiki): racial, like Skill Affinity
+            parts.append((self.p.template()[0], rs))
         tb = self.totem_boon().get("skills", {}).get(name)
         if tb:
             parts.append((f"{self.p.b.overrides['totem']} totem", tb))

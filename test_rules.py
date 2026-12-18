@@ -3336,6 +3336,40 @@ check("the Bloodlines aren't in the Gift list", [g["name"] for g in D.gifts["gif
 _b = R.Build.from_json({"race": D.race_by_name["Firbolg"]["id"], "gifts": ["Bloodline of the Moon Seer", "Gift of the Gab"]})
 check("an old build's Bloodline Gift becomes its Bloodline", (_b.gifts, R.Planner(D, _b).bloodline_name()), (["Gift of the Gab"], "Moon-Seer"))
 
+# award subraces on a base race (wiki race pages; Aasimar / Tiefling heritages from the PGCC, the user 2026-12-18)
+def _tmpl(base, name, heritage=None, al="TN", cls="Fighter"):
+    b = R.Build()
+    b.race, b.alignment = D.race_by_name[base]["id"], al
+    b.overrides["template"] = name
+    if heritage:
+        b.overrides["heritage"] = heritage
+    b.levels = [{"class": D.class_by_name[cls]["id"], "increase": None, "feats": {}} for _ in range(30)]
+    return b
+_p = R.Planner(D, _tmpl("Human", "Aasimar", "Archon", "LG"))
+check("Aasimar Archon (Human): its label, 2 Major + 1 Minor, +2 Listen from its Skill Affinity",
+      (_p.race_label(), _p.gift_allowance(), dict(N.Numbers(_p, 30).skill("Listen")[1]).get("Skill Affinity (Listen)")),
+      ("Aasimar (Human, Archon Heritage)", (2, 1), 2))
+check("an Archon Aasimar can't be Chaotic", any("Archon Heritage can't be Chaotic" in x.text
+      for x in R.Planner(D, _tmpl("Human", "Aasimar", "Archon", "CG")).problems()), True)
+check("an Aasimar with no Heritage: pick one", any("pick a Heritage" in x.text for x in R.Planner(D, _tmpl("Human", "Aasimar")).problems()), True)
+_g = N.Geared(R.Planner(D, _tmpl("Moon Elf", "Tiefling", "Abyssal", "CE")), 30)
+check("Abyssal Tiefling: 10% electrical immunity, 5/- acid, cold, electrical and fire (PGCC)",
+      (_g.race_items()[0].immunities, _g.race_items()[0].resist), (["Electrical 10%"], ["Acid 5/-", "Cold 5/-", "Electrical 5/-", "Fire 5/-"]))
+_p = R.Planner(D, _tmpl("Human", "Rakshasa", al="CE"))
+check("Rakshasa: Dex +2 Cha +2, 0 Major + 1 Minor, must be Lawful Evil, +8 Bluff",
+      (_p.race_abilities()["Dex"], _p.race_abilities()["Cha"], _p.gift_allowance(), any("must be Lawful Evil" in x.text for x in _p.problems()),
+       dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Rakshasa")), (2, 2, (0, 1), True, 8))
+_v = _tmpl("Human", "Vampire")
+check("Vampire at 30: soft Str +2 Dex +2 Con +4, 6 regeneration; at 9: Str +1 Dex +1, 2 regeneration",
+      [(lambda it: (it.abilities, it.regen))(N.Geared(R.Planner(D, _v), lv).race_items()[0]) for lv in (30, 9)],
+      [({"Str": 2, "Dex": 2, "Con": 4}, 6), ({"Str": 1, "Dex": 1}, 2)])
+check("Fey'ri is made from a Sun Elf only", any("can't be made from a Moon Elf" in x.text
+      for x in R.Planner(D, _tmpl("Moon Elf", "Fey'ri", al="CE")).problems()), True)
+check("Genasi: Earth Genasi gets Darkvision and +2 Search", [D.feat_name(x) for x in R.Planner(D, _tmpl("Human", "Earth Genasi")).granted_at(1)][-2:],
+      ["Darkvision", "Skill Affinity (Search)"])
+_b = R.Build.from_json(_tmpl("Human", "Aasimar", "Guardinal", "NG").to_json())
+check("an award subrace is saved and loaded", R.Planner(D, _b).race_label(), "Aasimar (Human, Guardinal Heritage)")
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
