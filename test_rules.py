@@ -3443,6 +3443,27 @@ check("Google Sheets links: an ordinary one, a published one, and not one",
                                          "https://example.com/spreadsheets/d/x")],
       [("id", "1QQdN27KD-V_N75cnQH2fgxhAPrBrkGGyJaG3Y0IecD0"), ("pub", "2PACX-1vQabcdefghijklmnopqrstuvwxyz"), None])
 
+# starting stats written "14 (16)": before and after the Gift (the user's Google Sheet, 2026-12-18)
+_rows = [["", "Fighter (30), Human"], ["", "", "", "Feats", "", "Attributes", "", "Skillpoints"]]
+_stats = [("Strength", "14 (16)"), ("Dexterity", "13"), ("Constitution", "14"), ("Wisdom", "8"), ("Intelligence", "13"),
+          ("Charisma", "15 (17)")]
+for _lv in range(1, 31):
+    _r = ["", str(_lv), "Fighter", "", "", "", "", "", ""]
+    if _lv == 13:
+        _r[6] = "Starting Stats"
+    if 14 <= _lv < 20:
+        _r[6:8] = list(_stats[_lv - 14])
+    if _lv == 22:
+        _r[7:9] = ["Base Saves", ""]
+    if _lv == 23:
+        _r[7:9] = ["Fort", "27"]
+    _rows.append(_r)
+_rows[3][7:9] = ["Discipline", "33"]
+_b, _n = I.from_rows(D, _rows, "x", D.race_by_name["Human"]["id"])
+check("'14 (16)' stats: the point buy before the Gift, and the Gifts it shows",
+      (_b.base, sorted(_b.gifts), any("Fort" in x for x in _n)),
+      ({"Str": 14, "Dex": 13, "Con": 14, "Int": 13, "Wis": 8, "Cha": 15}, ["Gift of Confidence", "Gift of Might"], False))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

@@ -670,17 +670,48 @@ def _stat_fixes(rows, tab, st, notes):
                              f"{right.replace('G', ' (Gift)')} (checked on the PGCC).")
 
 
+def _stat_cells(rows):
+    """{ability: (score, Gift marked)} from a starting-stats block. Two ways sheets write them: the Compendium's
+    "Strength | 17 | Gift" (the score with race and Gift in), and "Strength | 14 (16)" (before and after the Gift;
+    the user's sheet, 2026-12-18). Looks in the first 20 rows; when that doesn't find all six, under a
+    "Starting Stats" heading further down."""
+
+    def read(r, c, x, st):
+        a = ABILITY_WORDS.get(str(x).strip().lower())
+        if not a or a in st or len(str(x).strip()) <= 3:
+            return
+        v = _cell(rows, r, c + 1)
+        if re.fullmatch(r"\d{1,2}", v):
+            st[a] = (int(v), _cell(rows, r, c + 2).lower().startswith("gift"))
+            return
+        m = re.fullmatch(r"(\d{1,2})\s*\((\d{1,2})\)", v)
+        if m:
+            lo, hi = int(m.group(1)), int(m.group(2))
+            st[a] = (hi, True) if hi - lo == 2 else (lo, False)
+
+    st = {}
+    for r, row in enumerate(rows[:20]):
+        for c, x in enumerate(row):
+            read(r, c, x, st)
+    if len(st) == len(R.ABILITIES):
+        return st
+    head = next(((r, c) for r, row in enumerate(rows[:30]) for c, x in enumerate(row)
+                 if str(x).strip().lower().startswith("starting stat")), None)
+    if not head:
+        return st
+    st2 = {}
+    for r in range(head[0] + 1, min(len(rows), head[0] + 11)):
+        for c, x in enumerate(rows[r]):
+            if abs(c - head[1]) <= 2:
+                read(r, c, x, st2)
+    return st2 if len(st2) == len(R.ABILITIES) else st
+
+
 def _plain_race_pick(data, rows, plain):
     """The subrace a sheet saying a plain "Elf" (Dwarf, Gnome, Halfling) means: the one whose ability changes make
     the sheet's starting stats a legal 30-point buy (the user, 2026-12-18: Moon Elf +2 Dex -2 Con, Sun Elf +2 Int
     -2 Con...). Returns (the pick, [every subrace that fits])."""
-    st = {}
-    for r, row in enumerate(rows[:20]):
-        for c, x in enumerate(row):
-            a = ABILITY_WORDS.get(str(x).strip().lower())
-            v = _cell(rows, r, c + 1)
-            if a and a not in st and re.fullmatch(r"\d{1,2}", v) and len(str(x).strip()) > 3:
-                st[a] = (int(v), _cell(rows, r, c + 2).lower().startswith("gift"))
+    st = _stat_cells(rows)
     default = R.PLAIN_RACES[plain]
     if len(st) != len(R.ABILITIES):
         return default, []
@@ -700,13 +731,7 @@ def _plain_race_pick(data, rows, plain):
 def _start_stats(p, rows, notes, tab=""):
     """Point buy and ability Gifts from a "Starting Stats" block (Strength | 17 | Gift ...): the sheets give scores
     with race and Gifts in, marking the Gifted ones. Returns {ability: (score, gift marked)}."""
-    st = {}
-    for r, row in enumerate(rows[:20]):
-        for c, x in enumerate(row):
-            a = ABILITY_WORDS.get(str(x).strip().lower())
-            v = _cell(rows, r, c + 1)
-            if a and a not in st and re.fullmatch(r"\d{1,2}", v) and len(str(x).strip()) > 3:
-                st[a] = (int(v), _cell(rows, r, c + 2).lower().startswith("gift"))
+    st = _stat_cells(rows)
     if len(st) != len(R.ABILITIES):
         return {}
     _stat_fixes(rows, tab, st, notes)
@@ -772,9 +797,11 @@ def _sheet_extras(data, rows, b, notes, tab=""):
                 for r2 in range(r + 1, min(r + 30, len(rows))):
                     label, ranks = _cell(rows, r2, c), _cell(rows, r2, c + 1)
                     if not label or not re.fullmatch(r"\d{1,2}", ranks):
-                        if label.lower().startswith(("hitpoints", "honest")):
+                        if label.lower().startswith(("hitpoints", "honest", "base saves", "saves")):
                             break
                         continue
+                    if re.fullmatch(r"fort(itude)?|ref(lex)?|will", label.strip(), re.I):
+                        break                              # the saves, under the skills
                     names, choice = _skill_names(data, label)
                     if not names:
                         if not re.match(r"leftover|remaining|extra|whatever|skill \d", label, re.I):
