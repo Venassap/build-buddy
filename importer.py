@@ -531,6 +531,32 @@ def _repair(p, notes, own=False):
                                                                             p.slots_at(x.level)).get(slot)))
                                or kd == kind == "general"]
             filled = lambda lv, ks: [k for k in ks if own or k in b.levels[lv - 1]["feats"]]
+            if options and own and not any(o["id"] in p.owned_at(len(b.levels)) for o in options):
+                # the needed feat isn't in the build at all: pick it in an empty slot before (the user, 2026-12-18:
+                # Divine Might needs Power Attack, level 12's general slot is empty -> take it there). The nearest
+                # slot first, so the earlier ones stay free.
+                done = False
+                for lv in range(x.level, 0, -1):
+                    for k, kd, c in p.slots_at(lv):
+                        if k in b.levels[lv - 1]["feats"]:
+                            continue
+                        for o in options:
+                            if not p.slot_allows(kd, c, o["id"], lv)[0]:
+                                continue
+                            b.levels[lv - 1]["feats"][k] = o["id"]
+                            if len(errs()) < len(cur):
+                                notes.append(f"Level {lv}: {o['name']} picked in the empty slot there "
+                                             f"({m.group(1)} at level {x.level} needs it).")
+                                done = True
+                                break
+                            del b.levels[lv - 1]["feats"][k]
+                        if done:
+                            break
+                    if done:
+                        break
+                if done:
+                    swapped = True
+                    break
             if options:
                 arrives = next((lv for lv in range(x.level + 1, len(b.levels) + 1)
                                 if any(o["id"] in p.owned_at(lv) for o in options)), None)

@@ -3464,6 +3464,24 @@ check("'14 (16)' stats: the point buy before the Gift, and the Gifts it shows",
       (_b.base, sorted(_b.gifts), any("Fort" in x for x in _n)),
       ({"Str": 14, "Dex": 13, "Con": 14, "Int": 13, "Wis": 8, "Cha": 15}, ["Gift of Confidence", "Gift of Might"], False))
 
+# legal fix: a needed feat the build never takes goes in an empty slot before (the user's Rogue/Knight/Liberator,
+# 2026-12-18: Divine Might at 15 and Divine Shield at 18 need Power Attack; level 12's general slot is empty)
+_b = R.Build()
+_b.race = D.race_by_name["Human"]["id"]
+_b.base = {"Str": 15, "Dex": 13, "Con": 12, "Int": 13, "Wis": 8, "Cha": 14}
+_cls = ["Rogue"] * 3 + ["Knight"] * 7 + ["Liberator"] * 8 + ["Knight"] * 3 + ["Liberator"] * 7 + ["Rogue", "Liberator"]
+_b.levels = [{"class": D.class_by_name[c]["id"], "increase": "Str" if (i + 1) % 4 == 0 else None, "feats": {}}
+             for i, c in enumerate(_cls)]
+_P = R.Planner(D, _b)
+for _lv, _f in [(9, "Divine Might"), (18, "Divine Shield")]:
+    _fid = D.feat_by_name[_f]["id"]
+    _k = next(k for k, kd, c in _P.slots_at(_lv) if _P.slot_allows(kd, c, _fid, _lv)[0])
+    _b.levels[_lv - 1]["feats"][_k] = _fid
+_c, _n, _bef, _aft = I.fix_build(D, _b)
+check("Legal fix: Power Attack picked in an empty slot before Divine Might",
+      (any("Power Attack picked in the empty slot" in x for x in _n),
+       any(x.kind == "error" and "Power Attack" in x.text for x in R.Planner(D, _c).problems())), (True, False))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
