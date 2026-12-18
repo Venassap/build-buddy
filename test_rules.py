@@ -3355,10 +3355,11 @@ check("an Aasimar with no Heritage: pick one", any("pick a Heritage" in x.text f
 _g = N.Geared(R.Planner(D, _tmpl("Moon Elf", "Tiefling", "Abyssal", "CE")), 30)
 check("Abyssal Tiefling: 10% electrical immunity, 5/- acid, cold, electrical and fire (PGCC)",
       (_g.race_items()[0].immunities, _g.race_items()[0].resist), (["Electrical 10%"], ["Acid 5/-", "Cold 5/-", "Electrical 5/-", "Fire 5/-"]))
-_p = R.Planner(D, _tmpl("Human", "Rakshasa", al="CE"))
-check("Rakshasa: Dex +2 Cha +2, 0 Major + 1 Minor, must be Lawful Evil, +8 Bluff",
+_p = R.Planner(D, _tmpl("Moon Elf", "Rakshasa", al="CE"))
+check("PGCC: Rakshasa (Moon Elf): Dex +2 on the Moon Elf's +2, Cha +2, 0 Major + 1 Minor, must be Lawful Evil, +8 Bluff (Expert Skill Affinity)",
       (_p.race_abilities()["Dex"], _p.race_abilities()["Cha"], _p.gift_allowance(), any("must be Lawful Evil" in x.text for x in _p.problems()),
-       dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Rakshasa")), (2, 2, (0, 1), True, 8))
+       dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Expert Skill Affinity (Bluff)")), (4, 2, (0, 1), True, 8))
+check("PGCC: a Human can't be a Rakshasa", any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Rakshasa", al="LE")).problems()), True)
 _v = _tmpl("Human", "Vampire")
 check("Vampire at 30: soft Str +2 Dex +2 Con +4, 6 regeneration; at 9: Str +1 Dex +1, 2 regeneration",
       [(lambda it: (it.abilities, it.regen))(N.Geared(R.Planner(D, _v), lv).race_items()[0]) for lv in (30, 9)],
