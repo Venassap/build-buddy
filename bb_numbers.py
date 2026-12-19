@@ -226,13 +226,16 @@ class Numbers:
     VINDICATION_BRUTAL = (3, 4, 5, 7, 9, 11, 13, 15, 17, 19)
 
     def spell_save_bonus(self):
-        """What counts on top of the saves against spells only: {"Fort": n, "Ref": n, "Will": n}, parts. From the
-        game's own text: Spellcraft +1 per 5 ranks, Hardiness vs. Spells +2 (not checked in the PGCC yet: the
-        character sheet doesn't show it); plus gear and buffs that say "vs Spells"."""
+        """What counts on top of the saves against spells only: {"Fort": n, "Ref": n, "Will": n}, parts. Spellcraft:
+        +1 per 5, with soft bonuses counted (the user, 2026-12-19: 30 ranks = +6; with +10 Spellcraft on gear, +8).
+        They didn't mention the Int modifier, so it isn't counted until it's checked. Hardiness vs. Spells +2 (its game
+        text); plus gear and buffs that say "vs Spells"."""
         parts, only = [], []
         ranks = self.hard_ranks("Spellcraft")
-        if ranks >= 5:
-            parts.append((f"Spellcraft ({ranks} ranks / 5)", ranks // 5))
+        bonus = self.skill("Spellcraft")[0] - self.p.b.skills.get("Spellcraft", 0) - self.mods["Int"]
+        if ranks + bonus >= 5:
+            parts.append((f"Spellcraft ({ranks} ranks" + (f" {bonus:+d} bonus" if bonus else "") + " / 5)",
+                          (ranks + bonus) // 5))
         if self.has("Hardiness vs. Spells"):
             parts.append(("Hardiness vs. Spells", 2))
         for it in (self.gear.all_items() if hasattr(self, "gear") else []):
