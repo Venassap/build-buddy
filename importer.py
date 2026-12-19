@@ -650,6 +650,9 @@ SKILL_ALIASES = {"umd": ["Use Magic Device"], "ms": ["Move Silently"], "disc": [
                  "hide/ms": ["Hide", "Move Silently"], "ol/dt": ["Open Lock", "Disable Trap"],
                  "open/disable": ["Open Lock", "Disable Trap"], "sleight of hand": ["Sleight-of-hand"],
                  "pickpocket": ["Sleight-of-hand"], "set trap": ["Use Traps"], "use trap": ["Use Traps"],
+                 "ol": ["Open Lock"], "dt": ["Disable Trap"], "ol / dt": ["Open Lock", "Disable Trap"],
+                 "locks": ["Open Lock"], "traps": ["Disable Trap"], "disable traps": ["Disable Trap"],
+                 "move": ["Move Silently"], "concnetration": ["Concentration"],
                  "conc": ["Concentration"], "cm": ["Craft Mastery"], "ae": ["Animal Empathy"]}
 
 
@@ -820,6 +823,12 @@ def _sheet_extras(data, rows, b, notes, tab=""):
         for c, x in enumerate(row):
             t = str(x).strip().lower()
             if t.startswith("skillpoints") or t == "skills":
+                # the heading can sit a column to the side of the skills (Divine 2h WM, 2026-12-19): none under it, look there
+                known = lambda k: sum(1 for r2 in range(r + 1, min(r + 30, len(rows)))
+                                      if re.fullmatch(r"\d{1,2}", _cell(rows, r2, k + 1)) and _cell(rows, r2, k)
+                                      and _skill_names(data, _cell(rows, r2, k))[0])
+                if not known(c):
+                    c = next((k for k in (c + 1, c - 1) if k >= 0 and known(k) >= 3), c)
                 for r2 in range(r + 1, min(r + 30, len(rows))):
                     label, ranks = _cell(rows, r2, c), _cell(rows, r2, c + 1)
                     if not label or not re.fullmatch(r"\d{1,2}", ranks):
@@ -830,9 +839,14 @@ def _sheet_extras(data, rows, b, notes, tab=""):
                         break                              # the saves, under the skills
                     if label.strip().lower() in ABILITY_WORDS:
                         continue                           # the final stats, under the skills
-                    names, choice = _skill_names(data, label)
+                    cross = re.search(r"\(\s*cc\s*\)", label, re.I)   # "Tumble (cc)": cross-class
+                    names, choice = _skill_names(data, re.sub(r"\s*\([^)]*\)\s*$", "", label))
+                    # 16 is the most ranks a cross-class skill can have, so "Tumble (cc) 15" is ranks, "32" points
+                    if cross and names and int(ranks) <= R.SKILL_CAP_CROSS and \
+                            not p.is_class_skill(data.skill_by_name[names[0]]["id"]):
+                        ranks = str(2 * int(ranks))
                     if not names:
-                        if not re.match(r"leftover|remaining|extra|whatever|skill \d", label, re.I):
+                        if not re.match(r"leftover|remain|extra|whatever|skill \d", label, re.I):
                             notes.append(f"Skill '{label}' ({ranks}) not recognised.")
                         continue
                     if choice:
