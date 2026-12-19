@@ -20,6 +20,7 @@ import goals as GO
 import gear as G
 import buffs as BF
 import casting as CA
+import spells as SP
 import screens as SC
 import shortcuts
 from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
@@ -837,8 +838,13 @@ class App:
             self.pot_vars[a] = v
         hint = tk.Frame(f, bg=PANEL)
         hint.pack(anchor="w", padx=8, pady=(4, 2))
-        self.label(hint, "Tick the buffs that are on.", DIM, self.small).pack(side="left")
-        self.info(hint, "Two of a kind don't stack: War Cry and Battletide, Mage Armor and Greater Mage Armor, two "
+        self.buff_hint = self.label(hint, "Tick the buffs that are on.", DIM, self.small)
+        self.buff_hint.pack(side="left")
+        self.info(hint, "Green: your build casts it, with the class and spell level (Cleric 3). \"item / friend\": your "
+                        "build can't cast it, so it has to come from somewhere else. \"item\" alone: you can only "
+                        "cast it on yourself, so a friend can't help. You can tick any of them: plenty of items cast "
+                        "spells if your Use Magic Device is high enough, and Build Buddy doesn't know them all.\n"
+                        "Two of a kind don't stack: War Cry and Battletide, Mage Armor and Greater Mage Armor, two "
                         "weapon enchantments. The one ticked last counts, like the last one cast.").pack(side="left")
         flt = tk.Frame(f, bg=PANEL)
         flt.pack(fill="x", padx=8, pady=(2, 2))
@@ -867,7 +873,7 @@ class App:
         sb.pack(side="right", fill="y")
         cv.bind("<Enter>", lambda e: cv.bind_all("<MouseWheel>", lambda ev: cv.yview_scroll(int(-ev.delta / 120), "units")))
         cv.bind("<Leave>", lambda e: cv.unbind_all("<MouseWheel>"))
-        self.buff_vars, self.buff_desc = {}, {}
+        self.buff_vars, self.buff_desc, self.buff_src = {}, {}, {}
         cus = tk.Frame(self.buff_box, bg=PANEL)
         cus.pack(fill="x", pady=(6, 0))
         self.label(cus, "Custom buffs", ACCENT, self.bold).pack(side="left")
@@ -895,8 +901,12 @@ class App:
                                     activeforeground=TEXT, font=self.font, anchor="w", width=24,
                                     command=lambda n=name, v=v: self._buff_ticked(n, v))
                 cb.pack(side="left")
+                src = self.label(row, "", DIM, self.small, anchor="w", width=15)
+                if grp in ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen"):
+                    src.pack(side="left")
                 d = self.label(row, "", DIM, self.small, anchor="w")
                 d.pack(side="left", fill="x")
+                self.buff_src[name] = src
                 self.buff_vars[name] = (v, cb, needs)
                 self.buff_desc[name] = d
         self.buff_usable = set(BF.BUFFS)
@@ -924,7 +934,8 @@ class App:
         for grp, (head, body) in self.buff_groups.items():
             names = [n for n, (g, _, _) in BF.BUFFS.items() if g == grp]
             on = [n for n in names if n in act]
-            shown = [n for n in names if (not q or q in n.lower() or q in self.buff_desc[n].cget("text").lower())
+            shown = [n for n in names if (not q or q in n.lower() or q in self.buff_desc[n].cget("text").lower()
+                                                                    or q in self.buff_src[n].cget("text").lower())
                      and (not only_ticked or n in act) and (not can_use or n in self.buff_usable or n in act)]
             head.pack_forget()
             body.pack_forget()
@@ -959,6 +970,9 @@ class App:
         self.buff_cl_hint.configure(text=f"(blank: your caster level, {auto_cl})")
         act = BF.active(st)
         ticked = [BF.RENAMED.get(x, x) for x in (st.get("active") or [])]
+        nums = N.Buffed(p, lv) if p.last_level() else None
+        self.buff_hint.configure(text="Tick the buffs that are on." +
+                                 (f" Your Use Magic Device: {SP.umd(nums)}" if nums else ""))
         self.buff_usable = set()
         for name, (v, cb, needs) in self.buff_vars.items():
             v.set(name in ticked)
@@ -972,6 +986,8 @@ class App:
             elif not ok:
                 txt = f"needs {needs}"
             self.buff_desc[name].configure(text=txt, fg=WARN if "replaced" in txt else DIM)
+            kind, short, _ = SP.source(self.data, nums, name, needs) if nums else ("", "", "")
+            self.buff_src[name].configure(text=short, fg=OK if kind == "own" else DIM)
         for w in self.custom_box.winfo_children():
             w.destroy()
         for i, entry in enumerate(st.get("custom") or []):

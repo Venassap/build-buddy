@@ -294,6 +294,11 @@ class GameData:
             self.domains = {x["name"]: x for x in _load(os.path.join("wiki", "domains.json"))["domains"]}
         except OSError:
             self.domains = {}
+        try:
+            self.spells = _load("spells.json")             # see spells.py
+        except OSError:
+            self.spells = {}
+        self.spell_by_name = {s["name"]: s for s in self.spells.get("spells", [])}
         # class feat lists by feat id: {class id: (how, level)}
         # A class-table entry at level 99 is how Arelith marks a feat its scripts hand out
         # (Possess Creature, Player Tools, domain powers...): never a pick, so kept apart.

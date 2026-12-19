@@ -15,6 +15,7 @@ import bb_numbers as N
 import buffs as BF
 import gear as G
 import rules as R
+import spells as SP
 
 METRICS = ("AB", "AC", "ACx", "Fort", "Ref", "Will", "FortS", "RefS", "WillS", "HP")
 NAMES = {"AB": "attack bonus (AB)", "AC": "armour class (AC)", "ACx": "AC in Expertise", "Fort": "Fortitude save",
@@ -23,7 +24,7 @@ NAMES = {"AB": "attack bonus (AB)", "AC": "armour class (AC)", "ACx": "AC in Exp
 SHORT = {"AB": "AB", "AC": "AC", "ACx": "AC in Expertise", "Fort": "Fort", "Ref": "Ref", "Will": "Will",
          "FortS": "Fort vs spells", "RefS": "Ref vs spells", "WillS": "Will vs spells", "HP": "HP"}
 SHOWN = ("AB", "AC", "Fort", "Ref", "Will", "HP")       # the side effects an option mentions
-GROUPS = ("Feats", "Abilities and Gifts", "Skills", "Classes", "Buffs")
+GROUPS = ("Feats", "Abilities and Gifts", "Skills", "Classes", "Buffs", "Buffs from items or friends")
 NOT_COVERED = ("Not covered: better weapons, armour or jewellery than you wear; bonuses that only count against some "
                "targets; and feats or class abilities Numbers doesn't count yet.")
 MAX_CLASSES_SHOWN = 12            # almost any class dip adds a point to a save: the best are enough
@@ -471,6 +472,8 @@ class Search:
     def buffs(self):
         out = []
         on = BF.active(self.start.buffs or {})
+        nums = N.Buffed(self.p, self.last)
+        umd = SP.umd(nums)
         for name, (grp, kind, need) in BF.BUFFS.items():
             if name in on or (need and need not in self.feat_names):
                 continue
@@ -480,15 +483,20 @@ class Search:
             if g <= 0:
                 continue
             gone = [x for x in on if x not in BF.active(b.buffs)]
+            where = "Buffs"
             if need and grp == "Combat modes":
                 cost = "a combat mode you have"
             elif need:
                 cost = "you have it: tick it on the Buffs tab"
-            elif grp in ("Arcane", "Divine", "Weapon", "Abilities"):
-                cost = "a spell: check you can cast it or get it"       # some are self-only, so no promises here
+            elif SP.source(self.d, nums, name)[0]:
+                kind, _, cost = SP.source(self.d, nums, name)
+                if kind == "outside":
+                    where = "Buffs from items or friends"
+                    if "item" in cost and not name.startswith("Ioun stone"):
+                        cost += f"; your Use Magic Device: {umd}"
             else:
                 cost = "not ticked on the Buffs tab: check you can have it"
-            out.append(self.option("Buffs", name, g, cost + (f"; replaces {', '.join(gone)}" if gone else ""), b, others))
+            out.append(self.option(where, name, g, cost + (f"; replaces {', '.join(gone)}" if gone else ""), b, others))
         return out
 
     # -------------------------------------------------------- classes

@@ -3567,6 +3567,48 @@ check("Saves vs spells: +10 Spellcraft on gear counts", N.Buffed(R.Planner(D, _x
 _x.buffs = {"potions": {"Int": 10}}
 check("Saves vs spells: Int counts (30 + 10 + 5 = 45)", N.Buffed(R.Planner(D, _x), 30).spell_save_bonus()[0]["Will"], 9)
 
+# ---------------------------------------------------------------- spells: who casts what (data/spells.json)
+import spells as SPL
+
+
+def _src(levels, buff, **kw):
+    b = bardb(levels)
+    for k, v in kw.items():
+        if k in ("Int", "Wis", "Cha"):
+            b.base[k] = v
+        else:
+            setattr(b, k, v)
+    return SPL.source(D, N.Buffed(R.Planner(D, b), sum(n for _, n in levels)), buff)
+
+
+check("Spells: every casting class has spells and slots", sorted(set(D.spells["slots"]) ^ set(CA.CASTERS)), [])
+check("Spells: Haste's levels come from the table, not its old text",
+      {k: v for k, v in D.spell_by_name["Haste"]["levels"].items() if k in ("Bard", "Cleric", "Druid", "Paladin")},
+      {"Bard": 3, "Cleric": 5, "Druid": 5})
+check("Spells: no texts with the outdated Caster Level line",
+      [x["name"] for x in D.spells["spells"] if "Caster Level(s)" in x["text"]], [])
+check("Spells: spell levels reached match the game's slot tables",
+      [c for c, t in D.spells["slots"].items() if c in CA.SPELL_LEVEL
+       and [len(r) - 1 for r in t] != [CA.SPELL_LEVEL[c](n) for n in range(1, 31)]], [])
+check("Paladin spell levels: 4, 8, 11, 14 (wiki table and the game's)",
+      [CA.SPELL_LEVEL["Paladin"](n) for n in (3, 4, 7, 8, 10, 11, 13, 14)], [0, 1, 1, 2, 2, 3, 3, 4])
+check("Buff source: a Cleric casts Divine Favor", _src([("Cleric", 20)], "Divine Favor", Wis=16)[:2], ("own", "Cleric 1"))
+check("Buff source: a Fighter needs an item for Divine Favor (self-only)", _src([("Fighter", 20)], "Divine Favor")[:2],
+      ("outside", "item"))
+check("Buff source: a friend can cast Haste on a Fighter", _src([("Fighter", 20)], "Haste")[:2],
+      ("outside", "item / friend"))
+check("Buff source: a Cleric 5 is too low for Haste", "needs more levels" in _src([("Cleric", 5)], "Haste", Wis=16)[2], True)
+check("Buff source: a Cleric 20 with Wis 12 needs Wis 15", "needs Wis 15" in _src([("Cleric", 20)], "Haste", Wis=12)[2], True)
+check("Buff source: a Sorcerer learns spells", "can learn it" in _src([("Sorcerer", 20)], "Haste", Cha=16)[2], True)
+check("Buff source: an Abjurer can't cast Mage Armor (Conjuration)",
+      _src([("Wizard", 20)], "Mage Armor", Int=16, school="Abjuration")[0], "outside")
+check("Buff source: Bless Weapon through the Sun domain",
+      (_src([("Cleric", 10)], "Bless Weapon (Sun domain)", Wis=14, domains=["Sun"])[:2],
+       _src([("Cleric", 10)], "Bless Weapon (Sun domain)", Wis=14, domains=["Air"])[0]), (("own", "Cleric 1"), "outside"))
+check("Buff source: class abilities and feats have none", _src([("Fighter", 20)], "Divine Might"), ("", "", ""))
+check("Buffs: spells the build can't cast still count when ticked (items cast them with UMD)",
+      "Divine Favor" in BF.active({"active": ["Divine Favor"]}), True)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

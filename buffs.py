@@ -306,8 +306,8 @@ def describe(name, cl, level, feats=()):
         if "Ranger" in feats:
             return "Ranger: 1d4 bleeding on the weapon; -3 Ref, -2 AC"
         return "+2 AB/dmg, +2 Will, -3 Ref, -2 AC (more with Transmutation focus)"
-    return {"Haste": "+4 dodge AC, +1 attack", "Mage Armor": "+1 natural, dodge, deflection, armour",
-            "Greater Mage Armor": "+2 deflection, armour, natural, dodge", "Epic Mage Armor": "+5 of each AC type",
+    return {"Haste": "+4 dodge AC, +1 attack", "Mage Armor": "+1 of each AC type",
+            "Greater Mage Armor": "+2 of each AC type", "Epic Mage Armor": "+5 of each AC type",
             "Shield": "+4 deflection AC", "Stoneskin": "DR 10/+5", "Improved Invisibility": "50% concealment",
             "Displacement": "50% concealment", "Tenser's Transformation": "fighter BAB, +5 Fort",
             "Barkskin (wand, +4)": "+4 natural AC", "Barkskin (potion, +3)": "+3 natural AC",
