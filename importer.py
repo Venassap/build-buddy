@@ -828,6 +828,8 @@ def _sheet_extras(data, rows, b, notes, tab=""):
                         continue
                     if re.fullmatch(r"fort(itude)?|ref(lex)?|will", label.strip(), re.I):
                         break                              # the saves, under the skills
+                    if label.strip().lower() in ABILITY_WORDS:
+                        continue                           # the final stats, under the skills
                     names, choice = _skill_names(data, label)
                     if not names:
                         if not re.match(r"leftover|remaining|extra|whatever|skill \d", label, re.I):

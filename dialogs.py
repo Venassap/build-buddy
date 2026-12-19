@@ -248,6 +248,160 @@ class FixPreview(Dialog):
         self.destroy()
 
 
+class RaiseNumber(Dialog):
+    """"What could raise this?" (the user's idea, 2026-12-18): every legal change goals.py finds that raises AB, AC or a
+    save, with what it costs. The search runs in the background; "Try it" applies one as an undoable change."""
+
+    def __init__(self, app, key="AB"):
+        import goals as GO
+        super().__init__(app, "What could raise this?", "900x620")
+        self.GO, self.run, self.options = GO, 0, {}
+        self.info_lbl = None
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 4))
+        app.label(top, "Raise").pack(side="left")
+        self.keys = {GO.NAMES[k][0].upper() + GO.NAMES[k][1:]: k for k in GO.METRICS}
+        self.which = tk.StringVar(value=next(t for t, k in self.keys.items() if k == key))
+        cb = ttk.Combobox(top, textvariable=self.which, state="readonly", width=22, values=list(self.keys))
+        cb.pack(side="left", padx=8)
+        cb.bind("<<ComboboxSelected>>", lambda e: (cb.selection_clear(), self.search()))
+        # with no gear typed in, plan for the usual +12 (the user: "Assume +12 ability scores from buffs/gear")
+        worn = any((v or {}).get("text") for v in (app.build.gear or {}).values())
+        self.full = tk.BooleanVar(value=not worn and not app.buffs_on())
+        tk.Checkbutton(top, text="Assume +12 to every ability from gear and buffs", variable=self.full, command=self.search,
+                       bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL, activeforeground=TEXT,
+                       font=app.small).pack(side="left", padx=(8, 0))
+        app.info(top, "Build Buddy tries changes on a copy of your full build: feats, abilities, Gifts, skills, buffs and "
+                      "class levels. It keeps the ones that raise the number and don't break a rule.\n\n"
+                      "Each gain is for that change alone, on top of the build as it is now. They don't all add up: "
+                      "many buffs don't stack with each other, and two feats can want the same slot.\n\n"
+                      + GO.NOT_COVERED).pack(side="left", padx=4)
+        self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(860))
+        self.head.pack(fill="x", padx=14, pady=(4, 0))
+        self.sub = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(860))
+        self.sub.pack(fill="x", padx=14, pady=(0, 6))
+        box = tk.Frame(self, bg=PANEL)
+        box.pack(fill="both", expand=True, padx=14)
+        self.tree = ttk.Treeview(box, columns=("gain", "cost", "others"), show="tree headings", selectmode="browse",
+                                 height=8)
+        for c, t, w in (("#0", "Change", 270), ("gain", "Gain", 50), ("cost", "What it takes", 330),
+                        ("others", "Also changes", 180)):
+            self.tree.heading(c, text=t, anchor="w")
+            self.tree.column(c, width=S(w), anchor="w", stretch=c in ("#0", "cost"))
+        sb = ttk.Scrollbar(box, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="both", expand=True)
+        self.tree.tag_configure("group", foreground=ACCENT, font=app.bold)
+        self.tree.bind("<<TreeviewSelect>>", self.show)
+        self.tree.bind("<Double-1>", lambda e: self.tree.identify_row(e.y) in self.options and self.apply())
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        self.try_btn = app.button(bar, "Try it", self.apply, state="disabled")
+        self.try_btn.pack(side="left")
+        self.done_lbl = app.label(bar, "Undo (Ctrl+Z in the main window) puts it back.", DIM, app.small)
+        self.done_lbl.pack(side="left", padx=8)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.detail = app.label(self, "", TEXT, app.small, anchor="nw", justify="left", wraplength=S(860), height=4)
+        self.detail.pack(fill="x", padx=14, pady=(8, 0))
+        self.keep_at_bottom(bar, self.detail)
+        self.search()
+
+    def destroy(self):
+        self.run += 1                                  # stops a search that's still going
+        super().destroy()
+
+    def search(self):
+        import threading
+        self.run += 1
+        run, GO = self.run, self.GO
+        key = self.keys[self.which.get()]
+        build = GO.clone(self.app.build)               # the search never touches the build on screen
+        full, data = self.full.get(), self.app.data
+        self.options = {}
+        self.tree.delete(*self.tree.get_children())
+        self.try_btn.configure(state="disabled")
+        self.detail.configure(text="")
+        self.head.configure(text="Trying changes…")
+        self.sub.configure(text="This takes a few seconds, longer for saves.")
+        box = {"say": ""}
+
+        def work():
+            try:
+                box["found"] = GO.raise_options(data, build, key, lambda t: box.update(say=t),
+                                                lambda: self.run != run, full)
+            except GO.Stopped:
+                pass
+            except Exception as e:                      # say so, rather than "Trying changes" for ever
+                box["error"] = f"{type(e).__name__}: {e}"
+
+        t = threading.Thread(target=work, daemon=True)
+
+        def wait():
+            if self.run != run:
+                return
+            if t.is_alive():
+                if box["say"]:
+                    self.head.configure(text="Trying changes…   " + box["say"])
+                self.after(150, wait)
+            elif "error" in box:
+                self.head.configure(text="Something went wrong. Please report it:")
+                self.sub.configure(text=box["error"])
+            else:
+                self.fill(key, full, *box["found"])
+        t.start()
+        self.after(150, wait)
+
+    def fill(self, key, full, options, now, weapon):
+        GO = self.GO
+        name = GO.NAMES[key]
+        self.head.configure(text=f"{name[0].upper() + name[1:]} now: {now}" if options or now else "Pick classes first.")
+        said = ["Full build, with your gear and buffs"]
+        if full:
+            said[0] += " and +12 to every ability"
+        if weapon:
+            said.append(f"no weapon on the Gear tab, so it counts a plain {weapon}")
+        if key == "AC" and not (self.app.build.gear.get("Armour") or {}).get("text") and \
+                not (self.app.build.gear.get("Armour") or {}).get("base"):
+            said.append("no armour on the Gear tab: armour limits how much Dex counts")
+        self.sub.configure(text=". ".join(x[0].upper() + x[1:] for x in said) + ".")
+        for g in GO.GROUPS:
+            mine = [o for o in options if o.group == g]
+            if not mine:
+                continue
+            top = self.tree.insert("", "end", text=f"{g} ({len(mine)})", open=True, tags=("group",))
+            for o in mine:
+                iid = self.tree.insert(top, "end", text=o.title, values=(f"{o.gain:+d}", o.cost, o.others_text()))
+                self.options[iid] = o
+        if not options and now:
+            self.detail.configure(text="Nothing found that raises it without breaking a rule.")
+        elif options:
+            self.detail.configure(text="Click a line for the details. Each gain is for that change alone.")
+
+    def show(self, e=None):
+        o = self.options.get((self.tree.selection() or ("",))[0])
+        self.try_btn.configure(state="normal" if o else "disabled")
+        if not o:
+            return
+        lines = [f"{o.gain:+d}  {o.title}", f"Takes: {o.cost}." ]
+        if o.others:
+            lines.append(f"Also changes: {o.others_text()}.")
+        if o.notes:
+            lines.append("Note: " + "; ".join(o.notes) + ".")
+        self.detail.configure(text="\n".join(lines))
+
+    def apply(self):
+        o = self.options.get((self.tree.selection() or ("",))[0])
+        if not o:
+            return
+        b = self.app.build                             # the same build, so Undo has the step before
+        for k in ("gifts", "base", "levels", "skills", "gear", "buffs"):
+            setattr(b, k, getattr(o.build, k))
+        self.app.mark_dirty()
+        self.done_lbl.configure(text=f"Applied: {o.title}. Undo (Ctrl+Z in the main window) puts it back.", fg=OK)
+        self.search()
+
+
 class ChoicePicker(Dialog):
     """Pick one value for build.overrides[key] (the first option clears it)."""
 

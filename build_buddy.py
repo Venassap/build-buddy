@@ -21,7 +21,7 @@ import buffs as BF
 import casting as CA
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -1773,9 +1773,15 @@ class App:
         if getattr(n, "too_low", []):
             t.insert("end", "\n")
 
-        def block(title, total, parts, notes=()):
+        clicks = [0]
+
+        def block(title, total, parts, notes=(), raises=None):
             t.insert("end", f"{title}  ", "big")
-            t.insert("end", f"{total}\n", "big")
+            t.insert("end", f"{total}", "big")
+            if raises:
+                t.insert("end", "    ")
+                link("What could raise this?", INFO, lambda: RaiseNumber(self, raises))
+            t.insert("end", "\n")
             for w, v in parts:
                 t.insert("end", f"   {v:+d}  {w}\n" if not isinstance(v, str) else f"   {w}: {v}\n")
             for x in notes:
@@ -1784,7 +1790,6 @@ class App:
         for tag in t.tag_names():
             if tag.startswith("dmgpick"):
                 t.tag_delete(tag)
-        clicks = [0]
 
         def link(text, colour, cmd):
             """Clickable text (brighter under the mouse)."""
@@ -1845,19 +1850,21 @@ class App:
                         on = [d[0] for d in found if d and d[1] in picked]
                         summary.append(("Damage", f"~{N.damage_total(wa['damage'], on)[1]}" if on
                                         else wa["damage"], where))
-                    block(f"Attack: {wa['weapon']} ({label})", wa["seq"], wa["parts"])
+                    block(f"Attack: {wa['weapon']} ({label})", wa["seq"], wa["parts"],
+                          raises="AB" if slot == "Main hand" and not dbl else None)
                     item = n.gear.items[slot]
                     damage_block("Other end" if dbl else slot, wa, item.vs)
         ab, ab_parts, seq = n.attack_unarmed()
-        if not any(c.startswith("Attack") for c, _, _ in summary):
+        armed = any(c.startswith("Attack") for c, _, _ in summary)
+        if not armed:
             summary.append(("Attack (unarmed)", seq.split("/")[0], t.index("end-1c")))
-        block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes())
+        block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes(), None if armed else "AB")
         ac, ac_parts, ac_notes = n.ac()
         summary.append(("AC", str(ac), t.index("end-1c")))
-        block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes)
+        block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes, "AC")
         summary.append(("Fort/Ref/Will", " / ".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
         for name, total, parts in n.saves():
-            block(name, total, parts)
+            block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])
         self._draw_summary(summary)
         self._draw_casting(n, block)
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)

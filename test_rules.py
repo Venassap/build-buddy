@@ -3482,6 +3482,39 @@ check("Legal fix: Power Attack picked in an empty slot before Divine Might",
       (any("Power Attack picked in the empty slot" in x for x in _n),
        any(x.kind == "error" and "Power Attack" in x.text for x in R.Planner(D, _c).problems())), (True, False))
 
+# "What could raise this?" (goals.py; the user's idea, 2026-12-18)
+import goals as GOALS
+_b = R.Build()
+_b.race = D.race_by_name["Human"]["id"]
+_b.base = {"Str": 16, "Dex": 14, "Con": 14, "Int": 12, "Wis": 8, "Cha": 8}
+_b.levels = [{"class": D.class_by_name["Barbarian"]["id"], "increase": "Str" if (i + 1) % 4 == 0 else None, "feats": {}}
+             for i in range(30)]
+_was = _b.to_json()
+_was = json.loads(json.dumps(_was))
+_o, _now, _w = GOALS.raise_options(D, _b, "AB", full12=True)
+check("Raise AB: the build itself isn't touched", json.loads(json.dumps(_b.to_json())) == _was, True)
+check("Raise AB: Epic Prowess is +1, in an empty slot",
+      [(x.gain, "an empty slot" in x.cost) for x in _o if x.title == "Epic Prowess"], [(1, True)])
+check("Raise AB: Knight levels count Rallying Cry",
+      any(x.title.startswith("Knight") and any("Rallying Cry" in n for n in x.notes) for x in _o), True)
+_s = GOALS.Search(D, _b, "AB", full12=True)
+_bad = []
+for _x in _o:
+    _c = GOALS.clone(_x.build)
+    if _w:
+        _c.gear["Main hand"] = {"name": "", "base": _w, "text": ""}
+    _c.buffs = dict(_c.buffs, potions={a: 12 for a in R.ABILITIES})
+    _p = R.Planner(D, _c)
+    if GOALS.measure(_p, 30)["AB"] - _now != _x.gain or \
+            [y for y in _s.new_errors(_p) if not y.text.startswith("Skills use")]:
+        _bad.append(_x.title)
+check("Raise AB: every option gives what it says and adds no error", (_bad, len(_o) > 10), ([], True))
+check("Raise AB: the assumed weapon and +12s aren't put in the build",
+      any(x.build.gear or any((x.build.buffs.get("potions") or {}).values()) for x in _o), False)
+_o, _now, _w = GOALS.raise_options(D, _b, "Will")
+check("Raise Will: Iron Will is offered; Paladin isn't (no alignment fits it and Barbarian)",
+      (any(x.title == "Iron Will" and x.gain == 2 for x in _o), any(x.title.startswith("Paladin") for x in _o)), (True, False))
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
