@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.6.1)
+                        (Alpha 1.7)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,31 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.7
+  - What could raise this? (Numbers tab, beside AB, AC and each save):
+    Build Buddy tries legal changes to your build (feats, abilities,
+    Gifts, skills, class levels, buffs) and lists the ones that raise
+    the number, with what each takes and what else it changes. Try it
+    applies one; Undo takes it back.
+  - Goals (button on the Numbers tab): set the numbers you want, such
+    as AB 50 or AC 60. They're saved with the build and show green
+    when you reach them, or red with how far off you are.
+  - Spells tab: every spell your classes can cast, by level, with your
+    slots a day, a search and the game's own text.
+  - Pick your known spells: Sorcerer, Bard, Favored Soul, Shaman,
+    Warlock, Paladin, Elementalist, Hemomancer and Harbinger tick the
+    spells they'll learn. They're saved with the build, and the
+    Level-up guide says when to take each one.
+  - Buffs tab: each spell buff says if your build can cast it or if it
+    comes from an item or a friend. Nothing is locked: tick any buff
+    you can get in the game.
+  - Saves vs spells on the Numbers tab: +1 for every 5 points of your
+    total Spellcraft, plus Hardiness vs. Spells, gear and buffs.
+  - Fixed: Paladins get their spell levels at 4, 8, 11 and 14. Epic
+    Mage Armor needs its epic spell feat. 68 more builds from the
+    older Compendium now come in with their skills.
+  - "Feat search" is now the "Feats" tab.
 
 WHAT'S NEW IN 1.6.1
   - Find me a legal fix now also adds a feat your build is missing:
@@ -43,34 +68,6 @@ WHAT'S NEW IN 1.6
     come in with their stats.
   - The import window says plainly that it's best effort: sheets are
     all laid out differently, so check the result against the sheet.
-
-WHAT'S NEW IN 1.5.1
-  - Rangers, from KenC's patches:
-      - A Maneuver DC line in Numbers (Warden Charge, Pack Strike,
-        Hordebreaker Fear), higher against your favored enemies.
-      - Hunter's Mark: +1 damage against a favored enemy (was 1d4).
-      - Foe-Slayer's Foe-Slaying strike, Wild Stalker's poison DC,
-        the Warden's main-hand torch and Beastmaster's Predator.
-      - Blood Frenzy: Rangers now take its -3 Reflex and -2 AC too.
-      - A Ranger / Druid's animal companion adds both class levels.
-  - Monks, from "The Way of the Monk" news page: the weapon
-    techniques' +1 attack, Night Fang's poison damage, and lines for
-    Katas, Advanced Katas (with your DCs) and Stance: Equipoise.
-  - Award subraces: Aasimar and Tiefling (with their Heritages),
-    Air / Earth / Fire / Water Genasi, Fey-Touched, Fey'ri, Durzagon,
-    Rakshasa and Vampire. Pick one in the race list, then the race
-    it's made from. Their feats, skills, resistances, Gifts and
-    alignment rules are counted, checked in the PGCC.
-  - No more plain Dwarf, Elf, Gnome or Halfling: Arelith only has the
-    subraces. A sheet that says "Elf" gets the subrace its starting
-    stats add up for.
-  - Bloodlines are picked under Race, not as Gifts. Grodd and Snow
-    Goblins take 2 Major + 1 Minor Gift.
-  - Defensive essences: 5/- resistance on any item (weapons and
-    shields too, not torches or lanterns).
-  - A permanent damage essence now wipes ALL the elements a weapon
-    came with, as the PGCC shows, with a warning.
-  - Tidier screens: the long hints are now behind little (i) buttons.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
@@ -129,6 +126,9 @@ damage and critical range all match.
 
 Not covered yet:
   - Animal companions and summons.
+  - Spells from a Warlock pact or a path, and a Wizard's free spells
+    at level-up. Spell slots a day and the number of known spells
+    haven't been checked in the PGCC yet.
   - Some spells' exact numbers: if one is off, use a custom buff and
     please report it.
   - Server-side rules the game files don't show. The PGCC decides.

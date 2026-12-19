@@ -348,6 +348,58 @@ def all_shots(out):
     s.mark(child(cp, tk.Entry), "c")
     s.mark(s.find(cp, "My own spreadsheet…"), "t")
     cp.destroy()
+
+    # 15 Spells, 16 What could raise this? and 17 Goals, on copies of the example
+    example = app.build
+    so = R.Build()
+    so.race, so.base["Cha"] = app.data.race_by_name["Human"]["id"], 18
+    for lv in so.levels[:20]:
+        lv["class"] = app.data.class_by_name["Sorcerer"]["id"]
+    so.spells_known = {"Sorcerer": {"1": ["Mage Armor", "Shield", "Magic Missile"]}}
+    app.build = so
+    app.spell_open = {"Sorcerer|1": True}
+    tab(app, "Spells")
+    app.refresh()
+    s.settle()
+    app.spell_tree.selection_set("Sorcerer|1|Shield|")
+    app.spell_tree.yview_moveto(0)
+    s.settle()
+    s.snap("spells", W, crop=right_crop(app, s, None))
+
+    def row(iid, where, dx=0, col="#0"):
+        x, y, w, h = app.spell_tree.bbox(iid, col)
+        s.mark((app.spell_tree.winfo_rootx() + x, app.spell_tree.winfo_rooty() + y, w, h), where, dx)
+    s.mark(child(app.spell_frame, tk.Entry), "r", -20)
+    row("Sorcerer|1", "r", -70)
+    row("Sorcerer|1|Mage Armor|", "r", -6, "note")
+    s.mark(app.spell_sooner, "r")
+    s.mark(app.spell_go, "l")
+    s.mark(app.spell_text, "r", -30)
+    app.build = R.Build.from_json(json.loads(json.dumps(example.to_json())))
+    app.build.overrides["targets"] = {"AB": 35, "AC": 55, "Will": 20, "full12": False}
+    app.refresh()
+    tab(app, "Numbers")
+    app.num_text.yview_moveto(0)
+    s.settle()
+    s.snap("goals", W, crop=right_crop(app, s, 300))
+    s.mark(s.find(W, "Goals…"), "l")
+    s.mark(text_at(app.num_text, "Goals  "), "r", 110)
+    import dialogs
+    dialogs.RaiseNumber(app, "AB")
+    rn = dialog(root, dialogs.RaiseNumber)
+    end = time.time() + 120
+    while not rn.options and time.time() < end:
+        root.update()
+        time.sleep(.05)
+    rn.tree.selection_set(next(iter(rn.options)))
+    s.settle()
+    s.snap("raise", rn)
+    s.mark(child(rn, BB.ttk.Combobox), "r")
+    s.mark(rn.tree, "c", 0, -40)
+    s.mark(rn.detail, "c", 80)
+    s.mark(rn.try_btn, "r")
+    rn.destroy()
+    app.build = example
     return app, root, s
 
 
@@ -489,7 +541,7 @@ def pages(shots, out, version):
     S = lambda name, mm, numbers=True: shot_html(name, shots, mm, out, numbers)   # noqa: E731
     logo = "file:///" + os.path.join(HERE, "build_buddy_logo.png").replace("\\", "/")
     toc = ["Getting started", "The main window", "Your character", "Levels and feats", "Problems", "Numbers",
-           "Gear", "Enchanting and the shopping list", "Buffs and skills", "Feat search and deities",
+           "Goals", "Gear", "Enchanting and the shopping list", "Buffs and skills", "Spells", "Feats and deities",
            "Importing builds", "Good to know"]
     p = [f"""<section class="page cover">
 <img src="{logo}" style="width:46mm">
@@ -500,7 +552,7 @@ spreadsheets, but with the rules built in: every class, feat, skill and ability 
 it, and Build Buddy works out your HP, attack, AC, saves, skills and damage with your gear and buffs.</p>
 <div class="toc">{"".join(f"<div><span>{i}</span>{t}</div>" for i, t in enumerate(toc, 1))}</div>
 <p class="ver" style="margin-top:12mm">{version} · This is an alpha: it works, but it's still being improved.
-Every picture here comes from an example build, Grimjaw, a Half-Orc Fighter / Blackguard.</p>
+Nearly every picture here comes from an example build, Grimjaw, a Half-Orc Fighter / Blackguard.</p>
 </section>"""]
 
     p.append(page(1, "Getting started", "Two things to do once, then it's double-click and go.", f"""
@@ -551,7 +603,7 @@ comes back.</p>""", version))
         f"Bloodline (Ogre, Orog, Firbolg, the Half-Giants, Gith…) get a {ui('Bloodline')} drop-down here too.",
         "<b>Alignment</b>, with the Deity, Domains (Clerics), School (Wizards) and Status (Free, Slave, "
         "Outcast) under it.",
-        f"<b>Deity</b>: {ui('Choose…')} lists the deities your build can follow (see page 10).",
+        f"<b>Deity</b>: {ui('Choose…')} lists the deities your build can follow (see page 12).",
         "<b>Gifts</b>, checked against your race's allowance.",
         "<b>Abilities</b>: point buy with − and +, 30 points as in the PGCC. <b>Start</b> is with your race and "
         "Gifts; <b>Lvl 30</b> your hard scores at level 30 with every ability increase.",
@@ -597,7 +649,22 @@ breaks Divine Might and Divine Shield too.</p></div></div>""", version))
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>
 </div></div>""", version))
 
-    p.append(page(7, "Gear", "Your items, slot by slot, read from their properties.",
+    p.append(page(7, "Goals", "Say what you want to reach, and see what could get you there.",
+                  S("goals", 96) + key([
+        f"{ui('Goals…')} on the Numbers tab: type the numbers you want, such as AB 50. Leave the rest blank. "
+        "They're saved with the build.",
+        "Each goal shows green when you reach it, or red with how far off you are."]) +
+                  "<h2>What could raise this?</h2><p>Click this link beside AB, AC, a save or a goal. Build Buddy tries "
+                  "changes on a copy of your build and lists the ones that work without breaking a rule.</p>" +
+                  S("raise", 128) + key([
+        "The number to raise. The list also has AC in Expertise, HP and the saves vs spells.",
+        "<b>What you could change</b>: the gain, what it takes, and what else it moves. Each gain is for that change "
+        "alone, so they don't always add up.",
+        "Click a line for its details.",
+        f"{ui('Try it')} puts the change in your build. <span class=\"k\">Ctrl+Z</span> in the main window takes it "
+        "back."]), version))
+
+    p.append(page(8, "Gear", "Your items, slot by slot, read from their properties.",
                   f'<div class="row"><div style="width:84mm">{S("gear", 84)}</div><div class="col">' + key([
         f"<b>Slots</b>. {ui('Overview')} at the top shows every item and the totals.",
         "<b>The weapon</b> (or armour's base AC, or shield).",
@@ -612,7 +679,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"{ui('Enchant…')}: the Enchanter (next page).",
         f"{ui('Shopping list…')}: everything to get in the game (next page)."]) + "</div></div>", version))
 
-    p.append(page(8, "Enchanting and the shopping list", "Dweomercraft within each item's motes, and a list "
+    p.append(page(9, "Enchanting and the shopping list", "Dweomercraft within each item's motes, and a list "
                   "of what to craft and enchant.", S("enchanter", 100) + key([
         "<b>The mote cap</b>: your level and Dweomercraft tier, minus what the item already uses.",
         f"Choose an aspect and {ui('Add to the list')}.",
@@ -624,19 +691,33 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         "Items to craft from a recipe, with the crafting skill and the recipe's level.",
         "Items made from a plain base item, with what to enchant on and its motes and gold."], 1), version))
 
-    p.append(page(9, "Buffs and skills", "What's on, and where your skill points go.",
+    p.append(page(10, "Buffs and skills", "What's on, and where your skill points go.",
                   f'<div class="row"><div class="col">{S("buffs", 86)}' + key([
         "<b>Caster level</b> for your buffs (blank: your own) and potions.",
         f"Tick what's on. {ui('Add…')} makes a custom buff, written like item properties. Two of a kind "
-        "(War Cry and Battletide…) don't stack: the one ticked last counts."]) +
+        "(War Cry and Battletide…) don't stack: the one ticked last counts. Spells say if your build casts them or if they come from an item "
+        "or a friend; you can tick them all."]) +
                   f'</div><div class="col">{S("skills", 86)}' + key([
         "Skill points spent and left.",
         "Double-click a skill (or select it and type) to set its ranks at level 30.",
         "Click a skill for its total with every bonus."]) + "</div></div>", version))
 
-    p.append(page(10, "Feat search and deities", "Look anything up.",
+    p.append(page(11, "Spells", "What your character can cast. Buffs you have on are ticked on the Buffs tab.",
+                  f'<div class="row"><div style="width:100mm">{S("spells", 100)}</div><div class="col">' + key([
+        f"<b>Search</b> by name or by what a spell does, pick a school, or show only what you {ui('Can cast now')} or "
+        f"{ui('My picks')}.",
+        "<b>Each spell level</b>, with your slots a day. Click it to see how they add up.",
+        "<b>Tick the spells you'll learn</b>, if your class learns a set number (Sorcerer, Bard, Favored Soul…). They "
+        "fill up in the order you tick them, and the Level-up guide says when to take each one.",
+        f"{ui('Learn it sooner')} moves a picked spell up that order.",
+        f"{ui('Show in Buffs')}: go to the same spell on the Buffs tab, to count it in your numbers.",
+        "<b>What the spell does</b>, in the game's own words, and which other classes get it."]) + """
+<p>Grey spells can't be cast yet: the list says which level or ability score they need. A Cleric's domain spells are
+here too, and a specialist Wizard's barred school is grey.</p></div></div>""", version))
+
+    p.append(page(12, "Feats and deities", "Look anything up.",
                   f'<div class="row"><div style="width:72mm">{S("search", 72)}</div><div class="col">' + key([
-        "<b>Feats</b> (the last tab): type part of a feat's name.",
+        "<b>Feats</b> tab: type part of a feat's name.",
         "Every feat that matches.",
         "Which classes get it, at what level, and what it needs."]) + "</div></div>" +
                   "<h2>Choosing a deity</h2>" + S("deity", 118) + key([
@@ -644,7 +725,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         "Only the deities this build can follow (alignment, race, domains). Untick to see them all.",
         "Every deity with its alignment and races; click one for its details."]), version))
 
-    p.append(page(11, "Importing builds", "Start from a build that's already written down.",
+    p.append(page(13, "Importing builds", "Start from a build that's already written down.",
                   S("import", 130) + key([
         "Top-Rated builds (the Build Compendium Revamped) and Other builds (the older Compendium), saved in "
         "Build Buddy. Search, then double-click a build.",
@@ -656,7 +737,7 @@ in the build's Notes. <b>Update from Google Sheets</b> fetches the newest Top-Ra
 <div class="tip"><b>Sheets can be out of date.</b> Arelith changes; old sheets don't. Check the Problems tab
 after importing.</div>""", version))
 
-    p.append(page(12, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
+    p.append(page(14, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
                   f"""
 <h2>Gear tips</h2>
 <ul>
@@ -678,6 +759,8 @@ Invisible Blade, Rangers, Blackguards, Monks and more): naked, geared and buffed
 critical range all match.</p>
 <h2>Not covered yet</h2>
 <ul><li>Animal companions and summons.</li>
+<li>Spells from a Warlock pact or a path, and a Wizard's free spells at level-up. Spell slots a day and the number
+of known spells haven't been checked in the PGCC yet.</li>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
 <h2>Something not right?</h2>
