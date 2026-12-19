@@ -1885,8 +1885,7 @@ class App:
         vs, vs_parts = n.spell_save_bonus()
         if vs_parts:
             block("Saves vs spells", " / ".join(str(x[1] + vs[k]) for x, k in zip(n.saves(), ("Fort", "Ref", "Will"))),
-                  vs_parts, ["Spellcraft counts your ranks and bonuses from gear, feats and buffs. Your Int modifier isn't "
-                             "counted: not checked in game yet."])
+                  vs_parts)
         self._draw_summary(summary)
         self._draw_casting(n, block)
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)

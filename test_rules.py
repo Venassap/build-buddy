@@ -3557,12 +3557,15 @@ for _i, (_k, _v) in enumerate([("Discipline", "33"), ("Lore", "16"), ("Craft Mas
 check("Import: skills one column beside their heading",
       I.from_rows(D, _rows, "x", D.race_by_name["Human"]["id"])[0].skills.get("Discipline"), 33)
 
-# the user, 2026-12-19: 30 Spellcraft ranks = +6 vs spells; with +10 Spellcraft on gear, +8
+# the user, 2026-12-19: the complete Spellcraft total / 5. 30 ranks = +6; with +10 on gear, +8; Int counts too
+_x.base["Int"] = 10
 _x.skills = {"Spellcraft": 30}
 check("Saves vs spells: 30 Spellcraft ranks", N.Buffed(R.Planner(D, _x), 30).spell_save_bonus()[0]["Will"], 6)
 _x.gear = {"Ring 1": {"name": "Ring", "base": None, "text": "Spellcraft +10"}}
 check("Saves vs spells: +10 Spellcraft on gear counts", N.Buffed(R.Planner(D, _x), 30).spell_save_bonus()[0],
       {"Fort": 8, "Ref": 8, "Will": 8})
+_x.buffs = {"potions": {"Int": 10}}
+check("Saves vs spells: Int counts (30 + 10 + 5 = 45)", N.Buffed(R.Planner(D, _x), 30).spell_save_bonus()[0]["Will"], 9)
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

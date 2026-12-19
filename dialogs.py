@@ -288,7 +288,7 @@ class Goals(Dialog):
                       "you've typed your gear in: every ability counts as +12, the most gear and buffs can give.\n\n"
                       "AC in Expertise uses Improved Expertise if the build has it. It costs AB while it's on: -5 for "
                       "Expertise, -10 for Improved.\n\n"
-                      "The saves vs spells add +1 per 5 Spellcraft (ranks and bonuses, gear included), Hardiness vs. Spells, "
+                      "The saves vs spells add +1 per 5 of your total Spellcraft (ranks, Int, gear, everything), Hardiness vs. Spells, "
                       "and gear and buffs that say so.").pack(side="left", padx=4)
         self.note = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(490))
         self.note.pack(fill="x", padx=14, pady=(4, 0))
