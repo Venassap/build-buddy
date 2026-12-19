@@ -321,7 +321,7 @@ def all_shots(out):
     s.mark(app.skill_why, "l")
 
     # 12 Feat search
-    tab(app, "Feat search")
+    tab(app, "Feats")
     app.search_var.set("Divine Might")
     s.settle()
     if app.search_list.size():
@@ -543,7 +543,7 @@ comes back.</p>""", version))
         "<b>Levels</b>: one row per level, with its class, BAB, ability increase and feats. A ✓ means the level "
         "is fine; ✗ and ! point at a problem. Click a row to edit that level.",
         "<b>The level you clicked</b>: its class and feat picks. Drag the bar above it to make it bigger.",
-        "<b>The tabs</b>: Problems, Numbers, Gear, Buffs, Skills and Feat search."]), version))
+        "<b>The tabs</b>: Problems, Numbers, Gear, Buffs, Spells, Skills and Feats."]), version))
 
     p.append(page(3, "Your character", "The left-hand panel: who your character is before level 1.",
                   f'<div class="row"><div style="width:52mm">{S("character", 52)}</div><div class="col">' + key([
@@ -636,7 +636,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
 
     p.append(page(10, "Feat search and deities", "Look anything up.",
                   f'<div class="row"><div style="width:72mm">{S("search", 72)}</div><div class="col">' + key([
-        "<b>Feat search</b>: type part of a feat's name.",
+        "<b>Feats</b> (the last tab): type part of a feat's name.",
         "Every feat that matches.",
         "Which classes get it, at what level, and what it needs."]) + "</div></div>" +
                   "<h2>Choosing a deity</h2>" + S("deity", 118) + key([

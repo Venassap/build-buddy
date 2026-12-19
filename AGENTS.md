@@ -16,7 +16,7 @@ English.
 | `buffs.py` | Buffs (spells, songs, potions, class abilities). Each turns into a pseudo-item for `Buffed`. `READS_BUFFED` lists buffs rebuilt after the other buffs, because they depend on buffed scores. |
 | `casting.py`, `songs.py`, `cavalier.py`, `shapes.py` | Caster levels, Bard Songs, Cavalier, Druid shapes and totems. |
 | `enchant.py`, `assembly.py`, `essences.py`, `shopping.py` | Dweomercraft (enchanting, runes), assembly templates, weapon essences and the shopping list. |
-| `spells.py` | Who casts which spell (`data/spells.json`), and where each buff can come from: the build's own classes, an item or a friend. It labels, it never locks. |
+| `spells.py` | Who casts which spell (`data/spells.json`), and where each buff can come from: the build's own classes, an item or a friend. It labels, it never locks. `spellbook()` is what the Spells tab shows: spells by class and level, and slots a day. |
 | `goals.py` | "What could raise this?": tries legal changes (feats, abilities, skills, buffs, class levels) on a copy and measures them with `bb_numbers`. |
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
 | `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |

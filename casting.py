@@ -404,8 +404,9 @@ def arrows(aq, hard_mods):
 # ------------------------------------------------------------------ highest spell level
 def slot_bonus(cls, classes):
     """Extra spell slot levels prestige classes give a PREPARED arcane caster (Wizard): Arcane Archer at AA 1 and
-    every 3 levels (AA / 3 rounded up; the wiki's 11 Wizard / 19 AA = 18th-level slots); not spontaneous casters."""
-    if cls != "Wizard":
+    every 3 levels (AA / 3 rounded up; the wiki's 11 Wizard / 19 AA = 18th-level slots); not spontaneous casters. The
+    Spellsword prepares its spells too (the game's classes table)."""
+    if cls not in ("Wizard", "Spellsword"):
         return 0
     aa = classes.get("Arcane Archer", 0)
     return -(-aa // 3) if aa else 0

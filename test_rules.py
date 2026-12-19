@@ -3609,6 +3609,48 @@ check("Buff source: class abilities and feats have none", _src([("Fighter", 20)]
 check("Buffs: spells the build can't cast still count when ticked (items cast them with UMD)",
       "Divine Favor" in BF.active({"active": ["Divine Favor"]}), True)
 
+# the Spells tab (spells.spellbook)
+def _book(levels, gear=None, **kw):
+    b = bardb(levels)
+    b.gear = gear or {}
+    for k, v in kw.items():
+        if k in ("Int", "Wis", "Cha"):
+            b.base[k] = v
+        else:
+            setattr(b, k, v)
+    lv = sum(n for _, n in levels)
+    p = R.Planner(D, b)
+    return SPL.spellbook(D, N.Buffed(p, lv), N.Geared(p, lv))
+
+
+_bk = _book([("Cleric", 20), ("Fighter", 5)], Wis=16)
+check("Spellbook: only casting classes", [x["class"] for x in _bk], ["Cleric"])
+check("Spellbook: Cleric 20, Wis 16: base 6, +1 for levels 1 to 3, level 7 needs Wis 17",
+      [_bk[0]["slots"][i][0] for i in range(10)], [6, 7, 7, 7, 6, 6, 5, 0, 0, 0])
+check("Spellbook: a level 7 spell says what it needs", {w for _, w, _ in _bk[0]["levels"][7]}, {"needs Wis 17"})
+check("Spellbook: bonus slots from gear, and Wis on gear",
+      [_book([("Cleric", 20)], Wis=16, gear={"Ring 1": {"name": "r", "base": None, "text": t}})[0]["slots"][1][0]
+       for t in ("Bonus Spell Slot: Cleric Level 1", "Wisdom +4", "Bonus Spell Slot: Druid Level 1")], [8, 8, 7])
+check("Spellbook: slot lines in other layouts",
+      [SPL.item_slots([type("I", (), {"spell_slots": [x]})], "Cleric")
+       for x in ("Cleric Spell Slot: 3 x2, 4", "Spell Slot: Cleric 5, Druid 7", "Cleric Level 9")], [{3: 2, 4: 1}, {5: 1}, {9: 1}])
+check("Spellbook: a specialist has one more slot a level, and a barred school",
+      (_book([("Wizard", 20)], Int=14, school="Evocation")[0]["slots"][1][0],
+       _book([("Wizard", 20)], Int=14, school="General")[0]["slots"][1][0],
+       {w for s, w, _ in _book([("Wizard", 20)], Int=14, school="Evocation")[0]["levels"][1] if s["name"] == "Mage Armor"}),
+      (6, 5, {"barred: you're an Evocation specialist"}))
+check("Spellbook: low classes say when", {w for _, w, _ in _book([("Cleric", 5)], Wis=16)[0]["levels"][5]}, {"at Cleric 9"})
+check("Spellbook: a domain adds its own spells", [(s["name"], d) for s, _, d in _book([("Cleric", 20)], Wis=16, domains=["Sun"])[0]
+                                                 ["levels"][1] if d], [("Bless Weapon", "Sun")])
+check("Spellbook: no casting class, no book", _book([("Fighter", 20)]), [])
+check("Spellbook: Bear's Endurance is Endurance on the Buffs tab, Fireball isn't there",
+      (SPL.buffs_for("Bear's Endurance"), SPL.buffs_for("Fireball"), SPL.buffs_for("Barkskin")),
+      (["Endurance"], [], ["Barkskin (spell)", "Barkskin (wand, +4)", "Barkskin (potion, +3)"]))
+check("Spell texts: what it does first, then the details",
+      (SPL.text_parts(D.spell_by_name["Bless"]["text"])[0][:10], SPL.text_parts(D.spell_by_name["Bless"]["text"])[1][:15]),
+      ("All allies", "Innate Level: 1"))
+check("Spell texts: none lost", [x["name"] for x in D.spells["spells"] if not SPL.text_parts(x["text"])[0]], [])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
