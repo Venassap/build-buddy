@@ -225,6 +225,27 @@ class Numbers:
     # Vigilante's Cause of Vindication path: Brutal Attack at these Vigilante levels (wiki Brutal Attack)
     VINDICATION_BRUTAL = (3, 4, 5, 7, 9, 11, 13, 15, 17, 19)
 
+    def spell_save_bonus(self):
+        """What counts on top of the saves against spells only: {"Fort": n, "Ref": n, "Will": n}, parts. From the
+        game's own text: Spellcraft +1 per 5 ranks, Hardiness vs. Spells +2 (not checked in the PGCC yet: the
+        character sheet doesn't show it); plus gear and buffs that say "vs Spells"."""
+        parts, only = [], []
+        ranks = self.hard_ranks("Spellcraft")
+        if ranks >= 5:
+            parts.append((f"Spellcraft ({ranks} ranks / 5)", ranks // 5))
+        if self.has("Hardiness vs. Spells"):
+            parts.append(("Hardiness vs. Spells", 2))
+        for it in (self.gear.all_items() if hasattr(self, "gear") else []):
+            for x in it.saves_vs:
+                m = re.match(r"([+-]\d+) (?:(Fort|Ref|Will)\w* )?vs Spells?$", x)
+                if m and m.group(2):
+                    only.append((f"{it.name or it.slot} ({m.group(2)} only)", int(m.group(1)), m.group(2)))
+                elif m:
+                    parts.append((it.name or it.slot, int(m.group(1))))
+        every = sum(v for _, v in parts)
+        return {s: every + sum(v for _, v, w in only if w == s) for s in ("Fort", "Ref", "Will")}, \
+            parts + [(w, v) for w, v, _ in only]
+
     def sneak_dice(self, items=()):
         """(d6 total, [(where, dice)]): the highest of each feat line (Rogue's Sneak Attack, Brutal Attack /
         Blackguard's, the Assassin's Death Attack) stacked, + 1d6 per Improved Sneak Attack, + the Seeker

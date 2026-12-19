@@ -3527,6 +3527,36 @@ _wz.skills = {"Spellcraft": 33}
 check("Raise AC: a Wizard is offered the feat, counted as +20",
       [(x.group, x.gain) for x in GOALS.raise_options(D, _wz, "AC")[0] if "Epic Mage Armor" in x.title], [("Feats", 20)])
 
+# goals saved with the build (the user's idea, 2026-12-18)
+GOALS.set_targets(_b, {"AB": 50, "Will": 40, "HP": None}, True)
+_back = R.Build.from_json(json.loads(json.dumps(_b.to_json())))
+check("Goals: saved with the build and read back", GOALS.targets(_back), ({"AB": 50, "Will": 40}, True))
+GOALS.set_targets(_b, {}, True)
+check("Goals: cleared, nothing is left in the build", "targets" in _b.overrides, False)
+_n1, _ = GOALS.progress_to(D, _b, ["AC", "ACx", "WillS", "Will"], False)
+check("Goals: AC in Expertise is plain AC without the feat", _n1["AC"] == _n1["ACx"], True)
+_x = GOALS.clone(_b)
+_x.base["Int"] = 13
+_x.levels[0]["feats"]["general"] = D.feat_by_name["Expertise"]["id"]
+_x.skills = {"Spellcraft": 16}
+_n2, _ = GOALS.progress_to(D, _x, ["AC", "ACx", "Will", "WillS"], False)
+check("Goals: Expertise +5 AC", _n2["ACx"] - _n2["AC"], 5)
+check("Saves vs spells: Spellcraft 16 gives +3 (+1 per 5 ranks, the game's skill text)", _n2["WillS"] - _n2["Will"], 3)
+_x.levels[2]["feats"]["general"] = D.feat_by_name["Improved Expertise"]["id"]
+check("Goals: Improved Expertise +10 AC", (lambda m: m["ACx"] - m["AC"])(GOALS.progress_to(D, _x, ["AC", "ACx"], False)[0]), 10)
+check("Goals: the goal shows what the search starts from",
+      GOALS.progress_to(D, _b, ["AB"], True)[0]["AB"], GOALS.raise_options(D, _b, "AB", full12=True)[1])
+check("Raise Will vs spells: Spellcraft is offered",
+      any(x.title.startswith("Spellcraft") for x in GOALS.raise_options(D, _b, "WillS")[0]), True)
+
+# a "Skillpoints" heading one column to the side of the skills (Divine 2h WM, 2026-12-19)
+_rows = [["", "Fighter (30), Human"], ["", "", "", "Feats", "", "Skillpoints"]] + \
+    [["", str(i), "Fighter", "", "", ""] for i in range(1, 31)]
+for _i, (_k, _v) in enumerate([("Discipline", "33"), ("Lore", "16"), ("Craft Mastery", "30")]):
+    _rows[2 + _i] += [_k, _v]
+check("Import: skills one column beside their heading",
+      I.from_rows(D, _rows, "x", D.race_by_name["Human"]["id"])[0].skills.get("Discipline"), 33)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

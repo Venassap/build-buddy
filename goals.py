@@ -16,9 +16,13 @@ import buffs as BF
 import gear as G
 import rules as R
 
-METRICS = ("AB", "AC", "Fort", "Ref", "Will")
-NAMES = {"AB": "attack bonus (AB)", "AC": "armour class (AC)", "Fort": "Fortitude save", "Ref": "Reflex save",
-         "Will": "Will save"}
+METRICS = ("AB", "AC", "ACx", "Fort", "Ref", "Will", "FortS", "RefS", "WillS", "HP")
+NAMES = {"AB": "attack bonus (AB)", "AC": "armour class (AC)", "ACx": "AC in Expertise", "Fort": "Fortitude save",
+         "Ref": "Reflex save", "Will": "Will save", "FortS": "Fortitude vs spells", "RefS": "Reflex vs spells",
+         "WillS": "Will vs spells", "HP": "hit points (HP)"}
+SHORT = {"AB": "AB", "AC": "AC", "ACx": "AC in Expertise", "Fort": "Fort", "Ref": "Ref", "Will": "Will",
+         "FortS": "Fort vs spells", "RefS": "Ref vs spells", "WillS": "Will vs spells", "HP": "HP"}
+SHOWN = ("AB", "AC", "Fort", "Ref", "Will", "HP")       # the side effects an option mentions
 GROUPS = ("Feats", "Abilities and Gifts", "Skills", "Classes", "Buffs")
 NOT_COVERED = ("Not covered: better weapons, armour or jewellery than you wear; bonuses that only count against some "
                "targets; and feats or class abilities Numbers doesn't count yet.")
@@ -82,8 +86,15 @@ def assumed_weapon(data, build):
     return "Longsword" if "Longsword" in all_w else None
 
 
-def measure(p, level):
-    """{number: value} with the build's gear and buffs, as Numbers shows them."""
+def expertise_mode(p, level):
+    """The Expertise the build has: "Improved Expertise", "Expertise" or None."""
+    names = {p.d.feat_name(f) for f in p.owned_at(level)}
+    return next((x for x in ("Improved Expertise", "Expertise") if x in names), None)
+
+
+def measure(p, level, key=None):
+    """{number: value} with the build's gear and buffs, as Numbers shows them. "ACx" (AC with the build's best Expertise
+    on) is only worked out when it's the number asked for."""
     n = N.Buffed(p, level)
     out = {}
     wa = n.weapon_attack("Main hand")
@@ -91,28 +102,73 @@ def measure(p, level):
     out["AC"] = n.ac()[0]
     for name, total, _ in n.saves():
         out[{"F": "Fort", "R": "Ref", "W": "Will"}[name[0]]] = total
+    for k, v in n.spell_save_bonus()[0].items():
+        out[k + "S"] = out[k] + v
     out["HP"] = n.hp()[0]
+    if key == "ACx":
+        mode = expertise_mode(p, level)
+        st = dict(p.b.buffs or {})
+        st["active"] = list(st.get("active") or []) + ([mode] if mode else [])
+        out["ACx"] = N.Buffed(p, level, state=st).ac()[0]
     return out
+
+
+def prepare(data, build, key, full12):
+    """(the copy to measure, the weapon assumed or None): a plain weapon for AB when the Gear tab has none, and every
+    ability at its +12 cap when asked (the user: "Assume +12 ability scores from buffs/gear")."""
+    b = clone(build)
+    weapon = assumed_weapon(data, build) if key == "AB" else None
+    if weapon:
+        b.gear["Main hand"] = {"name": "", "base": weapon, "text": ""}
+    if full12:
+        was = (b.buffs or {}).get("potions") or {}
+        b.buffs = dict(b.buffs or {}, potions={a: int(was.get(a) or 0) + G.ABILITY_CAP for a in R.ABILITIES})
+    return b, weapon
+
+
+def targets(build):
+    """The goals saved with the build: ({number: goal}, count +12 to every ability?)."""
+    t = (build.overrides or {}).get("targets") or {}
+    return {k: int(t[k]) for k in METRICS if t.get(k)}, bool(t.get("full12"))
+
+
+def set_targets(build, goals, full12):
+    goals = {k: int(v) for k, v in goals.items() if v}
+    if goals:
+        build.overrides["targets"] = dict(goals, full12=bool(full12))
+    else:
+        build.overrides.pop("targets", None)
+
+
+def progress_to(data, build, keys, full12):
+    """({number: what the full build has now}, the weapon assumed or None)."""
+    out, weapon = {}, None
+    level = R.Planner(data, build).last_level()
+    if not level:
+        return {}, None
+    b, _ = prepare(data, build, None, full12)
+    m = measure(R.Planner(data, b), level, "ACx" if "ACx" in keys else None)
+    for k in keys:
+        if k != "AB":
+            out[k] = m[k]
+    if "AB" in keys:
+        b, weapon = prepare(data, build, "AB", full12)
+        out["AB"] = measure(R.Planner(data, b), level)["AB"]
+    return out, weapon
 
 
 class Search:
     def __init__(self, data, build, key, progress=None, stopped=None, full12=False):
         self.d, self.key = data, key
         self.progress, self.stopped = progress or (lambda text: None), stopped or (lambda: False)
-        self.start = clone(build)
+        self.start, self.weapon = prepare(data, build, key, full12)
         self.start_gear = copy.deepcopy(build.gear or {})
         self.start_potions = dict((build.buffs or {}).get("potions") or {})
         self.full12 = full12
         self.fits = {}                         # the alignments each set of classes allows
-        self.weapon = assumed_weapon(data, build) if key == "AB" else None
-        if self.weapon:
-            self.start.gear["Main hand"] = {"name": "", "base": self.weapon, "text": ""}
         p = R.Planner(data, self.start)
-        if full12 and p.last_level():      # every ability at its cap (the user: "Assume +12 from buffs/gear")
-            pots = {a: int(self.start_potions.get(a) or 0) + G.ABILITY_CAP for a in R.ABILITIES}
-            self.start.buffs = dict(self.start.buffs or {}, potions=pots)
         self.p, self.last = p, p.last_level()
-        self.base = measure(p, self.last)
+        self.base = measure(p, self.last, key)
         self.errors = self.error_counts(p)
         self.warned = {x.text for x in p.problems() if x.kind == "warning"}
         self.empty = self.empties(p)
@@ -154,7 +210,7 @@ class Search:
         if buffs:                                  # measured before: start again from the build's own ticks
             b.buffs = dict(b.buffs or {}, active=list((self.start.buffs or {}).get("active") or []))
         p = R.Planner(self.d, b)
-        m = measure(p, self.last)
+        m = measure(p, self.last, self.key)
         ticked = []
         if buffs:
             names = {self.d.feat_name(f) for f in p.owned_at(self.last)}
@@ -162,13 +218,13 @@ class Search:
                 if need and need in names and need not in self.feat_names and grp != "Combat modes":
                     was = dict(b.buffs)
                     b.buffs = dict(was, active=list(was.get("active") or []) + [buff])
-                    m2 = measure(p, self.last)
+                    m2 = measure(p, self.last, self.key)
                     if m2[self.key] > m[self.key]:
                         m = m2
                         ticked.append(buff)
                     else:
                         b.buffs = was
-        others = {k: m[k] - self.base[k] for k in m if k != self.key and m[k] != self.base[k]}
+        others = {k: m[k] - self.base[k] for k in SHOWN if k != self.key and m[k] != self.base[k]}
         return m[self.key] - self.base[self.key], others, ticked
 
     def done(self, b):

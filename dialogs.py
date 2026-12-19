@@ -248,6 +248,91 @@ class FixPreview(Dialog):
         self.destroy()
 
 
+class Goals(Dialog):
+    """The build's goals (the user's idea, 2026-12-18: "AB 50+", "AC 60 with/without Expertise", saves, saves vs
+    spells): saved with the build and shown green or red on Numbers."""
+
+    def __init__(self, app):
+        import goals as GO
+        super().__init__(app, "Goals", "520x520")
+        self.GO = GO
+        goals, full = GO.targets(app.build)
+        app.label(self, "Type the numbers you want at the end of the build. Leave the rest blank.", DIM, app.small)\
+            .pack(anchor="w", padx=14, pady=(12, 6))
+        grid = tk.Frame(self, bg=PANEL)
+        grid.pack(fill="x", padx=14)
+        for c, t in enumerate(("Number", "Goal", "Now")):
+            app.label(grid, t, DIM, app.small).grid(row=0, column=c, sticky="w", padx=(0, 18))
+        self.vars, self.now = {}, {}
+        for i, k in enumerate(GO.METRICS, 1):
+            app.label(grid, GO.NAMES[k][0].upper() + GO.NAMES[k][1:]).grid(row=i, column=0, sticky="w", padx=(0, 18), pady=2)
+            v = tk.StringVar(value=str(goals.get(k) or ""))
+            e = tk.Entry(grid, textvariable=v, width=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font,
+                         justify="center")
+            e.grid(row=i, column=1, sticky="w", padx=(0, 18), pady=2, ipady=2)
+            e.bind("<Return>", lambda ev: self.save())
+            v.trace_add("write", lambda *a: self.colour())
+            self.vars[k] = v
+            self.now[k] = app.label(grid, "", TEXT)
+            self.now[k].grid(row=i, column=2, sticky="w", pady=2)
+            if i == 1:
+                e.focus_set()
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(8, 0))
+        worn = any((v or {}).get("text") for v in (app.build.gear or {}).values())
+        self.full = tk.BooleanVar(value=full if goals else not worn and not app.buffs_on())
+        tk.Checkbutton(row, text="Assume +12 to every ability from gear and buffs", variable=self.full,
+                       command=self.measure, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
+                       activeforeground=TEXT, font=app.small).pack(side="left")
+        app.info(row, "Goals are checked on the full build, with the gear and buffs you've put in. Tick this to plan before "
+                      "you've typed your gear in: every ability counts as +12, the most gear and buffs can give.\n\n"
+                      "AC in Expertise uses Improved Expertise if the build has it. It costs AB while it's on: -5 for "
+                      "Expertise, -10 for Improved.\n\n"
+                      "The saves vs spells add Spellcraft (+1 per 5 ranks) and Hardiness vs. Spells, from the game's own "
+                      "text. They haven't been checked in the PGCC yet.").pack(side="left", padx=4)
+        self.note = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(490))
+        self.note.pack(fill="x", padx=14, pady=(4, 0))
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=12)
+        app.button(bar, "Save goals", self.save).pack(side="left")
+        app.button(bar, "Clear all", lambda: [v.set("") for v in self.vars.values()]).pack(side="left", padx=8)
+        app.button(bar, "Cancel", self.destroy).pack(side="right")
+        self.keep_at_bottom(bar)
+        self.measure()
+
+    def goal(self, k):
+        t = self.vars[k].get().strip().rstrip("+").lstrip("+")      # "50+" is how people write it
+        return int(t) if t.isdigit() else None
+
+    def measure(self):
+        GO, app = self.GO, self.app
+        self.values, weapon = GO.progress_to(app.data, app.build, GO.METRICS, self.full.get())
+        if not self.values:
+            self.note.configure(text="Pick classes to see where the build is now.")
+        elif weapon:
+            self.note.configure(text=f"No weapon on the Gear tab, so AB counts a plain {weapon}.")
+        self.colour()
+
+    def colour(self):
+        for k, lbl in self.now.items():
+            v, g = getattr(self, "values", {}).get(k), self.goal(k)
+            if v is None:
+                lbl.configure(text="")
+            elif g is None:
+                bad = self.vars[k].get().strip()
+                lbl.configure(text=f"{v}" + ("   (a whole number, please)" if bad else ""), fg=WARN if bad else DIM)
+            else:
+                lbl.configure(text=f"{v}   " + ("\u2713" if v >= g else f"{g - v} short"), fg=OK if v >= g else ERROR)
+
+    def save(self):
+        if any(self.vars[k].get().strip() and self.goal(k) is None for k in self.vars):
+            self.note.configure(text="Goals are whole numbers, like 50.", fg=WARN)
+            return
+        self.GO.set_targets(self.app.build, {k: self.goal(k) for k in self.vars}, self.full.get())
+        self.destroy()
+        self.app.mark_dirty()
+
+
 class RaiseNumber(Dialog):
     """"What could raise this?" (the user's idea, 2026-12-18): every legal change goals.py finds that raises AB, AC or a
     save, with what it costs. The search runs in the background; "Try it" applies one as an undoable change."""
@@ -267,7 +352,8 @@ class RaiseNumber(Dialog):
         cb.bind("<<ComboboxSelected>>", lambda e: (cb.selection_clear(), self.search()))
         # with no gear typed in, plan for the usual +12 (the user: "Assume +12 ability scores from buffs/gear")
         worn = any((v or {}).get("text") for v in (app.build.gear or {}).values())
-        self.full = tk.BooleanVar(value=not worn and not app.buffs_on())
+        goals, full = GO.targets(app.build)                # the same footing as the build's goals, when it has some
+        self.full = tk.BooleanVar(value=full if goals else not worn and not app.buffs_on())
         tk.Checkbutton(top, text="Assume +12 to every ability from gear and buffs", variable=self.full, command=self.search,
                        bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL, activeforeground=TEXT,
                        font=app.small).pack(side="left", padx=(8, 0))
@@ -293,6 +379,7 @@ class RaiseNumber(Dialog):
         sb.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
         self.tree.tag_configure("group", foreground=ACCENT, font=app.bold)
+        self.tree.tag_configure("enough", foreground=OK)
         self.tree.bind("<<TreeviewSelect>>", self.show)
         self.tree.bind("<Double-1>", lambda e: self.tree.identify_row(e.y) in self.options and self.apply())
         bar = tk.Frame(self, bg=PANEL)
@@ -356,12 +443,17 @@ class RaiseNumber(Dialog):
         GO = self.GO
         name = GO.NAMES[key]
         self.head.configure(text=f"{name[0].upper() + name[1:]} now: {now}" if options or now else "Pick classes first.")
+        goal = GO.targets(self.app.build)[0].get(key)
+        short = goal - now if goal else 0
+        if goal and now:
+            self.head.configure(text=self.head.cget("text") + f"   Goal: {goal} " +
+                                (f"({short} short)" if short > 0 else "\u2713"))
         said = ["Full build, with your gear and buffs"]
         if full:
             said[0] += " and +12 to every ability"
         if weapon:
             said.append(f"no weapon on the Gear tab, so it counts a plain {weapon}")
-        if key == "AC" and not (self.app.build.gear.get("Armour") or {}).get("text") and \
+        if key in ("AC", "ACx") and not (self.app.build.gear.get("Armour") or {}).get("text") and \
                 not (self.app.build.gear.get("Armour") or {}).get("base"):
             said.append("no armour on the Gear tab: armour limits how much Dex counts")
         self.sub.configure(text=". ".join(x[0].upper() + x[1:] for x in said) + ".")
@@ -371,12 +463,15 @@ class RaiseNumber(Dialog):
                 continue
             top = self.tree.insert("", "end", text=f"{g} ({len(mine)})", open=True, tags=("group",))
             for o in mine:
-                iid = self.tree.insert(top, "end", text=o.title, values=(f"{o.gain:+d}", o.cost, o.others_text()))
+                iid = self.tree.insert(top, "end", text=o.title, values=(f"{o.gain:+d}", o.cost, o.others_text()),
+                                       tags=("enough",) if 0 < short <= o.gain else ())
                 self.options[iid] = o
         if not options and now:
             self.detail.configure(text="Nothing found that raises it without breaking a rule.")
         elif options:
-            self.detail.configure(text="Click a line for the details. Each gain is for that change alone.")
+            self.detail.configure(text="Click a line for the details. Each gain is for that change alone." +
+                                  (f"\nGreen lines reach your goal of {goal} on their own."
+                                   if any(0 < short <= o.gain for o in options) else ""))
 
     def show(self, e=None):
         o = self.options.get((self.tree.selection() or ("",))[0])

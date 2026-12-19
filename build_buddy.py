@@ -16,12 +16,13 @@ sys.path.insert(0, HERE)
 import rules as R
 import importer as I
 import bb_numbers as N
+import goals as GO
 import gear as G
 import buffs as BF
 import casting as CA
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (Dialog, ShoppingList, LevelGuide, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -770,6 +771,7 @@ class App:
         self.num_pick = ttk.Combobox(nr, state="readonly", width=30, height=16)
         self.num_pick.pack(side="left", padx=8)
         self.num_pick.bind("<<ComboboxSelected>>", self._num_level_picked)
+        self.button(nr, "Goals\u2026", lambda: Goals(self)).pack(side="right")
         self.num_head = self.label(nf, "", font=self.bold, justify="left", wraplength=S(420))
         self.num_head.pack(anchor="w", padx=8)
         # the build at a glance: HP, attack, damage, AC, saves; click one to jump to its breakdown below
@@ -780,6 +782,7 @@ class App:
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
         self.num_text.tag_configure("dim", foreground=DIM)
         self.num_text.tag_configure("bad", foreground=ERROR)
+        self.num_text.tag_configure("good", foreground=OK)
         # gear
         gf = tk.Frame(nb, bg=PANEL)
         nb.insert(2, gf, text="Gear")
@@ -1828,6 +1831,20 @@ class App:
                 else:
                     t.insert("end", f"   {lead}{x}\n", "dim")
             t.insert("end", "\n")
+        goals, full12 = GO.targets(self.build)
+        if goals:
+            now, weapon = GO.progress_to(self.data, self.build, list(goals), full12)
+            met = sum(now[k] >= g for k, g in goals.items())
+            t.insert("end", f"Goals  {met} of {len(goals)} reached\n", "big")
+            for k, g in goals.items():
+                if now[k] >= g:
+                    t.insert("end", f"   \u2713 {GO.SHORT[k]} {now[k]}  (goal {g})\n", "good")
+                else:
+                    t.insert("end", f"   \u2717 {GO.SHORT[k]} {now[k]}: {g - now[k]} short of {g}   ", "bad")
+                    link("What could raise this?", INFO, lambda k=k: RaiseNumber(self, k))
+                    t.insert("end", "\n")
+            t.insert("end", "   Full build, with your gear and buffs" + (" and +12 to every ability" if full12 else "") +
+                     (f". No weapon on the Gear tab: AB counts a plain {weapon}" if weapon else "") + ".\n\n", "dim")
         hp, hp_parts = n.hp()
         summary.append(("HP", str(hp), t.index("end-1c")))
         block("Hit points", f"{hp}" + (f"   (naked {n0.hp()[0]})" if geared else ""), hp_parts,
@@ -1865,6 +1882,10 @@ class App:
         summary.append(("Fort/Ref/Will", " / ".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
         for name, total, parts in n.saves():
             block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])
+        vs, vs_parts = n.spell_save_bonus()
+        if vs_parts:
+            block("Saves vs spells", " / ".join(str(x[1] + vs[k]) for x, k in zip(n.saves(), ("Fort", "Ref", "Will"))),
+                  vs_parts, ["From the game's own text; not checked in the PGCC yet."])
         self._draw_summary(summary)
         self._draw_casting(n, block)
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)
