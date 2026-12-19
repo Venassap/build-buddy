@@ -835,8 +835,15 @@ class App:
         self.spell_can = tk.BooleanVar(value=self.settings.get("spells_can_cast", False))
         tk.Checkbutton(top, text="Can cast now", variable=self.spell_can, command=self._spells_filter, bg=PANEL, fg=TEXT,
                        selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small).pack(side="left")
+        self.spell_mine = tk.BooleanVar(value=False)
+        tk.Checkbutton(top, text="My picks", variable=self.spell_mine, command=self._spells_fill, bg=PANEL, fg=TEXT,
+                       selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small).pack(side="left")
         self.info(top, "Your classes' spells, from the game's own tables. Grey: you can't cast it yet, with the reason. "
                        "Casting a level 5 spell needs 15 in the class's casting ability.\n\n"
+                       "Classes that learn a set number of spells (Sorcerer, Bard, Favored Soul...) have a tick box on "
+                       "each spell. Pick the ones you'll know: they're saved with the build, and the Level-up guide lists "
+                       "them in the order you picked them. Picking spells doesn't change your numbers. How many you know "
+                       "is from the wiki.\n\n"
                        "Slots a day count your class levels, casting ability with gear, and bonus slots on gear. Spells and "
                        "potions that raise an ability don't add slots. The slots haven't been checked in the PGCC.\n\n"
                        "Not covered: spells your path, pact or a script gives you on top, and Harper, Shadowdancer and "
@@ -858,8 +865,12 @@ class App:
         self.spell_tree.tag_configure("class", foreground=ACCENT, font=self.bold)
         self.spell_tree.tag_configure("level", foreground=TEXT)
         self.spell_tree.tag_configure("no", foreground=DIM)
+        self.spell_tree.tag_configure("mine", foreground=OK)
         low = tk.Frame(pane, bg=PANEL)
-        self.spell_go = self.button(low, "Show in Buffs", self._spell_to_buffs)
+        self.spell_bar = tk.Frame(low, bg=PANEL)
+        self.spell_pick = self.button(self.spell_bar, "Learn it", self._spell_toggle)
+        self.spell_sooner = self.button(self.spell_bar, "Learn it sooner", self._spell_sooner)
+        self.spell_go = self.button(self.spell_bar, "Show in Buffs", self._spell_to_buffs)
         self.spell_text = tk.Text(low, height=8, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small,
                                   state="disabled", padx=8, pady=6)
         self.spell_text.tag_configure("name", foreground=ACCENT, font=self.bold)
@@ -873,6 +884,9 @@ class App:
         self.spell_q.trace_add("write", lambda *a: self._spells_fill())
         sc.bind("<<ComboboxSelected>>", lambda e: self._spells_fill())
         self.spell_tree.bind("<<TreeviewSelect>>", self._spell_show)
+        self.spell_tree.bind("<Button-1>", self._spell_box_click)
+        self.spell_tree.bind("<Double-1>", lambda e: self._spell_toggle() if self.spell_tree.identify_row(e.y) in
+                             self.spell_rows and not self._spell_on_box(e) else None)
         for ev, on in (("<<TreeviewOpen>>", True), ("<<TreeviewClose>>", False)):
             self.spell_tree.bind(ev, lambda e, on=on: self._spell_folded(on))
         self.nb.bind("<<NotebookTabChanged>>", lambda e: self.spell_stale and self._spells_fill(), add="+")
@@ -886,7 +900,51 @@ class App:
             self.spell_open[self.spell_tree.focus()] = on
 
     def _spells_narrowed(self):
-        return bool(self.spell_q.get().strip() or self.spell_school.get() != "All")
+        return bool(self.spell_q.get().strip() or self.spell_school.get() != "All" or self.spell_mine.get())
+
+    def _spell_on_box(self, e):
+        """Is the mouse on a spell's tick box? (The mark is the first letter of the row's text.)"""
+        t = self.spell_tree
+        row = t.identify_row(e.y)
+        box = row and t.bbox(row, "#0")
+        if not box or not t.item(row, "text")[:1] in ("\u2610", "\u2611"):
+            return False
+        return box[0] <= e.x <= box[0] + S(38)
+
+    def _spell_box_click(self, e):
+        if self._spell_on_box(e):
+            row = self.spell_tree.identify_row(e.y)
+            self.spell_tree.focus(row)
+            self.spell_tree.selection_set(row)
+            self._spell_toggle(row)
+            return "break"
+
+    def _spell_toggle(self, iid=None):
+        """Learn or forget the chosen spell (classes that learn a set number only)."""
+        row = self.spell_rows.get(iid or (self.spell_tree.selection() or ("",))[0])
+        if not row or len(row) == 3 or row[0] not in self.data.spells.get("learns", []):
+            return
+        cls, k, s = row[:3]
+        p = R.Planner(self.data, self.build)
+        on = s["name"] not in p.spells_picked(cls, k)
+        if not p.pick_spell(cls, k, s["name"], on):
+            most = p.spells_to_know(cls, p.learning_classes().get(cls, 0)).get(k, 0)
+            what = "cantrips" if k == 0 else f"level {k} spells"
+            self.spell_head.configure(fg=WARN, text=f"Your {cls} knows {most} {what}, and you've picked them all. Forget "
+                                      "one first." if most else f"Your {cls} doesn't learn {what} at this many levels.")
+            return
+        self.mark_dirty()
+
+    def _spell_sooner(self):
+        """Move a picked spell one place up in the order the class learns them."""
+        row = self.spell_rows.get((self.spell_tree.selection() or ("",))[0])
+        if not row or len(row) == 3:
+            return
+        picks = (self.build.spells_known.get(row[0]) or {}).get(str(row[1])) or []
+        i = picks.index(row[2]["name"]) if row[2]["name"] in picks else 0
+        if i:
+            picks[i - 1], picks[i] = picks[i], picks[i - 1]
+            self.mark_dirty()
 
     def _spells_fill(self):
         """The spell list for the build as it is. Only drawn while its tab is open."""
@@ -895,7 +953,7 @@ class App:
             return
         self.spell_stale = False
         t = self.spell_tree
-        chosen = (t.selection() or ("",))[0]
+        chosen, at = (t.selection() or ("",))[0], t.yview()[0]
         t.delete(*t.get_children())
         self.spell_rows = {}
         p = R.Planner(self.data, self.build)
@@ -905,12 +963,16 @@ class App:
         narrowed, found = self._spells_narrowed(), 0
         for book in books:
             cls = book["class"]
-            top = t.insert("", "end", iid=cls, text=f"{cls} {p.classes_up_to(lv)[self.data.class_by_name[cls]['id']]}",
-                           values=("", "learns a set number" if book["learns"] else ""),
+            cn = p.classes_up_to(lv)[self.data.class_by_name[cls]["id"]]
+            know = p.spells_to_know(cls, cn) if book["learns"] else {}
+            mine = {k: p.spells_picked(cls, k) for k in book["levels"]}
+            top = t.insert("", "end", iid=cls, text=f"{cls} {cn}",
+                           values=("", f"{sum(map(len, mine.values()))} of {sum(know.values())} picked" if know else ""),
                            open=narrowed or self.spell_open.get(cls, True), tags=("class",))
             for k, spells in book["levels"].items():
                 rows = [(s, why, dom) for s, why, dom in spells if (not q or q in s["name"].lower() or q in s["text"].lower())
-                        and (school == "All" or s["school"] == school) and (not self.spell_can.get() or not why)]
+                        and (school == "All" or s["school"] == school) and (not self.spell_can.get() or not why)
+                        and (not self.spell_mine.get() or s["name"] in mine[k])]
                 if not rows:
                     continue
                 rows.sort(key=lambda x: (bool(q) and q not in x[0]["name"].lower(), x[0]["name"]))
@@ -918,13 +980,19 @@ class App:
                 n = book["slots"].get(k)
                 iid = f"{cls}|{k}"
                 can = any(not why for _, why, _ in spells)
-                t.insert(top, "end", iid=iid, text=f"Level {k}  ({len(rows)})", open=narrowed or self.spell_open.get(iid, False),
+                t.insert(top, "end", iid=iid, text=(f"Level {k}  ({len(rows)})" if not know.get(k) and not mine[k] else
+                                                      f"Level {k}  ({len(mine[k])} of {know.get(k, 0)} picked)"), open=narrowed or self.spell_open.get(iid, False),
                          values=("", f"{n[0]} slot{'' if n[0] == 1 else 's'} a day" if n and can else
                                  next(why for _, why, _ in spells if not why.startswith("barred")).split(",")[0] if not can else ""),
                          tags=("level" if can else "no",))
                 for i, (s, why, dom) in enumerate(rows):
-                    r = t.insert(iid, "end", iid=f"{iid}|{s['name']}|{dom}", text=s["name"], tags=("no",) if why else (), values=(
+                    has = s["name"] in mine[k]
+                    mark = ("\u2611 " if has else "\u2610 ") if book["learns"] else ""
+                    when = p.spell_learned_at(cls, k, s["name"]) if has else None
+                    tags = ("mine",) if has and not why else ("no",) if why else ()
+                    r = t.insert(iid, "end", iid=f"{iid}|{s['name']}|{dom}", text=mark + s["name"], tags=tags, values=(
                         s["school"], re.split("[:,]", why)[0] or (f"{dom} domain" if dom else "") or
+                        (f"learned at {cls} {when}" if when else "one too many" if has else "") or
                         ("on the Buffs tab" if SP.buffs_for(s["name"]) else "")))
                     self.spell_rows[r] = (cls, k, s, why, dom)
                 self.spell_rows[iid] = (cls, k, n)
@@ -933,10 +1001,13 @@ class App:
         if not books:
             msg = "This build has no casting class. Spells from items and friends are on the Buffs tab."
         elif not found:
-            msg = "No spell matches."
+            msg = "No spells picked yet." if self.spell_mine.get() and not self.spell_q.get().strip() else "No spell matches."
+        elif any(b["learns"] for b in books):
+            msg = "Open a level and tick the spells you'll learn. Click a spell to read it."
         else:
             msg = "Open a level to see its spells. Click a spell to read it."
-        self.spell_head.configure(text=msg)
+        self.spell_head.configure(text=msg, fg=DIM)
+        t.yview_moveto(at)
         if chosen and t.exists(chosen):
             t.selection_set(chosen)
             t.focus(chosen)
@@ -949,7 +1020,8 @@ class App:
         t = self.spell_text
         t.configure(state="normal")
         t.delete("1.0", "end")
-        self.spell_go.pack_forget()
+        for w in (self.spell_bar, self.spell_pick, self.spell_sooner, self.spell_go):
+            w.pack_forget()
         if row and len(row) == 3:                                    # a spell level: how its slots add up
             cls, k, n = row
             t.insert("end", f"{cls}, level {k} spells\n", "name")
@@ -963,8 +1035,7 @@ class App:
             if why:
                 t.insert("end", f"{cls} level {k}: {why}\n", "warn")
             else:
-                learns = cls in self.data.spells.get("learns", [])
-                t.insert("end", f"Your {cls} {'can learn it' if learns else 'casts it'} (level {k}"
+                t.insert("end", f"Your {cls} {SP.verb(self.data, self.build, cls, s['name'])} (level {k}"
                                 + (f", {dom} domain" if dom else "") + ")\n", "good")
             others = [f"{c} {v}" for c, v in s["levels"].items() if c != cls]
             if others:
@@ -974,8 +1045,17 @@ class App:
             does, facts = SP.text_parts(s["text"])
             t.insert("end", f"\n{does}\n")
             t.insert("end", "\n" + facts, "dim")
-            if SP.buffs_for(s["name"]):
-                self.spell_go.pack(side="top", anchor="e", pady=(4, 2))
+            learns, buff = cls in self.data.spells.get("learns", []), SP.buffs_for(s["name"])
+            if learns or buff:
+                self.spell_bar.pack(side="top", fill="x", pady=(4, 2))
+            if learns:
+                picks = (self.build.spells_known.get(cls) or {}).get(str(k)) or []
+                self.spell_pick.configure(text="Forget it" if s["name"] in picks else "Learn it")
+                self.spell_pick.pack(side="left")
+                if s["name"] in picks[1:]:
+                    self.spell_sooner.pack(side="left", padx=6)
+            if buff:
+                self.spell_go.pack(side="right")
         t.configure(state="disabled")
 
     def _spell_to_buffs(self):
@@ -1922,6 +2002,8 @@ class App:
     def _draw_summary(self, summary):
         """The tiles above Numbers. Each jumps to its breakdown."""
         t = self.num_text
+        for col in range(self.num_sum.grid_size()[0]):        # columns a wider strip used before
+            self.num_sum.columnconfigure(col, weight=0, uniform="", minsize=0)
         for col, (cap, val, where) in enumerate(summary):     # equal shares of the width, however narrow
             self.num_sum.columnconfigure(col, weight=1, uniform="tile")
             tile = tk.Frame(self.num_sum, bg=BG, cursor="hand2")
@@ -2071,13 +2153,16 @@ class App:
         ac, ac_parts, ac_notes = n.ac()
         summary.append(("AC", str(ac), t.index("end-1c")))
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes, "AC")
-        summary.append(("Fort/Ref/Will", " / ".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
+        summary.append(("Fort/Ref/Will", "/".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
         for name, total, parts in n.saves():
             block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])
         vs, vs_parts = n.spell_save_bonus()
+        versus = " / ".join(str(x[1] + vs[k]) for x, k in zip(n.saves(), ("Fort", "Ref", "Will")))
         if vs_parts:
-            block("Saves vs spells", " / ".join(str(x[1] + vs[k]) for x, k in zip(n.saves(), ("Fort", "Ref", "Will"))),
-                  vs_parts)
+            summary.append(("vs spells", versus.replace(" ", ""), t.index("end-1c")))
+        block("Saves vs spells", versus, vs_parts,
+              [] if vs_parts else ["The same as your saves: nothing adds to them against spells. Every 5 Spellcraft gives +1."],
+              "WillS")
         self._draw_summary(summary)
         self._draw_casting(n, block)
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)

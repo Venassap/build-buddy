@@ -333,6 +333,7 @@ class Build:
         self.deity = None                   # deity name
         self.domains = []                   # Cleric domains (2)
         self.school = None                  # Wizard school
+        self.spells_known = {}              # class -> {"spell level": [spell names, in the order they're learned]}
         self.status = "Free"                # Free / Slave / Outcast (slaves: Fort +1, Will -1)
         self.gear = {}                      # slot -> {"name", "base", "text"} (see gear.py)
         self.buffs = {}                     # {"active": [buff names], "cl": caster level, "potions": {abil: n}}
@@ -342,7 +343,8 @@ class Build:
         return {"format": "Build Buddy build", "version": 1, "name": self.name, "race": self.race,
                 "gifts": self.gifts, "base_abilities": self.base, "levels": self.levels,
                 "skills": self.skills, "notes": self.notes, "alignment": self.alignment, "deity": self.deity,
-                "domains": self.domains, "school": self.school, "status": self.status,
+                "domains": self.domains, "school": self.school, "spells_known": self.spells_known,
+                "status": self.status,
                 "gear": self.gear, "buffs": self.buffs, "overrides": self.overrides}
 
     @classmethod
@@ -361,6 +363,8 @@ class Build:
         b.deity = d.get("deity")
         b.domains = list(d.get("domains") or [])
         b.school = d.get("school")
+        b.spells_known = {c: {str(k): list(v) for k, v in (per or {}).items() if v}
+                          for c, per in (d.get("spells_known") or {}).items()}
         b.status = d.get("status") or "Free"
         b.gear = dict(d.get("gear") or {})
         b.buffs = dict(d.get("buffs") or {})
@@ -1109,6 +1113,91 @@ class Planner:
         return used
 
     # ------------------------------------------------------------ the whole build
+    # ------------------------------------------------------------ spells known (Sorcerer, Bard...)
+    def learning_classes(self):
+        """{class name: class levels} for the build's classes that learn a set number of spells."""
+        known = self.d.spells.get("known", {})
+        return {self.d.classes[c]["name"]: n for c, n in self.classes_up_to(self.last_level()).items()
+                if self.d.classes[c]["name"] in known}
+
+    def spells_to_know(self, cls, n):
+        """{spell level: how many spells} the class knows at class level n. Never more than its list has (an
+        Elementalist knows 7 cantrips, the list has 6)."""
+        if n < 1:
+            return {}
+        rows = self.d.spells.get("known", {}).get(cls) or [[]]
+        out = {}
+        for k, v in enumerate(rows[min(n, len(rows)) - 1]):
+            out[k] = min(v, sum(1 for s in self.d.spells["spells"] if s["levels"].get(cls) == k))
+        return out
+
+    def spells_picked(self, cls, k):
+        return list((self.b.spells_known.get(cls) or {}).get(str(k)) or [])
+
+    def spell_learned_at(self, cls, k, name):
+        """The class level that learns a picked spell: the picks fill the class's new spells in order. None when there
+        are more picks than the class ever knows, or it isn't picked."""
+        picks = self.spells_picked(cls, k)
+        if name in picks:
+            for n in range(1, self.learning_classes().get(cls, 0) + 1):
+                if self.spells_to_know(cls, n).get(k, 0) > picks.index(name):
+                    return n
+        return None
+
+    def spells_learned(self, lv):
+        """[(spell level, how many new, [picked names])] learned at character level lv."""
+        cid, n = self.class_level_at(lv)
+        cls = self.d.classes[cid]["name"] if cid is not None else None
+        if cls not in self.d.spells.get("known", {}):
+            return []
+        before, now = self.spells_to_know(cls, n - 1), self.spells_to_know(cls, n)
+        return [(k, v - before.get(k, 0), self.spells_picked(cls, k)[before.get(k, 0):v])
+                for k, v in now.items() if v > before.get(k, 0)]
+
+    def pick_spell(self, cls, k, name, on=True):
+        """Learn or forget a spell. A full spell level takes no more: returns False."""
+        per = self.b.spells_known.setdefault(cls, {})
+        picks = per.setdefault(str(k), [])
+        ok = True
+        if not on:
+            if name in picks:
+                picks.remove(name)
+        elif name not in picks:
+            ok = len(picks) < self.spells_to_know(cls, self.learning_classes().get(cls, 0)).get(k, 0)
+            if ok:
+                picks.append(name)
+        if not picks:
+            del per[str(k)]
+        if not per:
+            del self.b.spells_known[cls]
+        return ok
+
+    def spell_problems(self):
+        """Picked spells that no longer fit. Warnings, so "What could raise this?" still offers class levels that
+        cost you a spell. A build that hasn't picked any says nothing."""
+        out = []
+        for cls, n in self.learning_classes().items():
+            per = self.b.spells_known.get(cls)
+            if not per:
+                continue
+            can = self.spells_to_know(cls, n)
+            left = 0
+            for k in sorted(set(can) | {int(x) for x in per}):
+                picks, most = self.spells_picked(cls, k), can.get(k, 0)
+                what = "cantrips" if k == 0 else f"level {k} spells"
+                if len(picks) > most:
+                    out.append(Problem(self.last_level(), "warning", f"{cls} {n} knows {most} {what}, but you picked "
+                                                                     f"{len(picks)} (Spells tab).", "spells"))
+                left += max(0, most - len(picks))
+                wrong = [x for x in picks if (self.d.spell_by_name.get(x) or {"levels": {}})["levels"].get(cls) != k]
+                if wrong:
+                    out.append(Problem(self.last_level(), "warning", f"Not {cls} {what}: {', '.join(wrong)} "
+                                                                     "(Spells tab).", "spells"))
+            if left:
+                out.append(Problem(self.last_level(), "info", f"{left} {cls} spell{'s' if left != 1 else ''} still to "
+                                                              "pick (Spells tab).", "spells"))
+        return out
+
     def problems(self):
         out = []
         d, b = self.d, self.b
@@ -1127,6 +1216,7 @@ class Planner:
         out.extend(self.race_alignment_problems())
         out.extend(self.starting_caster_problems())
         out.extend(self.path_token_problems())
+        out.extend(self.spell_problems())
         r = self.race()
         if r and r["name"] in RACE_MUST_CHOOSE and not self.bloodline_name():
             out.append(Problem(1, "warning", f"{r['name']}: pick {RACE_MUST_CHOOSE[r['name']]} (under Race).", "race"))

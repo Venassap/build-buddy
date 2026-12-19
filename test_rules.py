@@ -3421,6 +3421,42 @@ _lb2.skills = {"Tumble": 30}
 check("guide: a skill that can't be bought level by level is reported", LG.plan_skills(R.Planner(D, _lb2))[2],
       {"Tumble": 14})
 
+import spells as _spk
+# spells known: Sorcerer, Bard... pick a set number (counts: the wiki's "Known spells" tables, saved 2026-11-21)
+_kb = bardb([("Sorcerer", 6), ("Fighter", 4), ("Sorcerer", 14)])
+_kp = R.Planner(D, _kb)
+check("spells known: Sorcerer 20", list(_kp.spells_to_know("Sorcerer", 20).values()), [8, 7, 7, 7, 6, 6, 6, 5, 5, 5])
+check("spells known: Harbinger 8 (its wiki table has the known spells first)",
+      list(_kp.spells_to_know("Harbinger", 8).values()), [4, 4, 2])
+check("spells known: never more than the class's list (Elementalist: 6 cantrips)",
+      _kp.spells_to_know("Elementalist", 30)[0], 6)
+check("spells known: every class that learns has 30 levels, and they never go down",
+      [c for c in D.spells["learns"] if len(D.spells["known"][c]) != 30 or any(
+          len(b) < len(a) or any(y < x for x, y in zip(a, b))
+          for a, b in zip(D.spells["known"][c], D.spells["known"][c][1:]))], [])
+check("spells known: a build that hasn't picked any isn't nagged", _kp.spell_problems(), [])
+for _n in ("Mage Armor", "Shield", "Magic Missile"):
+    _kp.pick_spell("Sorcerer", 1, _n)
+check("spells known: learned in the order picked", [_kp.spell_learned_at("Sorcerer", 1, x) for x in
+                                                   ("Mage Armor", "Shield", "Magic Missile")], [1, 1, 3])
+check("spells known: what a level teaches", (_kp.spells_learned(3), _kp.spells_learned(7), _kp.spells_learned(11)[1]),
+      ([(1, 1, ["Magic Missile"])], [], (1, 1, [])))
+check("spells known: a build keeps them when saved", R.Build.from_json(json.loads(json.dumps(_kb.to_json()))).spells_known,
+      {"Sorcerer": {"1": ["Mage Armor", "Shield", "Magic Missile"]}})
+check("spells known: the guide lists them", "Level 1: Mage Armor, Shield" in LG.as_text(_kp), True)
+check("spells known: the buff's label knows it",
+      (_spk.verb(D, _kb, "Sorcerer", "Shield"), _spk.verb(D, _kb, "Sorcerer", "Sleep")), ("knows it", "can learn it"))
+for _s in [s["name"] for s in D.spells["spells"] if s["levels"].get("Sorcerer") == 1]:
+    _kp.pick_spell("Sorcerer", 1, _s)
+check("spells known: a full level takes no more", len(_kp.spells_picked("Sorcerer", 1)), 7)
+_kb2 = bardb([("Sorcerer", 6), ("Fighter", 24)])
+_kb2.spells_known = _kb.spells_known
+check("spells known: fewer class levels than the picks need is a warning",
+      [x.kind for x in R.Planner(D, _kb2).spell_problems()], ["warning", "info"])
+for _s in _kp.spells_picked("Sorcerer", 1):
+    _kp.pick_spell("Sorcerer", 1, _s, False)
+check("spells known: forgetting them all leaves nothing behind", _kb.spells_known, {})
+
 # "Find me a legal fix" (importer.fix_build): the player's own build, on a copy
 _fb = bardb([("Fighter", 30)])
 _fb.base.update(Str=14, Dex=14)

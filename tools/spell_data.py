@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gamedata as g
 from class_data import DATA, Source, num
+from spells_known import from_wiki
 
 SCHOOLS = {"A": "Abjuration", "C": "Conjuration", "D": "Divination", "E": "Enchantment", "I": "Illusion",
            "N": "Necromancy", "T": "Transmutation", "V": "Evocation", "G": "General"}
@@ -23,7 +24,7 @@ def main():
         classes = json.load(f)
     classes = classes["classes"] if isinstance(classes, dict) and "classes" in classes else classes
     names = {c["id"]: c["name"] for c in (classes.values() if isinstance(classes, dict) else classes)}
-    columns, slots, learns = {}, {}, []
+    columns, slots, learns, known = {}, {}, [], {}
     for r in src.table("classes"):
         cid = num(r["#"])
         if r.get("SpellCaster") != "1" or cid not in names or not r.get("SpellTableColumn"):
@@ -31,6 +32,8 @@ def main():
         columns.setdefault(r["SpellTableColumn"], []).append(names[cid])
         if r.get("SpellKnownTable"):
             learns.append(names[cid])          # knows a fixed number of spells, picked at level-up
+            known[names[cid]] = [[num(row.get(f"SpellLevel{i}")) for i in range(10) if num(row.get(f"SpellLevel{i}"), 0)]
+                                 for row in src.table(r["SpellKnownTable"])][:30]
         # slots a day by class level: [level 0, level 1, ...]; a spell level the class hasn't reached isn't there
         slots[names[cid]] = [[num(row.get(f"SpellLevel{i}")) for i in range(10) if row.get(f"SpellLevel{i}") is not None]
                              for row in src.table(r["SpellGainTable"])][:30]
@@ -53,9 +56,14 @@ def main():
         got = {str(i): by_id.get(r.get(f"Level_{i}")) for i in range(1, 10) if r.get(f"Level_{i}")}
         if n and got:
             domains[n] = got
+    for c, rows in from_wiki(learns).items():
+        for i, (wiki, game) in enumerate(zip(rows, known[c])):
+            if wiki != game:
+                print(f"spells known, {c} {i + 1}: the wiki says {wiki}, the game {game}")
     with open(os.path.join(DATA, "spells.json"), "w", encoding="utf-8") as f:
         json.dump({"source": "Arelith's spells.2da, domains.2da and cls_spgn_*.2da (nwsync)",
-                   "spells": sorted(spells, key=lambda s: s["name"]), "domains": domains, "slots": slots, "learns": learns}, f,
+                   "spells": sorted(spells, key=lambda s: s["name"]), "domains": domains, "slots": slots, "learns": learns,
+                   "known": known}, f,
                   ensure_ascii=False, indent=1)
     print(len(spells), "spells,", len(domains), "domains,", len(slots), "casting classes")
 

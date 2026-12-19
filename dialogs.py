@@ -120,7 +120,8 @@ class LevelGuide(Dialog):
                        "bought on the same level. Unspent skill points are saved for later.\n\nSkills: your build "
                        "has only its final ranks, so the guide plans each level: what feats and prestige classes "
                        "need first, then class skills (1 point a rank). A skill that's cross-class now waits for a "
-                       "class that has it, if that can still reach your ranks.\n\nSpells aren't planned yet.")\
+                       "class that has it, if that can still reach your ranks.\n\nSpells: for classes that learn a set number (Sorcerer, Bard...), in the "
+                       "order you picked them on the Spells tab.")\
             .pack(side="left", padx=6)
         self.msg = app.label(line, "", DIM, app.small)
         self.msg.pack(side="right")

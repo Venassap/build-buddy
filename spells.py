@@ -80,8 +80,7 @@ def source(data, nums, buff, needs=None):
     who = casters(data, nums, spell, domain)
     if who and not who[0][2]:
         cls, lv, _ = who[0]
-        learns = cls in data.spells.get("learns", [])
-        return "own", f"{cls} {lv}", f"your {cls} {'can learn it' if learns else 'casts it'} (spell level {lv})"
+        return "own", f"{cls} {lv}", f"your {cls} {verb(data, nums.p.b, cls, spell)} (spell level {lv})"
     if s["self_only"]:
         short, text = "item", "only from an item that casts it on you"
     else:
@@ -90,6 +89,13 @@ def source(data, nums, buff, needs=None):
         cls, lv, why = who[0]
         text += f" ({cls}: {why})" if "barred" in why else f" (your {cls} needs {why} to cast it)"
     return "outside", short, text
+
+
+def verb(data, build, cls, spell):
+    """"casts it", or for a class that learns a set number of spells: "knows it" when it's picked."""
+    if cls not in data.spells.get("learns", []):
+        return "casts it"
+    return "knows it" if any(spell in x for x in (build.spells_known.get(cls) or {}).values()) else "can learn it"
 
 
 def umd(nums):

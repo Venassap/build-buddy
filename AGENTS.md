@@ -16,7 +16,7 @@ English.
 | `buffs.py` | Buffs (spells, songs, potions, class abilities). Each turns into a pseudo-item for `Buffed`. `READS_BUFFED` lists buffs rebuilt after the other buffs, because they depend on buffed scores. |
 | `casting.py`, `songs.py`, `cavalier.py`, `shapes.py` | Caster levels, Bard Songs, Cavalier, Druid shapes and totems. |
 | `enchant.py`, `assembly.py`, `essences.py`, `shopping.py` | Dweomercraft (enchanting, runes), assembly templates, weapon essences and the shopping list. |
-| `spells.py` | Who casts which spell (`data/spells.json`), and where each buff can come from: the build's own classes, an item or a friend. It labels, it never locks. `spellbook()` is what the Spells tab shows: spells by class and level, and slots a day. |
+| `spells.py` | Who casts which spell (`data/spells.json`), and where each buff can come from: the build's own classes, an item or a friend. It labels, it never locks. `spellbook()` is what the Spells tab shows: spells by class and level, and slots a day. Picked spells of classes that learn a set number are in `Build.spells_known`; the rules for them are in `rules.py` (`spells_to_know()`, `spell_problems()`). |
 | `goals.py` | "What could raise this?": tries legal changes (feats, abilities, skills, buffs, class levels) on a copy and measures them with `bb_numbers`. |
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
 | `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |
@@ -34,6 +34,8 @@ Only the window files import tkinter. Everything else works headless, for bots, 
   install with Arelith's nwsync data. They write `data/classes.json`, `feats.json`, `skills.json`,
   `race_feats.json`, `base_items.json` and `spells.json`. They only read, and must never run while NWN is running. You don't
   need them unless the game files change: the JSON is committed.
+- `tools/spells_known.py` writes how many spells each class knows (`known` in `data/spells.json`) from the saved wiki
+  pages; it needs no game files.
 - Wiki data (`data/wiki/`) was read from wiki.nwnarelith.com.
 - Recipes come from Arelith Buddy's crafting data (`tools/recipe_data.py`).
 

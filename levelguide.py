@@ -9,6 +9,7 @@ The game's order (the user, PGCC 2026-12-18):
 - Unspent skill points can be saved for a later level.
 - A general and a bonus feat on one level share one window: the first pick is the general feat, then only the
   bonus feats are left for the second.
+- Spells, for a class that learns a set number, come last (NWN's own order; not checked in the PGCC).
 
 Skills: a build stores only its final ranks, so the guide plans each level's spending (plan_skills)."""
 import rules as R
@@ -160,6 +161,14 @@ def steps(p):
             rows.append("  You get: " + ", ".join(free))
         return rows
 
+    def spell_lines(lv):
+        rows = []
+        for k, n, names in p.spells_learned(lv):
+            left = n - len(names)
+            more = f"{left} {'more ' if names else ''}to pick" if left else ""
+            rows.append(f"  {'Cantrips' if k == 0 else f'Level {k}'}: " + ", ".join(names + ([more] if more else [])))
+        return ["Spells to learn:"] + rows if rows else []
+
     # ---- character creation
     lines = []
     if r:
@@ -182,6 +191,7 @@ def steps(p):
     lines += skill_lines(1)
     lines.append("Feats (level 1):")
     lines += feat_lines(1)
+    lines += spell_lines(1)
     out.append((0, "Character creation", lines,
                 "Everything you pick here is permanent: a relevel takes you back to level 1 and keeps it."))
 
@@ -215,6 +225,7 @@ def steps(p):
         if fl:
             lines.append("Feats:")
             lines += fl
+        lines += spell_lines(lv)
         out.append((lv, f"Level {lv}  ·  {d.classes[cid]['name']} {n}", lines, ""))
 
     if short:
@@ -235,5 +246,4 @@ def as_text(p):
             rows.append(f"! {warn}")
         rows += lines
         rows.append("")
-    rows.append("Spells aren't planned by Build Buddy yet: pick them as you level.")
     return "\n".join(rows)
