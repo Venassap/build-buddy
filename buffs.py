@@ -88,7 +88,7 @@ BUFFS = {
     "Haste": ("Arcane", "haste", None),
     "Mage Armor": ("Arcane", "mage armor", None),
     "Greater Mage Armor": ("Arcane", "mage armor", None),
-    "Epic Mage Armor": ("Arcane", None, None),
+    "Epic Mage Armor": ("Arcane", None, "Epic Spell: Epic Mage Armor"),    # a feat, and "the caster gets" it (its game text)
     "Shield": ("Arcane", None, None),
     "Stoneskin": ("Arcane", None, None),
     "Improved Invisibility": ("Arcane", "concealment", None),

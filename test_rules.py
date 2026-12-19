@@ -3515,6 +3515,18 @@ _o, _now, _w = GOALS.raise_options(D, _b, "Will")
 check("Raise Will: Iron Will is offered; Paladin isn't (no alignment fits it and Barbarian)",
       (any(x.title == "Iron Will" and x.gain == 2 for x in _o), any(x.title.startswith("Paladin") for x in _o)), (True, False))
 
+# Epic Mage Armor is an epic spell feat, for its caster only (its game text; the user's Sythoril was offered it, 2026-12-19)
+check("Raise AC: no Epic Mage Armor without its feat",
+      "Epic Mage Armor" in [x.title for x in GOALS.raise_options(D, _b, "AC")[0]], False)
+_wz = R.Build()
+_wz.race = D.race_by_name["Human"]["id"]
+_wz.base = {"Str": 8, "Dex": 14, "Con": 14, "Int": 18, "Wis": 8, "Cha": 8}
+_wz.levels = [{"class": D.class_by_name["Wizard"]["id"], "increase": "Int" if (i + 1) % 4 == 0 else None, "feats": {}}
+              for i in range(30)]
+_wz.skills = {"Spellcraft": 33}
+check("Raise AC: a Wizard is offered the feat, counted as +20",
+      [(x.group, x.gain) for x in GOALS.raise_options(D, _wz, "AC")[0] if "Epic Mage Armor" in x.title], [("Feats", 20)])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
