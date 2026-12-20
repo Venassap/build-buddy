@@ -3891,6 +3891,11 @@ _db, _dn = dmgb([("Fighter", 30)], {"base": "Longsword"}, picks=["Divine Smite"]
 check("Unarmed: the chance to hit, and no made-up damage", DM.per_round(bardb([("Monk", 30)]), N.Buffed(R.Planner(D, bardb([("Monk", 30)])), 30), 40).damage_known, False)
 _db.overrides["round"] = {"ac": 55, "on": []}
 check("The target's AC is saved with the build", DM.setup(R.Build.from_json(_db.to_json())), (55, []))
+# the user's Sythoril in game, 2026-12-20: a Halberd, hasted, rolls 45/40/35/30/45; 2d4 massive isn't tripled by x3
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Halberd", "text": "Massive Criticals: 2d4"}, active=["Haste"])
+_w = DM.weapons(_db, _dn)[0]
+check("2d4 massive criticals on a x3 weapon: 3 x the hit + 5", (_w.wa["mult"], _w.crit), (3, 3 * _w.hit + 5))
+check("A hasted weapon's last attack is at the top AB again", (lambda a: a[-1] - a[0])([x.ab for x in DM.per_round(_db, _dn, 40).attacks]), 0)
 
 # several goals at once
 _gb = bardb([("Bard", 20), ("Knight", 10)])

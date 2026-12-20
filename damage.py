@@ -10,7 +10,8 @@ What multiplies on a critical (combat logs in "Build tests for Claude", 2026-11-
 - Elemental damage, its dice too: a summoned Barbarian's 1 to 10 Electrical was 19, 19 and 21 on criticals.
 - Divine Smite: 24 on a hit, 69 on a x3 critical (wiki: it ignores the Weapon Master's critical feats).
 What's added once: sneak attack (feat text; log: a Rogue 25's critical sneak did 67), Assassinate (wiki), and massive
-criticals, Overwhelming Critical and Thundering Rage's dice, which only come on criticals.
+criticals, Overwhelming Critical and Thundering Rage's dice, which only come on criticals (user, in game, 2026-12-20:
+2d4 massive criticals add 2d4 to a x3 critical, not 6d4; Overwhelming Critical the same).
 
 Headless: the window is dialogs.DamageRound.
 """
@@ -177,8 +178,8 @@ def per_round(build, n, ac, on=()):
             count, more = 1, []                            # feat text: full attacks need Rapid Reload
             out.notes.append("Without Rapid Reload a crossbow fires once a round.")
         label = w.name + ("" if main else " (other end)" if w.slot == "Other end" else " (off hand)")
-        # extra attacks start again at the top AB, each 5 lower than the last (combat log, user, 2026-11-27: Brawler
-        # with a Potion of Speed 33/28/23/18/33/28/23)
+        # extra attacks start again at the top AB (combat log, user, 2026-12-20: Sythoril's Halberd with Haste
+        # 45/40/35/30/45), each 5 lower than the last (2026-11-27: Brawler with a Potion of Speed 33/28/23/18/33/28/23)
         steps = [(label, i) for i in range(count)] + [(f"{label}: {x}", i) for i, x in enumerate(more)]
         for what, i in steps:
             out.attacks.append(Attack(what, ab - 5 * i, ac, wa["threat"], w.round_hit, w.round_crit))
