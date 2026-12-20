@@ -1083,7 +1083,7 @@ def from_export(data, tabs):
     label = R.Planner(data, kept).race_label() if kept.race is not None else None
     same_race = bool(label) and label.lower() in _cell(first, 1, 1).lower()
     b, notes = from_rows(data, first, sheet_title(first, kept.name), race=kept.race if same_race else None)
-    for x in ("alignment", "deity", "domains", "school", "status", "gear", "buffs", "spells_known"):
+    for x in ("alignment", "deity", "domains", "school", "status", "gear", "gear_sets", "buffs", "spells_known"):
         setattr(b, x, getattr(kept, x))
     b.overrides = dict(kept.overrides, **b.overrides)
     b.notes = "\n\n".join(x for x in (kept.notes, "Import notes:\n" + "\n".join(notes) if notes else "") if x)

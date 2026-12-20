@@ -332,6 +332,237 @@ class ExportSheet(Dialog):
         self.app.export_sheet(parts)
 
 
+class NameBox(Dialog):
+    """Ask for a short name; done(name) gets it."""
+
+    def __init__(self, app, title, ask, name, done):
+        super().__init__(app, title, "420x150")
+        self.done = done
+        app.label(self, ask, DIM, app.small).pack(anchor="w", padx=14, pady=(14, 4))
+        self.var = tk.StringVar(value=name)
+        e = tk.Entry(self, textvariable=self.var, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
+        e.pack(fill="x", padx=14, ipady=3)
+        e.bind("<Return>", lambda ev: self.save())
+        e.focus_set()
+        e.select_range(0, "end")
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=12)
+        app.button(bar, "Save", self.save).pack(side="left")
+        app.button(bar, "Cancel", self.destroy).pack(side="right")
+        self.keep_at_bottom(bar)
+
+    def save(self):
+        name = self.var.get().strip()
+        if name:
+            self.destroy()
+            self.done(name)
+
+
+class Compare(Dialog):
+    """Your build beside another one, or beside itself in other gear (compare.py; the user's ideas, 2026-12-18).
+    app.compared remembers what it was compared with, to change something and look again."""
+
+    def __init__(self, app, source=None):
+        super().__init__(app, "Compare", "1000x720")
+        import compare as CO
+        self.CO, self.note = CO, ""
+        self.kept = app.settings.get("compare") or {}
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 4))
+        app.label(top, (app.build.name or "Your build").strip(), ACCENT, app.bold).pack(side="left")
+        app.label(top, "with").pack(side="left", padx=6)
+        self.menu = tk.Menu(self, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG, activeforeground=TEXT,
+                            relief="flat", font=app.font, postcommand=self.fill_menu)
+        self.pick_btn = app.button(top, "Choose… ▾", lambda: self.menu.tk_popup(
+            self.pick_btn.winfo_rootx(), self.pick_btn.winfo_rooty() + self.pick_btn.winfo_height()))
+        self.pick_btn.pack(side="left")
+        app.info(top, "Green: the other one is higher. Red: it's lower. Click a line to see where the difference comes "
+                      "from.\n\nTo compare gear: on the Gear tab, use Gear sets to keep what you're wearing as a set. Then "
+                      "change your gear and compare with the set.\n\nBuilds from the Compendium have no gear or buffs in "
+                      "them. Tick \"Same gear and buffs on both\" to compare the builds themselves.").pack(side="left", padx=6)
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(2, 4))
+        app.label(row, "Count", DIM, app.small).pack(side="left", padx=(0, 6))
+        self.words = {w: k for k, w in CO.MODES}
+        self.mode = tk.StringVar(value=CO.MODES[0][1])
+        self.mode_cb = ttk.Combobox(row, textvariable=self.mode, state="readonly", width=24, values=list(self.words), font=app.small)
+        self.mode_cb.pack(side="left")
+        self.mode_cb.bind("<<ComboboxSelected>>", lambda e: (self.mode_cb.selection_clear(), self.fill()))
+        self.mine = tk.BooleanVar(value=False)
+        self.only = tk.BooleanVar(value=self.kept.get("only", True))
+
+        def tick(text, var, cmd):
+            c = tk.Checkbutton(row, text=text, variable=var, command=cmd, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
+                               activeforeground=TEXT, disabledforeground=DIM, font=app.small)
+            c.pack(side="left", padx=(12, 0))
+            return c
+        self.mine_cb = tick("Same gear and buffs on both (yours)", self.mine, lambda: self.fill(guess=True))
+        tick("Only what differs", self.only, self.draw)
+        self.say = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(960))
+        self.say.pack(fill="x", padx=14)
+        box = tk.Frame(self, bg=PANEL)
+        box.pack(fill="both", expand=True, padx=14, pady=(4, 0))
+        self.tree = ttk.Treeview(box, columns=("a", "b", "diff"), show="tree headings", selectmode="browse", height=8)
+        for c, w in (("#0", 250), ("a", 290), ("b", 290), ("diff", 90)):
+            self.tree.column(c, width=S(w), anchor="w", stretch=c != "diff")
+        sb = ttk.Scrollbar(box, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="both", expand=True)
+        for tag, colour in (("up", OK), ("down", ERROR), ("other", TEXT), ("same", DIM)):
+            self.tree.tag_configure(tag, foreground=colour)
+        self.tree.tag_configure("group", foreground=ACCENT, font=app.bold)
+        self.tree.bind("<<TreeviewSelect>>", self.show)
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        self.copy_btn = app.button(bar, "Copy as text", self.copy, state="disabled")
+        self.copy_btn.pack(side="left")
+        self.wear_btn = app.button(bar, "Wear this set", self.wear)
+        self.msg = app.label(bar, "", OK, app.small)
+        self.msg.pack(side="left", padx=10)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.detail = app.label(self, "", TEXT, app.small, anchor="nw", justify="left", wraplength=S(960), height=4)
+        self.detail.pack(fill="x", padx=14, pady=(8, 0))
+        self.keep_at_bottom(bar, self.detail)
+        self.sections, self.rows, self.other = [], {}, None
+        self.choose(source or getattr(app, "compared", None))
+
+    def fill_menu(self):
+        m, app = self.menu, self.app
+        m.delete(0, "end")
+        m.add_command(label="A saved build…", command=self.open_build)
+        m.add_command(label="A build from the Compendium…", command=lambda: CompendiumPicker(app, self.picked))
+        if app.path and os.path.exists(app.path):
+            m.add_command(label="This build as you last saved it", command=lambda: self.choose(("saved",)))
+        if app.build.gear_sets:
+            m.add_separator()
+            for s in app.build.gear_sets:
+                m.add_command(label=f"This build in gear set: {s}", command=lambda s=s: self.choose(("set", s)))
+
+    def picked(self, b, name):
+        self.grab_set()
+        self.lift()
+        self.choose(("build", b, name))
+
+    def read(self, path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return R.Build.from_json(json.load(f))
+        except (OSError, ValueError, KeyError, AttributeError, TypeError) as e:
+            messagebox.showerror(APP_NAME, f"Couldn't open that build:\n{e}", parent=self)
+
+    def open_build(self):
+        path = filedialog.askopenfilename(parent=self, initialdir=self.app.builds_dir(), title="Compare with a saved build",
+                                          filetypes=[("Build Buddy builds", "*.json"), ("All files", "*.*")])
+        b = self.read(path) if path else None
+        if b:
+            self.choose(("build", b, (b.name or "").strip() or os.path.splitext(os.path.basename(path))[0]))
+
+    def choose(self, source):
+        """source: ("build", build, name), ("set", gear set) or ("saved",)."""
+        app, b, name = self.app, None, ""
+        if source and source[0] == "build":
+            b, name = source[1:]
+        elif source and source[0] == "set" and source[1] in app.build.gear_sets:
+            b, name = self.CO.GO.clone(app.build), f"Gear set: {source[1]}"
+            b.gear = self.CO.GO.copy.deepcopy(app.build.gear_sets[source[1]])
+        elif source and source[0] == "saved" and app.path and os.path.exists(app.path):
+            b, name = self.read(app.path), "Last saved"
+        self.wear_btn.pack_forget()
+        if b is None:
+            app.compared = None
+            self.mode_cb.configure(state="disabled")
+            self.mine_cb.configure(state="disabled")
+            self.say.configure(text="Choose what to compare with: another build, or this one in other gear.")
+            return
+        app.compared = source
+        if source[0] == "set":
+            self.wear_btn.pack(side="left", padx=8, after=self.copy_btn)
+        self.other, self.source = (b, name), source
+        self.pick_btn.configure(text=f"{name if len(name) < 60 else name[:58] + '…'} ▾")
+        self.mode_cb.configure(state="readonly")
+        self.mine_cb.configure(state="normal" if source[0] == "build" else "disabled")
+        self.mine.set(False)
+        self.fill(guess=True)
+
+    def fill(self, guess=False):
+        CO, app = self.CO, self.app
+        b, name = self.other
+        a_last, b_last = (R.Planner(app.data, x).last_level() for x in (app.build, b))
+        self.sections = []
+        self.copy_btn.configure(state="disabled")
+        if not a_last or not b_last:
+            self.say.configure(text=f"{'Your build' if not a_last else name} has no classes yet, so there's nothing to compare.")
+            self.draw()
+            return
+        if self.mine.get():
+            b = CO.with_gear_of(b, app.build)
+        if guess:
+            self.mode.set(dict(CO.MODES)[CO.best_mode(app.build, b)])
+        mode = self.words[self.mode.get()]
+        self.sections = CO.rows(app.data, app.build, b, mode)
+        self.copy_btn.configure(state="normal")
+        say = []
+        if a_last != b_last:
+            say.append(f"Your build is at level {a_last}, the other at level {b_last}.")
+        if mode != "naked":
+            for who, x in (("Your build", app.build), ("The other build", b)):
+                missing = [w for w, has in (("gear", CO.worn(x)), ("buffs", mode != "full" or CO.BF.any_on(x.buffs))) if not has]
+                other = b if x is app.build else app.build
+                if missing and (CO.worn(other) or CO.BF.any_on(other.buffs)):
+                    say.append(f"{who} has no {' or '.join(missing)} in it, so its numbers are lower.")
+        elif CO.worn(app.build) != CO.worn(b):
+            say.append("Only one of them has gear, so gear and buffs are left out.")
+        self.say.configure(text=" ".join(say))
+        self.draw()
+
+    def draw(self):
+        self.app.settings["compare"] = {"only": self.only.get()}
+        t, only = self.tree, self.only.get()
+        t.delete(*t.get_children())
+        self.rows = {}
+        self.detail.configure(text="Click a line to see where the difference comes from." if self.sections else "", fg=DIM)
+        self.msg.configure(text="")
+        name = self.other[1] if self.other else ""
+        t.heading("#0", text="", anchor="w")
+        t.heading("a", text=(self.app.build.name or "Your build").strip(), anchor="w")
+        t.heading("b", text=name, anchor="w")
+        t.heading("diff", text="Difference", anchor="w")
+        for title, rs in self.sections:
+            rs = [r for r in rs if not (only and r.same)]
+            if not rs:
+                continue
+            g = t.insert("", "end", text=title, open=True, tags=("group",))
+            for r in rs:
+                tag = "same" if r.same else "up" if (r.diff or 0) > 0 else "down" if (r.diff or 0) < 0 else "other"
+                iid = t.insert(g, "end", text=r.label, values=(r.a, r.b, f"{r.diff:+d}" if r.diff else ""), tags=(tag,))
+                self.rows[iid] = r
+        if self.sections and not self.rows:
+            t.insert("", "end", text="No differences", tags=("group",))
+
+    def show(self, e=None):
+        sel = self.tree.selection()
+        r = self.rows.get(sel[0]) if sel else None
+        text = ""
+        if r:
+            why = self.CO.why(r, "Yours", self.other[1])
+            if isinstance(r.pa, str):
+                text = why or "\n".join(f"{w}: {x}" for w, x in (("Yours", r.a), (self.other[1], r.b)) if x)
+            else:
+                text = f"{r.label}, yours \u2192 the other: {why}" if why else ""
+        self.detail.configure(text=text, fg=TEXT)
+
+    def copy(self):
+        self.clipboard_clear()
+        self.clipboard_append(self.CO.text(self.sections, (self.app.build.name or "My build").strip(), self.other[1],
+                                           self.words[self.mode.get()], self.only.get()))
+        self.msg.configure(text="Copied: paste it where you like")
+
+    def wear(self):
+        if self.app.wear_gear_set(self.source[1], parent=self):
+            self.destroy()
+
+
 class FixPreview(Dialog):
     """"Find me a legal fix" (the user's idea, 2026-12-18): shows what importer.fix_build would change, and applies it
     as one change, so Undo puts it all back."""
@@ -1646,8 +1877,10 @@ class CompendiumPicker(Dialog):
     """Load a build from the Top-Rated builds or the older Build Compendium (both saved in data\\builds)."""
     last = "top"                     # the list shown last time
 
-    def __init__(self, app):
-        super().__init__(app, "Import a build", "820x600")
+    def __init__(self, app, pick=None):
+        """pick(build, name): hand the chosen build over instead of importing it (Compare)."""
+        super().__init__(app, "Compare with a build" if pick else "Import a build", "820x600")
+        self.pick = pick
         import compendiums as C
         self.C = C
         self.which = CompendiumPicker.last
@@ -1663,7 +1896,8 @@ class CompendiumPicker(Dialog):
         self.about.pack(anchor="w", padx=12, pady=(6, 0))
         hint = tk.Frame(self, bg=PANEL)
         hint.pack(anchor="w", padx=12, pady=(6, 4))
-        app.label(hint, "Double-click a build to import it. Sheets can be out of date: check the Problems tab after.",
+        app.label(hint, "Double-click a build to compare with it. Sheets can be out of date." if pick else
+                  "Double-click a build to import it. Sheets can be out of date: check the Problems tab after.",
                   DIM, app.small).pack(side="left")
         app.info(hint, "A build's levels, classes, feats, starting stats, Gifts and skills come in.\n\nThe build's "
                        "Notes get the builder's own notes, what the importer changed or had to guess, and the "
@@ -1681,10 +1915,11 @@ class CompendiumPicker(Dialog):
         bot.pack(fill="x", padx=12, pady=10)
         self.status.pack(anchor="w", padx=12)
         self.keep_at_bottom(bot, self.status)
-        app.button(bot, "Import", self.take).pack(side="right")
+        app.button(bot, "Compare" if pick else "Import", self.take).pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
         app.button(bot, "Open sheet", self.open_sheet).pack(side="right")
-        app.button(bot, "My own spreadsheet…", self.own_sheet).pack(side="left")
+        if not pick:
+            app.button(bot, "My own spreadsheet…", self.own_sheet).pack(side="left")
         self.update_btn = app.button(bot, "Update from Google Sheets", self.update_top)
         self.q.trace_add("write", lambda *a: self.fill())
         self.show(self.which)
@@ -1768,6 +2003,10 @@ class CompendiumPicker(Dialog):
         group, tab = self.C.split_label(label)
         name = (f"{title} ({tab})" if self.which == "top" else title) if re.search(r"\d", title or "") else label
         b, notes = I.from_rows(self.app.data, rows, name, tab=tab)
+        if self.pick:
+            self.destroy()
+            self.pick(b, name)
+            return
         old = self.C.outdated(label)
         b.notes = ((f"This build is {old}: some of it may no longer work.\n\n" if old else "") +
                    (b.notes + "\n\n" if b.notes else "") + f"Imported from {group} ({tab}): {link}")

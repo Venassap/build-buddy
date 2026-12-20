@@ -336,6 +336,7 @@ class Build:
         self.spells_known = {}              # class -> {"spell level": [spell names, in the order they're learned]}
         self.status = "Free"                # Free / Slave / Outcast (slaves: Fort +1, Will -1)
         self.gear = {}                      # slot -> {"name", "base", "text"} (see gear.py)
+        self.gear_sets = {}                 # other gear kept with the build: name -> a whole self.gear
         self.buffs = {}                     # {"active": [buff names], "cl": caster level, "potions": {abil: n}}
         self.overrides = {}                 # the user's corrections, e.g. {"mount": "Destrier"}
 
@@ -345,7 +346,8 @@ class Build:
                 "skills": self.skills, "notes": self.notes, "alignment": self.alignment, "deity": self.deity,
                 "domains": self.domains, "school": self.school, "spells_known": self.spells_known,
                 "status": self.status,
-                "gear": self.gear, "buffs": self.buffs, "overrides": self.overrides}
+                "gear": self.gear, "buffs": self.buffs, "overrides": self.overrides,
+                **({"gear_sets": self.gear_sets} if self.gear_sets else {})}
 
     @classmethod
     def from_json(cls, d):
@@ -367,6 +369,7 @@ class Build:
                           for c, per in (d.get("spells_known") or {}).items()}
         b.status = d.get("status") or "Free"
         b.gear = dict(d.get("gear") or {})
+        b.gear_sets = {k: dict(v or {}) for k, v in (d.get("gear_sets") or {}).items()}
         b.buffs = dict(d.get("buffs") or {})
         b.overrides = dict(d.get("overrides") or {})
         # a Bloodline saved as a Gift (Build Buddy 1.5 and older offered both): it's the race's Bloodline

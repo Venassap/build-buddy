@@ -3808,6 +3808,41 @@ check("Export: only the tabs ticked, and notes left out everywhere", ([t[0] for 
       (["Build", "Numbers", I.DATA_TAB], ""))
 check("Feat names word for word come first", D.feat_name(I.FeatMatcher(D).find("Ranger Spec: Horde-Breaker")), "Ranger Spec: Horde-Breaker")
 
+# compare two builds, or two gear sets on one (compare.py)
+import compare as CO
+_ca = R.Build.from_json(json.loads(json.dumps(_sb.to_json())))
+_ca.gear = {"Boots": {"name": "Old Boots", "text": "AC Bonus +1\nSkill Bonus: Discipline +2"}, "Cloak": {"name": "c", "text": "Con +2"}}
+_ca.gear_sets = {"PvP": {"Boots": {"name": "New Boots", "text": "AC Bonus +3"}, "Cloak": {"name": "c", "text": "Con +2"}}}
+check("Gear sets are saved with the build", R.Build.from_json(json.loads(json.dumps(_ca.to_json()))).gear_sets, _ca.gear_sets)
+check("...and a build without any is saved as before", "gear_sets" in R.Build().to_json(), False)
+_cb = CO.GO.clone(_ca)
+_cb.gear = _ca.gear_sets["PvP"]
+
+
+def crow(secs, label):
+    return next(r for _, rs in secs for r in rs if r.label == label)
+
+
+_cs = CO.rows(D, _ca, _cb, "gear")
+check("Compare: better boots are +2 AC, by slot", (crow(_cs, "Armour class").diff, CO.why(crow(_cs, "Armour class"))), (2, "Boots (dodge) 1 \u2192 3"))
+check("Compare: ...and cost 2 Discipline", (crow(_cs, "Discipline").diff, CO.why(crow(_cs, "Discipline"))), (-2, "Boots 2 \u2192 0"))
+check("Compare: what's the same says so", (crow(_cs, "Hit points").same, crow(_cs, "Cloak").same, crow(_cs, "Boots").same), (True, True, False))
+check("Compare: without gear they're the same build", [r.label for _, rs in CO.rows(D, _ca, _cb, "naked") for r in rs if not r.same], [])
+_cs = CO.rows(D, _ca, _ca)
+check("Compare: a build with itself has no differences", [r.label for _, rs in _cs for r in rs if not r.same], [])
+_cn = N.Buffed(R.Planner(D, _ca), 30)
+check("Compare: its numbers are the Numbers tab's", [crow(_cs, x).a for x in ("Hit points", "Armour class", "Fortitude", "Discipline")],
+      [_cn.hp()[0], _cn.ac()[0], _cn.saves()[0][1], _cn.skill("Discipline")[0]])
+_cw, _ = I.from_rows(D, next(r for n, r, _ in __import__("compendiums").load("top", D) if I.level_rows(D, r) == 30), "other")
+check("Compare: gear against none counts neither; the same gear on both counts", (CO.best_mode(_ca, _cw), CO.best_mode(_ca, CO.with_gear_of(_cw, _ca))),
+      ("naked", "full" if BF.any_on(_ca.buffs) else "gear"))
+check("Compare: two different builds", all(CO.rows(D, _ca, _cw, m) for m, _ in CO.MODES), True)
+_cb.gear = {"Main hand": {"base": "Longsword", "text": "Damage Bonus: Fire 1d6 Damage"}}
+_ca.gear = {"Main hand": {"base": "Longsword", "text": "Damage Bonus: Cold 1d6 Damage"}}
+_cr = crow(CO.rows(D, _ca, _cb, "gear"), "Bonus damage")
+check("Compare: bonus damage shows the lines that differ", (_cr.a, _cr.b, _cr.same), ("1d6 Cold", "1d6 Fire", False))
+check("Compare: what you don't have isn't a difference in points", CO._num("x", None, 27, zero=False).diff, None)
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

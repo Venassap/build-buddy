@@ -24,7 +24,7 @@ import classlines as CLL
 import spells as SP
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, LevelGuide, ShareText, ExportSheet, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (Dialog, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -275,7 +275,7 @@ class App:
         bar.pack(fill="x", padx=8, pady=8)
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
                           ("Save as…", self.save_as), ("Import build…", self.import_compendium),
-                          ("Level-up guide…", lambda: LevelGuide(self))):
+                          ("Level-up guide…", lambda: LevelGuide(self)), ("Compare…", self.compare)):
             self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
         self.share_menu = sm = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG,
                                        activeforeground=TEXT, relief="flat", font=self.font)
@@ -308,7 +308,7 @@ class App:
         note.pack(side="right")
 
         def room(e):                        # the note only when there's room for it beside the buttons
-            others = sum(w.winfo_reqwidth() + S(6) for w in bar.pack_slaves() if w is not note) + S(20)
+            others = sum(w.winfo_reqwidth() + S(6) for w in bar.pack_slaves() if w is not note) + S(60)
             if bar.winfo_width() >= others + note.winfo_reqwidth():
                 if not note.winfo_ismapped():
                     note.pack(side="right")
@@ -1328,6 +1328,14 @@ class App:
         foot.pack(side="bottom", fill="x", padx=6, pady=(4, 6))
         self.button(foot, "Shopping list…", lambda: ShoppingList(self)).pack(side="left")
         self.label(foot, "what to craft and enchant, to copy or save", DIM, self.small).pack(side="left", padx=8)
+        self.sets_menu = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG, activeforeground=TEXT,
+                                 relief="flat", font=self.font, postcommand=self._gear_sets_menu)
+        self.sets_btn = self.button(foot, "Gear sets ▾", lambda: self.sets_menu.tk_popup(
+            self.sets_btn.winfo_rootx(), self.sets_btn.winfo_rooty() - S(10)))
+        self.info(foot, "Keep what you're wearing as a set, to swap between sets or to compare them: one for PvE and one for "
+                        "PvP, say, or your gear now and the gear you want. Sets are saved with the build.")\
+            .pack(side="right")
+        self.sets_btn.pack(side="right", padx=(0, 2))
         body = tk.Frame(f, bg=PANEL)
         body.pack(fill="both", expand=True, padx=6)
         self.gear_list = tk.Listbox(body, bg=BG, fg=TEXT, selectbackground=SELECTED_BG, relief="flat", width=14,
@@ -1730,6 +1738,61 @@ class App:
             for wdg in (self.ess_row, self.ess_warn):
                 if wdg.winfo_manager():
                     wdg.pack_forget()
+
+    # ------------------------------------------------------------ gear sets (Build.gear_sets), Compare
+    def _gear_sets_menu(self):
+        m, sets = self.sets_menu, self.build.gear_sets
+        m.delete(0, "end")
+        m.add_command(label="Keep what I'm wearing as a set…", command=self.keep_gear_set,
+                      state="normal" if self.build.gear else "disabled")
+        if sets:
+            m.add_separator()
+        for name in sets:
+            sub = tk.Menu(m, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG, activeforeground=TEXT, relief="flat",
+                          font=self.font)
+            sub.add_command(label="Wear it", command=lambda n=name: self.wear_gear_set(n))
+            sub.add_command(label="Compare with what I'm wearing", command=lambda n=name: self.compare(("set", n)))
+            sub.add_command(label="Delete it", command=lambda n=name: self.delete_gear_set(n))
+            m.add_cascade(label=name + ("  ✓" if sets[name] == self.build.gear else ""), menu=sub)
+
+    def _gear_settle(self):
+        """Take in a gear edit that's still waiting to be saved."""
+        if self.__dict__.get("_gear_job"):
+            self._gear_autosave()
+
+    def keep_gear_set(self):
+        self._gear_settle()
+
+        def done(name):
+            if name in self.build.gear_sets and not messagebox.askyesno(
+                    APP_NAME, f"There's already a set called \"{name}\". Replace it?", parent=self.root):
+                return
+            self.build.gear_sets[name] = json.loads(json.dumps(self.build.gear))
+            self.mark_dirty()
+        NameBox(self, "Keep a gear set", "A name for this set, like \"PvP\" or \"Final gear\"",
+                f"Set {len(self.build.gear_sets) + 1}", done)
+
+    def wear_gear_set(self, name, parent=None):
+        self._gear_settle()
+        b = self.build
+        if b.gear and b.gear not in b.gear_sets.values() and not messagebox.askyesno(
+                APP_NAME, f"What you're wearing now isn't kept as a set.\n\nWear \"{name}\" anyway? Undo brings your gear back.",
+                parent=parent or self.root):
+            return False
+        b.gear = json.loads(json.dumps(b.gear_sets[name]))
+        self.mark_dirty()
+        if self.gear_list.curselection():
+            self._gear_show()
+        return True
+
+    def delete_gear_set(self, name):
+        if messagebox.askyesno(APP_NAME, f"Delete the gear set \"{name}\"? What you're wearing stays.", parent=self.root):
+            self.build.gear_sets.pop(name, None)
+            self.mark_dirty()
+
+    def compare(self, source=None):
+        self._gear_settle()
+        Compare(self, source)
 
     def _gear_clear(self):
         if self.gear_slot:

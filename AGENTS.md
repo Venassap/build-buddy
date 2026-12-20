@@ -20,6 +20,7 @@ English.
 | `goals.py` | "What could raise this?": tries legal changes (feats, abilities, skills, buffs, class levels) on a copy and measures them with `bb_numbers`. |
 | `sharetext.py` | "Share as text": the finished build as a short text for a chat or forum, with the parts asked for. |
 | `sheetexport.py`, `xlsxwrite.py` | "Export to spreadsheet": the build as an `.xlsx` (written with `zipfile`). The first tab keeps the Compendium's layout; a hidden tab holds the whole build, which `importer.from_export()` reads back. |
+| `compare.py` | "Compare": two builds, or two gear sets on one build (`Build.gear_sets`), side by side, with where each difference comes from. |
 | `classlines.py` | What each class brings besides the plain numbers (songs, mounts, dragon breath...), for the Numbers tab and the spreadsheet. |
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
 | `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |

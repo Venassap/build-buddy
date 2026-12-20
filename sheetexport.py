@@ -46,6 +46,33 @@ ON_BUILD_TAB = ("gear_list", "runes", "breakdowns")
 DEFAULT = [k for k, _, on in PARTS if on]
 
 
+def short_parts(parts, items):
+    """A breakdown as builders write one: [("Boots (dodge)", 1), ("Haste (dodge)", 4), ("Tumble", 6)]. Worn items go by
+    their slot, the same source twice is added up, and zeroes are left out. The Numbers tab has the full wording."""
+    slots = {}
+    for s in G.SLOTS:
+        name = items[s].name
+        if name and "hand" not in s:
+            slots[name] = "Rings" if slots.get(name) == "Ring 1" else s
+    out = {}
+    for what, v in parts:
+        m = re.match(r"(Armour bonus|Shield|Deflection|Natural|Dodge) \((.+)\)$", what)
+        if m and slots.get(m.group(2)) == "Armour" and m.group(1) == "Armour bonus":
+            what = "Armour bonus"
+        elif m:
+            who = slots.get(m.group(2)) or re.sub(r" \(.*|: \+\d.*", "", m.group(2))
+            what = f"{who} ({m.group(1).split()[0].lower()})"
+        elif what == "Base attack bonus":
+            what = "BAB"
+        elif what == "Attack bonus":
+            what = "Weapon attack bonus"
+        elif not re.search(r"\((armour max \d+|natural|shield|ranged|Weapon Finesse|melee)\)$", what):
+            name = re.sub(r" \(.*", "", what)
+            what = slots.get(name, name)
+        out[what] = out.get(what, 0) + v
+    return [(k, v) for k, v in out.items() if v]
+
+
 class Maker:
     def __init__(self, data, build, version="", parts=None):
         self.parts = set(DEFAULT if parts is None else parts)
@@ -161,30 +188,7 @@ class Maker:
         return sh
 
     def short_parts(self, parts):
-        """A breakdown as builders write one: [("Boots (dodge)", 1), ("Haste (dodge)", 4), ("Tumble", 6)]. Worn items go by
-        their slot, the same source twice is added up, and zeroes are left out. The Numbers tab has the full wording."""
-        slots = {}
-        for s in G.SLOTS:
-            name = self.geared.gear.items[s].name
-            if name and "hand" not in s:
-                slots[name] = "Rings" if slots.get(name) == "Ring 1" else s
-        out = {}
-        for what, v in parts:
-            m = re.match(r"(Armour bonus|Shield|Deflection|Natural|Dodge) \((.+)\)$", what)
-            if m and slots.get(m.group(2)) == "Armour" and m.group(1) == "Armour bonus":
-                what = "Armour bonus"
-            elif m:
-                who = slots.get(m.group(2)) or re.sub(r" \(.*|: \+\d.*", "", m.group(2))
-                what = f"{who} ({m.group(1).split()[0].lower()})"
-            elif what == "Base attack bonus":
-                what = "BAB"
-            elif what == "Attack bonus":
-                what = "Weapon attack bonus"
-            elif not re.search(r"\((armour max \d+|natural|shield|ranged|Weapon Finesse|melee)\)$", what):
-                name = re.sub(r" \(.*", "", what)
-                what = slots.get(name, name)
-            out[what] = out.get(what, 0) + v
-        return [(k, v) for k, v in out.items() if v]
+        return short_parts(parts, self.geared.gear.items)
 
     def gear_rows(self):
         """[(slot, item, what it adds to the numbers)] for what's worn."""
