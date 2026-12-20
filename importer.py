@@ -102,6 +102,8 @@ class FeatMatcher:
 
     def find(self, text, esf_hint=None):
         """Best feat id for a builder's feat text, or None."""
+        if norm(text) in self.names:        # the game's own name, word for word: no shorthand to expand
+            return self.names[norm(text)]
         t = re.sub(r"\(read note\)|\(\d+\)", "", text.lower()).strip()
         for pat, rep in WORDS:
             t = re.sub(pat, rep, t)
@@ -812,7 +814,11 @@ def _sheet_extras(data, rows, b, notes, tab=""):
     for r, row in enumerate(rows[:24]):
         for c, x in enumerate(row):
             t = str(x).strip().lower()
-            if "gift" in t and len(t) < 30 and t not in ("gift", "gifts"):
+            named = next((g["name"] for g in data.gifts.get("gifts", []) if g["name"].lower() == t), None)
+            if named:                                          # the Gift's own name (Build Buddy's sheets)
+                if named not in b.gifts:
+                    b.gifts.append(named)
+            elif "gift" in t and len(t) < 30 and t not in ("gift", "gifts"):
                 for pat, gift in MINOR_GIFTS:
                     if re.search(pat, t) and gift not in b.gifts:
                         b.gifts.append(gift)
@@ -1030,6 +1036,58 @@ def tabs_from_file(path):
         with open(path, encoding="cp1252") as f:
             text = f.read()
     return [(os.path.splitext(os.path.basename(path))[0], rows_from_text(text))]
+
+
+# ------------------------------------------------------------ Build Buddy's own spreadsheets (sheetexport.py)
+DATA_TAB, DATA_MARK = "Build Buddy data", "BUILD BUDDY DATA 1"
+EXPORT_COLUMNS = (1, 2, 3, 4, 5, 7, 8, 12, 13, 14)      # what the importer reads on the first tab
+
+
+def fingerprint(rows):
+    """Changes when someone edits a cell of the first tab that the importer reads."""
+    import hashlib
+    seen = [[_cell(rows, r, c) for c in EXPORT_COLUMNS] for r in range(len(rows))]
+    while seen and not any(seen[-1]):
+        seen.pop()
+    return hashlib.sha1(json.dumps(seen).encode("utf-8")).hexdigest()
+
+
+def pack_build(build):
+    """The build as short pieces of text for a sheet's cells."""
+    import base64
+    import zlib
+    raw = base64.b64encode(zlib.compress(json.dumps(build.to_json(), ensure_ascii=False).encode("utf-8"), 9)).decode("ascii")
+    return [":" + raw[i:i + 8000] for i in range(0, len(raw), 8000)]
+
+
+def from_export(data, tabs):
+    """(the build, notes, was it edited) from a spreadsheet Build Buddy made, or None when it isn't one. The hidden tab has
+    the whole build. When the first tab has been changed since, its levels, feats, skills and stats count, and the rest
+    (gear, buffs, deity...) still comes from the hidden tab."""
+    import base64
+    import binascii
+    import zlib
+    hidden = next((rows for name, rows in tabs if _cell(rows, 1, 0) == DATA_MARK), None)
+    first = next((rows for name, rows in tabs if name == "Build" and level_rows(data, rows)), None)
+    if not hidden or not first:
+        return None
+    try:
+        raw = base64.b64decode("".join(_cell(hidden, r, 0)[1:] for r in range(3, len(hidden))), validate=True)
+        text = zlib.decompressobj().decompress(raw, 5_000_000)
+        kept = R.Build.from_json(json.loads(text.decode("utf-8")))
+        R.Planner(data, kept).problems()                       # it reads as a build
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, binascii.Error, zlib.error):
+        return None                                            # damaged: read it like any other sheet
+    if _cell(hidden, 2, 0) == "#" + fingerprint(first):
+        return kept, [], False
+    label = R.Planner(data, kept).race_label() if kept.race is not None else None
+    same_race = bool(label) and label.lower() in _cell(first, 1, 1).lower()
+    b, notes = from_rows(data, first, sheet_title(first, kept.name), race=kept.race if same_race else None)
+    for x in ("alignment", "deity", "domains", "school", "status", "gear", "buffs", "spells_known"):
+        setattr(b, x, getattr(kept, x))
+    b.overrides = dict(kept.overrides, **b.overrides)
+    b.notes = "\n\n".join(x for x in (kept.notes, "Import notes:\n" + "\n".join(notes) if notes else "") if x)
+    return b, notes, True
 
 
 def level_rows(data, rows):

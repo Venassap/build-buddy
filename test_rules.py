@@ -1767,9 +1767,10 @@ check("Final Stand, Valiant 10: regeneration 10", kbuff(knight("Valiant"), "Fina
 kvb = knight("Vanguard")
 kvb.skills["Intimidate"] = 33
 _kn = N.Numbers(R.Planner(D, kvb), 30)
+import classlines
 _kl = {}
 try:
-    _BB.App._draw_knight(None, _kn, lambda title, val, lines, notes=(): _kl.update(dict(lines)))
+    classlines._knight(_kn, lambda title, val, lines, notes=(): _kl.update(dict(lines)))
 except Exception as _e:
     _kl = {"error": repr(_e)}
 _it = _kn.skill("Intimidate")[0]
@@ -3735,6 +3736,35 @@ check("Share: gear and buffs by name", ["Main hand: Old Blade" in _st, "Bull's S
 check("Share: nothing to share without classes", SHT.text(R.Planner(D, R.Build())), "")
 check("A custom buff alone counts as buffs on", [BF.any_on({"custom": [{"name": "x", "text": "AC +2", "on": v}]}) for v in (True, False)],
       [True, False])
+
+# export to spreadsheet (sheetexport.py), and back
+import sheetexport as SE
+_xf = os.path.join(_tmp, "export.xlsx")
+_sb.deity, _sb.spells_known, _sb.gifts = "Torm", {}, ["Gift of Might", "Gift of the Hunter"]
+_sb.notes = "=SUM(1,2) <notes> & more"
+_sb.skills = {"Discipline": 23, "Perform": 10}                 # Perform is cross-class: 20 points
+SE.export(D, _sb, _xf, "test")
+_xt = I.tabs_from_file(_xf)
+_xb, _xn, _xe = I.from_export(D, _xt)
+check("Export: the whole build comes back, gear and buffs too", (_xb.to_json(), _xn, _xe), (_sb.to_json(), [], False))
+check("Export: its tabs", [t[0] for t in _xt], ["Build", "Numbers", "Level by level", "Skills", "Gear", "Buffs", "Notes",
+                                              I.DATA_TAB])
+_xv, _ = I.from_rows(D, _xt[0][1], "x")
+check("Export: the Build tab alone reads like a Compendium sheet",
+      (_same(_xv, _sb), _xv.skills, _xv.base, sorted(_xv.gifts)), (True, _sb.skills, _sb.base, sorted(_sb.gifts)))
+_xr = [r for r in _xt[0][1] if len(r) > 18 and r[18] in ("HP", "AC")]
+_xn = N.Buffed(R.Planner(D, _sb), 30)
+check("Export: the numbers are the Numbers tab's", [r[19] for r in _xr], [str(_xn.hp()[0]), str(_xn.ac()[0])])
+check("Export: text is never a formula", "=SUM(1,2) <notes> & more" in [c for r in dict(_xt)["Notes"] for c in r], True)
+_xt[0][1][5][3] = "Dodge"                                      # someone edits level 3's feat in the sheet
+_xb, _, _xe = I.from_export(D, _xt)
+check("Export: an edited Build tab counts, the gear and buffs stay",
+      (_xe, [D.feat_name(f) for f in _xb.levels[2]["feats"].values()], _xb.gear == _sb.gear, _xb.buffs == _sb.buffs, _xb.deity),
+      (True, ["Dodge"], True, True, "Torm"))
+dict(_xt)[I.DATA_TAB][3][0] = ":broken"
+check("Export: a damaged hidden tab is read like any other sheet", I.from_export(D, _xt), None)
+check("Export: other people's sheets aren't Build Buddy's", I.from_export(D, [("Build", _rows)]), None)
+check("Feat names word for word come first", D.feat_name(I.FeatMatcher(D).find("Ranger Spec: Horde-Breaker")), "Ranger Spec: Horde-Breaker")
 
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")

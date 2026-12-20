@@ -1905,6 +1905,26 @@ class Geared(Numbers):
         return tot
 
     # ------------------------------------------------------------ AC with gear
+    def other_lines(self):
+        """Spell resistance, regeneration, damage resistance and reduction, concealment, saves vs things, immunities."""
+        sr, cc = self.spell_resistance(), self.concealment()
+        regen = [f"Regeneration +{it.regen} ({it.name or it.slot})" for it in self.gear.all_items() if it.regen] + \
+            [f"Vampiric regeneration +{it.vampiric} ({it.name or it.slot})" for it in self.gear.all_items() if it.vampiric]
+        resist = [f"Damage resistance {x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.resist]
+        resist += [f"Damage reduction {x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.dr]
+        if self.barbarian_dr():
+            resist.insert(0, f"Damage reduction {self.barbarian_dr()}/- (Barbarian)")
+        resist = [f"Damage resistance {x}" for x in self.feat_resistances()] + resist
+        if self.earthkin_dr():
+            resist.insert(0, f"Damage reduction {self.earthkin_dr()}/+20 (Earthkin Defender)")   # PGCC: "13/+20"
+        resist += [f"Damage {'resistance' if '/-' in x else 'reduction'} {x} ({w})" for x, w in self.monk_dr()]
+        resist += [f"{x} ({it.name})" for it in self.gear.all_items() if it.slot == "Buff" for x in it.notes
+                   if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
+        return ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
+            ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + self.saves_vs() + \
+            ["Immunity: " + x for x in self.immunities()] +                 [f"Immunity total: " + ", ".join(f"{k} {v}%" for k, v in sorted(self.immunity_totals().items()))
+             for _ in [0] if len(self.immunities()) > len(self.immunity_totals())]
+
     def fighter_item_bonus(self, kind):
         """Fighter's temporary AC on worn items (wiki table): armour 5/26/28, shield 10/24/28, helmet 15/25/28."""
         f = self.classes.get("Fighter", 0)

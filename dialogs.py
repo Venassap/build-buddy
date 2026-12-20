@@ -240,7 +240,8 @@ class ShareText(Dialog):
         app.info(row, "A summary of your build for a chat or a forum: nobody needs Build Buddy to read it. The numbers are "
                       "for the whole build, with the gear and buffs you've put in.\n\nPaste into only changes how the "
                       "headings are made bold.\n\nTick the other parts to show how it's built. To give someone the "
-                      "build itself, send them its saved file (Save as…): they can open it in Build Buddy.")\
+                      "build itself, use Share, Export to spreadsheet: it opens in Excel or Google Sheets, and Build "
+                      "Buddy can import it.")\
             .pack(side="left", padx=6)
         self.count = app.label(row, "", DIM, app.small)
         self.count.pack(side="right")
@@ -1838,11 +1839,13 @@ class SheetImport(Dialog):
             return
         # the tabs that look like a build first
         tabs = sorted(tabs, key=lambda t: -I.level_rows(self.app.data, t[1]))
+        if I.from_export(self.app.data, tabs):                 # Build Buddy's own: nothing to choose
+            tabs = [t for t in tabs if t[0] in ("Build", I.DATA_TAB)]
         self.file, self.tabs = path, tabs
         self.text.delete("1.0", "end")
         self.text.edit_modified(False)
         self.file_lbl.config(text=shown or os.path.basename(path))
-        if len(tabs) > 1:
+        if len(tabs) > 1 and not any(t[0] == I.DATA_TAB for t in tabs):
             self.tab_box.config(values=[t[0] for t in tabs])
             self.tab_var.set(tabs[0][0])
             self.tab_box.pack(side="right")
@@ -1853,7 +1856,7 @@ class SheetImport(Dialog):
         """(name, rows) to import: the picked file's tab, or the pasted text."""
         if self.file:
             for name, rows in self.tabs:
-                if name == self.tab_var.get() or len(self.tabs) == 1:
+                if name == self.tab_var.get() or len(self.tabs) == 1 or self.tabs[-1][0] == I.DATA_TAB:
                     return I.sheet_title(rows, getattr(self, "shown", None) or
                                          os.path.splitext(os.path.basename(self.file))[0]), rows
             return None, []
@@ -1872,6 +1875,20 @@ class SheetImport(Dialog):
             self.fetch()
             return
         name, rows = self.rows()
+        mine = I.from_export(self.app.data, self.tabs) if self.file else None
+        if mine:
+            b, notes, edited = mine
+            app = self.app
+            app.build, app.path, app.dirty = b, None, True
+            app.sel_level = 1
+            self.destroy()
+            app.refresh()
+            messagebox.showinfo(APP_NAME, f"Imported \"{b.name}\" from a Build Buddy spreadsheet, with its gear and buffs." +
+                                ("\n\nIts Build tab was changed after it was exported, so the levels, feats, skills and "
+                                 "starting stats were read from there. Check them, and the Problems tab." if edited else "") +
+                                (f"\n\n{len(notes)} thing(s) to check are in the build's Notes (bottom left)." if notes else ""),
+                                parent=app.root)
+            return
         found = I.level_rows(self.app.data, rows)
         if not found:
             messagebox.showwarning(APP_NAME, "No levels found. Build Buddy looks for rows that start with a level number "
