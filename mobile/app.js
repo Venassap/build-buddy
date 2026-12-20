@@ -448,6 +448,7 @@ const openBuilds = () => sheet(async s => {
       h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
     id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
       if (confirm(`Delete "${b.name}" from this phone? This can't be undone.`)) { store.drop(id); run(() => s.draw()); } } }, "✕"))),
+    h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
     h("p", { class: "dim small" }, "Builds are kept on this phone, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The PC version opens the same files.")] };
 });
 /** Open a build from a sheet, and step back out of every sheet. */
@@ -536,7 +537,7 @@ addEventListener("hashchange", () => run(fromLink));
 
 async function start() {
   history.replaceState(null, "");                 // after a reload no sheet is open
-  $("main").replaceChildren(h("div", { class: "wait" }, h("img", { src: "icon-192.png", alt: "" }), h("i"), h("p", { id: "step" }, "Starting…"),
+  $("main").replaceChildren(h("div", { class: "wait" }, h("img", { src: "icon-192.png", alt: "" }), h("i"), h("p", { id: "step" }, "Starting…"), h("p", { class: "warning small" }, "Phone test version"),
     h("p", { class: "dim small" }, "The first time takes longer: it downloads Python, then keeps it on your phone.")));
   for (const b of document.querySelectorAll("header button, nav button")) b.disabled = true;
   try { await python; } catch (e) {
