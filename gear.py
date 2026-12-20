@@ -272,7 +272,23 @@ class Item:
         self.weapon_attack = 0       # an AB put on the weapon (Keen Edge, Elemental Weapon, Darkfire): like Attack Bonus
         self.custom = False
         self.unread = []
+        if self.text.strip():
+            self._read_once()
+
+    _READ = {}
+
+    def _read_once(self):
+        """Reads the text, or copies what the same text gave before: the goal searches ask for the same gear again and
+        again. (The skills' names are only known once a Gear was made, so they're part of the key.)"""
+        key = (self.slot, self.text, self.name, self.base, len(SKILLS))
+        own = lambda d: {k: v.copy() if isinstance(v, (list, dict)) else v for k, v in d.items()}
+        if key in Item._READ:
+            self.__dict__.update(own(Item._READ[key]))
+            return
         self._read()
+        if len(Item._READ) > 500:
+            Item._READ.clear()
+        Item._READ[key] = own(self.__dict__)
 
     def is_magical(self):
         """Has the item any property at all? ("Restricted" weapon enchantments need a non-magical weapon.)"""

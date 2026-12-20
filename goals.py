@@ -121,6 +121,11 @@ def expertise_mode(p, level):
 
 
 def measure(p, level, key=None):
+    with p.still():
+        return _measure(p, level, key)
+
+
+def _measure(p, level, key):
     """{number: value} with the build's gear and buffs, as Numbers shows them. "ACx" (AC with the build's best Expertise
     on) is only worked out when it's the number asked for."""
     n = N.Buffed(p, level)
@@ -242,6 +247,10 @@ class Search:
         if buffs:                                  # measured before: start again from the build's own ticks
             b.buffs = dict(b.buffs or {}, active=list((self.start.buffs or {}).get("active") or []))
         p = R.Planner(self.d, b)
+        with p.still():
+            return self._gain(p, b, buffs)
+
+    def _gain(self, p, b, buffs):
         m = measure(p, self.last, self.key)
         ticked = []
         if buffs:
@@ -313,16 +322,17 @@ class Search:
                 return
             p = R.Planner(self.d, b)
             empty, filled = [], []
-            for lv in range(done[-1][0] if done else 1, self.last + 1):
-                for k, kind, cid in p.slots_at(lv):
-                    if not p.slot_allows(kind, cid, chain[i], lv)[0]:
-                        continue
-                    was = b.levels[lv - 1]["feats"].get(k)
-                    if was in chain:
-                        continue
-                    if [w for w in p.check_feat(chain[i], lv, p.owned_for_pick(lv, k)) if not w.startswith("~")]:
-                        continue
-                    (empty if was is None else filled).append((lv, k, was))
+            with p.still():                                # nothing is placed until after this loop
+                for lv in range(done[-1][0] if done else 1, self.last + 1):
+                    for k, kind, cid in p.slots_at(lv):
+                        if not p.slot_allows(kind, cid, chain[i], lv)[0]:
+                            continue
+                        was = b.levels[lv - 1]["feats"].get(k)
+                        if was in chain:
+                            continue
+                        if [w for w in p.check_feat(chain[i], lv, p.owned_for_pick(lv, k)) if not w.startswith("~")]:
+                            continue
+                        (empty if was is None else filled).append((lv, k, was))
             for group in (empty, filled):
                 before = len(found)
                 for lv, k, was in group:

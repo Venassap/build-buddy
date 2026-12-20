@@ -113,7 +113,7 @@ class Numbers:
         self.soft = self.class_soft_abilities()
         self.ab = {a: v + self.soft.get(a, 0) for a, v in self.hard.items()}
         self.mods = {a: R.mod(v) for a, v in self.ab.items()}
-        self._skill_parse = {}
+        self._skill_parse = self.d.skill_parse
 
     def class_soft_abilities(self):
         out = self._class_soft_abilities()

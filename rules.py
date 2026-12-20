@@ -4,6 +4,8 @@ Everything here reads the data files in data\\ (made by tools\\*.py from the gam
 and the Arelith wiki). No window code: the planner window (build_buddy.py) and the tests use this.
 The PGCC is the final word on legality; this is a planning aid.
 """
+import contextlib
+import functools
 import json
 import re
 import os
@@ -273,6 +275,8 @@ class GameData:
     """All the tables a build is checked against, loaded once."""
 
     def __init__(self):
+        self.scripted = {}                  # Planner.scripted_grants()'s answers: they only depend on the data
+        self.skill_parse = {}               # the same for Numbers._parse_skill_bonus()
         c = _load("classes.json")
         self.classes = {k["id"]: k for k in c["classes"]}
         self.class_by_name = {k["name"]: k for k in c["classes"]}
@@ -422,13 +426,46 @@ class Problem:
         return f"{self.kind} L{self.level}: {self.text}"
 
 
+def _kept(fn):
+    """Inside Planner.still(), an answer is worked out once and kept. Callers get their own copy, so they can change it."""
+    name = fn.__name__
+
+    @functools.wraps(fn)
+    def ask(self, *args, **kw):
+        if self._answers is None or kw:
+            return fn(self, *args, **kw)
+        key = (name, args, self._in_warpriest, self._in_oath)
+        if key not in self._answers:
+            self._answers[key] = fn(self, *args)
+        out = self._answers[key]
+        return out.copy() if isinstance(out, (list, dict, set)) else out
+    return ask
+
+
 class Planner:
     """Works out everything a build gives, level by level, and what's wrong with it."""
 
     def __init__(self, data, build):
         self.d, self.b = data, build
+        self._answers = None                     # see still()
+        self._in_warpriest = self._in_oath = False
+
+    @contextlib.contextmanager
+    def still(self):
+        """While the build's race, abilities, levels, feats and choices don't change: the answers everything asks for again
+        and again (classes, owned feats, abilities) are kept. "What could raise this?" tries hundreds of changes, so
+        this makes it many times faster. Never change the build inside it (gear, skills and buffs are fine)."""
+        if self._answers is not None:
+            yield
+            return
+        self._answers = {}
+        try:
+            yield
+        finally:
+            self._answers = None
 
     # ------------------------------------------------------------ levels and classes
+    @_kept
     def classes_up_to(self, level):
         """{class id: class levels} after character level `level`."""
         out = {}
@@ -437,6 +474,7 @@ class Planner:
                 out[lv["class"]] = out.get(lv["class"], 0) + 1
         return out
 
+    @_kept
     def class_level_at(self, level):
         """(class id, its class level) of character level `level` (1-based)."""
         cid = self.b.levels[level - 1]["class"]
@@ -444,6 +482,7 @@ class Planner:
             return None, 0
         return cid, self.classes_up_to(level)[cid]
 
+    @_kept
     def last_level(self):
         n = 0
         for i, lv in enumerate(self.b.levels):
@@ -509,6 +548,7 @@ class Planner:
         name = self.bloodline_name()
         return RACE_BLOODLINES[self.race()["name"]][name] if name else None
 
+    @_kept
     def race_abilities(self):
         """The race's ability changes, its Bloodline Pact and award subrace (Rakshasa...) included."""
         r = self.race()
@@ -554,6 +594,7 @@ class Planner:
             return r["name"]
         return f"{t[0]} ({r['name']}" + (f", {h[0]} Heritage" if h else "") + ")"
 
+    @_kept
     def start_abilities(self):
         """Scores at level 1: point buy + race (and its Bloodline Pact) + ability Gifts (hard)."""
         out = dict(self.b.base)
@@ -565,6 +606,7 @@ class Planner:
                 out[ABILITY_GIFTS[g]] += 2
         return out
 
+    @_kept
     def abilities(self, level):
         """Hard scores at character level `level` (increases and Great/Legendary Ability
         taken up to and including that level)."""
@@ -619,6 +661,7 @@ class Planner:
                     out.append(ws["id"])
         return out
 
+    @_kept
     def cleric_path(self, level=MAX_LEVEL):
         """The Cleric Path picked at or before `level`, or None."""
         for lv in range(1, min(level, MAX_LEVEL) + 1):
@@ -628,6 +671,7 @@ class Planner:
                     return name
         return None
 
+    @_kept
     def oath(self, level=MAX_LEVEL):
         """The Paladin Oath picked at or before `level`, or None."""
         for lv in range(1, min(level, MAX_LEVEL) + 1):
@@ -636,6 +680,7 @@ class Planner:
                     return self.d.feat_name(fid)
         return None
 
+    @_kept
     def granted_at(self, level):
         """Feats this character level grants: class feats at that class level, race feats at 1."""
         out = []
@@ -689,7 +734,7 @@ class Planner:
             if before < 7 <= now and ranger_lv < 7 and "Woodland Stride" in self.d.feat_by_name:
                 out.append(self.d.feat_by_name["Woodland Stride"]["id"])
         if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level) and \
-                not getattr(self, "_in_oath", False):
+                not self._in_oath:
             oath = self.oath(level)
             ids = [self.d.class_by_name[k]["id"] for k in OATH_CLASSES if k in self.d.class_by_name]
             eff = sum(self.classes_up_to(level).get(i, 0) for i in ids)
@@ -757,7 +802,7 @@ class Planner:
             for at, names in (PATH_GRANTS.get(path) or {}).items():
                 if before < at <= eff or (first and at <= eff):
                     out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
-        if not getattr(self, "_in_warpriest", False):
+        if not self._in_warpriest:
             out += self._warpriest_specializations(level)
         if cid is not None and self.d.classes[cid]["name"] == "Cleric" and n >= 3:
             path = self.cleric_path(level)
@@ -829,22 +874,25 @@ class Planner:
             out.append(("bonus", "bonus", cid))
         return out
 
+    @_kept
     def owned_before(self, level):
         """Feat ids owned when picking at `level`: what this and earlier levels grant (a path
         token granted at 3 is used at 3) plus the picks of earlier levels (a feat picked at a
         level, e.g. a Path giving weapon proficiencies, can't be a requirement at that level)."""
-        out = set()
-        for lv in range(1, min(level, MAX_LEVEL) + 1):
-            out.update(self.granted_at(lv))
-        for lv in range(1, level):
-            for fid in self.b.levels[lv - 1]["feats"].values():
-                out.add(fid)
-                out.update(self.scripted_grants(fid))
-                other = FREE_WITH.get(self.d.feat_name(fid))
-                if other and other in self.d.feat_by_name:
-                    out.add(self.d.feat_by_name[other]["id"])
+        if level < 1:
+            return set()
+        out = self.owned_before(level - 1)
+        if level <= MAX_LEVEL:
+            out.update(self.granted_at(level))
+        for fid in self.b.levels[level - 2]["feats"].values() if level > 1 else ():
+            out.add(fid)
+            out.update(self.scripted_grants(fid))
+            other = FREE_WITH.get(self.d.feat_name(fid))
+            if other and other in self.d.feat_by_name:
+                out.add(self.d.feat_by_name[other]["id"])
         return out
 
+    @_kept
     def owned_at(self, level):
         """Feat ids a character of `level` has: grants and picks up to and including that level (owned_before(level
         + 1) also counted the next level's grants - Numbers at 13 showed a feat granted at 14)."""
@@ -860,6 +908,12 @@ class Planner:
         """Feats a picked feat gives through Arelith's scripts once the level-up is done, read from
         its description ("Weapon Proficiency: Simple", "Armor Proficiency: Light, Medium, Shield").
         Path of the Cleric is the default path: the Cleric's usual simple weapons, all armour, shields."""
+        kept = self.d.scripted
+        if (fid, auto) not in kept:
+            kept[fid, auto] = self._scripted_grants(fid, auto)
+        return list(kept[fid, auto])
+
+    def _scripted_grants(self, fid, auto):
         f = self.d.feats.get(fid)
         if not f:
             return []
@@ -928,15 +982,17 @@ class Planner:
             return False, "a bonus-feat-only pick (needs a class bonus slot)"
         return False, "not open to your classes"
 
+    @_kept
+    def _points_by_level(self):
+        """[(class id, skill points)] for each level that has a class."""
+        return [(self.b.levels[lv - 1]["class"], self.skill_points_at(lv)) for lv in range(1, self.last_level() + 1)]
+
     def reachable_ranks(self, skill_id, level):
         """The most ranks this skill could have at `level` if every point went there,
         given each level's class (class skill: level + 3 cap, 1 point; cross-class: half, 2 points)."""
         ranks, pool = 0, 0
-        for lv in range(1, level + 1):
-            cid, _ = self.class_level_at(lv)
-            if cid is None:
-                break
-            pool += self.skill_points_at(lv)
+        for lv, (cid, points) in enumerate(self._points_by_level()[:level], 1):
+            pool += points
             is_class = skill_id in self.d.classes[cid]["class_skill_ids"]
             cap = lv + 3 if is_class else (lv + 3) // 2
             cost = 1 if is_class else 2
@@ -1116,6 +1172,7 @@ class Planner:
         return best if known else None
 
     # ------------------------------------------------------------ skills
+    @_kept
     def skill_points_at(self, level):
         cid, _ = self.class_level_at(level)
         if cid is None:
@@ -1235,6 +1292,10 @@ class Planner:
         return out
 
     def problems(self):
+        with self.still():
+            return self._problems()
+
+    def _problems(self):
         out = []
         d, b = self.d, self.b
         last = self.last_level()
