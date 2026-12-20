@@ -15,7 +15,7 @@ English.
 | `gear.py` | Item properties as the game words them, read into effects. `Gear`, `Item`, `SLOTS`. |
 | `buffs.py` | Buffs (spells, songs, potions, class abilities). Each turns into a pseudo-item for `Buffed`. `READS_BUFFED` lists buffs rebuilt after the other buffs, because they depend on buffed scores. |
 | `casting.py`, `songs.py`, `cavalier.py`, `shapes.py` | Caster levels, Bard Songs, Cavalier, Druid shapes and totems. |
-| `enchant.py`, `assembly.py`, `essences.py`, `shopping.py` | Dweomercraft (enchanting, runes), assembly templates, weapon essences and the shopping list. |
+| `enchant.py`, `assembly.py`, `essences.py`, `shopping.py` | Dweomercraft (enchanting, runes; `enchant.Workbench` is one item at the basin, for the window and the phone), assembly templates, weapon essences and the shopping list. |
 | `spells.py` | Who casts which spell (`data/spells.json`), and where each buff can come from: the build's own classes, an item or a friend. It labels, it never locks. `spellbook()` is what the Spells tab shows: spells by class and level, and slots a day. Picked spells of classes that learn a set number are in `Build.spells_known`; the rules for them are in `rules.py` (`spells_to_know()`, `spell_problems()`). |
 | `goals.py` | "What could raise this?": tries legal changes (feats, abilities, skills, buffs, class levels) on a copy and measures them with `bb_numbers`. |
 | `sharetext.py` | "Share as text": the finished build as a short text for a chat or forum, with the parts asked for. |

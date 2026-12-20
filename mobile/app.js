@@ -471,13 +471,86 @@ async function openItem(slot) {
       return f;
     }));
   }
+  async function enchanted() {
+    const now = await ask("item", slot);
+    text.value = now.text;
+    await look();
+    await readings();
+  }
   await look();
   await readings();
   await sheet(() => ({ title: slot, body: [
     h("label", { class: "field" }, h("span", {}, "Name"), name), base && h("label", { class: "field" }, h("span", {}, it.base_label), base), more,
-    h("label", { class: "field" }, h("span", {}, "Properties"), text), read],
+    h("label", { class: "field" }, h("span", {}, "Properties"), text),
+    h("div", { class: "buttons" }, h("button", { onclick: () => { clearTimeout(job); keep(); run(() => openEnchanter(slot, enchanted)); } }, "Enchant this…")), read],
   foot: [h("button", { class: "danger", onclick: () => { clearTimeout(job); back(); edit("item", slot, "", "", "", {}); } }, "Clear slot"), h("button", { class: "main", onclick: () => { keep(); back(); } }, "Done")] }), { live: false });
 }
+
+// ---------------------------------------------------------------- the Enchanter
+const motes = n => `${n} mote${n === 1 ? "" : "s"}`;
+/** Nothing touches the item until "Enchant it": the list of what's prepared lives here. done() runs after that. */
+async function openEnchanter(slot, done) {
+  const st = { rune: 0, list: [], stack: slot === "Ammo" ? 500 : 50 };
+  const now = () => [slot, st.rune, st.list, st.stack];
+  const s = await sheet(async () => {
+    const e = await ask("enchanting", ...now()), w = e.who;
+    const again = () => run(() => s.draw());
+    const crafter = o => { const n = { ...w, ...o }; edit("crafter", n.on, n.level, n.tier, n.improved); };
+    const tick = (on, text, change) => { const c = h("input", { type: "checkbox", onchange: () => change(c.checked) }); c.checked = on; return h("label", { class: "tick" }, c, text); };
+    const level = h("input", { type: "number", inputmode: "numeric", min: 1, max: 30, value: w.level, onchange: () => crafter({ level: +level.value || 1 }) });
+    const stack = e.stack && h("input", { type: "number", inputmode: "numeric", min: 1, max: 9999, value: e.stack, onchange: () => { st.stack = +stack.value || 1; again(); } });
+    const left = e.free - e.motes;
+    return { title: "Enchant: " + e.name, body: [
+      h("div", { class: "chips" }, h("div", {}, h("b", { class: left < 0 ? "error" : "" }, String(left)), h("small", {}, left < 0 ? "Motes too many" : "Free motes left")),
+        h("div", {}, h("b", {}, String(e.motes)), h("small", {}, "Motes to add")), h("div", {}, h("b", {}, e.gold.toLocaleString("en")), h("small", {}, "Gold"))),
+      e.warnings.map(x => h("p", { class: "warning small" }, x)),
+      h("h2", {}, "What you're adding"),
+      e.prepared.map((x, i) => h("div", { class: "line" }, h("div", { class: "row grow" }, h("span", { class: "grow" }, x.line, h("small", {}, `${motes(x.motes)}, ${x.gold.toLocaleString("en")} gold`))),
+        h("button", { class: "icon", "aria-label": "Take off " + x.line, onclick: () => { st.list.splice(i, 1); again(); } }, "✕"))),
+      !e.prepared.length && h("p", { class: "dim small" }, "Nothing yet. The item doesn't change until you tap Enchant it."),
+      h("div", { class: "buttons" }, h("button", { class: e.prepared.length ? "" : "main", onclick: () => run(() => pickAspects(now, st, s)) }, "Add an enchantment")),
+      stack && h("label", { class: "field" }, h("span", {}, "How many in the stack"), stack, h("small", { class: "warning" }, "The basin charges the gold for every one of them. Assembly Templates are only in the PC version for now.")),
+      e.rune.has ? h("p", { class: "small" }, h("b", {}, "Rune: "), e.rune.has) :
+        select("Put a crafted rune on it", String(e.rune.tier), e.rune.options, v => { st.rune = +v; again(); }, [`The motes it adds, and the level the item then needs. It takes ${e.rune.kind}.`]),
+      e.script && [tick(e.script.known, `${w.on ? "The crafter" : "My character"} knows a ${e.script.name} language`, v => edit("reads_rune", e.script.name, v)),
+        h("p", { class: "dim small" }, `Without one, the rune gives no motes. Any of: ${e.script.langs}.`)],
+      h("h2", {}, "Who enchants it"),
+      tick(w.on, "Someone else enchants it", v => crafter({ on: v })),
+      w.on ? [h("label", { class: "field" }, h("span", {}, "Their level"), level), select("Their Dweomercraft tier", String(w.tier), ["0", "1", "2", "3"], v => crafter({ tier: +v })),
+        w.tier > w.max && h("p", { class: "warning small" }, `At level ${w.level} the highest tier is ${w.max}, so that's what counts.`),
+        tick(w.improved, "They have Improved Dweomercrafting (reads every rune)", v => crafter({ improved: v }))] :
+        [h("p", { class: "small" }, "You: " + w.you), w.why.map(part)],
+      h("details", { open: opened.has("motes"), ontoggle: remember("motes") }, h("summary", {}, h("b", {}, "Free motes before this"), String(e.free)), h("div", {}, e.cap.map(part)))],
+    foot: [h("button", { class: "main", disabled: !e.ready, onclick: () => run(async () => {
+      const no = await ask("do:enchant", ...now());
+      if (no) return toast(no);
+      back();
+      await changed();
+      await done();
+      toast("Enchanted. The new lines are in the item's properties.");
+    }) }, "Enchant it")] };
+  });
+}
+const pickAspects = (now, st, bench) => sheet(async s => {
+  const a = await ask("aspects", ...now());
+  const add = p => run(async () => {
+    if (p.bad) return toast("Can't add: " + p.bad + ".");
+    st.list.push([p.label, p.choice]);
+    await s.draw();
+    await bench.draw();
+    toast(p.warn || `Added ${p.choice || p.label.split(": ")[0]} ${p.choice ? p.name : ""}`.trim() + ".", p.warn ? 7000 : 2000);
+  });
+  const look = p => p.bad || p.motes > a.left ? "dim" : "";
+  return { title: a.left < 0 ? `${motes(-a.left)} too many` : `${motes(a.left)} left`, body: [
+    a.groups.map(g => h("details", { open: opened.has("aspect " + g.group), ontoggle: remember("aspect " + g.group) },
+      h("summary", {}, h("b", { class: g.motes[0] > a.left ? "dim" : "" }, g.group), g.motes.length > 1 ? `${g.motes[0]} to ${g.motes.at(-1)} motes` : motes(g.motes[0])),
+      h("div", {}, g.note && h("p", { class: "dim small" }, g.note[0].toUpperCase() + g.note.slice(1) + "."),
+        g.rows.map(r => r.picks.length === 1 ? h("button", { class: "spell plain pick", onclick: () => add(r.picks[0]) },
+          h("span", { class: "grow " + look(r.picks[0]) }, r.what, r.picks[0].bad && h("small", {}, r.picks[0].bad)), h("span", { class: "dim" }, r.what === r.picks[0].name ? motes(r.picks[0].motes) : `${r.picks[0].name}, ${motes(r.picks[0].motes)}`)) :
+          h("div", { class: "spell" }, h("span", { class: "grow pad" }, r.what, r.picks.every(p => p.bad) && h("small", {}, r.picks[0].bad)),
+            r.picks.map(p => h("button", { class: look(p), "aria-label": `${r.what} ${p.name}, ${motes(p.motes)}`, onclick: () => add(p) }, p.name.replace("Level ", ""))))))))],
+  foot: [h("button", { class: "main", onclick: back }, "Done")] };
+}, { live: false });
 
 // ---------------------------------------------------------------- Buffs
 const opened = new Set(["Hit points"]);

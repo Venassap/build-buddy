@@ -88,6 +88,9 @@ details > div { padding: 0 12px 10px; }
 .spell { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--edge); }
 .spell .grow { flex: 1; min-width: 0; min-height: 48px; padding: 6px 0; overflow-wrap: anywhere; }
 .spell small { display: block; color: var(--dim); font-size: 13px; }
+.spell > button { min-width: 48px; padding: 6px 8px; margin: 4px 0; }
+.spell .pad { padding: 12px 0; }
+button.pick { width: 100%; border-radius: 0; margin: 0; }
 .busy { margin: 24px 0 8px; text-align: center; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }

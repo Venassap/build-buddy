@@ -4032,6 +4032,31 @@ phone("do:spell_sooner", "Bard", 1, _names[1])
 check("...learn it sooner", (phone("dump")["spells_known"]["Bard"]["1"][:2], phone("spell", "Bard", 1, _names[1])["sooner"]), ([_names[1], _names[0]], False))
 check("...and only picked ones", sum(len(x["rows"]) for x in phone("spells", "", "", False, True)["books"][0]["levels"]), _l1["know"])
 
+# the Enchanter: the same workbench as the PC's window
+_b = bardb([("Wizard", 30)])
+_b.gear = {"Helmet": {"name": "Headband", "text": "Armor Bonus: +2 (AC Deflection Modifier)"}, "Cloak": {"name": "C", "text": ""}}
+phone("load", _b.to_json())
+_e = phone("enchanting", "Cloak")
+_w = EN.Workbench(_b, "Cloak")
+_w.who = (30, EN.tier(N.Numbers(R.Planner(D, _b), 30))[0])
+check("Phone Enchanter: the free motes of the rules", _e["free"], _w.cap()["free"])
+_list = [["Ability: +1", "Int"], ["Skills: +2", "Lore"]]
+_e = phone("enchanting", "Cloak", 2, _list)
+check("...motes and gold of what's prepared", (_e["motes"], _e["gold"], _e["ready"]), (10, EN.gold(0, 10), True))
+_free = {p["choice"]: p["bad"] for g in phone("aspects", "Cloak", 0, _list)["groups"] if g["group"] == "Ability" for r in g["rows"] for p in r["picks"]}
+check("...the same ability twice is refused, another isn't", (bool(_free["Int"]), bool(_free["Dex"])), (True, False))
+phone("do:enchant", "Cloak", 2, _list)
+check("...enchanting writes the lines, and marks what was added", (phone("dump")["gear"]["Cloak"]["text"].splitlines()[0], len(phone("dump")["gear"]["Cloak"]["added"])),
+      ("Tier 2 Rune (crafted, Thorass)", 2))
+check("...and the next time it counts what you added", phone("enchanting", "Cloak")["free"], _e["free"] - 10)
+_ac = next(p for g in phone("aspects", "Helmet")["groups"] if g["group"] == "Armor" for r in g["rows"] for p in r["picks"])
+phone("do:enchant", "Helmet", 0, [["Armor: +1", ""]])
+check("...a new AC replaces a better one, and says so", ("even if that's better" in _ac["warn"], phone("dump")["gear"]["Helmet"]["text"]), (True, "+1 AC"))
+check("...too many motes: nothing happens", (bool(phone("do:enchant", "Cloak", 0, [["Ability: +1", x] for x in ("Str", "Dex", "Con", "Wis")])),
+                                             len(phone("dump")["gear"]["Cloak"]["added"])), (True, 2))
+phone("do:crafter", True, 10, 3, False)
+check("...someone else's level and tier count", phone("enchanting", "Boots")["free"], 12)
+
 
 def phone_refuses(*a):
     try:

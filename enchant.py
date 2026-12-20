@@ -517,3 +517,85 @@ def clash(item, a, choice):
     if g == "Darkvision" and "Darkvision" in item.feats:
         return "already has darkvision"
     return None
+
+
+class Workbench:
+    """One item at the basin: what's prepared for it, the motes and gold, and imbuing it. The Enchanter window and the phone
+    version both work through this. `who`: (level, tier) of whoever enchants; `can_read`: can they read its rune?"""
+
+    def __init__(self, build, slot):
+        d = build.gear.get(slot) or {}
+        self.slot, self.text = slot, d.get("text", "")
+        mine = [l.strip() for l in self.text.splitlines()]
+        self.added = [a for a in d.get("added", []) if a.strip() in mine]
+        self.item = G.Item(slot, self.text, d.get("name", ""), d.get("base"))
+        self.weapon = G.weapons().get(self.item.base) if slot in ("Main hand", "Off hand") and self.item.base else None
+        self.prepared = []                       # [(label, aspect, choice, motes, line)]
+        self.rune_tier = 0                       # a crafted rune to put on
+        self.stack = 1                           # ammunition and thrown weapons: the gold is for each one
+        self.who, self.can_read = (30, 3), True
+
+    def base(self):
+        """The item's text as it'll be, without the lines the prepared aspects replace."""
+        text = self.text
+        for p in self.prepared:
+            gone = replaced(text, p[1], p[2], self.slot)
+            text = "\n".join(l for l in text.splitlines() if l not in gone)
+        return text
+
+    def kept(self):
+        """The lines imbued earlier that stay."""
+        left = [l.strip() for l in self.base().splitlines()]
+        return [a for a in self.added if a.strip() in left]
+
+    def rune_line(self):
+        return f"Tier {self.rune_tier} Rune (crafted, Thorass)"
+
+    def runed(self):
+        """The item as it'll be before the prepared aspects, with the rune put on it."""
+        return G.Item(self.slot, self.base() + ("\n" + self.rune_line() if self.rune_tier else ""), self.item.name, self.item.base)
+
+    def cap(self):
+        return capacity(*self.who, self.runed(), self.weapon, self.kept(), self.can_read)
+
+    def refuse(self, a, choice):
+        """(why this can't be added or None, the item's lines it replaces)."""
+        text = self.base() + "".join("\n" + p[4] for p in self.prepared)
+        why = clash(G.Item(self.slot, text, self.item.name, self.item.base), a, choice)
+        if why:
+            return why, []
+        key = replace_key(a, choice)
+        if key and any(replace_key(p[1], p[2]) == key for p in self.prepared):
+            return "only one of these fits on an item, and it's already on the list", []
+        gone = replaced(self.text, a, choice, self.slot)
+        if aspect_line(a, choice, self.slot) in [l.strip() for l in gone]:
+            return "the item already has exactly this", []
+        return None, gone
+
+    def put(self, label, a, choice):
+        self.prepared.append((label + (f" - {choice}" if choice else ""), a, choice, aspect_motes(a, self.weapon),
+                              aspect_line(a, choice, self.slot)))
+
+    def costs(self):
+        """(motes, gold, [gold of each prepared aspect], too many motes?)."""
+        # the gold goes by the motes before anything is replaced (the basin, user 2026-11-29: a dagger with 18 motes,
+        # AB +2 -> +1: 8,278 for motes 19-22)
+        run = capacity(*self.who, self.item, self.weapon, self.added)["used"]
+        each, motes = [], 0
+        for _, a, _, m, _ in self.prepared:
+            each.append(gold(run, m, self.stack) if m else
+                        300 * self.stack if len(self.prepared) == 1 and a["group"] == "Light" else 0)
+            run += m
+            motes += m
+        # the cap can be below 0 (the basin shows it too): a rune can still go on
+        return motes, sum(each), each, motes > max(0, self.cap()["free"])
+
+    def imbue(self, build):
+        """Add the lines to the item's text. False when there's nothing to add, or too many motes."""
+        if self.costs()[3] or not self.prepared and not self.rune_tier:
+            return False
+        lines = [p[4] for p in self.prepared]
+        d = build.gear.setdefault(self.slot, {})
+        d["text"] = (self.base().rstrip() + "\n" + "\n".join([self.rune_line()] * bool(self.rune_tier) + lines)).strip()
+        d["added"] = self.kept() + lines                                # what you imbued (the cap)
+        return True

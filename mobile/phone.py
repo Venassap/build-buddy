@@ -6,10 +6,12 @@ import re
 
 import rules as R
 import bb_numbers as N
+import assembly as AT
 import buffs as BF
 import classlines as CLL
 import compendiums as CM
 import damage as DM
+import enchant as EN
 import essences as ES
 import gear as G
 import goals as GO
@@ -711,6 +713,111 @@ class Phone:
             new["template"] = dict(old["template"], lines=left)
         self.b.gear[slot] = new
 
+    # ------------------------------------------------------------ the Enchanter
+    def _bench(self, slot, rune=0, prepared=(), stack=1):
+        """(enchant.Workbench, Numbers) with the prepared [[aspect label, choice]] on it. The page keeps the list."""
+        if slot not in G.SLOTS:
+            raise ValueError(slot)
+        G.Gear(self.d, {})                            # it loads the skills' names
+        p = self._p()
+        nums = N.Numbers(p, p.last_level() or 1)
+        w, ov, c = EN.Workbench(self.b, slot), self.b.overrides, self._crafter()
+        if not EN.rune(w.item)[0]:
+            w.rune_tier = int(rune) if str(rune) in EN.data()["mote_cap"]["rune"] else 0
+        w.stack = max(1, min(9999, int(stack or 1))) if AT.applies(slot, w.item.base) else 1
+        w.who = (c["level"], min(c["tier"], EN.tier_cap(c["level"]))) if c["on"] else (nums.level, EN.tier(nums)[0])
+        feats = ({"Improved Dweomercrafting"} if c["improved"] else ()) if c["on"] else nums.feats
+        w.script = EN.script(w.item) if EN.rune(w.item)[0] else ""
+        known = (c["scripts"] if c["on"] else ov.get("rune_scripts")) or []
+        w.can_read, w.must_know = EN.reads(w.script, feats, known), not EN.reads(w.script, feats)
+        mine = dict(EN.aspects(slot, w.weapon))
+        for label, choice in prepared:
+            a = mine[label]
+            if choice not in (EN.choices(a, nums) or [""]):
+                raise ValueError(choice)
+            why = w.refuse(a, choice)[0]
+            if why:
+                raise ValueError(f"Can't add {label}: {why}.")
+            w.put(label, a, choice)
+        return w, nums
+
+    def _crafter(self):
+        c = self.b.overrides.get("crafter") or {}
+        return {"on": bool(c.get("on")), "level": min(30, max(1, int(c.get("level", 30)))), "tier": int(c.get("tier", 3)),
+                "improved": bool(c.get("improved")), "scripts": c.get("scripts") or []}
+
+    def enchanting(self, slot, rune=0, prepared=(), stack=1):
+        w, nums = self._bench(slot, rune, prepared, stack)
+        tier, kind, parts = EN.tier(nums)
+        cap, (motes, gold, each, over), c = w.cap(), w.costs(), self._crafter()
+        own, _ = EN.rune(w.item)
+        rt, nat = EN.rune(w.runed())
+        need, warn = EN.rune_level(rt, nat), []
+        if need > nums.level:
+            warn.append(f"A crafted Tier {rt} rune makes the item need level {need}, and your build is level {nums.level}. "
+                        "You can still add it, but your character can't use the item until then.")
+        if cap["floored"]:
+            warn.append("Already enchanted this item in game? It's naturally runic and over its cap, so what you added counts "
+                        "differently from what it came with, and the free motes can be wrong. Delete the lines you added from "
+                        "the item's text, then add them here.")
+        kinds = EN.rune_kind(slot, w.item.base)
+        made = [["Level", cap["level"]], ["Dweomercraft tier", cap["tier"]], ["Moteful", cap["moteful"]], ["Rune", cap["rune"]]] + \
+            [[what, -v] for what, v in cap["parts"]]
+        return {"name": w.item.name or slot, "free": cap["free"], "cap": [[a, f"{v:+d}"] for a, v in made if v], "warnings": warn,
+                "who": dict(c, max=EN.tier_cap(c["level"]), you=f"Tier {tier} ({kind}) at level {nums.level}" if tier else
+                            f"Tier 0 at level {nums.level}: caster levels, crafting feats or 10 Craft Mastery hard ranks give one",
+                            why=[[a, f"{v:+d}"] for a, v in parts]),
+                "rune": {"has": f"Tier {own}, {'naturally runic' if EN.rune(w.item)[1] else 'crafted'}" +
+                         (f", {w.script}" if w.script else "") if own else "", "tier": w.rune_tier,
+                         "kind": f"a {kinds} Rune" if kinds else "Woven, Forged, Etched, Blade or Bejeweled, by what the item is made of",
+                         "options": [["0", "None"]] + [[t, f"{EN.RUNE_GRADES[int(t)]} (tier {t}): +{v['crafted']}, level {v['ilr']}"]
+                                                       for t, v in EN.data()["mote_cap"]["rune"].items()]},
+                "script": {"name": w.script, "known": w.can_read, "langs": ", ".join(EN.data()["runic_scripts"][w.script])}
+                if w.must_know else None,
+                "stack": w.stack if AT.applies(slot, w.item.base) else None, "motes": motes, "gold": gold, "over": over,
+                "ready": not over and bool(w.prepared or w.rune_tier),
+                "prepared": [{"label": x[0], "line": x[4], "motes": x[3], "gold": g} for x, g in zip(w.prepared, each)]}
+
+    def aspects(self, slot, rune=0, prepared=(), stack=1):
+        """What can be added: [{"group", "note", "motes", "rows": [{"what", "picks": [{"label", "choice", "name", "motes", "bad",
+        "warn"}]}]}], and the motes left."""
+        w, nums = self._bench(slot, rune, prepared, stack)
+        groups = {}
+        for label, a in EN.aspects(slot, w.weapon):
+            g = groups.setdefault(a["group"], {"group": a["group"], "notes": [], "motes": [], "rows": {}})
+            m = EN.aspect_motes(a, w.weapon)
+            g["motes"].append(m)
+            if a.get("note"):
+                g["notes"].append(a["note"])
+            for choice in EN.choices(a, nums) or [""]:
+                why, gone = w.refuse(a, choice)
+                g["rows"].setdefault(choice or a["name"], []).append({
+                    "label": label, "choice": choice, "name": a["name"], "motes": m, "bad": why or "",
+                    "warn": "This replaces what the item has, even if that's better: " + "; ".join(x.strip() for x in gone) +
+                    ("." if a["group"] in EN.REPLACE_TESTED else " (not tested in game for this property).") if gone else ""})
+        return {"left": w.cap()["free"] - w.costs()[0],
+                "groups": [{"group": g["group"], "note": "; ".join(g["notes"]), "motes": sorted(set(g["motes"])),
+                            "rows": [{"what": k, "picks": v} for k, v in g["rows"].items()]} for g in groups.values()]}
+
+    def do_crafter(self, on, level, tier, improved):
+        self.b.overrides["crafter"] = dict(self.b.overrides.get("crafter") or {}, on=bool(on), tier=max(0, min(3, int(tier))),
+                                           level=max(1, min(30, int(level or 1))), improved=bool(improved))
+
+    def do_reads_rune(self, script, on):
+        """Whoever enchants knows a language of this script (kept for you and for the other crafter apart)."""
+        if script not in EN.data()["runic_scripts"]:
+            raise ValueError(script)
+        ov, c = self.b.overrides, self._crafter()
+        known = [s for s in (c["scripts"] if c["on"] else ov.get("rune_scripts") or []) if s != script] + [script] * bool(on)
+        if c["on"]:
+            ov["crafter"] = dict(ov["crafter"], scripts=known)
+        else:
+            self._override("rune_scripts", known)
+
+    def do_enchant(self, slot, rune, prepared, stack=1):
+        if not self._bench(slot, rune, prepared, stack)[0].imbue(self.b):
+            return "That's too many motes for this item."
+
     # ------------------------------------------------------------ buffs
     def buffs(self):
         p, st = self._p(), self.b.buffs or {}
@@ -793,7 +900,7 @@ class Phone:
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
-         "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "buffs", "compendium", "from_compendium",
+         "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects", "buffs", "compendium", "from_compendium",
          "share_text")
 
 

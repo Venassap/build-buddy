@@ -1410,12 +1410,8 @@ class Enchanter(Dialog):
         self.level = p.last_level() or 1
         self.nums = N.Numbers(p, self.level)
         self.tier, self.kind, self.tier_parts = EN.tier(self.nums)
-        d = app.build.gear.get(slot, {})
-        self.base_text = d.get("text", "")
-        self.added = [a for a in d.get("added", []) if a.strip() in [l.strip() for l in self.base_text.splitlines()]]
-        self.item = G.Item(slot, self.base_text, d.get("name", ""), d.get("base"))
-        self.weapon = G.weapons().get(self.item.base) if slot in ("Main hand", "Off hand") and self.item.base else None
-        self.prepared = []          # [(label, aspect, choice, motes, line)]
+        self.bench = EN.Workbench(app.build, slot)
+        self.item, self.weapon, self.prepared = self.bench.item, self.bench.weapon, self.bench.prepared
         import assembly as AT
         self.stacks = AT.applies(slot, self.item.base)      # ammunition and thrown weapons: gold for each one
         self.stack = tk.StringVar(value="1" if not self.stacks else "500" if slot == "Ammo" else "50")
@@ -1600,27 +1596,11 @@ class Enchanter(Dialog):
         else:
             self.ilr_lbl.pack_forget()
 
-    def _base(self):
-        """The item's text as it'll be, without the lines the prepared aspects replace."""
-        text = self.base_text
-        for p in self.prepared:
-            gone = self.EN.replaced(text, p[1], p[2], self.slot)
-            text = "\n".join(l for l in text.splitlines() if l not in gone)
-        return text
-
-    def _added(self):
-        kept = [l.strip() for l in self._base().splitlines()]
-        return [a for a in self.added if a.strip() in kept]
-
     def _cap(self):
-        EN = self.EN
-        it = G.Item(self.slot, self._base(), self.item.name, self.item.base)
         r = self.rune.get()
-        if r and r != "(none)":
-            t = r.split()[1].rstrip(":")
-            it = G.Item(self.slot, self._base() + f"\nTier {t} Rune (crafted, Thorass)", self.item.name, self.item.base)
-        lv, tier_n, _ = self._crafter()
-        return EN.capacity(lv, tier_n, it, self.weapon, self._added(), self._reads()), it
+        self.bench.rune_tier = int(r.split()[1].rstrip(":")) if r and r != "(none)" else 0
+        self.bench.who, self.bench.can_read, self.bench.stack = self._crafter()[:2], self._reads(), self._stack()
+        return self.bench.cap(), self.bench.runed()
 
     def _reads(self):
         return self.EN.reads(self.script, self._crafter()[2], [self.script] if self.knows.get() else [])
@@ -1636,29 +1616,16 @@ class Enchanter(Dialog):
         self.choice.set(ch[0] if ch else "")
         self.refresh()
 
-    def _with_prepared(self):
-        text = self._base() + "".join("\n" + p[4] for p in self.prepared)
-        return G.Item(self.slot, text, self.item.name, self.item.base)
-
     def add(self):
         lbl, a = self._current()
         if not a:
             return
         choice = self.choice.get()
-        why = self.EN.clash(self._with_prepared(), a, choice)
+        why, gone = self.bench.refuse(a, choice)
         if why:
             self.note.configure(text="Can't add: " + why + ".", fg=ERROR)
             return
-        key = self.EN.replace_key(a, choice)
-        if key and any(self.EN.replace_key(p[1], p[2]) == key for p in self.prepared):
-            self.note.configure(text="Can't add: only one of these fits on an item, and it's already on the list.", fg=ERROR)
-            return
-        line = self.EN.aspect_line(a, choice, self.slot)
-        gone = self.EN.replaced(self.base_text, a, choice, self.slot)
-        if line in [l.strip() for l in gone]:
-            self.note.configure(text="Can't add: the item already has exactly this.", fg=ERROR)
-            return
-        self.prepared.append((lbl + (f" - {choice}" if choice else ""), a, choice, self.EN.aspect_motes(a, self.weapon), line))
+        self.bench.put(lbl, a, choice)
         self.refresh()
         if gone:
             self.note.configure(text="This replaces what the item has, even if that's better: " +
@@ -1694,42 +1661,23 @@ class Enchanter(Dialog):
                                 if cap["floored"] else "")
         for r in self.lst.get_children():
             self.lst.delete(r)
-        # the gold goes by the motes before anything is replaced (the basin, user 2026-11-29: a dagger with 18 motes,
-        # AB +2 -> +1: 8,278 for motes 19-22)
-        run = EN.capacity(*self._crafter()[:2], self.item, self.weapon, self.added)["used"]
-        total_m = total_g = 0
-        for i, (lbl, a, ch, m, line) in enumerate(self.prepared):
-            g = EN.gold(run, m, self._stack()) if m else \
-                (300 * self._stack() if len(self.prepared) == 1 and a["group"] == "Light" else 0)
-            run += m
-            total_m += m
-            total_g += g
+        total_m, total_g, each, over = self.bench.costs()
+        for i, ((lbl, _, _, m, line), g) in enumerate(zip(self.prepared, each)):
             self.lst.insert("", "end", iid=str(i), values=(f"{lbl}   ->  {line}", m, f"{g:,}"))
-        over = total_m > max(0, cap["free"])    # the cap can be below 0 (the basin shows it too): a rune can still go on
         room = f" of {cap['free']} free motes" if cap["free"] >= 0 else f" motes (the item is {-cap['free']} over its cap)"
         self.tot_lbl.configure(text=f"Prepared: {total_m}{room}, {total_g:,} gold" +
                                (f" for {self._stack():,}" if self.stacks else "") +
                                ("  - too many motes for this item" if over else ""), fg=ERROR if over else TEXT)
-        self.imbue_btn.configure(state="disabled" if over or not self.prepared and not self._rune_added() else "normal")
+        self.imbue_btn.configure(state="disabled" if over or not self.prepared and not self.bench.rune_tier else "normal")
         lbl, a = self._current()
         if a is not None:
             n = a.get("note", "") if a else ""
             self.note.configure(text=(f"{lbl}: {n}" if n else ""), fg=DIM)
 
-    def _rune_added(self):
-        r = self.rune.get()
-        return bool(r and r != "(none)")
-
     def imbue(self):
-        if sum(p[3] for p in self.prepared) > max(0, self._cap()[0]["free"]):
+        self._cap()                                    # the workbench hears who's enchanting
+        if not self.bench.imbue(self.app.build):
             return
-        lines = [p[4] for p in self.prepared]
-        if self._rune_added():
-            t = self.rune.get().split()[1].rstrip(":")
-            lines.insert(0, f"Tier {t} Rune (crafted, Thorass)")
-        d = self.app.build.gear.setdefault(self.slot, {})
-        d["text"] = (self._base().rstrip() + "\n" + "\n".join(lines)).strip()
-        d["added"] = self._added() + [l for l in lines if not l.startswith("Tier ")]     # what you imbued (the cap)
         self.app.mark_dirty()
         self.app._gear_show()
         self.destroy()
