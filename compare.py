@@ -231,6 +231,39 @@ def why(row, name_a="A", name_b="B"):
     return ", ".join(f"{k} {x.get(k, 0)} \u2192 {y.get(k, 0)}" for k in diff)
 
 
+def in_set(build, name):
+    """A copy of the build in one of its gear sets."""
+    b = GO.clone(build)
+    b.gear = GO.copy.deepcopy(build.gear_sets[name])
+    return b
+
+
+def remarks(data, mine, other, name, mode):
+    """What to know before reading the numbers, as one text: nothing to compare, other levels, no gear or buffs in one."""
+    a_last, b_last = (R.Planner(data, x).last_level() for x in (mine, other))
+    if not a_last or not b_last:
+        return f"{'Your build' if not a_last else name} has no classes yet, so there's nothing to compare."
+    say = []
+    if a_last != b_last:
+        say.append(f"Your build is at level {a_last}, the other at level {b_last}.")
+    if mode != "naked":
+        for who, x, y in (("Your build", mine, other), ("The other build", other, mine)):
+            missing = [w for w, has in (("gear", worn(x)), ("buffs", mode != "full" or BF.any_on(x.buffs))) if not has]
+            if missing and (worn(y) or BF.any_on(y.buffs)):
+                say.append(f"{who} has no {' or '.join(missing)} in it, so its numbers are lower.")
+    elif worn(mine) != worn(other):
+        say.append("Only one of them has gear, so gear and buffs are left out.")
+    return " ".join(say)
+
+
+def explain(row, name):
+    """The text under a row that's picked."""
+    got = why(row, "Yours", name)
+    if isinstance(row.pa, str):
+        return got or "\n".join(f"{w}: {x}" for w, x in (("Yours", row.a), (name, row.b)) if x)
+    return f"{row.label}, yours \u2192 the other: {got}" if got else ""
+
+
 def text(sections, name_a, name_b, mode="full", changed=True):
     """The comparison as plain text, to paste anywhere. changed: only the rows that differ."""
     out = [f"{name_a} vs {name_b}", dict(MODES)[mode]]

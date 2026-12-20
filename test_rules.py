@@ -4057,6 +4057,41 @@ check("...too many motes: nothing happens", (bool(phone("do:enchant", "Cloak", 0
 phone("do:crafter", True, 10, 3, False)
 check("...someone else's level and tier count", phone("enchanting", "Boots")["free"], 12)
 
+# gear sets, Compare and the level-up guide
+import compare as COP
+import levelguide as LGP
+_b = bardb([("Fighter", 12)])
+_b.gear = {"Boots": {"name": "Old boots", "text": "+1 Dex"}}
+phone("load", _b.to_json())
+phone("do:keep_set", "Old")
+phone("do:item", "Boots", "New boots", "", "+3 Dex", {})
+_g = phone("gear_sets")
+check("Phone gear sets: what's kept, and that the new gear isn't", ([(x["name"], x["worn"], x["info"]) for x in _g["sets"]], _g["kept"]),
+      ([("Old", False, "Old boots")], False))
+_c = phone("compare", ["set", "Old"])
+_row = next(r for s in _c["sections"] for r in s["rows"] if r["label"] == "Dex")
+check("...compared with the set: Dex is 2 lower in it", (_c["mode"], _row["diff"], _row["same"], _c["worn"]), ("gear", -2, False, False))
+_o = bardb([("Fighter", 10), ("Rogue", 2)])
+_o.name = "Other"
+_c = phone("compare", ["build", _o.to_json()], "full", False)
+_me = R.Build.from_json(phone("dump"))
+_want = COP.rows(D, _me, _o, "full")
+check("...with another build: the PC's rows and text", ([(s["title"], len(s["rows"])) for s in _c["sections"]], _c["text"][1]),
+      ([(t, len(r)) for t, r in _want], COP.text(_want, _me.name, "Other", "full", True)))
+check("...it says one has no gear; not with the same gear on both", ("no gear" in _c["say"], "gear" in phone("compare", ["build", _o.to_json()], None, True)["say"]), (True, False))
+check("...a Compendium build, without opening it", (bool(phone("compare", ["top", 0])["sections"]), phone("head")["name"]), (True, _me.name))
+check("...nothing to compare with an empty build", phone("compare", ["build", R.Build().to_json()])["sections"], [])
+phone("do:wear_set", "Old")
+check("...wearing the set", (phone("dump")["gear"]["Boots"]["name"], phone("gear_sets")["sets"][0]["worn"]), ("Old boots", True))
+phone("do:delete_set", "Old")
+check("...deleting it keeps what you wear", (phone("gear_sets")["sets"], phone("dump")["gear"]["Boots"]["name"]), ([], "Old boots"))
+_g = phone("guide")
+check("Phone level-up guide: the PC's steps", (len(_g["steps"]), _g["done"], _g["text"]), (len(LGP.steps(R.Planner(D, _me))), 0, LGP.as_text(R.Planner(D, _me))))
+phone("do:guide_done", 3)
+check("...where you are is kept with the build", (phone("guide")["done"], phone("dump")["overrides"]["guide_done"]), (3, 3))
+phone("do:guide_done", 0)
+check("...and back to the start leaves nothing behind", "guide_done" in phone("dump")["overrides"], False)
+
 
 def phone_refuses(*a):
     try:
@@ -4072,7 +4107,7 @@ for _key in ("top", "other"):
     for _x in phone("compendium", _key)[::6]:
         try:
             phone("from_compendium", _key, _x["i"])
-            [phone(s) for s in ("head", "character", "levels", "problems", "numbers", "skills", "gear", "buffs", "spells", "goals", "share_text")]
+            [phone(s) for s in ("head", "character", "levels", "problems", "numbers", "skills", "gear", "buffs", "spells", "goals", "share_text", "guide", "gear_sets")]
         except Exception as e:
             _bad.append((_x["name"], repr(e)))
 check("...every screen opens for Compendium builds", _bad, [])

@@ -91,6 +91,19 @@ details > div { padding: 0 12px 10px; }
 .spell > button { min-width: 48px; padding: 6px 8px; margin: 4px 0; }
 .spell .pad { padding: 12px 0; }
 button.pick { width: 100%; border-radius: 0; margin: 0; }
+.card { background: var(--panel); border-radius: 8px; padding: 10px 12px; margin: 8px auto; }
+.card .buttons { margin: 8px 0 0; } .card p { margin: 4px 0; }
+.cmps { padding: 2px 12px; }
+.cmps > * + * { border-top: 1px solid var(--edge); }
+.cmps details { margin: 0; border-radius: 0; } .cmps details > div { padding: 0 0 10px; }
+.cmp { display: grid; grid-template-columns: 1fr 48px 48px 46px; gap: 0 6px; align-items: center; min-height: 44px; padding: 8px 0; font-size: 15px; }
+.cmp > :not(:first-child) { text-align: right; }
+.cmp.words { grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+.cmp.words > * { text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.cmp.words > :nth-last-child(3) { grid-column: 1 / -1; color: var(--dim); font-size: 14px; }
+.cmps > .cmp:first-child { min-height: 30px; padding: 4px 0; font-size: 13px; }
+.lines { white-space: pre-line; overflow-wrap: anywhere; }
+.step-line { margin: 4px 0; } .step-line.in { margin-left: 16px; } .step-line.head { color: var(--accent); margin-top: 10px; }
 .busy { margin: 24px 0 8px; text-align: center; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }

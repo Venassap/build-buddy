@@ -464,8 +464,7 @@ class Compare(Dialog):
         if source and source[0] == "build":
             b, name = source[1:]
         elif source and source[0] == "set" and source[1] in app.build.gear_sets:
-            b, name = self.CO.GO.clone(app.build), f"Gear set: {source[1]}"
-            b.gear = self.CO.GO.copy.deepcopy(app.build.gear_sets[source[1]])
+            b, name = self.CO.in_set(app.build, source[1]), f"Gear set: {source[1]}"
         elif source and source[0] == "saved" and app.path and os.path.exists(app.path):
             b, name = self.read(app.path), "Last saved"
         self.wear_btn.pack_forget()
@@ -488,11 +487,10 @@ class Compare(Dialog):
     def fill(self, guess=False):
         CO, app = self.CO, self.app
         b, name = self.other
-        a_last, b_last = (R.Planner(app.data, x).last_level() for x in (app.build, b))
         self.sections = []
         self.copy_btn.configure(state="disabled")
-        if not a_last or not b_last:
-            self.say.configure(text=f"{'Your build' if not a_last else name} has no classes yet, so there's nothing to compare.")
+        if not all(R.Planner(app.data, x).last_level() for x in (app.build, b)):
+            self.say.configure(text=CO.remarks(app.data, app.build, b, name, "naked"))
             self.draw()
             return
         if self.mine.get():
@@ -502,18 +500,7 @@ class Compare(Dialog):
         mode = self.words[self.mode.get()]
         self.sections = CO.rows(app.data, app.build, b, mode)
         self.copy_btn.configure(state="normal")
-        say = []
-        if a_last != b_last:
-            say.append(f"Your build is at level {a_last}, the other at level {b_last}.")
-        if mode != "naked":
-            for who, x in (("Your build", app.build), ("The other build", b)):
-                missing = [w for w, has in (("gear", CO.worn(x)), ("buffs", mode != "full" or CO.BF.any_on(x.buffs))) if not has]
-                other = b if x is app.build else app.build
-                if missing and (CO.worn(other) or CO.BF.any_on(other.buffs)):
-                    say.append(f"{who} has no {' or '.join(missing)} in it, so its numbers are lower.")
-        elif CO.worn(app.build) != CO.worn(b):
-            say.append("Only one of them has gear, so gear and buffs are left out.")
-        self.say.configure(text=" ".join(say))
+        self.say.configure(text=CO.remarks(app.data, app.build, b, name, mode))
         self.draw()
 
     def draw(self):
@@ -543,14 +530,7 @@ class Compare(Dialog):
     def show(self, e=None):
         sel = self.tree.selection()
         r = self.rows.get(sel[0]) if sel else None
-        text = ""
-        if r:
-            why = self.CO.why(r, "Yours", self.other[1])
-            if isinstance(r.pa, str):
-                text = why or "\n".join(f"{w}: {x}" for w, x in (("Yours", r.a), (self.other[1], r.b)) if x)
-            else:
-                text = f"{r.label}, yours \u2192 the other: {why}" if why else ""
-        self.detail.configure(text=text, fg=TEXT)
+        self.detail.configure(text=self.CO.explain(r, self.other[1]) if r else "", fg=TEXT)
 
     def copy(self):
         self.clipboard_clear()

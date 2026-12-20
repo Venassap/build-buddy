@@ -114,6 +114,7 @@ async function changed() {
 async function open(build, id = null, keep = true, top = true) {
   await ask("load", build);
   current = id;
+  if (compared?.[0] === "set") compared = null;
   await drawHead();
   if (keep) await save();
   while (sheets.length) dropSheet();
@@ -307,12 +308,12 @@ const pickDeity = async () => {
 
 // ---------------------------------------------------------------- Levels
 async function drawLevels() {
-  return (await read("levels")).map(l => h("button", { class: "row", onclick: () => run(() => openLevel(l.lv)) },
+  return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide")), (await read("levels")).map(l => h("button", { class: "row", onclick: () => run(() => openLevel(l.lv)) },
     h("span", { class: "lv" }, String(l.lv)),
     h("span", { class: "grow" }, l.class ? h("b", {}, l.class) : h("span", { class: "dim" }, "Pick a class"),
       l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.feats,
         l.open && `${l.open} feat${l.open > 1 ? "s" : ""} to pick`].filter(Boolean).join(" · "))),
-    h("span", { class: "mark " + l.mark }, MARK[l.mark] || (l.class ? "" : "›"))));
+    h("span", { class: "mark " + l.mark }, MARK[l.mark] || (l.class ? "" : "›"))))];
 }
 
 async function openLevel(lv) {
@@ -437,7 +438,8 @@ const showSpell = (cls, k, row) => sheet(async () => {
 // ---------------------------------------------------------------- Gear
 async function drawGear() {
   const g = await read("gear");
-  return [g.slots.map(s => h("button", { class: "row", onclick: () => run(() => openItem(s.slot)) },
+  return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openSets) }, "Gear sets" + (g.sets ? ` (${g.sets})` : "")),
+    h("button", { onclick: () => run(() => openCompare()) }, "Compare")), g.slots.map(s => h("button", { class: "row", onclick: () => run(() => openItem(s.slot)) },
     h("span", { class: "grow" }, h("small", {}, s.slot), s.name ? h("b", {}, s.name) : h("span", { class: "dim" }, "empty"), s.info && h("small", {}, s.info)), "›")),
   g.totals.length > 0 && h("h2", {}, "What it adds up to"),
   g.totals.map(t => h("details", { open: opened.has("gear " + t.group), ontoggle: remember("gear " + t.group) }, h("summary", {}, h("b", {}, t.group), t.rows.length > 1 ? String(t.rows.length) : ""),
@@ -485,6 +487,90 @@ async function openItem(slot) {
     h("div", { class: "buttons" }, h("button", { onclick: () => { clearTimeout(job); keep(); run(() => openEnchanter(slot, enchanted)); } }, "Enchant this…")), read],
   foot: [h("button", { class: "danger", onclick: () => { clearTimeout(job); back(); edit("item", slot, "", "", "", {}); } }, "Clear slot"), h("button", { class: "main", onclick: () => { keep(); back(); } }, "Done")] }), { live: false });
 }
+
+// ---------------------------------------------------------------- gear sets
+const openSets = () => sheet(async () => {
+  const g = await ask("gear_sets"), name = h("input", { value: g.name, maxlength: 60 });
+  const keep = () => {
+    if (g.sets.some(x => x.name === name.value.trim()) && !confirm(`There's already a set called "${name.value.trim()}". Replace it?`)) return;
+    edit("keep_set", name.value);
+  };
+  return { title: "Gear sets", body: [
+    h("p", { class: "dim small" }, "Keep several sets of gear with one build, like \"PvP\" and \"Final gear\", and switch between them."),
+    g.sets.map(x => h("div", { class: "card" }, h("b", { class: x.worn ? "ok" : "" }, x.name + (x.worn ? "  ✓ wearing it" : "")), x.info && h("p", { class: "dim small" }, x.info),
+      h("div", { class: "buttons" }, !x.worn && h("button", { onclick: () => wearSet(x.name, g.kept) }, "Wear it"),
+        !x.worn && h("button", { onclick: () => run(() => openCompare(["set", x.name])) }, "Compare"),
+        h("button", { class: "danger", onclick: () => confirm(`Delete the gear set "${x.name}"? What you're wearing stays.`) && edit("delete_set", x.name) }, "Delete")))),
+    h("h2", {}, "Keep what you're wearing as a set"),
+    g.any ? [h("label", { class: "field" }, h("span", {}, "Name"), name), h("button", { class: "main", onclick: keep }, "Keep it")] :
+      h("p", { class: "dim small" }, "You aren't wearing anything yet.")],
+  foot: [h("button", { onclick: back }, "Done")] };
+});
+function wearSet(name, kept) {
+  if (kept || confirm(`What you're wearing now isn't kept as a set.\n\nWear "${name}" anyway? Undo brings your gear back.`)) edit("wear_set", name);
+}
+
+// ---------------------------------------------------------------- Compare
+let compared = null;            // what it was last compared with, to change something and look again
+let onlyDiffers = true;
+async function openCompare(source) {
+  if (source) compared = source;
+  let mode = null, mine = false;
+  await sheet(async s => {
+    const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
+    const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
+    if (compared && (compared[0] === "set" ? !sets.some(x => x.name === compared[1]) : compared[0] === "kept" && !kept.some(([id]) => id === compared[1]))) compared = null;
+    if (!compared) {
+      const others = sets.filter(x => !x.worn);
+      return { title: "Compare with…", body: [
+        others.length > 0 && [h("h2", {}, "This build in other gear"), others.map(x => h("button", { class: "row", onclick: () => choose(["set", x.name]) }, h("span", { class: "grow" }, h("b", {}, x.name)), "›"))],
+        !others.length && h("p", { class: "dim small" }, "To compare gear, keep what you're wearing as a gear set (on the Gear tab), change your gear, and come back here."),
+        h("h2", {}, "Another build"), kept.map(([id, b]) => h("button", { class: "row", onclick: () => choose(["kept", id]) },
+          h("span", { class: "grow" }, h("b", {}, b.name), h("small", {}, b.classes || "No classes yet")), "›")),
+        h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openCompendium((key, i) => choose([key, i]))) }, "From the Compendium"),
+          openFile("Open a file", build => choose(["build", build])))] };
+    }
+    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine);
+    const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => run(() => { change(x.checked); return s.draw(); }) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
+    const sections = c.sections.map(x => ({ ...x, rows: x.rows.filter(r => !(onlyDiffers && r.same)) })).filter(x => x.rows.length);
+    return { title: "Compare", body: [
+      h("button", { class: "row", onclick: () => run(() => { compared = null; return s.draw(true); }) }, h("span", { class: "grow" }, h("small", {}, `${head.name || "Your build"}, with`), h("b", {}, c.name)), "Change"),
+      select("Count", c.mode, c.modes, v => run(() => { mode = v; return s.draw(); })),
+      compared[0] !== "set" && tick(mine, "Same gear and buffs on both (yours)", v => { mine = v; mode = null; }),
+      tick(onlyDiffers, "Only what differs", v => { onlyDiffers = v; }),
+      c.say && h("p", { class: "warning small" }, c.say),
+      sections.length > 0 && h("p", { class: "dim small" }, "Green: the other one is higher. Red: it's lower. Tap a line to see where the difference comes from."),
+      c.sections.length > 0 && !sections.length && h("p", {}, "No differences."),
+      sections.map(x => [h("h2", {}, x.title), h("div", { class: "card cmps" },
+        h("div", { class: x.rows.some(r => !r.words) ? "cmp dim" : "cmp words dim" }, x.rows.some(r => !r.words) && h("span"), h("span", {}, "Yours"), h("span", {}, "Other")), x.rows.map(compareRow))])],
+    foot: c.sections.length > 0 && [h("button", { onclick: () => copyText(c.text[+onlyDiffers], "Copied: paste it where you like.") }, "Copy as text"),
+      compared[0] === "set" && !c.worn && h("button", { class: "main", onclick: () => run(async () => wearSet(compared[1], (await ask("gear_sets")).kept)) }, "Wear this set")] };
+  });
+}
+function compareRow(r) {
+  const side = x => h("span", {}, x || "–"), diff = r.diff !== 0 && h("span", { class: r.diff > 0 ? "ok" : "error" }, (r.diff > 0 ? "+" : "") + r.diff);
+  const line = [h("span", { class: r.same ? "dim" : "" }, r.label), side(r.a), side(r.b), diff], look = "cmp" + (r.words ? " words" : "");
+  return r.why ? h("details", {}, h("summary", { class: look }, line), h("div", { class: "dim small lines" }, r.why)) : h("div", { class: look }, line);
+}
+
+// ---------------------------------------------------------------- the level-up guide
+const openGuide = async () => {
+  const s = await sheet(async () => {
+    const g = await ask("guide"), n = g.done;
+    if (!g.steps.length) return { title: "Level-up guide", body: [h("p", { class: "dim" }, "Pick classes first, on the Levels tab.")] };
+    const to = i => run(async () => { await ask("do:guide_done", i); await changed(); show(); });
+    return { title: `Level-up guide: ${n} of ${g.steps.length} done`, body: [
+      !n && h("p", { class: "dim small" }, "The steps in the game's order. Tick each one off as you take it in game: where you are is saved with the build."),
+      g.steps.map((x, i) => h("details", { open: i === n, class: i === n ? "now" : "" }, h("summary", {}, h("b", { class: i < n ? "dim" : "" }, (i < n ? "✓ " : "") + x.title)),
+        h("div", {}, x.warn && h("p", { class: "warning small" }, x.warn), x.lines.map(l => h("p", { class: "step-line" + (l.startsWith(" ") ? " in" : l.endsWith(":") ? " head" : "") }, l.trim())),
+          i < n ? h("button", { class: "link", onclick: () => to(i) }, "Go back to this step") : i > n && h("button", { class: "link", onclick: () => to(i + 1) }, "I'm done up to here")))),
+      n >= g.steps.length && h("p", { class: "ok now" }, "✓ That's the whole build. Have fun!")],
+    foot: [h("button", { onclick: () => copyText(g.text, "Copied the whole guide.") }, "Copy all"),
+      n < g.steps.length && h("button", { class: "main", onclick: () => to(n + 1) }, "✓ Done: next step")] };
+  });
+  const show = () => s.box.querySelector(".now")?.scrollIntoView({ block: "start" });
+  show();
+};
 
 // ---------------------------------------------------------------- the Enchanter
 const motes = n => `${n} mote${n === 1 ? "" : "s"}`;
@@ -608,7 +694,8 @@ async function drawNumbers() {
   return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; return redraw(true); })),
     n.not_worn.map(x => h("p", { class: "error small" }, "Not worn yet: " + x)),
     h("div", { class: "chips" }, n.chips.map(([a, b]) => h("div", {}, h("b", {}, String(b)), h("small", {}, a)))),
-    h("div", { class: "buttons" }, h("button", { onclick: () => run(openGoals) }, "Goals"), h("button", { onclick: () => run(() => openRaise("AB")) }, "What could raise this?")),
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(openGoals) }, "Goals"), h("button", { onclick: () => run(() => openRaise("AB")) }, "What could raise this?"),
+      h("button", { onclick: () => run(() => openCompare()) }, "Compare")),
     n.blocks.map(block), h("p", { class: "dim small" }, "Tap a line to see where its number comes from.")];
 }
 
@@ -786,20 +873,26 @@ const openProblems = () => sheet(async () => {
 });
 
 // ---------------------------------------------------------------- your builds, and sharing
-const openBuilds = () => sheet(async s => {
-  const all = Object.entries(store.list()).sort((a, b) => b[1].when - a[1].when);
+/** A button that asks for a build's file and hands the build over. */
+function openFile(text, got) {
   const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: () => run(async () => {
     const f = file.files[0];
     if (!f) return;
     if (f.size > 2e6) throw new Error("That file is too big to be a build.");
     let build;
     try { build = JSON.parse(await f.text()); } catch (e) { throw new Error("That file isn't a Build Buddy build."); }
-    await openFromSheet(build);
+    await got(build);
   }) });
+  return [h("button", { onclick: () => file.click() }, text), file];
+}
+async function copyText(what, said) { try { await navigator.clipboard.writeText(what); toast(said); } catch (e) { toast("Your browser didn't allow copying."); } }
+
+const openBuilds = () => sheet(async s => {
+  const all = Object.entries(store.list()).sort((a, b) => b[1].when - a[1].when);
   return { title: "Your builds", body: [
     h("div", { class: "buttons" }, h("button", { class: "main", onclick: () => run(() => openFromSheet(null)) }, "New build"),
-      h("button", { onclick: () => file.click() }, "Open a file"), h("button", { onclick: () => run(openCompendium) }, "Browse the Compendium"),
-      h("button", { onclick: () => run(openShare) }, "Share this build"), file),
+      openFile("Open a file", build => openFromSheet(build)), h("button", { onclick: () => run(() => openCompendium()) }, "Browse the Compendium"),
+      h("button", { onclick: () => run(openShare) }, "Share this build"), h("button", { onclick: () => run(() => openCompare()) }, "Compare this build")),
     all.map(([id, b]) => h("div", { class: "line" }, h("button", { class: "row grow", onclick: () => run(() => openFromSheet(store.get(id), id)) },
       h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
     id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
@@ -814,9 +907,11 @@ async function openFromSheet(build, id = null) {
   if (deep) history.go(-deep);
 }
 
-async function openCompendium() {
+/** Pick a build from the Compendium: it opens, or goes to take(list, number). */
+async function openCompendium(take) {
   let key = "top";
   const find = finder(q => ask("compendium", key, q), x => h("button", { class: "row", onclick: () => run(async () => {
+    if (take) { back(); return take(key, x.i); }
     const deep = sheets.length;
     await ask("from_compendium", key, x.i);
     const build = await ask("dump");
@@ -857,7 +952,6 @@ async function openShare() {
     c.checked = on.has(k);
     return h("label", { class: "tick" }, c, label);
   });
-  const copy = async (what, said) => { try { await navigator.clipboard.writeText(what); toast(said); } catch (e) { toast("Your browser didn't allow copying."); } };
   const asFile = () => run(async () => {
     const build = await ask("dump");
     const name = (build.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Build") + ".json";
@@ -866,10 +960,10 @@ async function openShare() {
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   });
   await sheet(() => ({ title: "Share this build", body: [
-    h("div", { class: "buttons" }, h("button", { onclick: () => run(async () => copy(await makeLink(), "Link copied. It opens this build in Build Buddy.")) }, "Copy a link"),
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(async () => copyText(await makeLink(), "Link copied. It opens this build in Build Buddy.")) }, "Copy a link"),
       h("button", { onclick: asFile }, "Save as a file")),
     h("h2", {}, "As text"), boxes, out],
-  foot: [h("button", { class: "main", onclick: () => copy(text, "Copied.") }, "Copy the text"),
+  foot: [h("button", { class: "main", onclick: () => copyText(text, "Copied.") }, "Copy the text"),
     navigator.share && h("button", { onclick: () => navigator.share({ text }).catch(() => {}) }, "Send…")] }), { live: false });
 }
 

@@ -9,6 +9,7 @@ import bb_numbers as N
 import assembly as AT
 import buffs as BF
 import classlines as CLL
+import compare as CO
 import compendiums as CM
 import damage as DM
 import enchant as EN
@@ -16,6 +17,7 @@ import essences as ES
 import gear as G
 import goals as GO
 import importer as I
+import levelguide as LG
 import sharetext as ST
 import spells as SP
 
@@ -66,10 +68,14 @@ class Phone:
 
     def load(self, build=None):
         """Open a build (its json), or a new one (None)."""
-        if build is not None and (not isinstance(build, dict) or not isinstance(build.get("levels"), list)):
-            raise ValueError("That isn't a Build Buddy build.")
-        self.b = R.Build.from_json(build) if build else R.Build()
+        self.b = R.Build() if build is None else self._read_build(build)
         self.past, self.future = [], []
+
+    @staticmethod
+    def _read_build(build):
+        if not isinstance(build, dict) or not isinstance(build.get("levels"), list):
+            raise ValueError("That isn't a Build Buddy build.")
+        return R.Build.from_json(build)
 
     def dump(self):
         return self.b.to_json()
@@ -655,7 +661,7 @@ class Phone:
             items.append(it)
             slots.append({"slot": s, "name": it.name or (str(it.base) if it.base else "Item"),
                           "info": "; ".join(G.item_bits(it))})
-        return {"slots": slots,
+        return {"slots": slots, "sets": len(self.b.gear_sets),
                 "totals": [{"group": g, "rows": [[label, f"{t}%" if g == "Damage immunity" else f"{t:+d}"] for label, t, _ in rows]}
                            for g, rows in G.overview_totals(items)]}
 
@@ -712,6 +718,62 @@ class Phone:
         if left:
             new["template"] = dict(old["template"], lines=left)
         self.b.gear[slot] = new
+
+    # ------------------------------------------------------------ gear sets
+    def gear_sets(self):
+        b = self.b
+        return {"any": bool(b.gear), "kept": not b.gear or b.gear in b.gear_sets.values(), "name": f"Set {len(b.gear_sets) + 1}",
+                "sets": [{"name": k, "worn": v == b.gear, "info": ", ".join(x["name"] for x in v.values() if x.get("name"))}
+                         for k, v in b.gear_sets.items()]}
+
+    def do_keep_set(self, name):
+        name = str(name).strip()[:60]
+        if not name:
+            raise ValueError("Give the set a name first.")
+        if self.b.gear:
+            self.b.gear_sets[name] = json.loads(json.dumps(self.b.gear))
+
+    def do_wear_set(self, name):
+        self.b.gear = json.loads(json.dumps(self.b.gear_sets[name]))
+
+    def do_delete_set(self, name):
+        self.b.gear_sets.pop(name, None)
+
+    # ------------------------------------------------------------ Compare (compare.py)
+    def compare(self, source, mode=None, mine=False):
+        """Beside another build. source: ["set", gear set], ["build", its json] or ["top" / "other", number in the Compendium].
+        mode None: the fullest way that's fair. mine: both in this build's gear and buffs."""
+        if source[0] == "set":
+            b, name = CO.in_set(self.b, source[1]), f"Gear set: {source[1]}"
+        else:
+            b = self._read_build(source[1]) if source[0] == "build" else self._compendium_build(*source)
+            name = (b.name or "").strip() or "The other build"
+        if mine:
+            b = CO.with_gear_of(b, self.b)
+        if mode not in dict(CO.MODES):
+            mode = CO.best_mode(self.b, b)
+        mine_name, sections = (self.b.name or "").strip() or "My build", []
+        if all(R.Planner(self.d, x).last_level() for x in (self.b, b)):
+            sections = CO.rows(self.d, self.b, b, mode)
+        return {"name": name, "mode": mode, "modes": CO.MODES, "say": CO.remarks(self.d, self.b, b, name, mode),
+                "worn": source[0] == "set" and self.b.gear == b.gear,
+                "text": [CO.text(sections, mine_name, name, mode, only) for only in (False, True)],
+                "sections": [{"title": t, "rows": [{"label": r.label, "a": str(r.a), "b": str(r.b), "diff": r.diff or 0, "same": r.same,
+                                                    "words": any(isinstance(x, str) and x for x in (r.a, r.b)),
+                                                    "why": "" if r.same else CO.explain(r, name)} for r in rs]} for t, rs in sections]}
+
+    # ------------------------------------------------------------ the level-up guide (levelguide.py)
+    def guide(self):
+        p = self._p()
+        if not p.last_level():
+            return {"steps": [], "done": 0, "text": ""}
+        steps = LG.steps(p)
+        return {"done": min(len(steps), int(self.b.overrides.get("guide_done", 0) or 0)), "text": LG.as_text(p),
+                "steps": [{"title": t.replace("  ·  ", " · "), "lines": lines, "warn": warn} for _, t, lines, warn in steps]}
+
+    def do_guide_done(self, n):
+        """The first n steps are taken (saved with the build)."""
+        self._override("guide_done", max(0, int(n)))
 
     # ------------------------------------------------------------ the Enchanter
     def _bench(self, slot, rune=0, prepared=(), stack=1):
@@ -884,7 +946,10 @@ class Phone:
                 if all(w in f"{label} {title}".lower() for w in words)]
 
     def from_compendium(self, key, i):
-        """Open a compendium build (as the desktop's CompendiumPicker.take())."""
+        self.load(self._compendium_build(key, i).to_json())
+
+    def _compendium_build(self, key, i):
+        """As the desktop's CompendiumPicker.take()."""
         label, rows, link, title = self._compendium(key)[i]
         group, tab = CM.split_label(label)
         name = (f"{title} ({tab})" if key == "top" else title) if re.search(r"\d", title or "") else label
@@ -892,7 +957,7 @@ class Phone:
         old = CM.outdated(label)
         b.notes = ((f"This build is {old}: some of it may no longer work.\n\n" if old else "") +
                    (b.notes + "\n\n" if b.notes else "") + f"Imported from {group} ({tab}): {link}")
-        self.load(b.to_json())
+        return b
 
     def share_text(self, parts=None, fmt="Discord"):
         return {"parts": SHARE_PARTS, "default": sorted(ST.DEFAULT), "text": ST.text(self._p(), parts, fmt)}
@@ -900,7 +965,8 @@ class Phone:
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
-         "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects", "buffs", "compendium", "from_compendium",
+         "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
+         "gear_sets", "compare", "guide", "buffs", "compendium", "from_compendium",
          "share_text")
 
 
