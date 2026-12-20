@@ -34,11 +34,16 @@ header #builds { flex: 1; min-width: 0; }
 .chip { min-height: 44px; background: none; padding: 0 6px; font-weight: 600; white-space: nowrap; }
 
 main, .sheet > .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 28px; }
+main { touch-action: pan-y pinch-zoom; }                              /* sideways is ours: app.js */
+main .scroll { touch-action: auto; }
+main :disabled { pointer-events: none; }                              /* a swipe can start on them while Python starts */
 main > *, .body > * { max-width: 720px; margin-left: auto; margin-right: auto; }
 nav { display: flex; background: var(--panel); flex: none; border-top: 1px solid var(--edge);
   padding-bottom: env(safe-area-inset-bottom); }
 nav button { flex: 1; min-width: 0; min-height: 52px; background: none; padding: 4px 0; font-size: 12.5px; color: var(--dim);
   border-radius: 0; border-top: 2px solid transparent; }
+nav button { transition: color .12s; }
+nav button.next { color: var(--text); border-color: var(--dim); }
 nav button[aria-current] { color: var(--accent); border-color: var(--accent); }
 
 h2 { font-size: 15px; color: var(--accent); margin: 20px 0 6px; display: flex; justify-content: space-between; }
