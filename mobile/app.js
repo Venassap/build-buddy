@@ -133,27 +133,71 @@ const TABS = { character: ["Character", drawCharacter], levels: ["Levels", drawL
 let tab = "character";
 for (const [key, [label]] of Object.entries(TABS))
   $("nav").append(h("button", { "data-tab": key, onclick: () => go(key) }, label));
-const go = key => run(() => { tab = key; return redraw(true); });
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+/** Move and fade the screen, and wait for it (never longer than it should take: a hidden page doesn't animate). */
+async function slide(from, to, ms) {
+  if (still.matches) return;
+  const look = ([x, o]) => ({ transform: `translateX(${x}px)`, opacity: o });
+  const a = $("main").animate([look(from), look(to)], { duration: ms, easing: "ease-out", fill: "forwards" });
+  await Promise.race([a.finished.catch(() => {}), new Promise(r => setTimeout(r, ms + 100))]);
+  a.cancel();
+}
+/** Show another tab. x: how far a swipe has already pulled the screen (0 for a tap on the tab). */
+const go = (key, x = 0) => run(async () => {
+  const keys = Object.keys(TABS), way = Math.sign(keys.indexOf(key) - keys.indexOf(tab)), wide = innerWidth;
+  if (way && x) await slide([x, 1], [-way * wide, .3], 110);
+  tab = key;
+  letGo();
+  $("main").style.opacity = way ? 0 : "";
+  try { await redraw(true); } finally { $("main").style.opacity = ""; }
+  if (way) await slide([way * (x ? wide * .6 : 40), .3], [0, 1], x ? 190 : 130);
+});
 
-// Swipe left or right for the next screen; not from the very edge, which is the phone's own Back.
-let from = null;
+// Swipe left or right for the next screen: it follows your finger, and the next tab lights up once letting go will
+// switch. Not from the very edge, which is the phone's own Back, nor in a box you're typing in.
+let drag = null;
+function letGo() {
+  drag = null;
+  $("main").style.transform = "";
+  for (const b of $("nav").children) b.classList.remove("next");
+}
 $("main").addEventListener("touchstart", e => {
-  const t = e.touches[0], edge = 28;
-  from = e.touches.length === 1 && t.clientX > edge && t.clientX < innerWidth - edge && !e.target.closest("input, select, textarea, .scroll") ? [t.clientX, t.clientY, Date.now()] : null;
+  const t = e.touches[0], edge = 24, typing = e.target === document.activeElement && e.target.matches("input, textarea");
+  if (drag?.on) letGo();
+  drag = e.touches.length === 1 && t.clientX > edge && t.clientX < innerWidth - edge && !typing && !e.target.closest(".scroll")
+    ? { x: t.clientX, y: t.clientY, at: Date.now(), on: false } : null;
 }, { passive: true });
-$("main").addEventListener("touchend", e => {
-  if (!from) return;
-  const x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1];
-  if (Math.abs(x) < 70 || Math.abs(x) < 2.5 * Math.abs(y) || Date.now() - from[2] > 700) return;
-  const keys = Object.keys(TABS), next = keys[keys.indexOf(tab) + (x < 0 ? 1 : -1)];
-  if (next) go(next);
+$("main").addEventListener("touchmove", e => {
+  if (!drag) return;
+  const x = e.touches[0].clientX - drag.x, y = e.touches[0].clientY - drag.y;
+  if (!drag.on) {
+    if (Math.abs(y) > 10 && Math.abs(y) >= Math.abs(x)) { drag = null; return; }      // scrolling
+    if (Math.abs(x) < 12 || Math.abs(x) < 1.5 * Math.abs(y)) return;
+    drag.on = true;
+  }
+  const keys = Object.keys(TABS);
+  drag.next = keys[keys.indexOf(tab) + (x < 0 ? 1 : -1)];
+  drag.dx = drag.next ? x : x * .2;                        // nothing further that way: it only gives a little
+  drag.far = Math.abs(x) > innerWidth * .28 || (Math.abs(x) > 40 && Date.now() - drag.at < 250);
+  $("main").style.transform = `translateX(${drag.dx}px)`;
+  for (const b of $("nav").children) b.classList.toggle("next", drag.far && b.dataset.tab === drag.next);
 }, { passive: true });
+function lift(e) {
+  const d = drag;
+  if (!d?.on) { drag = null; return; }
+  if (e.type === "touchend" && d.next && d.far) return void go(d.next, d.dx);
+  letGo();
+  slide([d.dx, 1], [0, 1], 150);
+}
+$("main").addEventListener("touchend", lift, { passive: true });
+$("main").addEventListener("touchcancel", lift, { passive: true });
 
 async function redraw(fresh) {
   for (const b of $("nav").children) b.dataset.tab === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
   const y = fresh ? 0 : $("main").scrollTop;
   const got = (await TABS[tab][1]()).flat(9).filter(Boolean);
   const at = !fresh && $("main").contains(document.activeElement) && document.activeElement.getAttribute("aria-label");
+  if (drag?.on) letGo();                          // what the finger was on is gone
   $("main").replaceChildren(...got);
   if (views) {                                    // to look at only, until Python is ready
     $("main").prepend(h("p", { class: "starting small" }, h("i"), "Starting… you can look around already."));
