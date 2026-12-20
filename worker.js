@@ -1,7 +1,8 @@
 // Runs Build Buddy's Python (Pyodide) away from the page, so the screen never freezes while it works things out.
-// Messages in: {id, name, args}; out: {id, result} or {id, error}, and {step} while it starts.
+// Messages in: {id, name, args}; out: {id, result} or {id, error}, and {step} while it starts, {say}
+// while a search runs.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const VERSION = "90c48df9d671";
+const VERSION = "baffeeaa2204";
 let py, call;
 
 async function start() {
@@ -15,13 +16,17 @@ async function start() {
   py = got;
   say("Reading Arelith's rules…");
   py.unpackArchive(pack, "zip", { extractDir: "/app" });
-  call = py.runPython(`
+  const open = py.runPython(`
 import sys
 sys.path.insert(0, "/app")
 import phone
-_phone = phone.Phone()
-lambda name, args: phone.call(_phone, name, args)
+def _open(say):
+    it = phone.Phone()
+    it.say = say
+    return lambda name, args: phone.call(it, name, args)
+_open
 `);
+  call = open(say => postMessage({ say }));
 }
 
 const ready = start();

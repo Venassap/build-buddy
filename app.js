@@ -17,30 +17,35 @@ function h(tag, props, ...kids) {
 }
 
 // ---------------------------------------------------------------- Python
-const worker = new Worker("worker.js?v=90c48df9d671", { type: "module" });
-const waiting = new Map();
-let asked = 0;
-const python = new Promise((ok, fail) => {
-  worker.onerror = e => fail(new Error(e.message || "The page couldn't start Python."));
-  worker.onmessage = ({ data }) => {
-    if (data.step) { const s = $("step"); if (s) s.textContent = data.step; }
-    else if (data.ready) ok();
-    else if (data.failed) fail(new Error(data.failed));
-    else {
-      const [yes, no] = waiting.get(data.id);
-      waiting.delete(data.id);
-      "error" in data ? no(new Error(data.error)) : yes(data.result);
-    }
-  };
-});
-const ask = (name, ...args) => new Promise((ok, fail) => {
-  waiting.set(++asked, [ok, fail]);
-  worker.postMessage({ id: asked, name, args });
-});
+/** Start a Python of its own: {ready, ask(name, ...args), stop()}. said(text) hears what it's busy with. */
+function startPython(said) {
+  const worker = new Worker("worker.js?v=baffeeaa2204", { type: "module" });
+  const waiting = new Map();
+  let asked = 0;
+  const ready = new Promise((ok, fail) => {
+    worker.onerror = e => fail(new Error(e.message || "The page couldn't start Python."));
+    worker.onmessage = ({ data }) => {
+      if (data.step || data.say) said(data.step || data.say);
+      else if (data.ready) ok();
+      else if (data.failed) fail(new Error(data.failed));
+      else {
+        const [yes, no] = waiting.get(data.id);
+        waiting.delete(data.id);
+        "error" in data ? no(new Error(data.error)) : yes(data.result);
+      }
+    };
+  });
+  return { ready, stop() { worker.terminate(); for (const [yes] of waiting.values()) yes(null); },
+    ask: (name, ...args) => new Promise((ok, fail) => {
+      waiting.set(++asked, [ok, fail]);
+      worker.postMessage({ id: asked, name, args });
+    }) };
+}
+const { ready: python, ask } = startPython(text => { const s = $("step"); if (s) s.textContent = text; });
 
 // What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
 // Only for the same version of Build Buddy and the same build; every change throws it away first.
-const VERSION = "90c48df9d671";
+const VERSION = "baffeeaa2204";
 let views = null;
 const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
 let viewJob;
@@ -122,6 +127,8 @@ async function drawHead() {
   $("classes").textContent = head.classes || "No classes yet";
   $("undo").disabled = !!views || !head.undo;
   $("redo").disabled = !!views || !head.redo;
+  document.querySelector("[data-tab=spells]").hidden = !head.casts;
+  if (tab === "spells" && !head.casts) tab = "character";
   const p = $("problems");
   p.hidden = false;
   p.className = "chip " + (head.errors ? "error" : head.warnings ? "warning" : "ok");
@@ -129,7 +136,8 @@ async function drawHead() {
   p.setAttribute("aria-label", `Problems: ${head.errors} errors, ${head.warnings} warnings`);
 }
 const TABS = { character: ["Character", drawCharacter], levels: ["Levels", drawLevels], skills: ["Skills", drawSkills],
-  gear: ["Gear", drawGear], buffs: ["Buffs", drawBuffs], numbers: ["Numbers", drawNumbers] };
+  spells: ["Spells", drawSpells], gear: ["Gear", drawGear], buffs: ["Buffs", drawBuffs], numbers: ["Numbers", drawNumbers] };
+const shownTabs = () => Object.keys(TABS).filter(k => k !== "spells" || head.casts);      // Spells: casters only
 let tab = "character";
 for (const [key, [label]] of Object.entries(TABS))
   $("nav").append(h("button", { "data-tab": key, onclick: () => go(key) }, label));
@@ -144,7 +152,7 @@ async function slide(from, to, ms) {
 }
 /** Show another tab. x: how far a swipe has already pulled the screen (0 for a tap on the tab). */
 const go = (key, x = 0) => run(async () => {
-  const keys = Object.keys(TABS), way = Math.sign(keys.indexOf(key) - keys.indexOf(tab)), wide = innerWidth;
+  const keys = shownTabs(), way = Math.sign(keys.indexOf(key) - keys.indexOf(tab)), wide = innerWidth;
   if (way && x) await slide([x, 1], [-way * wide, .3], 110);
   tab = key;
   letGo();
@@ -175,7 +183,7 @@ $("main").addEventListener("touchmove", e => {
     if (Math.abs(x) < 12 || Math.abs(x) < 1.5 * Math.abs(y)) return;
     drag.on = true;
   }
-  const keys = Object.keys(TABS);
+  const keys = shownTabs();
   drag.next = keys[keys.indexOf(tab) + (x < 0 ? 1 : -1)];
   drag.dx = drag.next ? x : x * .2;                        // nothing further that way: it only gives a little
   drag.far = Math.abs(x) > innerWidth * .28 || (Math.abs(x) > 40 && Date.now() - drag.at < 250);
@@ -210,7 +218,7 @@ async function redraw(fresh) {
 
 // ---------------------------------------------------------------- sheets: full screens on top, closed by Back
 const sheets = [];
-function dropSheet() { sheets.pop().box.remove(); }
+function dropSheet() { const s = sheets.pop(); s.box.remove(); s.closed?.(); }
 // each history entry knows how many sheets it had, so going back several steps at once closes them all
 addEventListener("popstate", e => { while (sheets.length > (e.state?.sheet || 0)) dropSheet(); });
 const back = () => history.back();
@@ -369,6 +377,63 @@ const showSkill = name => sheet(async () => {
     h("div", { class: "buttons" }, h("button", { onclick: () => edit("skill", name, s.max) }, "As high as it goes"), h("button", { onclick: () => edit("skill", name, 0) }, "None"))] };
 });
 
+// ---------------------------------------------------------------- Spells
+const spellsOf = { q: "", school: "", can: false, mine: false };
+async function drawSpells() {
+  const f = spellsOf, list = h("div");
+  let job, turn = 0;
+  async function fill() {
+    const mine = ++turn, got = await read("spells", f.q, f.school, f.can, f.mine);
+    if (mine !== turn) return got;
+    const narrowed = !!(f.q.trim() || f.school || f.mine);
+    list.replaceChildren(...got.books.flatMap(b => spellbook(b, narrowed)));
+    if (!got.books.some(b => b.levels.length)) list.append(h("p", { class: "dim" }, f.mine && !f.q.trim() ? "No spells picked yet." : "No spell matches."));
+    return got;
+  }
+  const again = () => { clearTimeout(job); job = setTimeout(() => fill().catch(e => toast(e.message)), 180); };
+  const tick = (key, text) => {
+    const c = h("input", { type: "checkbox", onchange: () => { f[key] = c.checked; again(); } });
+    c.checked = f[key];
+    return h("label", { class: "tick grow" }, c, text);
+  };
+  const q = h("input", { type: "search", value: f.q, placeholder: "Search spells and what they do", "aria-label": "Search spells", autocomplete: "off", oninput: () => { f.q = q.value; again(); } });
+  const got = await fill(), learns = got.books.some(b => b.learns);
+  if (!learns) f.mine = false;
+  return [q, select("School", f.school, [["", "All schools"], ...got.schools], v => { f.school = v; again(); }),
+    h("div", { class: "line" }, tick("can", "Only what I can cast"), learns && tick("mine", "Only picked")),
+    h("p", { class: "dim small" }, learns ? "Open a level and tick the spells you'll learn. Tap a spell to read it." : "Open a level to see its spells. Tap a spell to read it."), list];
+}
+function spellbook(b, narrowed) {
+  return b.levels.length ? [h("h2", {}, `${b.class} ${b.n}`, b.learns && b.know > 0 && h("span", { class: b.picked > b.know ? "error" : b.picked === b.know ? "ok" : "" }, `${b.picked} of ${b.know} picked`)),
+    ...b.levels.map(l => {
+      const key = `spells ${b.class} ${l.k}`;
+      // after a search everything is open by itself: that isn't the user's choice, so it isn't remembered
+      return h("details", { open: narrowed || opened.has(key), ontoggle: narrowed ? null : remember(key) },
+        h("summary", {}, h("b", { class: l.can ? "" : "dim" }, l.k ? `Level ${l.k}` : "Cantrips"),
+          [l.note, (l.know || l.picked) && `${l.picked} of ${l.know} picked`].filter(Boolean).join(" · ")),
+        h("div", {}, l.slots && h("p", { class: "dim small" }, "Slots a day: " + l.slots),
+          l.rows.map(s => {
+            const box = b.learns && h("input", { type: "checkbox", "aria-label": `Learn ${s.name}`, onchange: () => edit("spell", b.class, l.k, s.name, box.checked) });
+            if (box) box.checked = s.on;
+            return h("div", { class: "spell" }, box, h("button", { class: "plain grow" + (s.why ? " dim" : s.on ? " ok" : ""), onclick: () => run(() => showSpell(b.class, l.k, s)) },
+              s.name, h("small", {}, [s.school, s.note].filter(Boolean).join(" · "))));
+          })));
+    })] : [];
+}
+const showSpell = (cls, k, row) => sheet(async () => {
+  const s = await ask("spell", cls, k, row.name, row.domain);
+  return { title: s.name, body: [h("p", { class: s.can ? "ok" : "warning" }, s.status + (s.when ? `, ${s.when}` : "")),
+    s.others && h("p", { class: "dim small" }, "Also: " + s.others), s.self_only && h("p", { class: "dim small" }, "You can only cast it on yourself."),
+    s.buffs.map(([name, label, on]) => {
+      const box = h("input", { type: "checkbox", onchange: () => edit("buff", name, box.checked) });
+      box.checked = on;
+      return h("label", { class: "tick" }, box, `Count ${label} in my numbers (as on the Buffs tab)`);
+    }),
+    h("p", { class: "feattext" }, s.does), h("p", { class: "feattext dim small" }, s.facts)],
+  foot: s.learns ? [s.sooner && h("button", { onclick: () => edit("spell_sooner", cls, k, s.name) }, "Learn it sooner"),
+    h("button", { class: s.on ? "danger" : "main", onclick: () => edit("spell", cls, k, s.name, !s.on) }, s.on ? "Forget it" : "Learn it")] : null };
+});
+
 // ---------------------------------------------------------------- Gear
 async function drawGear() {
   const g = await read("gear");
@@ -470,14 +535,18 @@ async function drawNumbers() {
   return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; return redraw(true); })),
     n.not_worn.map(x => h("p", { class: "error small" }, "Not worn yet: " + x)),
     h("div", { class: "chips" }, n.chips.map(([a, b]) => h("div", {}, h("b", {}, String(b)), h("small", {}, a)))),
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(openGoals) }, "Goals"), h("button", { onclick: () => run(() => openRaise("AB")) }, "What could raise this?")),
     n.blocks.map(block), h("p", { class: "dim small" }, "Tap a line to see where its number comes from.")];
 }
 
 function block(b) {
   const inside = [b.parts.map(part), b.notes.map(x => h("p", { class: "dim small" }, x))];
-  if (b.goals) inside.unshift(b.goals.map(g => h("p", { class: g.now >= g.goal ? "ok" : "error" }, `${g.now >= g.goal ? "✓" : "✗"} ${g.name} ${g.now} (goal ${g.goal})`)));
+  if (b.goals) inside.unshift(b.goals.map(g => g.now >= g.goal ? h("p", { class: "ok" }, `✓ ${g.name} ${g.now} (goal ${g.goal})`) :
+    h("button", { class: "row", onclick: () => run(() => openRaise(g.key)) }, h("span", { class: "grow" }, h("span", { class: "error" }, `✗ ${g.name} ${g.now}: ${g.goal - g.now} short of ${g.goal}`),
+      h("small", {}, "What could raise this?")), "›")));
   if (b.damage) inside.push(damage(b.damage));
   if (b.round) inside.push(round(b.round));
+  if (b.raises) inside.push(h("button", { class: "link", onclick: () => run(() => openRaise(b.raises)) }, "What could raise this?"));
   if (b.choice) inside.push(h("button", { class: "link", onclick: () => run(() => choose(b.choice)) }, b.choice_text));
   return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "type a target's AC") : ""),
     b.damage && h("small", {}, `${b.damage.dice}, ${b.damage.average}`)), h("div", {}, inside));
@@ -501,6 +570,139 @@ function round(r) {
 }
 const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
   foot: [h("button", { class: "main", onclick: back }, "Done")] }));
+
+// ---------------------------------------------------------------- goals
+// Searches try hundreds of changes, so they run in a second Python: the screens keep working, and a search can be
+// stopped. It's kept a while for the next search, then closed to give the phone its memory back.
+let helper = null, helperJob, searching = 0;
+function stopSearch() { searching++; helper?.stop(); helper = null; }
+async function search(said, name, ...args) {
+  if (helper?.busy) stopSearch();
+  clearTimeout(helperJob);
+  const mine = ++searching;
+  const py = helper ||= startPython(text => py.said(text));
+  py.said = text => mine === searching && said(text);
+  py.busy = true;
+  py.ready.catch(() => {});                       // ask() says what went wrong
+  const awake = await navigator.wakeLock?.request("screen").catch(() => null);      // a sleeping phone stops the search
+  try {
+    await py.ask("load", await ask("dump"));
+    if (mine !== searching) return null;
+    const got = await py.ask(name, ...args);
+    return mine === searching ? got : null;
+  } catch (e) {
+    if (py === helper) stopSearch();               // the next search starts afresh
+    throw e;
+  } finally {
+    py.busy = false;
+    awake?.release();
+    if (py === helper) helperJob = setTimeout(() => { if (!py.busy && !sheets.some(s => s.searches)) stopSearch(); }, 120000);
+  }
+}
+/** Use what a search found, and go back to the Numbers tab. */
+const useFound = (i, said) => run(async () => {
+  const build = await helper.ask("found", i), deep = sheets.length;
+  await ask("do:apply", build);
+  while (sheets.length) dropSheet();
+  history.go(-deep);
+  await changed();
+  toast(said + " The ↶ at the top puts it back.", 7000);
+});
+/** A sheet with a search in it: controls on top, then how far it is, then what it found. */
+async function searchSheet(title, controls, foot) {
+  const out = h("div");
+  const s = await sheet(() => ({ title, body: [controls, out], foot }), { live: false });
+  s.searches = true;
+  s.closed = () => { if (helper?.busy) stopSearch(); };
+  return async (draw, name, ...args) => {
+    const said = h("p", {}, "Getting ready…");
+    out.replaceChildren(h("div", { class: "busy" }, h("i"), said), h("p", { class: "dim small" }, "This can take a minute on a phone. Going back stops it."));
+    try {
+      const got = await search(text => { said.textContent = text; }, name, ...args);
+      if (got) out.replaceChildren(...draw(got).flat(9).filter(Boolean));
+      return got;
+    } catch (e) { out.replaceChildren(h("p", { class: "error" }, "The search stopped: " + e.message)); }
+  };
+}
+
+async function openGoals() {
+  let g = await ask("goals"), now = {};
+  const boxes = {}, marks = {}, note = h("p", { class: "dim small" });
+  const full = h("input", { type: "checkbox", onchange: () => run(async () => { now = {}; g = await ask("goals", full.checked); keep(); look(); }) });
+  full.checked = g.full;
+  const wanted = () => Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, Math.round(+b.value) || 0]));
+  const keep = () => edit("goals", wanted(), full.checked);
+  function look() {
+    for (const r of g.rows) {
+      const goal = Math.round(+boxes[r.key].value) || 0, m = marks[r.key];
+      m.className = !goal || r.now == null ? "dim" : r.now >= goal ? "ok" : "error";
+      m.textContent = r.now == null ? "" : `now ${r.now}` + (!goal ? "" : r.now >= goal ? " ✓" : `, ${goal - r.now} short`);
+    }
+    note.textContent = !g.ready ? "Pick classes to see where the build is now." : g.weapon ? `No weapon on the Gear tab, so AB counts a plain ${g.weapon}.` : "";
+  }
+  const rows = g.rows.map(r => {
+    boxes[r.key] = h("input", { type: "number", inputmode: "numeric", min: 0, max: 9999, value: r.goal ?? "", placeholder: "–", "aria-label": r.name, style: "width:84px;text-align:center", oninput: look, onchange: keep });
+    return h("label", { class: "row" }, h("span", { class: "grow" }, r.name, marks[r.key] = h("small", {})), boxes[r.key]);
+  });
+  look();
+  await sheet(() => ({ title: "Goals", body: [h("p", { class: "dim small" }, "Type the numbers you want at the end of the build. Leave the rest blank."), rows,
+    h("label", { class: "tick" }, full, h("span", {}, "Assume +12 to every ability", h("div", { class: "dim small" }, "The most gear and buffs can give: for planning before your gear is in."))), note,
+    h("p", { class: "dim small" }, "AC in Expertise uses Improved Expertise if the build has it. It costs AB while it's on.")],
+  foot: [h("button", { class: "main", onclick: () => run(() => {
+    if (!Object.values(wanted()).some(Boolean)) return toast("Type a goal first.");
+    return openPlan(g);
+  }) }, "Find a plan")] }), { live: false });
+}
+
+async function openPlan(g) {
+  const uses = g.uses.map(([k, text, on]) => { const c = h("input", { type: "checkbox" }); c.checked = on; return [k, c, h("label", { class: "tick" }, c, text)]; });
+  const button = h("button", { class: "main", onclick: () => find() }, "Find a plan");
+  const use = h("button", { class: "main", hidden: true, onclick: () => useFound(0, "Plan applied.") }, "Use this plan");
+  const go = await searchSheet("Reach your goals", [h("p", { class: "dim small" }, "The plan may change:"), uses.map(u => u[2]),
+    h("p", { class: "dim small" }, "It's a good plan, not the only one. Class levels take longest to try. " + g.not_covered)], [button, use]);
+  async function find() {
+    use.hidden = true;
+    button.className = "";
+    button.textContent = "Look again";
+    const got = await go(planLines, "reach", uses.filter(u => u[1].checked).map(u => u[0]));
+    if (got) use.hidden = !got.steps.length;
+  }
+}
+function planLines(p) {
+  const n = p.goals.length;
+  return [h("h2", {}, p.already ? "Your build already reaches every goal" : p.met === n ? (n > 1 ? `This plan reaches all ${n} goals` : "This plan reaches your goal") :
+    p.steps.length ? `The closest it found: ${p.met} of ${n} goals` : "Nothing found that brings the goals closer together"),
+  p.goals.map(g => h("p", { class: g.now >= g.goal ? "ok" : "error" }, `${g.now >= g.goal ? "✓" : "✗"} ${g.name}: ${g.was}${g.now !== g.was ? " → " + g.now : ""} (goal ${g.goal}${g.now >= g.goal ? "" : `, ${g.goal - g.now} short`})`)),
+  h("p", { class: "dim small" }, p.about),
+  p.steps.length > 0 && h("h2", {}, "The plan"),
+  p.steps.map((o, i) => h("div", { class: "row" }, h("span", { class: "lv" }, String(i + 1)), h("span", { class: "grow" }, h("b", {}, o.title), h("small", {}, o.cost),
+    o.others && h("small", {}, "Changes " + o.others), o.notes && h("small", {}, "Note: " + o.notes)))),
+  p.clashes.length > 0 && h("h2", {}, "What stands in the way"),
+  p.clashes.map(c => [h("p", { class: "error" }, `${c.name} is ${c.short} short`), c.lines.length ? c.lines.map(x => h("p", { class: "small" }, x)) :
+    h("p", { class: "dim small" }, "Nothing Build Buddy tries raises it any further. Better gear, or more boxes ticked above, might.")])];
+}
+
+async function openRaise(key) {
+  const g = await ask("goals"), names = g.rows.map(r => [r.key, r.name]);
+  const full = h("input", { type: "checkbox", onchange: () => find() });
+  full.checked = g.full;
+  const which = select("Raise", key, names, v => { key = v; find(); });
+  const go = await searchSheet("What could raise this?", [which, h("label", { class: "tick" }, full, "Assume +12 to every ability from gear and buffs")], null);
+  const find = () => go(r => raiseLines(r, g.not_covered), "raising", key, full.checked);
+  find();
+}
+function raiseLines(r, not) {
+  const enough = r.groups.some(([, rows]) => rows.some(o => o.enough));
+  return [h("h2", {}, `${r.name} now: ${r.now}`, r.goal && h("span", { class: r.now >= r.goal ? "ok" : "error" }, r.now >= r.goal ? `goal ${r.goal} ✓` : `${r.goal - r.now} short of ${r.goal}`)),
+    h("p", { class: "dim small" }, r.about),
+    h("p", { class: "dim small" }, r.groups.length ? "Each gain is for that change alone: they don't all add up." + (enough ? " Green ones reach your goal by themselves." : "") : "Nothing found that raises it without breaking a rule."),
+    r.groups.map(([name, rows]) => [h("h2", {}, name), rows.map(o => h("button", { class: "row", onclick: () => run(() => showOption(o)) },
+      h("b", { class: "lv " + (o.enough ? "ok" : "") }, `+${o.gain}`), h("span", { class: "grow" }, h("span", { class: o.enough ? "ok" : "" }, o.title), h("small", {}, o.cost)), "›"))]),
+    h("p", { class: "dim small" }, not)];
+}
+const showOption = o => sheet(() => ({ title: `+${o.gain}  ${o.title}`, body: [h("p", {}, h("b", {}, "Takes: "), o.cost + "."),
+  o.others && h("p", {}, h("b", {}, "Also changes: "), o.others + "."), o.notes && h("p", {}, h("b", {}, "Note: "), o.notes + ".")],
+foot: [h("button", { class: "main", onclick: () => useFound(o.i, `Applied: ${o.title}.`) }, "Try it")] }), { live: false });
 
 // ---------------------------------------------------------------- Problems
 const openProblems = () => sheet(async () => {
