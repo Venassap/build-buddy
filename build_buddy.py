@@ -2147,7 +2147,7 @@ class App:
         for dn in b.domains:
             dd = self.data.domains.get(dn)
             if dd:
-                bits = [x for x in dd["abilities"] if x not in ("Skill Bonus", "None")][:2] + dd["power"][:1]
+                bits = R.domain_short(dd)
                 bits = [b if len(b) <= 60 else b[:57].rstrip() + "…" for b in bits]
                 if bits:
                     lines.append(f"{dn}: " + "; ".join(bits))

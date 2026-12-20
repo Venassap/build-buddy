@@ -4000,6 +4000,13 @@ check("...its numbers are bb_numbers' own", (_shown["Longsword (main hand)"], _s
       (_n.weapon_attack("Main hand")["seq"], str(_n.ac()[0]), str(_n.saves()[0][1])))
 check("...and the build opens the same on the PC", R.Build.from_json(_d).to_json(), _d)
 
+check("Domains: nothing twice (Travel)", R.domain_short(D.domains["Travel"]),
+      ["+3 Climb +3 Sail", "Wilderness Map gained at level 12.", "Cast Slow once per 30s."])
+_vs = bardb([("Fighter", 10)])
+_vs.gear = {"Ring 1": {"name": "R", "text": "AC Bonus: +3 deflection"}, "Cloak": {"name": "C", "text": "Armor Bonus: +5 AC vs Outsiders (AC Deflection Modifier)\nArmor Bonus: +3 vs. Undead (AC Deflection Modifier)"}}
+check("AC against some: what it adds, or that it adds nothing", [x for x in N.Geared(R.Planner(D, _vs), 10).ac()[2] if x.startswith("Against")],
+      ["Against Outsiders: AC +2 (C: deflection +5 instead of +3)", "Against Undead: no extra AC (C: deflection +3, but you already have +3)"])
+
 
 def phone_refuses(*a):
     try:

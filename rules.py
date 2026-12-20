@@ -260,6 +260,15 @@ def gift_short(g):
     return ", ".join(parts)
 
 
+def domain_short(x):
+    """What a Cleric domain gives, in a few bits. The wiki lists some twice ("+3 Climb +3 Sail", then "+3 Climb")."""
+    gives = []
+    for a in x["abilities"]:
+        if a not in ("Skill Bonus", "None") and not any(a in b for b in gives):
+            gives.append(a)
+    return gives[:2] + x["power"][:1]
+
+
 class GameData:
     """All the tables a build is checked against, loaded once."""
 

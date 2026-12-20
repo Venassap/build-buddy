@@ -1,12 +1,14 @@
 """Build the phone version's web page: py tools\\make_mobile.py
 Puts mobile/, the rules (the desktop version's own Python files) and the data in mobile_site/, ready for any static
-host. To try it on this PC: py tools\\make_mobile.py --serve, then open http://localhost:8765."""
+host. To try it on this PC: py tools\\make_mobile.py --serve, then open http://localhost:8765.
+--publish puts it online: the gh-pages branch, which GitHub shows at https://venassap.github.io/build-buddy/."""
 import functools
 import hashlib
 import http.server
 import os
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -55,8 +57,31 @@ def build():
     print(OUT, version, total // 1024, "KB")
 
 
+def publish():
+    """Commit mobile_site/ to the gh-pages branch and push it, without touching the branch or files you work on."""
+    open(os.path.join(OUT, ".nojekyll"), "w").close()
+    index = os.path.join(ROOT, ".git", "pages-index")
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, env={**os.environ, "GIT_INDEX_FILE": index}, check=True,
+                              stdout=subprocess.PIPE, text=True).stdout.strip()
+
+    try:
+        git("fetch", "-q", "origin", "gh-pages")
+        git("--work-tree", OUT, "add", "-A", "-f", ".")
+        made = git("commit-tree", git("write-tree"), "-p", git("rev-parse", "FETCH_HEAD"),
+                   "-m", "Phone version, from " + git("rev-parse", "--short", "HEAD"))
+        git("push", "-q", "origin", made + ":refs/heads/gh-pages")
+    finally:
+        if os.path.exists(index):
+            os.remove(index)
+    print("published", made[:7])
+
+
 if __name__ == "__main__":
     build()
+    if "--publish" in sys.argv:
+        publish()
     if "--serve" in sys.argv:
         http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(
             http.server.SimpleHTTPRequestHandler, directory=OUT)).serve_forever()

@@ -14,3 +14,6 @@ PGCC screenshots/
 
 # The phone version, made by tools\make_mobile.py from mobile/
 /mobile_site/
+
+# Screenshots from a phone, to check the phone version
+App screenshots/

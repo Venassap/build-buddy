@@ -2069,13 +2069,12 @@ class Geared(Numbers):
         # conditional AC ("vs. Evil"): how much higher against them, given the best of that type
         for it in items:
             for against, t, v in it.ac_vs:
-                if t == "dodge":
-                    gain = v
+                best = 0 if t == "dodge" else max([x for x, _ in by_type.get(t, [])] + [0])
+                what = f"{it.name or it.slot}: {t} +{v}"
+                if v > best:
+                    notes.append(f"Against {against}: AC +{v - best} ({what}" + (f" instead of +{best})" if t != "dodge" else ")"))
                 else:
-                    best = max([x for x, _ in by_type.get(t, [])] + [0])
-                    gain = max(0, v - best)
-                notes.append(f"Against {against}: AC +{gain} ({it.name or it.slot}: {t} +{v}"
-                             + (f" instead of +{max([x for x, _ in by_type.get(t, [])] + [0])})" if t != "dodge" else ")"))
+                    notes.append(f"Against {against}: no extra AC ({what}, but you already have +{best})")
         if self.has("Dodge"):
             notes.append("Dodge: +1 against your current target only (not on the character sheet).")
         return sum(v for _, v in parts), parts, notes

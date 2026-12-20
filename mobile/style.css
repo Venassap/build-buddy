@@ -98,5 +98,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); 
 .wait img { width: 96px; border-radius: 18px; }
 .wait i { display: block; width: 160px; height: 4px; margin: 18px auto; border-radius: 2px;
   background: linear-gradient(90deg, var(--edge) 30%, var(--accent) 50%, var(--edge) 70%) 0 0 / 200% 100%; animation: go 1.4s linear infinite; }
+.starting { color: var(--accent); margin-top: 0; display: flex; align-items: center; gap: 10px; }
+.starting i { width: 46px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--edge) 30%, var(--accent) 50%, var(--edge) 70%) 0 0 / 200% 100%; animation: go 1.4s linear infinite; }
+.starting ~ * button:disabled, .starting ~ button:disabled { opacity: 1; }
 @keyframes go { from { background-position: 200% 0; } }
-@media (prefers-reduced-motion: reduce) { .wait i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wait i, .starting i { animation: none; } }

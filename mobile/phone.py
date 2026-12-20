@@ -113,8 +113,7 @@ class Phone:
             for dn in b.domains:
                 dd = d.domains.get(dn)
                 if dd:
-                    bits = [x for x in dd["abilities"] if x not in ("Skill Bonus", "None")][:2] + dd["power"][:1]
-                    dom_info.append(f"{dn}: " + "; ".join(bits))
+                    dom_info.append(f"{dn}: " + "; ".join(R.domain_short(dd)))
             for i in range(2):
                 fields.append({"key": f"domain{i}", "label": f"Domain {i + 1}",
                                "value": b.domains[i] if i < len(b.domains) else "",
