@@ -29,7 +29,7 @@ from dialogs import (Dialog, ShoppingList, LevelGuide, ShareText, ExportSheet, C
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
                       KIND_COLOR, KIND_MARK, S)
-VERSION = "Alpha 1.7"
+VERSION = "Alpha 1.8"
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
@@ -308,11 +308,14 @@ class App:
         note.pack(side="right")
 
         def room(e):                        # the note only when there's room for it beside the buttons
-            others = sum(w.winfo_reqwidth() + S(6) for w in bar.pack_slaves() if w is not note) + S(60)
+            def gaps(w):                    # the space kept beside it: padx is one number, or (left, right)
+                x = w.pack_info()["padx"]
+                return sum(x) if isinstance(x, tuple) else 2 * int(x)
+            others = sum(w.winfo_reqwidth() + gaps(w) for w in bar.pack_slaves() if w is not note) + S(12)
             if bar.winfo_width() >= others + note.winfo_reqwidth():
-                if not note.winfo_ismapped():
+                if not note.winfo_manager():
                     note.pack(side="right")
-            elif note.winfo_ismapped():
+            elif note.winfo_manager():
                 note.pack_forget()
         bar.bind("<Configure>", room)
 

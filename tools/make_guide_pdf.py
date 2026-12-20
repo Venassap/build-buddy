@@ -399,6 +399,33 @@ def all_shots(out):
     s.mark(rn.detail, "c", 80)
     s.mark(rn.try_btn, "r")
     rn.destroy()
+
+    # 18 Compare, with a gear set, and 19 Export to spreadsheet, on a copy again
+    b = app.build = R.Build.from_json(json.loads(json.dumps(example.to_json())))
+    b.gear_sets["PvP"] = json.loads(json.dumps(b.gear))
+    b.gear_sets["PvP"]["Boots"] = {"name": "Custom Boots", "text": "AC Bonus +1\nSkill Bonus: Discipline +5"}
+    b.gear_sets["PvP"]["Cloak"] = {"name": "Custom Cloak", "text": "+2 Con\nSkill Bonus: Discipline +3\nSaving Throw Bonus: Will +2"}
+    app.refresh()
+    app.compare(("set", "PvP"))
+    co = dialog(root, dialogs.Compare)
+    line = next(i for i, x in co.rows.items() if x.label == "Discipline")
+    co.tree.selection_set(line)
+    co.tree.yview_moveto(0)
+    s.settle()
+    s.snap("compare", co)
+    s.mark(co.pick_btn, "r", 20)
+    s.mark(co.mode_cb, "l")
+    s.mark(co.tree, "c", 0, -60)
+    s.mark(co.detail, "c", 80)
+    s.mark(co.wear_btn, "r")
+    co.destroy()
+    dialogs.ExportSheet(app)
+    ex = dialog(root, dialogs.ExportSheet)
+    for k in ("gear_list", "runes", "breakdowns"):
+        ex.vars[k].set(True)
+    s.settle()
+    s.snap("export", ex)
+    ex.destroy()
     app.build = example
     return app, root, s
 
@@ -542,7 +569,7 @@ def pages(shots, out, version):
     logo = "file:///" + os.path.join(HERE, "build_buddy_logo.png").replace("\\", "/")
     toc = ["Getting started", "The main window", "Your character", "Levels and feats", "Problems", "Numbers",
            "Goals", "Gear", "Enchanting and the shopping list", "Buffs and skills", "Spells", "Feats and deities",
-           "Importing builds", "Good to know"]
+           "Importing builds", "Comparing and sharing", "Good to know"]
     p = [f"""<section class="page cover">
 <img src="{logo}" style="width:46mm">
 <h1>Build Buddy</h1>
@@ -737,7 +764,23 @@ in the build's Notes. <b>Update from Google Sheets</b> fetches the newest Top-Ra
 <div class="tip"><b>Sheets can be out of date.</b> Arelith changes; old sheets don't. Check the Problems tab
 after importing.</div>""", version))
 
-    p.append(page(14, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
+    p.append(page(14, "Comparing and sharing", "See what changes between two builds, and show yours to others.",
+                  S("compare", 118) + key([
+        f"{ui('Compare…')} at the top puts your build beside a saved build, a Compendium build, your last saved version or "
+        "one of your gear sets.",
+        "<b>What counts</b>: gear and buffs, gear only, or neither.",
+        "The numbers side by side. Green: the other one is higher. Red: it's lower.",
+        "Click a line to see where its difference comes from.",
+        f"{ui('Wear this set')} puts the gear set on."]) +
+                  f"<p><b>Gear sets</b>: {ui('Gear sets ▾')} on the Gear tab keeps what you're wearing under a name, to swap or "
+                  "compare. They're saved with the build.</p><h2>Sharing your build</h2>"
+                  f'<div class="row"><div style="width:72mm">{S("export", 72, False)}</div><div class="col">'
+                  f"<p>{ui('Share ▾')} at the top has two ways:</p><p><b>Share as text</b>: a short summary to paste into Discord, "
+                  "WhatsApp or a forum. Tick the parts you want in it.</p><p><b>Export to spreadsheet</b>: the whole build for "
+                  "Excel, LibreOffice or Google Sheets (there: File › Import › Upload). Tick what to include. Import it with "
+                  f"{ui('My own spreadsheet…')} and the build comes back, gear and buffs too.</p></div></div>", version))
+
+    p.append(page(15, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
                   f"""
 <h2>Gear tips</h2>
 <ul>

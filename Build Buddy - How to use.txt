@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.7)
+                        (Alpha 1.8)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,25 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.8
+  - Compare (toolbar): your build beside a saved build, a Compendium
+    build, your last saved version or itself in other gear. It shows
+    the difference in HP, AB, AC, saves, skills, feats and more. Click
+    a line to see where the difference comes from.
+  - Gear sets (Gear tab): keep what you're wearing as a named set,
+    such as PvE and PvP, then swap or compare them.
+  - Export to spreadsheet (Share menu): the whole build for Excel,
+    LibreOffice or Google Sheets, laid out like the Build Compendium,
+    with more tabs for the numbers, levels, skills, gear, buffs and
+    spells. Tick boxes choose what goes in, including a compact gear
+    list, the runes you added, and AC and AB breakdowns. Build Buddy
+    can import it again with its gear and buffs.
+  - Share as text (Share menu): a short summary to paste into Discord,
+    WhatsApp or a forum. Tick the parts you want in it.
+  - Fixed: Cleric domain skill bonuses counted twice. A custom buff on
+    its own now counts. Rune names say Woven, Forged or Etched when
+    the item makes it clear.
 
 WHAT'S NEW IN 1.7
   - What could raise this? (Numbers tab, beside AB, AC and each save):
@@ -48,26 +67,6 @@ WHAT'S NEW IN 1.6.1
   - Find me a legal fix now also adds a feat your build is missing:
     if a feat needs another one you never take (Divine Might needs
     Power Attack), it's picked in the nearest empty slot before it.
-
-WHAT'S NEW IN 1.6
-  - Level-up guide (toolbar): your build as the steps you click in
-    the PGCC, in the game's order: creating the character, what to
-    pick after spawning in (award race, Heritage, Gifts), then each
-    level's class, ability, skills and feats. It plans your skill
-    points level by level and warns where a skill can't be reached.
-    Tick off each step as you go; the ticks are saved with the build.
-  - Find me a legal fix (Problems tab): Build Buddy tries to mend the
-    errors for you (feats picked twice, feats taken too early, missing
-    skill ranks). It shows every change before applying it, and one
-    Undo takes it all back.
-  - Import from a Google Sheets link: paste the link a builder shares
-    in "Import my own spreadsheet" and press Fetch. Only a screenshot?
-    Ask them for the link: it imports the real sheet.
-  - Imports read starting stats in more layouts (lower down the sheet,
-    or written "14 (16)" with the Gift). 16 more Compendium builds now
-    come in with their stats.
-  - The import window says plainly that it's best effort: sheets are
-    all laid out differently, so check the result against the sheet.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
