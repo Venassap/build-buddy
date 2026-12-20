@@ -124,6 +124,8 @@ def rows(data, build_a, build_b, mode="full"):
     sec.append(_text("Attacks", wa["seq"] if wa else ua[2], wb["seq"] if wb else ub[2]))
     sec.append(_text("Weapon", *[f"{w['weapon']}{' (plain)' if s.assumed or mode == 'naked' else ''}" if w else "Unarmed"
                                  for s, w in ((a, wa), (b, wb))]))
+    # no weapon: the fists
+    wa, wb = wa or a.armed.unarmed_damage(), wb or b.armed.unarmed_damage()
     if wa or wb:
         sec.append(_text("Damage", wa and wa["damage"], wb and wb["damage"]))
         xa, xb = (list(w["extra"]) if w else [] for w in (wa, wb))

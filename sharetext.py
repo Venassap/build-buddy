@@ -54,7 +54,11 @@ def _weapon_lines(b, n, plain):
         out.append(line)
     if not out:
         was = f" ({plain.attack_unarmed()[2].split('/')[0]})" if plain else ""
-        out.append(f"Unarmed {n.attack_unarmed()[2]}{was}")
+        line = f"Unarmed {n.attack_unarmed()[2]}{was}"
+        for w in DM.weapons(b, n) if DM.fights_unarmed(n) else []:
+            line += f", {w.wa['damage'].replace(' +', '+')}, crit {w.wa['crit'].split(' (')[0].replace(' / ', '/')}, about " \
+                f"{int(w.hit)} a hit, crits for {int(w.crit)}"
+        out.append(line)
     return out
 
 

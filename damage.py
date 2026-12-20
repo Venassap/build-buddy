@@ -21,6 +21,7 @@ import bb_numbers as N
 
 ONCE = ("sneak attack", "only sneak attack", "Assassinate")       # names from N.damage_line that don't multiply
 SINGLE = ("Divine Smite", "Assassinate")                          # one attack now and then, not every attack of a round
+SINGLE_NOTE = "Divine Smite and Assassinate are left out of the round: they aren't on every attack."
 NOT_COUNTED = ("Not counted: the target's concealment, damage reduction, resistances and immunities; attacks of "
                "opportunity; one-off attacks (Divine Smite, Assassinate, Spirited Charge, Eviscerate); bleeding over time.")
 
@@ -36,7 +37,7 @@ def is_once(name):
 def always(text, name):
     """Does a damage line count on every hit, whoever the target is?"""
     return not (text.startswith("only ") or is_once(name) or is_single(name) or name.startswith("Point Blank Shot")
-                or " vs " in text)
+                or " vs " in text or ", if " in text)
 
 
 class Weapon:
@@ -45,7 +46,8 @@ class Weapon:
     def __init__(self, n, slot, wa, picked):
         self.n, self.slot, self.wa, self.name = n, slot, wa, wa["weapon"]
         item = "Main hand" if slot == "Other end" else slot
-        texts = list(wa["extra"]) + [f"Critical {wa['crit']}"] + list(n.gear.items[item].vs) + list(wa["notes"])
+        vs = [] if slot == "Unarmed" else list(n.gear.items[item].vs)         # the gloves' are in extra already
+        texts = list(wa["extra"]) + [f"Critical {wa['crit']}"] + vs + list(wa["notes"])
         found = N.damage_lines(texts)
         if picked is None:
             self.lines = [d for x, d in zip(texts, found) if d and always(x, d[1])]
@@ -69,6 +71,11 @@ class Weapon:
         return hit, crit
 
 
+def fights_unarmed(n):
+    """Is the build made for its fists? (A mage without a weapon has them too, but nobody wants to read about it.)"""
+    return any(n.has(f) for f in ("Brawler", "Pugilist", "Weapon Focus (Unarmed)", "Ki Strike"))
+
+
 def slots(n):
     """The weapons held: [(name of its ticks, slot, is it a double weapon's other end)]"""
     w = n.gear.weapon("Main hand")
@@ -78,11 +85,13 @@ def slots(n):
 
 
 def weapons(build, n, ticks=True):
-    """[Weapon] for the weapons held. ticks: count the lines ticked on the Numbers tab. False: every line that always
+    """[Weapon] for the weapons held, or your fists. ticks: count the lines ticked on the Numbers tab. False: every line that always
     counts. "auto": the ticks when there are any, else every line that always counts."""
     out = []
-    for key, slot, double in slots(n):
-        wa = n.weapon_attack(slot, double_offhand=double)
+    held = [(key, n.weapon_attack(slot, double_offhand=double)) for key, slot, double in slots(n)]
+    if not any(wa for _, wa in held):
+        held = [("Unarmed", n.unarmed_damage())]
+    for key, wa in held:
         if wa:
             picked = list(((build.overrides or {}).get("damage_picks") or {}).get(key) or [])
             out.append(Weapon(n, key, wa, None if ticks is False or (ticks == "auto" and not picked) else picked))
@@ -165,8 +174,8 @@ def per_round(build, n, ac, on=()):
     less = sum(have[m] for m in on)
     extras = on + extra_attacks(n)
     held = weapons(build, n)
-    if not held:
-        unarmed(out, n, ac, less, extras)
+    if not held or held[0].slot == "Unarmed":
+        unarmed(out, n, ac, less, extras, held[0] if held else None)
         return out
     for w in held:
         wa = w.wa
@@ -187,22 +196,24 @@ def per_round(build, n, ac, on=()):
             # Ranger rework post: the second arrow at -5 AB, every 2nd round; feat text: no criticals, no sneak attack
             out.attacks.append(Attack(f"{label}: Manyshot (every 2nd round)", ab - 5, ac, 21, w.plain_hit, 0, 0.5, False))
         if any(is_single(name) for _, name in w.lines):
-            out.notes.append("Divine Smite and Assassinate are left out of the round: they aren't on every attack.")
+            out.notes.append(SINGLE_NOTE)
     return out
 
 
-def unarmed(out, n, ac, less, extras):
-    """Fists: the chance to hit. Build Buddy doesn't work out unarmed damage yet."""
-    out.damage_known = False
+def unarmed(out, n, ac, less, extras, w):
+    """Fists. w: the Weapon, or None in a Druid shape."""
+    out.damage_known = w is not None
     top = n.attack_unarmed()[0] + less
-    gl = n.gloves()
-    threat = 20 - (1 if gl and gl.keen else 0) - (1 if n.has("Improved Critical (Unarmed)") else 0)
-    for i in range(main_attacks(n)):
-        out.attacks.append(Attack("Unarmed", top - 5 * i, ac, threat, 0, 0))
-    more = [f"Brawler" for _ in range(n.brawler_attacks()[0])] + list(extras)
-    for i, x in enumerate(more):
-        out.attacks.append(Attack(f"Unarmed: {x}", top - 5 * i, ac, threat, 0, 0))
-    out.notes.append("Unarmed damage isn't covered yet, so this shows your chance to hit.")
+    threat, hit, crit = (w.wa["threat"], w.round_hit, w.round_crit) if w else (20, 0, 0)
+    # combat logs (user, 2026-11-27): Brawler's attacks come after the normal ones, then Haste's. Not in a shape (feat text)
+    more = ["Brawler"] * (n.brawler_attacks()[0] if w else 0) + list(extras)
+    steps = [("Unarmed", i) for i in range(main_attacks(n))] + [(f"Unarmed: {x}", i) for i, x in enumerate(more)]
+    for what, i in steps:
+        out.attacks.append(Attack(what, top - 5 * i, ac, threat, hit, crit))
+    if not w:
+        out.notes.append("A Druid shape's damage isn't covered yet, so this shows your chance to hit.")
+    elif any(is_single(name) for _, name in w.lines):
+        out.notes.append(SINGLE_NOTE)
 
 
 def setup(build):

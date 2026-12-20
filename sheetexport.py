@@ -226,7 +226,11 @@ class Maker:
         out = [("HP", n.hp()[0]), ("AB", ab), ("AC", n.ac()[0]), ("Attacks", wa["seq"] if wa else n.attack_unarmed()[2])]
         if wa:
             out += [("Weapon", wa["weapon"]), ("Damage", wa["damage"]), ("Critical", wa["crit"])]
-            w = DM.weapons(self.b, n, "auto")[0]
+        else:
+            fists = n.unarmed_damage() if hasattr(n, "gear") and DM.fights_unarmed(n) else None
+            if fists:
+                out += [("Weapon", "Unarmed"), ("Damage", fists["damage"]), ("Critical", fists["crit"])]
+        for w in (DM.weapons(self.b, n, "auto") if wa or (hasattr(n, "gear") and DM.fights_unarmed(n)) else [])[:1]:
             out.append(("Average hit / critical", f"{int(w.hit)} / {int(w.crit)}"))
         vs = n.spell_save_bonus()[0]
         for (name, v, _), k in zip(n.saves(), SAVES):
@@ -261,6 +265,10 @@ class Maker:
                       [f"Only {x}" for x in n.gear.items[slot].vs] + list(wa["notes"]))
         ab, parts, seq = n.attack_unarmed()
         block("Attack: unarmed", ab, parts, [f"Attacks: {seq}"] + list(n.unarmed_notes()))
+        fists = n.unarmed_damage() if hasattr(n, "gear") and not n.gear.weapon("Main hand") else None
+        if fists:
+            block("Damage: unarmed", fists["damage"], fists["dparts"],
+                  [f"+ {x}" for x in fists["extra"]] + [f"Critical {fists['crit']}"] + list(fists["notes"]))
         block("Armour class", *n.ac())
         for name, v, parts in n.saves():
             block(name, v, parts)

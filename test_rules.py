@@ -2626,6 +2626,8 @@ def _mkab(text):
 
 
 check("Monk 23 (Body Master) bare: +23 / +18 / +13", _mkab("")[0], "+23/+18/+13")
+_mk.gear = {}
+check("...and 2-20 + 1, +3 Physical from Ki Strike (the sheet)", N.Geared(R.Planner(D, _mk), 23).unarmed_damage()["damage"], "2d10 +4")
 check("...enhancement +1 gauntlets stack with Ki Strike: +24 / +19 / +14 (the sheet)",
       _mkab("On Hit: Unique Power (OnHit) Level 1 (Temporary)\nEnhancement Bonus: +1")[0], "+24/+19/+14")
 check("...and so does an attack bonus (feat text); the higher one counts",
@@ -3888,7 +3890,40 @@ check("...and it's only used when it's switched on", len(DM.per_round(_db, _dn, 
 _db, _dn = dmgb([("Fighter", 30)], {"base": "Heavy Crossbow"})
 check("A crossbow without Rapid Reload fires once a round (feat text)", len(DM.per_round(_db, _dn, 40).attacks), 1)
 _db, _dn = dmgb([("Fighter", 30)], {"base": "Longsword"}, picks=["Divine Smite"])
-check("Unarmed: the chance to hit, and no made-up damage", DM.per_round(bardb([("Monk", 30)]), N.Buffed(R.Planner(D, bardb([("Monk", 30)])), 30), 40).damage_known, False)
+
+
+def fistb(classes, feats=(), gloves="", active=(), picks=(), race=None, **base):
+    b = bardb(classes)
+    b.base.update(base)
+    if race:
+        b.race = race
+    b.gear = {"Gloves": {"name": "G", "base": "Gauntlet", "text": gloves}} if gloves else {}
+    b.buffs = {"active": list(active)}
+    b.overrides["damage_picks"] = {"Unarmed": list(picks)} if picks else {}
+    n = N.Buffed(R.Planner(D, b), 30)
+    n.feats = set(n.feats) | set(feats)
+    return b, n
+
+
+check("Fists by Monk level (wiki table; PGCC: a Monk 23's sheet shows 2-20)",
+      [fistb([("Monk", m), ("Fighter", 30 - m)])[1].unarmed_damage()["damage"].split()[0] for m in (3, 4, 8, 12, 16, 23)],
+      ["2d3", "2d4", "2d6", "2d8", "2d10", "2d10"])
+_kb, _kn = fistb([("Fighter", 10), ("Liberator", 20)], ["Pugilist", "Brawler"])
+_kn.mods["Str"] = 5
+check("Kell Bross (combat logs): 1-3 + 7 with Pugilist, 8 to 10 a hit", _kn.unarmed_damage()["damage"], "1d3 +7")
+check("...criticals 16 to 20 (logged: 16 to 19)", (lambda w: (w.hit, w.crit))(DM.weapons(_kb, _kn)[0]), (9, 18))
+check("...six attacks a round, the last two at the top AB again", [a.ab - _kn.attack_unarmed()[0] for a in DM.per_round(_kb, _kn, 30).attacks], [0, -5, -10, -15, 0, -5])
+_gb1, _gn = fistb([("Monk", 30)], gloves="Enhancement Bonus +1\nDamage Bonus: Cold 1d4 Damage\nKeen\nMassive Criticals: 2d4", picks=["Cold"])
+_gu1, _w = _gn.unarmed_damage(), DM.weapons(_gb1, _gn)[0]
+check("Gloves count unarmed: enhancement, damage, keen and massive criticals", (_gu1["extra"][:2], _gu1["crit"]),
+      (["1 Bludgeoning (enhancement)", "1d4 Cold"], "19-20 / x2 (+2d4 massive)"))
+check("...their dice double on a critical, the massive ones don't", _w.crit, 2 * _w.hit + 5)
+check("Rage hurts unarmed only with Improved Unarmed Strike (wiki Barbarian page)",
+      [any("Rage" in x for x in fistb([("Barbarian", 30)], f, active=["Barbarian Rage"])[1].unarmed_damage()["extra"]) for f in ([], ["Improved Unarmed Strike"])], [False, True])
+check("Imbue Weapon isn't for fists, and a weapon spell only counts if you say it's on your gloves",
+      [x for x in fistb([("Spellsword", 30)], active=["Imbue Weapon: Fire", "Darkfire"], gloves="Keen")[1].unarmed_damage()["extra"] if "Fire" in x],
+      ["8 Fire (Darkfire, if it's on your gloves)"])
+check("A Druid shape has its own attacks: no made-up damage", DM.per_round(*fistb([("Druid", 30)], active=["Totem shape"]), 40).damage_known, False)
 _db.overrides["round"] = {"ac": 55, "on": []}
 check("The target's AC is saved with the build", DM.setup(R.Build.from_json(_db.to_json())), (55, []))
 # the user's Sythoril in game, 2026-12-20: a Halberd, hasted, rolls 45/40/35/30/45; 2d4 massive isn't tripled by x3

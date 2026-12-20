@@ -2080,6 +2080,92 @@ class Geared(Numbers):
             notes.append("Dodge: +1 against your current target only (not on the character sheet).")
         return sum(v for _, v in parts), parts, notes
 
+    # unarmed dice by Monk level (wiki Monk page, level table: medium or large, small). PGCC: a Monk 23's sheet shows
+    # 2-20 (user, 2026-11-29); a Fighter 10 / Liberator 20's and a Fighter 10 / Vigilante 14's 1-3
+    MONK_FISTS = ((16, "2d10", "2d8"), (12, "2d8", "2d6"), (8, "2d6", "2d4"), (4, "2d4", "2d3"), (1, "2d3", "2d2"))
+
+    def unarmed_damage(self):
+        """Fists, in the shape of weapon_attack()'s answer (damage.py reads both). None in a Druid shape: those have their
+        own attacks."""
+        items = self.gear.all_items()
+        if any(getattr(x, "shape_abil", None) for x in items):
+            return None
+        small = self.size <= 2
+        monk = self.classes.get("Monk", 0)
+        dice = next((s if small else m for lv, m, s in self.MONK_FISTS if monk >= lv), "1d2" if small else "1d3")
+        sm = self.mods["Str"]
+        # combat logs (user, 2026-11-27, Kell Bross: Str +5, Pugilist): 8 to 10 a hit = 1d3 + 7, criticals 16 to 19
+        dparts = [("Str x 1.5 (Pugilist)", int(1.5 * sm))] if self.has("Pugilist") and sm > 0 else [("Str", sm)]
+        if self.ki_strike():                                   # PGCC: "+3 Physical" at Body Master
+            dparts.append(("Ki Strike (its own line on the character sheet)", self.ki_strike()))
+        for f, v in (("Weapon Specialization (Unarmed)", 2), ("Epic Weapon Specialization (Unarmed)", 4)):
+            if self.has(f):
+                dparts.append((f[:-10], v))
+        extra, notes = [], []
+        gl = self.gloves()
+        if gl:
+            import essences as ES
+            add, drop, warn = ES.lines((self.p.b.gear or {}).get("Gloves"), "Gloves", gl.damage,
+                                       [x.name for x in items if x.slot == "Buff"])
+            extra += ([f"{gl.enhancement} Bludgeoning (enhancement)"] if gl.enhancement else []) \
+                + [d for d in gl.damage if d not in drop] + add
+            notes += warn
+            fi = self.classes.get("Fighter", 0)
+            fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
+            if fab:                                            # wiki Fighter page: the gloves get it when unarmed
+                extra.append(f"{fab} physical (Fighter levels, on your gloves)")
+        rage = next((x for x in items if getattr(x, "rage_dmg", 0)), None)
+        if rage and self.has("Improved Unarmed Strike"):       # wiki Barbarian page: needs the feat unarmed
+            extra.append(f"{rage.rage_dmg} Slashing (Barbarian Rage)")
+        if self.barbarian_passive_damage():
+            extra.append(f"{self.barbarian_passive_damage()} physical (Barbarian passive, if it counts unarmed: not checked)")
+        for x in items:
+            if x.name.startswith("Imbue Weapon"):              # wiki Spellsword page: not on gloves
+                continue
+            own = x.name.startswith(("Weapon Hex", "Elemental Weapon", "Darkfire", "Deafening Clang", "Bless Weapon"))
+            extra += [f"{d} ({x.name}" + (", if it's on your gloves)" if own else ")") for d in getattr(x, "dmg_bonus", [])]
+            if x.slot in ("Buff", "Gloves"):
+                extra += [f"only {v} ({x.name or 'Gloves'})" for v in x.vs]
+        if self.has("Method: Signature Weapon"):
+            extra.append(f"{self.signature_bonus()} physical (Signature Weapon, if you picked gloves: +{self.signature_bonus()} "
+                         "AB too)")
+        mt = self.monk_tier("Martial")
+        if self.has("Technique: Thousand Hand Godly Fist") and mt:      # feat text
+            v = ("1", "2", "1d4", "1d6", "1d8")[mt - 1]
+            al = self.p.b.alignment or ""
+            kinds = ("Divine", "Positive") if al.endswith("Good") else ("Divine", "Negative") if al.endswith("Evil") else \
+                ("Positive", "Negative")
+            extra += [f"{v} {k} (Thousand Hand Godly Fist, if it's on)" for k in kinds]
+            extra.append(f"only {v} Magical vs Outsiders, Fey, Aberrations and Undead (Thousand Hand Godly Fist)")
+        if self.has("Technique: Open Hand of Deliverance"):
+            notes.append("Open Hand of Deliverance adds Force damage unarmed. The feat doesn't say how much, so it isn't "
+                         "counted.")
+        if self.oath_damage():                                 # PGCC: "+2 Divine Damage" unarmed
+            extra.append(f"{self.oath_damage()} Divine (Paladin Oath, passive)")
+        smite = self.divine_smite()                            # wiki: works with melee weapons and unarmed
+        if smite:
+            extra.append(f"Divine Smite: {smite[0]:+d} AB (Cha), up to {smite[1]} damage; full vs the opposite alignment")
+        asn = self.classes.get("Assassin", 0)
+        if asn and gl and self.has("Assassinate"):             # wiki Assassin page: unarmed, it needs gloves
+            extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "
+                         "only vs your marked target; not multiplied on crits")
+        sd, sparts = self.sneak_dice([x for x in items if x.slot != "Buff"])
+        if sd:
+            extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets; not multiplied on "
+                         "crits, not vs immune (" + ", ".join(f"{w} {v}d6" for w, v in sparts) + ")")
+        lo = 20 - (1 if gl and gl.keen else 0) - (1 if self.has("Improved Critical (Unarmed)") else 0)
+        crit_dice = [(gl.massive, "massive criticals")] if gl and gl.massive else []
+        if self.has("Overwhelming Critical (Unarmed)"):
+            crit_dice.append(("1d6", "Overwhelming Critical"))   # its feat text: 1d6, where the weapon groups say 2d6
+        if self.has("Thundering Rage") and rage:
+            crit_dice.append(("2d6", "Thundering Rage"))
+        crit = (f"{lo}-20" if lo < 20 else "20") + " / x2" + "".join(
+            f" (+{d} {'massive' if what == 'massive criticals' else what})" for d, what in crit_dice)
+        ab, parts, seq = self.attack_unarmed()
+        return {"seq": seq, "ab": ab, "parts": parts, "damage": f"{dice} {sum(v for _, v in dparts):+d}", "dparts": dparts,
+                "extra": extra, "crit": crit, "notes": notes, "weapon": "Unarmed", "attacks": self.attacks(), "threat": lo,
+                "mult": 2, "base_mult": 2, "crit_dice": crit_dice}
+
     # ------------------------------------------------------------ weapon attack and damage
     def has_group_feat(self, stem, w):
         return any(self.has(f"{stem} ({g})") for g in w["groups"])

@@ -1973,7 +1973,7 @@ class App:
                 else:
                     t.insert("end", f"   {lead}{x}\n", "dim")
             t.insert("end", "\n")
-        def round_block():
+        def round_block(n=n):
             """Hit chance and damage per round against the target AC typed in the window."""
             ac, on = DM.setup(self.build)
             t.insert("end", "   Damage per round  ", "big")
@@ -2029,10 +2029,17 @@ class App:
         ab, ab_parts, seq = n.attack_unarmed()
         armed = any(c.startswith("Attack") for c, _, _ in summary)
         if not armed:
-            summary.append(("Attack (unarmed)", seq.split("/")[0], t.index("end-1c")))
-        block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes(), None if armed else "AB")
-        if geared and not armed:
-            round_block()
+            summary.append(("Unarmed", seq.split("/")[0], t.index("end-1c")))
+        fists = None if armed else (n if geared else N.Geared(p, lv)).unarmed_damage()
+        # with the damage listed below, these three notes would say it twice
+        said = [x for x in n.unarmed_notes() if not fists or not re.search(r"^(Unarmed critical|Pugilist:)|, unarmed damage: ", x)]
+        block("Attack (unarmed)", seq, ab_parts, said, None if armed else "AB")
+        if fists:
+            dw = DM.Weapon(n, "Unarmed", fists, (self.build.overrides.get("damage_picks") or {}).get("Unarmed") or [])
+            summary.append(("Hit / crit", f"{int(dw.hit)} / {int(dw.crit)}", t.index("end-1c")))
+            damage_block("Unarmed", fists, [])
+        if not armed:
+            round_block(n if geared else N.Geared(p, lv))
         ac, ac_parts, ac_notes = n.ac()
         summary.append(("AC", str(ac), t.index("end-1c")))
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes, "AC")

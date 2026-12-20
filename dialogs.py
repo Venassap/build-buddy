@@ -909,7 +909,7 @@ class DamageRound(Dialog):
         self.head.configure(text=f"About {int(r.total)} damage a round against AC {ac}" if r.damage_known else
                             f"Your chance to hit AC {ac}")
         held = DM.weapons(b, self.n)
-        said = [f"{w.name}{'' if w.slot == 'Main hand' else ' (' + w.slot.lower() + ')'}: {DM.short(w)}" for w in held]
+        said = [f"{w.name}{'' if w.slot in ('Main hand', 'Unarmed') else ' (' + w.slot.lower() + ')'}: {DM.short(w)}" for w in held]
         if held and not any(w.ticked for w in held):
             said.append("No damage lines ticked on the Numbers tab, so this is the weapon alone: tick the ones that apply to count them")
         self.sub.configure(text=". ".join(said) + ("." if said else ""))
