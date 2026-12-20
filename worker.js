@@ -1,7 +1,7 @@
 // Runs Build Buddy's Python (Pyodide) away from the page, so the screen never freezes while it works things out.
 // Messages in: {id, name, args}; out: {id, result} or {id, error}, and {step} while it starts.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const VERSION = "6c552556d132";
+const VERSION = "3d3c3c258fe0";
 let py, call;
 
 async function start() {

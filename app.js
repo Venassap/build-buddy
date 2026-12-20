@@ -17,7 +17,7 @@ function h(tag, props, ...kids) {
 }
 
 // ---------------------------------------------------------------- Python
-const worker = new Worker("worker.js?v=6c552556d132", { type: "module" });
+const worker = new Worker("worker.js?v=3d3c3c258fe0", { type: "module" });
 const waiting = new Map();
 let asked = 0;
 const python = new Promise((ok, fail) => {
@@ -37,6 +37,21 @@ const ask = (name, ...args) => new Promise((ok, fail) => {
   waiting.set(++asked, [ok, fail]);
   worker.postMessage({ id: asked, name, args });
 });
+
+// What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
+// Only for the same version of Build Buddy and the same build; every change throws it away first.
+const VERSION = "3d3c3c258fe0";
+let views = null;
+const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
+let viewJob;
+function keepViews() {
+  clearTimeout(viewJob);
+  viewJob = setTimeout(() => run(async () => {
+    const kept = {};
+    for (const name of ["head", ...Object.keys(TABS)]) kept[name] = await ask(name);
+    try { localStorage.setItem("bb.views", JSON.stringify({ version: VERSION, id: current, views: kept })); } catch (e) { /* no room: it only starts slower */ }
+  }), 1200);
+}
 
 // Taps run one after another, and a problem shows as a message instead of nothing happening.
 let queue = Promise.resolve();
@@ -76,8 +91,11 @@ let head = {};
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 async function save() {
+  clearTimeout(viewJob);
+  localStorage.removeItem("bb.views");
   const build = await ask("dump");
   current ||= newId();
+  keepViews();
   try { store.keep(current, build, head.classes); }
   catch (e) { toast("Your phone's storage for this page is full: this change isn't saved. Delete a build, or save this one as a file.", 0); }
 }
@@ -88,22 +106,22 @@ async function changed() {
   await redraw();
 }
 
-async function open(build, id = null, keep = true) {
+async function open(build, id = null, keep = true, top = true) {
   await ask("load", build);
   current = id;
   await drawHead();
   if (keep) await save();
   while (sheets.length) dropSheet();
-  await redraw(true);
+  await redraw(top);
 }
 
 // ---------------------------------------------------------------- header and tabs
 async function drawHead() {
-  head = await ask("head");
+  head = await read("head");
   $("name").textContent = head.name;
   $("classes").textContent = head.classes || "No classes yet";
-  $("undo").disabled = !head.undo;
-  $("redo").disabled = !head.redo;
+  $("undo").disabled = !!views || !head.undo;
+  $("redo").disabled = !!views || !head.redo;
   const p = $("problems");
   p.hidden = false;
   p.className = "chip " + (head.errors ? "error" : head.warnings ? "warning" : "ok");
@@ -114,7 +132,22 @@ const TABS = { character: ["Character", drawCharacter], levels: ["Levels", drawL
   gear: ["Gear", drawGear], buffs: ["Buffs", drawBuffs], numbers: ["Numbers", drawNumbers] };
 let tab = "character";
 for (const [key, [label]] of Object.entries(TABS))
-  $("nav").append(h("button", { "data-tab": key, onclick: () => run(() => { tab = key; return redraw(true); }) }, label));
+  $("nav").append(h("button", { "data-tab": key, onclick: () => go(key) }, label));
+const go = key => run(() => { tab = key; return redraw(true); });
+
+// Swipe left or right for the next screen; not from the very edge, which is the phone's own Back.
+let from = null;
+$("main").addEventListener("touchstart", e => {
+  const t = e.touches[0], edge = 28;
+  from = e.touches.length === 1 && t.clientX > edge && t.clientX < innerWidth - edge && !e.target.closest("input, select, textarea, .scroll") ? [t.clientX, t.clientY, Date.now()] : null;
+}, { passive: true });
+$("main").addEventListener("touchend", e => {
+  if (!from) return;
+  const x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1];
+  if (Math.abs(x) < 70 || Math.abs(x) < 2.5 * Math.abs(y) || Date.now() - from[2] > 700) return;
+  const keys = Object.keys(TABS), next = keys[keys.indexOf(tab) + (x < 0 ? 1 : -1)];
+  if (next) go(next);
+}, { passive: true });
 
 async function redraw(fresh) {
   for (const b of $("nav").children) b.dataset.tab === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
@@ -122,6 +155,10 @@ async function redraw(fresh) {
   const got = (await TABS[tab][1]()).flat(9).filter(Boolean);
   const at = !fresh && $("main").contains(document.activeElement) && document.activeElement.getAttribute("aria-label");
   $("main").replaceChildren(...got);
+  if (views) {                                    // to look at only, until Python is ready
+    $("main").prepend(h("p", { class: "starting small" }, h("i"), "Starting… you can look around already."));
+    for (const e of $("main").querySelectorAll("button, input, select, textarea")) e.disabled = true;
+  }
   $("main").scrollTop = y;
   if (at) [...$("main").querySelectorAll("[aria-label]")].find(e => e.getAttribute("aria-label") === at)?.focus({ preventScroll: true });
   for (const s of sheets) if (s.live) await s.draw();
@@ -188,7 +225,7 @@ function finder(rows, draw, hint, every) {
 
 // ---------------------------------------------------------------- Character
 async function drawCharacter() {
-  const c = await ask("character");
+  const c = await read("character");
   const set = key => v => edit("set", key, v);
   const field = f => select(f.label, f.value, f.options, set(f.key), f.info);
   const name = h("input", { value: head.name, maxlength: 80, onchange: () => edit("set", "name", name.value) });
@@ -218,7 +255,7 @@ const pickDeity = async () => {
 
 // ---------------------------------------------------------------- Levels
 async function drawLevels() {
-  return (await ask("levels")).map(l => h("button", { class: "row", onclick: () => run(() => openLevel(l.lv)) },
+  return (await read("levels")).map(l => h("button", { class: "row", onclick: () => run(() => openLevel(l.lv)) },
     h("span", { class: "lv" }, String(l.lv)),
     h("span", { class: "grow" }, l.class ? h("b", {}, l.class) : h("span", { class: "dim" }, "Pick a class"),
       l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.feats,
@@ -270,7 +307,7 @@ async function showFeat(lv, slot, id) {
 
 // ---------------------------------------------------------------- Skills
 async function drawSkills() {
-  const s = await ask("skills");
+  const s = await read("skills");
   return [h("h2", {}, "Skill points", h("span", { class: s.spent > s.points ? "error" : "" }, `${s.spent} of ${s.points} spent`)),
     s.rows.map(x => {
       const box = h("input", { type: "number", inputmode: "numeric", min: 0, max: 99, value: x.ranks || "", placeholder: "0", style: "width:64px;text-align:center",
@@ -290,7 +327,7 @@ const showSkill = name => sheet(async () => {
 
 // ---------------------------------------------------------------- Gear
 async function drawGear() {
-  const g = await ask("gear");
+  const g = await read("gear");
   return [g.slots.map(s => h("button", { class: "row", onclick: () => run(() => openItem(s.slot)) },
     h("span", { class: "grow" }, h("small", {}, s.slot), s.name ? h("b", {}, s.name) : h("span", { class: "dim" }, "empty"), s.info && h("small", {}, s.info)), "›")),
   g.totals.length > 0 && h("h2", {}, "What it adds up to"),
@@ -339,7 +376,7 @@ const remember = key => e => opened[e.target.open ? "add" : "delete"](key);
 let onlyMine = false;
 
 async function drawBuffs() {
-  const b = await ask("buffs");
+  const b = await read("buffs");
   const cl = h("input", { type: "number", inputmode: "numeric", min: 1, max: 40, value: b.cl, placeholder: String(b.auto), onchange: () => edit("buff_level", cl.value) });
   const mine = h("input", { type: "checkbox", onchange: () => run(() => { onlyMine = mine.checked; return redraw(); }) });
   mine.checked = onlyMine;
@@ -382,7 +419,7 @@ let numberLevel = null;
 const part = ([what, v]) => /^[+-]?\d+%?$/.test(v) ? h("div", { class: "part" }, h("b", {}, v), h("span", {}, what)) : h("div", { class: "part words" }, what + ": " + v);
 
 async function drawNumbers() {
-  const n = await ask("numbers", numberLevel);
+  const n = await read("numbers", numberLevel);
   if (!n.last) return [h("p", { class: "dim" }, "Pick classes first, on the Levels tab.")];
   if (numberLevel > n.last) numberLevel = null;
   const levels = [["", `Full build (level ${n.last})`], ...Array.from({ length: n.last }, (_, i) => [String(i + 1), `Level ${i + 1}`])];
@@ -537,20 +574,42 @@ addEventListener("hashchange", () => run(fromLink));
 
 async function start() {
   history.replaceState(null, "");                 // after a reload no sheet is open
-  $("main").replaceChildren(h("div", { class: "wait" }, h("img", { src: "icon-192.png", alt: "" }), h("i"), h("p", { id: "step" }, "Starting…"), h("p", { class: "warning small" }, "Phone test version"),
-    h("p", { class: "dim small" }, "The first time takes longer: it downloads Python, then keeps it on your phone.")));
+  const link = location.hash.startsWith("#b="), id = localStorage.getItem("bb.open");
+  let kept = null;
+  try { kept = JSON.parse(localStorage.getItem("bb.views")); } catch (e) { /* start without it */ }
   for (const b of document.querySelectorAll("header button, nav button")) b.disabled = true;
-  try { await python; } catch (e) {
-    $("main").replaceChildren(h("div", { class: "wait" }, h("p", { class: "error" }, "Build Buddy couldn't start."), h("p", { class: "small" }, e.message),
-      h("p", { class: "dim small" }, "It needs internet the first time, and a browser that's up to date."), h("button", { class: "main", onclick: () => location.reload() }, "Try again")));
-    return;
+  if (!link && kept && kept.version === VERSION && kept.id === id) {
+    views = kept.views;
+    for (const b of $("nav").children) b.disabled = false;
+    await drawHead();
+    await redraw(true);
+  } else {
+    $("main").replaceChildren(h("div", { class: "wait" }, h("img", { src: "icon-192.png", alt: "" }), h("i"), h("p", { id: "step" }, "Starting…"), h("p", { class: "warning small" }, "Phone test version"),
+      !localStorage.getItem("bb.started") && h("p", { class: "dim small" }, "The first time takes longer: it downloads Python, then keeps it on your phone.")));
   }
+  return finish(id);
+}
+
+// Wait for Python outside the queue of taps, so the screens can be changed meanwhile; then open the build for real.
+function finish(id) {
+  python.then(() => run(() => begin(id)), failed);
+}
+function failed(e) {
+  views = null;
+  $("main").replaceChildren(h("div", { class: "wait" }, h("p", { class: "error" }, "Build Buddy couldn't start."), h("p", { class: "small" }, e.message),
+    h("p", { class: "dim small" }, "It needs internet the first time, and a browser that's up to date."), h("button", { class: "main", onclick: () => location.reload() }, "Try again")));
+}
+
+async function begin(id) {
+  const looking = !!views;
+  views = null;
+  localStorage.setItem("bb.started", "1");
   for (const b of document.querySelectorAll("header button, nav button")) b.disabled = false;
   if (await fromLink()) return;
-  const id = localStorage.getItem("bb.open");
   let build = null;
   try { build = id && store.get(id); } catch (e) { /* a broken save: start with a new build, the save stays */ }
-  await open(build || null, build ? id : null, false);
+  await open(build || null, build ? id : null, false, !looking);
+  if (build) keepViews();
 }
 run(start);
 
