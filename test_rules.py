@@ -3687,6 +3687,55 @@ check("Spell texts: what it does first, then the details",
       ("All allies", "Innate Level: 1"))
 check("Spell texts: none lost", [x["name"] for x in D.spells["spells"] if not SPL.text_parts(x["text"])[0]], [])
 
+# domain skill bonuses count once (the user's Cleric, 2026-12-20: Healing showed +6 Heal)
+def _domain_skills(dom):
+    b = R.Build()
+    b.race = D.race_by_name["Human"]["id"]
+    b.domains = [dom]
+    for l in b.levels:
+        l["class"] = D.class_by_name["Cleric"]["id"]
+    n = N.Numbers(R.Planner(D, b), 30)
+    return {s: sum(v for w, v in parts if "omain" in w) for s, (_, parts) in n.all_skills().items()
+            if any("omain" in w for w, _ in parts)}
+
+
+check("Healing domain: +3 Heal, once", _domain_skills("Healing"), {"Heal": 3})
+check("Travel domain: +3 Climb and Sail, once", _domain_skills("Travel"), {"Climb": 3, "Sail": 3})
+check("Trickery domain: +2 each, once", set(_domain_skills("Trickery").values()), {2})
+check("Air domain: its feat text doesn't say it, still +3 Sail", _domain_skills("Air"), {"Sail": 3})
+
+# share as text (sharetext.py)
+import sharetext as SHT
+_sb = R.Build()
+_sb.name, _sb.race, _sb.alignment = "Shared", D.race_by_name["Human"]["id"], "LG"
+for _i, _l in enumerate(_sb.levels):
+    _l["class"] = D.class_by_name["Fighter" if _i < 20 else "Cleric"]["id"]
+_sb.levels[0]["feats"] = {"general": D.feat_by_name["Toughness"]["id"]}
+_sb.levels[3]["increase"] = "Str"
+_sb.skills = {"Discipline": 33}
+_sp = R.Planner(D, _sb)
+_sn = N.Numbers(_sp, 30)
+_st = SHT.text(_sp)
+check("Share: name, classes and race first", _st.split("\n")[:3], ["**Shared**", "Fighter 20 / Cleric 10", "Human, Lawful Good"])
+check("Share: the end results are the default",
+      [h for h in ("Numbers", "Skills", "Abilities", "Levels", "Feats", "Gear", "Buffs") if f"**{h}" in _st], ["Numbers", "Skills"])
+check("Share: the numbers are the Numbers tab's", f"HP {_sn.hp()[0]} | AC {_sn.ac()[0]}" in _st, True)
+check("Share: no weapon is the unarmed attack", f"Unarmed {_sn.attack_unarmed()[2]}" in _st, True)
+_st = SHT.text(_sp, [k for k, _, _ in SHT.PARTS], "Plain text")
+check("Share: levels, increases and feats when asked",
+      [x in _st for x in ("1-20 Fighter, 21-30 Cleric", "Ability increases: Str +1", "1: Toughness", "**")], [True, True, True, False])
+check("Share: no gear or buffs, no empty headings", [x in _st for x in ("\nGear", "\nBuffs")], [False, False])
+_sb.gear = {"Main hand": {"name": "Old Blade", "base": "Longsword", "text": "Enhancement Bonus: +2"}}
+_sb.buffs = {"active": ["Bull's Strength", "Ioun stone (White) / Skleen (White): +2 Strength"]}
+_st = SHT.text(_sp, ["numbers", "gear", "buffs"], "WhatsApp")
+_g, _b = N.Geared(_sp, 30).weapon_attack(), N.Buffed(_sp, 30).weapon_attack()
+check("Share: buffed, with the gear-only number in brackets", f"Longsword {_b['seq']} ({_g['seq'].split('/')[0]})" in _st, True)
+check("Share: gear and buffs by name", ["Main hand: Old Blade" in _st, "Bull's Strength, Ioun stone (+2 Strength)" in _st,
+                                       "*Gear*" in _st], [True, True, True])
+check("Share: nothing to share without classes", SHT.text(R.Planner(D, R.Build())), "")
+check("A custom buff alone counts as buffs on", [BF.any_on({"custom": [{"name": "x", "text": "AC +2", "on": v}]}) for v in (True, False)],
+      [True, False])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

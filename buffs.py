@@ -338,6 +338,17 @@ def active(state):
     return out
 
 
+def custom_on(state):
+    """The custom buffs that are ticked and say something."""
+    return [e for e in state.get("custom") or [] if e.get("on", True) and (e.get("text") or "").strip()]
+
+
+def any_on(state):
+    """Is any buff, potion or custom buff on?"""
+    state = state or {}
+    return bool(state.get("active") or any((state.get("potions") or {}).values()) or custom_on(state))
+
+
 def custom_item(entry):
     """A custom buff: its text read like item properties; weapon-ish lines become bonuses to every attack."""
     it = G.Item("Buff", entry.get("text", ""), entry.get("name") or "Custom buff")
@@ -955,9 +966,7 @@ def items(state, nums):
             it.abilities[ABILITY_SPELLS[n]] = zoo_max(feats, nums, n)
             if n == "Bull's Strength" and _domain(nums, "Strength"):
                 it.notes.append("Strength domain: empowered, the cap x 1.5")
-    for entry in state.get("custom", []):
-        if entry.get("on", True) and (entry.get("text") or "").strip():
-            out.append(custom_item(entry))
+    out += [custom_item(e) for e in custom_on(state)]
     # potions and other soft ability bonuses typed in ("zoo potions", Skleen...)
     pots = {a: int(v) for a, v in (state.get("potions") or {}).items() if v}
     if pots:

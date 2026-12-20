@@ -1473,6 +1473,11 @@ class Numbers:
                     parts.append((g, gg["skills"][name]))
         if "Cleric" in self.classes:
             for dn in self.p.b.domains:
+                # the free "Domain Power - X" feat's text gives the same bonus, and it's already counted with the feats
+                # above (the user's Cleric, 2026-12-20: Healing gave +6 Heal, not +3). Domains whose feat text doesn't
+                # say it (Air, Storm, Water) take it from the domain's own list
+                if self._parse_skill_bonus(f"Domain Power - {dn}").get(name) and self.has(f"Domain Power - {dn}"):
+                    continue
                 for line in self.d.domains.get(dn, {}).get("abilities", []):
                     for mm in re.finditer(r"\+(\d+) ([A-Z][A-Za-z' -]+?)(?=\s*\+|$)", line):
                         sk = SKILL_ALIASES.get(mm.group(2).strip().lower(), mm.group(2).strip())

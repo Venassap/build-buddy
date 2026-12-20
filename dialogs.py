@@ -210,6 +210,73 @@ class LevelGuide(Dialog):
             self.msg.configure(text="Saved: " + os.path.basename(path))
 
 
+class ShareText(Dialog):
+    """The finished build as a short text to paste anywhere (sharetext.py): the end results, plus the parts you tick
+    (user, 2026-12-20). What you ticked is remembered for next time."""
+
+    def __init__(self, app):
+        super().__init__(app, "Share as text", "720x680")
+        import sharetext as ST_
+        self.ST = ST_
+        self.p = R.Planner(app.data, app.build)
+        was = app.settings.get("share_text") or {}
+        on = was.get("parts", ST_.DEFAULT)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 2))
+        app.label(top, "Show", DIM, app.small).pack(side="left", padx=(0, 4))
+        self.parts = {}
+        for key, name, _ in ST_.PARTS:
+            v = self.parts[key] = tk.BooleanVar(value=key in on)
+            tk.Checkbutton(top, text=name, variable=v, command=self.fill, bg=PANEL, fg=TEXT, selectcolor=BG,
+                           activebackground=PANEL, activeforeground=TEXT, font=app.small).pack(side="left", padx=(0, 4))
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(2, 6))
+        app.label(row, "Paste into", DIM, app.small).pack(side="left", padx=(0, 6))
+        fmt = was.get("format")
+        self.fmt = tk.StringVar(value=fmt if fmt in ST_.FORMATS else "Discord")
+        cb = ttk.Combobox(row, textvariable=self.fmt, state="readonly", width=16, values=list(ST_.FORMATS), font=app.small)
+        cb.pack(side="left")
+        cb.bind("<<ComboboxSelected>>", lambda e: (cb.selection_clear(), self.fill()))
+        app.info(row, "A summary of your build for a chat or a forum: nobody needs Build Buddy to read it. The numbers are "
+                      "for the whole build, with the gear and buffs you've put in.\n\nPaste into only changes how the "
+                      "headings are made bold.\n\nTick the other parts to show how it's built. To give someone the "
+                      "build itself, send them its saved file (Save as…): they can open it in Build Buddy.")\
+            .pack(side="left", padx=6)
+        self.count = app.label(row, "", DIM, app.small)
+        self.count.pack(side="right")
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=(0, 12))
+        self.copy_btn = app.button(bar, "Copy", self.copy)
+        self.copy_btn.pack(side="left")
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.msg = app.label(bar, "", OK, app.small)
+        self.msg.pack(side="left", padx=10)
+        self.box = tk.Text(self, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.font, padx=12, pady=10)
+        self.box.pack(fill="both", expand=True, padx=14, pady=(0, 10))
+        self.keep_at_bottom(bar)
+        self.fill()
+
+    def fill(self):
+        parts = [k for k, v in self.parts.items() if v.get()]
+        self.app.settings["share_text"] = {"parts": parts, "format": self.fmt.get()}
+        self.text = self.ST.text(self.p, parts, self.fmt.get())
+        n, limit = len(self.text), self.ST.DISCORD_LIMIT
+        long = self.fmt.get() == "Discord" and n > limit
+        self.count.configure(text=f"{n:,} characters" + (f": over Discord's {limit:,} for one message" if long else ""),
+                             fg=WARN if long else DIM)
+        self.msg.configure(text="")
+        self.copy_btn.configure(state="normal" if self.text else "disabled")
+        self.box.configure(state="normal")
+        self.box.delete("1.0", "end")
+        self.box.insert("end", self.text or "Pick classes first.")
+        self.box.configure(state="disabled")
+
+    def copy(self):
+        self.clipboard_clear()
+        self.clipboard_append(self.text)
+        self.msg.configure(text="Copied: paste it where you like")
+
+
 class FixPreview(Dialog):
     """"Find me a legal fix" (the user's idea, 2026-12-18): shows what importer.fix_build would change, and applies it
     as one change, so Undo puts it all back."""
