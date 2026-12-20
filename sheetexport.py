@@ -6,6 +6,7 @@ the others have the numbers with their breakdowns, every level, the skills, gear
 
 A hidden tab holds the whole build, so importing the file gives it back with its gear and buffs. If someone has changed
 the first tab since, importer.from_export reads the changes from there and keeps the rest. No tkinter here."""
+import re
 import textwrap
 
 import rules as R
@@ -36,11 +37,12 @@ def _title(sh, text, sub=""):
         sh.put(1, 1, sub, colour=DIM)
 
 
-# (key, what the tick box says, on by default). "gear_list" and "runes" go on the Build tab (the user, 2026-12-20)
+# (key, what the tick box says, on by default). ON_BUILD_TAB go on the Build tab (the user, 2026-12-20)
 PARTS = [("gear_list", "Gear: what each slot uses and adds", False), ("runes", "Runes you added to your gear", False),
+         ("breakdowns", "AC and AB breakdowns: what each number is made of", False),
          ("numbers", "Numbers", True), ("levels", "Level by level", True), ("skills", "Skills", True), ("gear", "Gear", True),
          ("buffs", "Buffs", True), ("spells", "Spells", True), ("notes", "Notes", True)]
-ON_BUILD_TAB = ("gear_list", "runes")
+ON_BUILD_TAB = ("gear_list", "runes", "breakdowns")
 DEFAULT = [k for k, _, on in PARTS if on]
 
 
@@ -143,7 +145,46 @@ class Maker:
         if runes:
             sh.put(r, 7, "Runes added", bold=True, colour=DARK)
             sh.put(r, 8, ", ".join(f"{k} {x}{'s' if k > 1 else ''}" for x, k in runes.items()))
+        if "breakdowns" in self.parts:                         # beside the Numbers
+            sh.widths += [2, 30, 8, 2, 30, 8]
+            wa = n.weapon_attack("Main hand")
+            for c, what, (total, parts) in ((21, "AC", n.ac()[:2]),
+                                            (24, "AB", (wa["ab"], wa["parts"]) if wa else n.attack_unarmed()[:2])):
+                sh.row(2, c, [f"{what} Breakdown", ""], **HEADER)
+                r = 3
+                for label, v in self.short_parts(parts):
+                    sh.put(r, c, label, box=True)
+                    sh.put(r, c + 1, v, box=True, align="center")
+                    r += 1
+                sh.put(r, c, "Total", box=True, bold=True, fill=MID)
+                sh.put(r, c + 1, X.Sum((3, c + 1), (r - 1, c + 1), total), box=True, bold=True, fill=MID, align="center")
         return sh
+
+    def short_parts(self, parts):
+        """A breakdown as builders write one: [("Boots (dodge)", 1), ("Haste (dodge)", 4), ("Tumble", 6)]. Worn items go by
+        their slot, the same source twice is added up, and zeroes are left out. The Numbers tab has the full wording."""
+        slots = {}
+        for s in G.SLOTS:
+            name = self.geared.gear.items[s].name
+            if name and "hand" not in s:
+                slots[name] = "Rings" if slots.get(name) == "Ring 1" else s
+        out = {}
+        for what, v in parts:
+            m = re.match(r"(Armour bonus|Shield|Deflection|Natural|Dodge) \((.+)\)$", what)
+            if m and slots.get(m.group(2)) == "Armour" and m.group(1) == "Armour bonus":
+                what = "Armour bonus"
+            elif m:
+                who = slots.get(m.group(2)) or re.sub(r" \(.*|: \+\d.*", "", m.group(2))
+                what = f"{who} ({m.group(1).split()[0].lower()})"
+            elif what == "Base attack bonus":
+                what = "BAB"
+            elif what == "Attack bonus":
+                what = "Weapon attack bonus"
+            elif not re.search(r"\((armour max \d+|natural|shield|ranged|Weapon Finesse|melee)\)$", what):
+                name = re.sub(r" \(.*", "", what)
+                what = slots.get(name, name)
+            out[what] = out.get(what, 0) + v
+        return [(k, v) for k, v in out.items() if v]
 
     def gear_rows(self):
         """[(slot, item, what it adds to the numbers)] for what's worn."""

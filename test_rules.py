@@ -3786,6 +3786,22 @@ check("Export: gear and runes on the Build tab when ticked; a feat only if it co
 check("Export: with the gear list it still comes back whole", I.from_export(D, _gt)[0].to_json(), _sb.to_json())
 check("Export: ...and its Build tab alone reads the same", (_same(I.from_rows(D, _gt[0][1], "x")[0], _sb),
                                                           I.from_rows(D, _gt[0][1], "x")[0].skills), (True, _sb.skills))
+_sm = SE.Maker(D, _sb)
+check("Breakdowns: short labels, slots for items, the same source added up", _sm.short_parts(
+    [("Base", 10), ("Dex (armour max 1)", 1), ("Armour bonus (Displacer Beast Hide Armor)", 4), ("Dodge (Boots)", 1), ("Dodge (Haste)", 4),
+     ("Natural (Barkskin (wand, +4))", 4), ("Dodge (Bard Song: Selfish Solo)", 1), ("Dodge (Bard Song: Selfish Solo)", 1),
+     ("Armor Skin (natural)", 2), ("Tumble (30 ranks / 5, max 6)", 6), ("Str", 0)]),
+    [("Base", 10), ("Dex (armour max 1)", 1), ("Armour bonus", 4), ("Boots (dodge)", 1), ("Haste (dodge)", 4), ("Barkskin (natural)", 4),
+     ("Bard Song: Selfish Solo (dodge)", 2), ("Armor Skin (natural)", 2), ("Tumble", 6)])
+SE.export(D, _sb, _xf, "test", ["breakdowns", "gear_list", "notes"])
+_gt = I.tabs_from_file(_xf)
+_gc = [c for r in _gt[0][1] for c in r]
+check("Export: AC and AB breakdowns when ticked, and it comes back whole",
+      ("AC Breakdown" in _gc, "AB Breakdown" in _gc, I.from_export(D, _gt)[0].to_json() == _sb.to_json()), (True, True, True))
+_sv = I.from_rows(D, _gt[0][1], "x")[0]
+check("Export: ...and they don't confuse reading the Build tab", (_same(_sv, _sb), _sv.skills, _sv.base), (True, _sb.skills, _sb.base))
+check("Export: the breakdowns add up to the AC and AB", [(sum(v for _, v in _sm.short_parts(p)), t) for t, p in (
+    _sm.n.ac()[:2], _sm.n.attack_unarmed()[:2])], [(_sm.n.ac()[0],) * 2, (_sm.n.attack_unarmed()[0],) * 2])
 SE.export(D, _sb, _xf, "test", ["numbers"])
 _gt = I.tabs_from_file(_xf)
 check("Export: only the tabs ticked, and notes left out everywhere", ([t[0] for t in _gt], I.from_export(D, _gt)[0].notes),

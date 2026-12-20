@@ -293,7 +293,8 @@ class ExportSheet(Dialog):
         app.info(top, "Opens in Excel, LibreOffice and Google Sheets, and Build Buddy can import it again with its gear and "
                       "buffs: the whole build is kept in a hidden tab.\n\nGear lists only what changes a number: "
                       "spells an item casts, its weight and who can use it are left out.\n\nRunes counts the ones you "
-                      "added. Runes an item comes with don't count.\n\nLeave Notes unticked to keep your notes out of "
+                      "added. Runes an item comes with don't count.\n\nThe breakdowns are for your armour class and your main "
+                      "weapon's attack. The Numbers tab has every number's, in full.\n\nLeave Notes unticked to keep your notes out of "
                       "the file.").pack(side="left", padx=6)
         self.vars = {}
         worn = any((v or {}).get("text") or (v or {}).get("name") or (v or {}).get("base") for v in (app.build.gear or {}).values())
