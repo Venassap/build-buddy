@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.8)
+                        (Alpha 1.9)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,21 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.9
+  - Average critical hits (Numbers tab): each weapon shows "about 62 a
+    normal hit, 192 a critical". Criticals multiply what the game
+    multiplies; sneak attack, massive criticals and Overwhelming
+    Critical are added once.
+  - Damage per round (Numbers tab, under your attacks): type a
+    target's AC to see each attack's chance to hit and crit, and your
+    average damage a round. Counts Haste and other extra attacks.
+  - Unarmed damage for Monks and brawlers: fists by Monk level,
+    Pugilist, Ki Strike, gloves and their enchants.
+  - Several goals at once (Goals > Save and find a plan): set the
+    numbers you want, such as AB 50 and AC 60, and Build Buddy looks
+    for changes that get you to all of them, or as close as it can.
+  - The averages are in Share as text, Compare and the spreadsheet.
 
 WHAT'S NEW IN 1.8
   - Compare (toolbar): your build beside a saved build, a Compendium
@@ -62,11 +77,6 @@ WHAT'S NEW IN 1.7
     Mage Armor needs its epic spell feat. 68 more builds from the
     older Compendium now come in with their skills.
   - "Feat search" is now the "Feats" tab.
-
-WHAT'S NEW IN 1.6.1
-  - Find me a legal fix now also adds a feat your build is missing:
-    if a feat needs another one you never take (Divine Might needs
-    Power Attack), it's picked in the nearest empty slot before it.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
@@ -124,6 +134,8 @@ Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves,
 damage and critical range all match.
 
 Not covered yet:
+  - Damage in a Druid's shape (the chance to hit is shown), and the
+    Force damage from Open Hand of Deliverance.
   - Animal companions and summons.
   - Spells from a Warlock pact or a path, and a Wizard's free spells
     at level-up. Spell slots a day and the number of known spells

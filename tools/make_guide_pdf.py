@@ -669,9 +669,11 @@ breaks Divine Might and Divine Shield too.</p></div></div>""", version))
         "<b>Hit points</b>, with gear and buffs, and naked.",
         "<b>Attack</b> for each weapon: the whole sequence, then where every point comes from.",
         "<b>Damage</b>: the dice and the bonus.",
-        "Your <b>average normal hit</b>, before the target's resistances.",
+        "Your <b>average normal hit and critical</b>, before the target's resistances.",
         "Tick the damage lines that apply (songs, sneak attack, essences…) and Build Buddy adds them up. "
         "Your ticks are saved with the build."]) + """
+<p><b>Damage per round</b>, under your attacks: click the link and type a target's AC. You see each attack's
+chance to hit and crit, and your average damage a round. It works for fists too.</p>
 <div class="tip"><b>Gear and buffs</b> count only when you've filled them in (Gear and Buffs tabs). The
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>
 </div></div>""", version))
@@ -681,6 +683,8 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"{ui('Goals…')} on the Numbers tab: type the numbers you want, such as AB 50. Leave the rest blank. "
         "They're saved with the build.",
         "Each goal shows green when you reach it, or red with how far off you are."]) +
+                  f"<p>{ui('Save and find a plan…')} in the Goals window looks for changes that reach all your goals "
+                  "together, or get as close as it can.</p>"
                   "<h2>What could raise this?</h2><p>Click this link beside AB, AC, a save or a goal. Build Buddy tries "
                   "changes on a copy of your build and lists the ones that work without breaking a rule.</p>" +
                   S("raise", 128) + key([
