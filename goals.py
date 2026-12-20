@@ -5,6 +5,7 @@ same maths as the Numbers tab (bb_numbers.Buffed), and checked with the same rul
 would add an error is dropped. So a suggestion is as right as Numbers is, and what Numbers doesn't count isn't found.
 
     raise_options(data, build, "AB") -> [Option, best first]
+    reach(data, build, goals)        -> Plan: the changes that bring several goals closest, and what clashes
 
 Headless: the window is dialogs.RaiseNumber.
 """
@@ -30,6 +31,32 @@ NOT_COVERED = ("Not covered: better weapons, armour or jewellery than you wear; 
 MAX_CLASSES_SHOWN = 12            # almost any class dip adds a point to a save: the best are enough
 MAX_CHAIN = 3                     # a feat and the feats it needs first, at most this many new picks
 CLASS_STEPS = (1, 2, 3, 4, 5, 6, 7, 8, 10)
+
+
+# which changes a plan may use: (key, the words for it, on by default, the groups)
+USES = [("picks", "Feats, abilities, Gifts and skills", True, ("Feats", "Abilities and Gifts", "Skills")),
+        ("buffs", "Buffs you can give yourself", True, ("Buffs",)),
+        ("others", "Buffs from items or friends", False, ("Buffs from items or friends",)),
+        ("classes", "Class levels", False, ("Classes",))]
+MAX_STEPS = 12
+
+
+class Together(str):
+    """Several goals as one number, for Search: how far the build is from all of them, as 0 or less. A change counts by
+    how much closer it brings the goals together, so +3 AC that costs 3 AB you need is worth nothing."""
+    goals = {}
+
+    @classmethod
+    def of(cls, goals):
+        t = cls("Goals")
+        t.goals = dict(goals)
+        return t
+
+    def short(self, m):
+        return {k: g - m[k] for k, g in self.goals.items() if m[k] < g}
+
+    def score(self, m):          # 20 HP (a Con modifier's worth at level 20) count as much as 1 of anything else
+        return -sum(v if k == "HP" else 20 * v for k, v in self.short(m).items())
 
 
 class Stopped(Exception):
@@ -106,11 +133,13 @@ def measure(p, level, key=None):
     for k, v in n.spell_save_bonus()[0].items():
         out[k + "S"] = out[k] + v
     out["HP"] = n.hp()[0]
-    if key == "ACx":
+    if key == "ACx" or "ACx" in getattr(key, "goals", ()):
         mode = expertise_mode(p, level)
         st = dict(p.b.buffs or {})
         st["active"] = list(st.get("active") or []) + ([mode] if mode else [])
         out["ACx"] = N.Buffed(p, level, state=st).ac()[0]
+    if isinstance(key, Together):
+        out[key] = key.score(out)
     return out
 
 
@@ -118,7 +147,7 @@ def prepare(data, build, key, full12):
     """(the copy to measure, the weapon assumed or None): a plain weapon for AB when the Gear tab has none, and every
     ability at its +12 cap when asked (the user: "Assume +12 ability scores from buffs/gear")."""
     b = clone(build)
-    weapon = assumed_weapon(data, build) if key == "AB" else None
+    weapon = assumed_weapon(data, build) if key == "AB" or "AB" in getattr(key, "goals", ()) else None
     if weapon:
         b.gear["Main hand"] = {"name": "", "base": weapon, "text": ""}
     if full12:
@@ -175,6 +204,8 @@ class Search:
         self.empty = self.empties(p)
         self.owned = p.owned_at(self.last)
         self.feat_names = {data.feat_name(f) for f in self.owned}
+        self.only = None                       # the feats worth trying, when an earlier search found out
+        self.useful = set()                    # the feats that raise the number, or any of several goals
 
     # -------------------------------------------------------- trying a change
     def check_stop(self):
@@ -225,7 +256,8 @@ class Search:
                         ticked.append(buff)
                     else:
                         b.buffs = was
-        others = {k: m[k] - self.base[k] for k in SHOWN if k != self.key and m[k] != self.base[k]}
+        shown = [k for k in METRICS if k in SHOWN or k in getattr(self.key, "goals", ())]
+        others = {k: m[k] - self.base[k] for k in shown if k != self.key and m[k] != self.base[k]}
         return m[self.key] - self.base[self.key], others, ticked
 
     def done(self, b):
@@ -311,7 +343,7 @@ class Search:
     def feats(self):
         tried = []
         for fid, f in self.d.feats.items():
-            if fid in self.owned or f["name"] in R.ARELITH_REMOVED:
+            if fid in self.owned or f["name"] in R.ARELITH_REMOVED or (self.only is not None and fid not in self.only):
                 continue
             chain = self.chain(fid)
             if not chain:
@@ -319,7 +351,9 @@ class Search:
             b = clone(self.start)
             for i, x in enumerate(chain):
                 b.levels[self.last - 1]["feats"][f"try{i}"] = x
-            g, _, _ = self.gain(b)
+            g, others, _ = self.gain(b)
+            if g > 0 or any(others.get(k, 0) > 0 for k in getattr(self.key, "goals", ())):
+                self.useful.add(fid)
             if g > 0:
                 tried.append((chain, g))
         out = []
@@ -746,3 +780,113 @@ def raise_options(data, build, key, progress=None, stopped=None, full12=False):
         return [], 0, None
     s = Search(data, build, key, progress, stopped, full12)
     return s.run(), s.base[key], s.weapon
+
+
+# ---------------------------------------------------------------- several goals at once (the user's ideas, 2026-12-19)
+class Plan:
+    """What reach() found. goals; before / after: {number: value}; steps: [Option] in order; build: the copy with all of
+    them; clashes: [(goal, how far short, [what would raise it, and what that costs])]; weapon: the one assumed."""
+
+    def __init__(self, goals, before, after, steps, build, clashes, weapon):
+        self.goals, self.before, self.after, self.steps = goals, before, after, steps
+        self.build, self.clashes, self.weapon = build, clashes, weapon
+
+    @property
+    def met(self):
+        return sum(self.after[k] >= g for k, g in self.goals.items())
+
+
+def _effort(o):
+    """How much a change asks of the player: a buff they already have is nearly free, a class change is a lot. What it
+    takes from the other numbers counts too."""
+    lost = -sum(min(0, v / 20 if k == "HP" else v) for k, v in o.others.items()) / 2
+    if o.group == "Buffs":
+        return 1 + lost
+    if o.group in ("Buffs from items or friends", "Skills"):
+        return 2 + lost
+    if o.group == "Classes":
+        return 10 + lost
+    return 3 * (o.title.count(" + ") + 1) + 3 * o.cost.count("instead of") + lost
+
+
+def _usable(o, names):
+    """Can a plan apply it as it is? Not a stance (they cost as much as they give), points the build doesn't have, or
+    gear nobody has found yet."""
+    if o.title in names or "more than you have" in o.cost or "too many" in o.cost:
+        return False
+    return "more from gear and potions" not in o.title
+
+
+def reach(data, build, goals, full12=False, uses=None, progress=None, stopped=None):
+    """The Plan: again and again the change that brings the goals closest for the least effort, until they're all met or
+    nothing helps. It's a good plan, not proof that there's no better one. uses: keys of USES."""
+    uses = [k for k, _, on, _ in USES if on] if uses is None else uses
+    groups = [g for k, _, _, gs in USES if k in uses for g in gs]
+    say = progress or (lambda text: None)
+    stances = {n for n, (grp, _, _) in BF.BUFFS.items() if grp == "Combat modes"}
+    key = Together.of(goals)
+    now, steps, only, before, weapon = clone(build), [], None, None, None
+    while True:
+        s = Search(data, now, key, None, stopped, full12)
+        s.only = only
+        weapon = s.weapon or weapon
+        before = before or s.base
+        if not key.short(s.base) or len(steps) >= MAX_STEPS:
+            break
+        say(f"Step {len(steps) + 1}: {sum(s.base[k] >= g for k, g in goals.items())} of {len(goals)} goals reached")
+        found = s.buffs()
+        if "picks" in uses:
+            found += s.feats() + s.abilities() + s.skills()
+            only = s.useful if only is None else only
+        if "classes" in uses:
+            found += s.classes()
+        found = [o for o in found if o.group in groups and _usable(o, stances)]
+        if not found:
+            break
+        best = max(found, key=lambda o: (o.gain / _effort(o), o.gain, -len(o.cost)))
+        steps.append(best)
+        now = clone(best.build)
+    steps, now = _needed(data, now, steps, key, full12, s.base)
+    after = measure_all(data, now, key, full12)
+    clashes = []
+    for k, short in key.short(after).items():
+        say(f"Looking at what stands in the way of {SHORT[k]}")
+        clashes.append((k, short, _clashes(data, now, key, k, full12, after, stopped, only)))
+    return Plan(dict(goals), before, after, steps, now, clashes, weapon)
+
+
+def measure_all(data, build, key, full12):
+    b, _ = prepare(data, build, key, full12)
+    p = R.Planner(data, b)
+    return measure(p, p.last_level(), key)
+
+
+def _needed(data, b, steps, key, full12, m):
+    """Drops the buffs that later steps made needless."""
+    for o in [x for x in steps if x.group.startswith("Buffs")]:
+        c = clone(b)
+        c.buffs["active"] = [x for x in c.buffs.get("active") or [] if x != o.title]
+        if measure_all(data, c, key, full12)[key] >= m[key]:
+            b, steps = c, [x for x in steps if x is not o]
+    return steps, b
+
+
+def _clashes(data, b, key, k, full12, after, stopped, only):
+    """[text]: changes that would still raise goal k, and which other goal pays for it."""
+    s = Search(data, b, k, None, stopped, full12)
+    s.only = only
+    out = []
+    for o in sorted(s.buffs() + s.feats() + s.abilities(), key=lambda o: -o.gain):
+        if "more from gear and potions" in o.title:
+            continue
+        hurt = []
+        others = measure_all(data, o.build, key, full12)
+        for j, g in key.goals.items():
+            if j != k and others[j] < min(g, after[j]):
+                hurt.append(f"{SHORT[j]} drops to {others[j]} (goal {g})")
+        if hurt:
+            how = f" ({o.cost})" if "instead of" in o.cost else ""
+            out.append(f"{o.title}{how}: {o.gain:+d} {SHORT[k]}, but {', '.join(hurt)}")
+        if len(out) == 4:
+            break
+    return out

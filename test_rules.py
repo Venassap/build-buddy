@@ -3843,6 +3843,68 @@ _cr = crow(CO.rows(D, _ca, _cb, "gear"), "Bonus damage")
 check("Compare: bonus damage shows the lines that differ", (_cr.a, _cr.b, _cr.same), ("1d6 Cold", "1d6 Fire", False))
 check("Compare: what you don't have isn't a difference in points", CO._num("x", None, 27, zero=False).diff, None)
 
+# critical hits and damage per round (damage.py; the logs in "Build tests for Claude")
+import damage as DM
+check("A round: +51 against AC 55 hits 85%, and an 18-20 threat crits 12.75%", [round(x, 4) for x in DM.chances(51, 55, 18)], [0.85, 0.1275])
+check("...1 always misses, 20 always hits but doesn't crit an AC the second roll can't reach", (DM.chances(90, 20, 20), DM.chances(0, 50, 20)), ((0.95, 0.05), (0.05, 0.0)))
+
+
+def dmgb(classes, weapon, feats=(), active=(), picks=(), **kw):
+    b = bardb(classes)
+    b.gear = {"Main hand": dict({"name": "W", "text": ""}, **weapon)}
+    b.gear.update(kw.get("gear", {}))
+    b.buffs = {"active": list(active)}
+    b.overrides["damage_picks"] = {"Main hand": list(picks)} if picks else {}
+    n = N.Buffed(R.Planner(D, b), 30)
+    n.feats = set(n.feats) | set(feats)
+    return b, n
+
+
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Longsword", "text": "Damage Bonus: Fire 1d6 Damage"}, picks=["Fire"])
+_w = DM.weapons(_db, _dn)[0]
+_flat = N.dice_average(_w.wa["damage"])
+check("A critical multiplies the weapon's damage and its elemental dice (PGCC logs: Electrical 1-10, crits 19-21)",
+      (_w.hit, _w.crit), (_flat + 3.5, 2 * (_flat + 3.5)))
+check("...and with nothing ticked it's the weapon alone", (lambda w: (w.hit, w.crit))(DM.weapons(dmgb([("Fighter", 30)], {"base": "Longsword"})[0], _dn)[0]), (_flat, 2 * _flat))
+_db, _dn = dmgb([("Rogue", 30)], {"base": "Dagger", "text": "Massive Criticals: 2d6"}, picks=["sneak attack"])
+_w = DM.weapons(_db, _dn)[0]
+_flat, _sn1 = N.dice_average(_w.wa["damage"]), 3.5 * _dn.sneak_dice()[0]
+check("Sneak attack and massive criticals are added once (feat text; log: a Rogue 25's critical sneak did 67)",
+      (_w.hit, _w.crit), (_flat + _sn1, 2 * _flat + _sn1 + 7))
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Longsword"}, feats=["Overwhelming Critical (One-Handed Edged)"])
+check("Overwhelming Critical: 2d6 on a x2 critical, once", _dn.weapon_attack()["crit_dice"], [("2d6", "Overwhelming Critical")])
+_w = DM.weapons(_db, _dn)[0]
+check("...so a critical is twice the hit + 7", _w.crit, 2 * _w.hit + 7)
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Scythe"}, feats=["Overwhelming Critical (Polearm)"])
+check("...and 3d6 on a Scythe's x3", (_dn.weapon_attack()["mult"], _dn.weapon_attack()["crit_dice"]), (3, [("3d6", "Overwhelming Critical")]))
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Longsword"}, active=["Haste"])
+_rd, _ab = DM.per_round(_db, _dn, 40), _dn.weapon_attack()["ab"]
+check("A round with Haste: 4 attacks and one more at the top AB", [a.ab - _ab for a in _rd.attacks], [0, -5, -10, -15, 0])
+check("...and its total is what the attacks add up to", round(_rd.total, 6), round(sum(a.average for a in _rd.attacks), 6))
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Longbow"}, feats=["Rapid Shot"])
+check("Rapid Shot: -2 on every attack and one more at the top", [a.ab - _dn.weapon_attack()["ab"] for a in DM.per_round(_db, _dn, 40, ["Rapid Shot"]).attacks],
+      [-2, -7, -12, -17, -2])
+check("...and it's only used when it's switched on", len(DM.per_round(_db, _dn, 40).attacks), 4)
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Heavy Crossbow"})
+check("A crossbow without Rapid Reload fires once a round (feat text)", len(DM.per_round(_db, _dn, 40).attacks), 1)
+_db, _dn = dmgb([("Fighter", 30)], {"base": "Longsword"}, picks=["Divine Smite"])
+check("Unarmed: the chance to hit, and no made-up damage", DM.per_round(bardb([("Monk", 30)]), N.Buffed(R.Planner(D, bardb([("Monk", 30)])), 30), 40).damage_known, False)
+_db.overrides["round"] = {"ac": 55, "on": []}
+check("The target's AC is saved with the build", DM.setup(R.Build.from_json(_db.to_json())), (55, []))
+
+# several goals at once
+_gb = bardb([("Bard", 20), ("Knight", 10)])
+_now, _ = GOALS.progress_to(D, _gb, ["AB", "AC", "Will"], False)
+_pl = GOALS.reach(D, _gb, {"AB": _now["AB"] + 3, "Will": _now["Will"] + 2}, uses=["buffs"])
+check("Several goals: a plan that only uses the build's own buffs", {o.group for o in _pl.steps} <= {"Buffs"} and bool(_pl.steps), True)
+check("...closer to the goals, with no new errors", (_pl.after["AB"] + _pl.after["Will"] > _now["AB"] + _now["Will"],
+      [x.text for x in R.Planner(D, _pl.build).problems() if x.kind == "error"] == [x.text for x in R.Planner(D, _gb).problems() if x.kind == "error"]), (True, True))
+check("...and the build itself is untouched", GOALS.progress_to(D, _gb, ["AB", "AC", "Will"], False)[0], _now)
+_tg = GOALS.Together.of({"AB": 50, "AC": 60, "HP": 400})
+check("Goals together: going past one doesn't make up for another; 20 HP count as 1",
+      [_tg.score(m) for m in ({"AB": 50, "AC": 60, "HP": 400}, {"AB": 58, "AC": 57, "HP": 400}, {"AB": 50, "AC": 60, "HP": 380})], [0, -60, -20])
+check("No goals short: no steps", GOALS.reach(D, _gb, {"AB": 1}, uses=["buffs"]).steps, [])
+
 # feat search
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)

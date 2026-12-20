@@ -6,6 +6,7 @@ import rules as R
 import bb_numbers as N
 import buffs as BF
 import casting as CA
+import damage as DM
 import gear as G
 
 # (key, what the tick box says, on by default)
@@ -48,7 +49,8 @@ def _weapon_lines(b, n, plain):
                                list(wa["notes"]))
         on = [d[0] for d in found if d and d[1] in picked]
         if on:
-            line += f", about {N.damage_total(wa['damage'], on)[1]} a hit"
+            w = DM.Weapon(n, "Other end" if double else slot, wa, picked)
+            line += f", about {int(w.hit)} a hit, crits for {int(w.crit)}"
         out.append(line)
     if not out:
         was = f" ({plain.attack_unarmed()[2].split('/')[0]})" if plain else ""

@@ -8,6 +8,7 @@ from collections import namedtuple
 import bb_numbers as N
 import buffs as BF
 import casting as CA
+import damage as DM
 import gear as G
 import goals as GO
 import rules as R
@@ -131,6 +132,10 @@ def rows(data, build_a, build_b, mode="full"):
             sec.append(_text("Bonus damage", *[", ".join(re.sub(r"(:| \().*", "", x) for x in c) for c in (ca, cb)],
                              "; ".join(xa), "; ".join(xb)))
         sec.append(_text("Critical", wa and wa["crit"], wb and wb["crit"]))
+        # every damage line that always counts, on both sides: each build's own ticks wouldn't be a fair match
+        ha, hb = (DM.weapons(s.b, s.armed, ticks=False)[0] if w else None for s, w in ((a, wa), (b, wb)))
+        for label, k in (("Average hit", "hit"), ("Average critical", "crit")):
+            sec.append(_num(label, ha and int(getattr(ha, k)), hb and int(getattr(hb, k))))
     oa, ob = na.weapon_attack("Off hand"), nb.weapon_attack("Off hand")
     if oa or ob:
         sec.append(_num("Off-hand attack bonus", oa and oa["ab"], ob and ob["ab"], a.short(oa["parts"]) if oa else (),

@@ -24,7 +24,8 @@ import classlines as CLL
 import spells as SP
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+import damage as DM
+from dialogs import (Dialog, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -1954,9 +1955,9 @@ class App:
             on = [d[0] for d in found if d and d[1] in picked]
             t.insert("end", f"   Damage  {wa['damage']}", "big")
             if on:
-                extra, hit = N.damage_total(wa["damage"], on)
-                t.insert("end", f" (+{extra})", "big")
-                t.insert("end", f"   about {hit} a normal hit   ", "dim")
+                t.insert("end", f" (+{N.damage_total(wa['damage'], on)[0]})", "big")
+            t.insert("end", f"   {DM.short(DM.Weapon(n, key, wa, picked))}   ", "dim")
+            if on:
                 link("Clear", DIM, lambda: self._pick_damage(key, None))
             t.insert("end", "\n")
             for w, v in wa["dparts"]:
@@ -1972,6 +1973,17 @@ class App:
                 else:
                     t.insert("end", f"   {lead}{x}\n", "dim")
             t.insert("end", "\n")
+        def round_block():
+            """Hit chance and damage per round against the target AC typed in the window."""
+            ac, on = DM.setup(self.build)
+            t.insert("end", "   Damage per round  ", "big")
+            if ac:
+                r = DM.per_round(self.build, n, ac, on)
+                first = DM.percent(r.attacks[0].hits) if r.attacks else "0%"
+                t.insert("end", (f"about {int(r.total)} " if r.damage_known else "") + f"against AC {ac}", "big")
+                t.insert("end", f"   first attack hits {first}   ", "dim")
+            link("Details\u2026" if ac else "Type a target's AC\u2026", INFO, lambda: DamageRound(self, n))
+            t.insert("end", "\n\n")
         goals, full12 = GO.targets(self.build)
         if goals:
             now, weapon = GO.progress_to(self.data, self.build, list(goals), full12)
@@ -1984,6 +1996,9 @@ class App:
                     t.insert("end", f"   \u2717 {GO.SHORT[k]} {now[k]}: {g - now[k]} short of {g}   ", "bad")
                     link("What could raise this?", INFO, lambda k=k: RaiseNumber(self, k))
                     t.insert("end", "\n")
+            if met < len(goals) and len(goals) > 1:
+                t.insert("end", "   ")
+                link("Find a plan for all of them\u2026\n", INFO, lambda: ReachGoals(self))
             t.insert("end", "   Full build, with your gear and buffs" + (" and +12 to every ability" if full12 else "") +
                      (f". No weapon on the Gear tab: AB counts a plain {weapon}" if weapon else "") + ".\n\n", "dim")
         hp, hp_parts = n.hp()
@@ -2002,21 +2017,22 @@ class App:
                     if not any(c.startswith("Attack") for c, _, _ in summary):
                         where = t.index("end-1c")
                         summary.append(("Attack", wa["seq"].split("/")[0], where))
-                        picked = (self.build.overrides.get("damage_picks") or {}).get(slot) or []
-                        found = N.damage_lines(list(wa["extra"]) + [f"Critical {wa['crit']}"] +
-                                              list(n.gear.items[slot].vs) + list(wa["notes"]))
-                        on = [d[0] for d in found if d and d[1] in picked]
-                        summary.append(("Damage", f"~{N.damage_total(wa['damage'], on)[1]}" if on
-                                        else wa["damage"], where))
+                        dw = DM.Weapon(n, slot, wa, (self.build.overrides.get("damage_picks") or {}).get(slot) or [])
+                        summary.append(("Hit / crit", f"{int(dw.hit)} / {int(dw.crit)}", where) if dw.lines else
+                                       ("Damage", wa["damage"], where))
                     block(f"Attack: {wa['weapon']} ({label})", wa["seq"], wa["parts"],
                           raises="AB" if slot == "Main hand" and not dbl else None)
                     item = n.gear.items[slot]
                     damage_block("Other end" if dbl else slot, wa, item.vs)
+            if any(c.startswith("Attack") for c, _, _ in summary):
+                round_block()
         ab, ab_parts, seq = n.attack_unarmed()
         armed = any(c.startswith("Attack") for c, _, _ in summary)
         if not armed:
             summary.append(("Attack (unarmed)", seq.split("/")[0], t.index("end-1c")))
         block("Attack (unarmed)", seq, ab_parts, n.unarmed_notes(), None if armed else "AB")
+        if geared and not armed:
+            round_block()
         ac, ac_parts, ac_notes = n.ac()
         summary.append(("AC", str(ac), t.index("end-1c")))
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes, "AC")

@@ -14,6 +14,7 @@ import bb_numbers as N
 import buffs as BF
 import casting as CA
 import classlines as CLL
+import damage as DM
 import enchant as EN
 import essences as ES
 import gear as G
@@ -225,6 +226,8 @@ class Maker:
         out = [("HP", n.hp()[0]), ("AB", ab), ("AC", n.ac()[0]), ("Attacks", wa["seq"] if wa else n.attack_unarmed()[2])]
         if wa:
             out += [("Weapon", wa["weapon"]), ("Damage", wa["damage"]), ("Critical", wa["crit"])]
+            w = DM.weapons(self.b, n, "auto")[0]
+            out.append(("Average hit / critical", f"{int(w.hit)} / {int(w.crit)}"))
         vs = n.spell_save_bonus()[0]
         for (name, v, _), k in zip(n.saves(), SAVES):
             out.append((f"{name} (vs spells)" if vs[k] else name, f"{v} ({v + vs[k]})" if vs[k] else v))

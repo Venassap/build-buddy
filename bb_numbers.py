@@ -1293,6 +1293,24 @@ class Numbers:
         """The gloves or bracers you're wearing, or None."""
         return self.gear.items["Gloves"] if hasattr(self, "gear") and self.gear.worn("Gloves") else None
 
+    def brawler_attacks(self):
+        """(extra unarmed attacks a round, [what costs one]). See unarmed_notes()."""
+        if not self.has("Brawler"):
+            return 0, []
+        bab = self.p.bab(self.level)
+        n = (bab >= 4) + (bab >= 9)
+        why = []
+        g = getattr(self, "gear", None)
+        if g is not None:
+            base = (g.armour_base() or 0) if g.worn("Armour") else 0
+            if base > (3 if self.has("Pugilist") else 0):
+                n -= 1
+                why.append("armour")
+            if g.shield():
+                n -= 1
+                why.append("a shield")
+        return max(0, n), why
+
     def unarmed_notes(self):
         """Brawler / Pugilist (wiki Liberator page; Monk 1, Liberator 1 / 3, Vigilante 1 / 3, or a general feat):
         +1 attack a round unarmed at BAB 4, +2 at BAB 9; one lost in armour (Pugilist: light armour is fine), one
@@ -1310,19 +1328,7 @@ class Numbers:
         if self.ki_strike():
             out.append("Against damage reduction only your gloves' bonus counts, not Ki Strike's (feat text)")
         if self.has("Brawler"):
-            bab = self.p.bab(self.level)
-            n = (bab >= 4) + (bab >= 9)
-            why = []
-            g = getattr(self, "gear", None)
-            if g is not None:
-                base = (g.armour_base() or 0) if g.worn("Armour") else 0
-                if base > (3 if self.has("Pugilist") else 0):
-                    n -= 1
-                    why.append("armour")
-                if g.shield():
-                    n -= 1
-                    why.append("a shield")
-            n = max(0, n)
+            n, why = self.brawler_attacks()
             # combat logs (user, 2026-11-27, BAB 25, +31 unarmed): naked and leather 31/26/21/16/31/26, full plate
             # 31/26/21/16/31, plate + shield 31/26/21/16 - the extra attacks come at the top AB, then -5
             top = self.attack_unarmed()[0]
@@ -2353,6 +2359,13 @@ class Geared(Numbers):
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         cmult = w["mult"] + (1 if self.has("Increased Multiplier") and self.woc(w) else 0)
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{cmult}" + (f" (+{massive} massive)" if massive else "")
+        # dice that only come on a critical, added once (damage.py)
+        crit_dice = [(massive, "massive criticals")] if massive else []
+        if self.has_group_feat("Overwhelming Critical", w):      # feat text (Arelith's weapon groups): 2d6, x3 3d6, x4 4d6
+            crit_dice.append((f"{min(4, max(2, cmult))}d6", "Overwhelming Critical"))
+        if self.has("Thundering Rage") and any(x.name == "Barbarian Rage" for x in allit):       # feat text
+            crit_dice.append(("2d6", "Thundering Rage"))
+        crit += "".join(f" (+{d} {what})" for d, what in crit_dice if what != "massive criticals")
         if two_handed:
             notes.append("Two-handed for your size: +1 AB (Arelith) - always in the combat log; the character sheet often leaves it out.")
         # weapon essences (essences.py): not in the item's text, so they use no motes
@@ -2389,7 +2402,7 @@ class Geared(Numbers):
         asn = self.classes.get("Assassin", 0)
         if asn and self.has("Assassinate"):      # wiki Assassin page: on the marked target, not on crits
             extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "
-                         "only vs your marked target; not on crits")
+                         "only vs your marked target; not multiplied on crits")
         wound = re.search(WOUND, it.text, re.I)
         if wound:
             notes.append(f"On hit: Bleeding Wound, DC {wound.group(1)}.")
@@ -2416,10 +2429,11 @@ class Geared(Numbers):
         sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])
         if sd:
             extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets"
-                         + (" within 30 ft" if ranged else "") + "; not on crits, not vs immune ("
+                         + (" within 30 ft" if ranged else "") + "; not multiplied on crits, not vs immune ("
                          + ", ".join(f"{w} {v}d6" for w, v in sparts) + ")")
         return {"seq": seq, "ab": ab, "parts": parts, "damage": dmg, "dparts": dparts, "extra": extra,
-                "crit": crit, "notes": notes, "weapon": w["name"]}
+                "crit": crit, "notes": notes, "weapon": w["name"], "attacks": n, "threat": lo, "mult": cmult,
+                "base_mult": w["mult"], "crit_dice": crit_dice}
 
 
 # ====================================================================== with gear and buffs

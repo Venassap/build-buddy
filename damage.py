@@ -1,0 +1,223 @@
+"""Critical hits, and damage per round against a target's AC (the user's ideas, 2026-12-18 and 2026-12-20: "People like
+to know 'Crits for 200!'").
+
+    weapons(build, numbers)            -> [Weapon]: each weapon's average hit and critical
+    per_round(build, numbers, ac, ...) -> Round: every attack's chance to hit and to crit, and the damage a round
+
+What multiplies on a critical (combat logs in "Build tests for Claude", 2026-11-25 to 27):
+- The weapon's dice, Str, enhancement and every other flat bonus: Cavalry Hammer x3 hit for 14 to 19 and crit for 53
+  (both before the target's 7 damage reduction); unarmed x2 hit for 8 to 10 and crit for 16 to 19.
+- Elemental damage, its dice too: a summoned Barbarian's 1 to 10 Electrical was 19, 19 and 21 on criticals.
+- Divine Smite: 24 on a hit, 69 on a x3 critical (wiki: it ignores the Weapon Master's critical feats).
+What's added once: sneak attack (feat text; log: a Rogue 25's critical sneak did 67), Assassinate (wiki), and massive
+criticals, Overwhelming Critical and Thundering Rage's dice, which only come on criticals.
+
+Headless: the window is dialogs.DamageRound.
+"""
+import re
+
+import bb_numbers as N
+
+ONCE = ("sneak attack", "only sneak attack", "Assassinate")       # names from N.damage_line that don't multiply
+SINGLE = ("Divine Smite", "Assassinate")                          # one attack now and then, not every attack of a round
+NOT_COUNTED = ("Not counted: the target's concealment, damage reduction, resistances and immunities; attacks of "
+               "opportunity; one-off attacks (Divine Smite, Assassinate, Spirited Charge, Eviscerate); bleeding over time.")
+
+
+def is_single(name):
+    return name.startswith(SINGLE) or " Assassinate" in name
+
+
+def is_once(name):
+    return name.startswith(ONCE) or "Assassinate" in name
+
+
+def always(text, name):
+    """Does a damage line count on every hit, whoever the target is?"""
+    return not (text.startswith("only ") or is_once(name) or is_single(name) or name.startswith("Point Blank Shot")
+                or " vs " in text)
+
+
+class Weapon:
+    """A weapon's damage with the lines that count: hit and crit are exact averages."""
+
+    def __init__(self, n, slot, wa, picked):
+        self.n, self.slot, self.wa, self.name = n, slot, wa, wa["weapon"]
+        item = "Main hand" if slot == "Other end" else slot
+        texts = list(wa["extra"]) + [f"Critical {wa['crit']}"] + list(n.gear.items[item].vs) + list(wa["notes"])
+        found = N.damage_lines(texts)
+        if picked is None:
+            self.lines = [d for x, d in zip(texts, found) if d and always(x, d[1])]
+        else:
+            self.lines = [d for d in found if d and d[1] in picked]
+        self.ticked = bool(picked)
+        self.point_blank = any(name.startswith("Point Blank Shot") for _, name in self.lines)
+        self.hit, self.crit = self.averages(self.lines)
+        # what each attack of a round does: without the one-off attacks
+        self.round_hit, self.round_crit = self.averages([d for d in self.lines if not is_single(d[1])])
+        self.plain_hit = self.averages([d for d in self.lines if not is_single(d[1]) and not is_once(d[1])])[0]
+
+    def averages(self, lines):
+        """(a normal hit, a critical)"""
+        wa = self.wa
+        base = N.dice_average(wa["damage"])
+        hit = base + sum(v for v, _ in lines)
+        crit = base * wa["mult"] + sum(N.dice_average(x) for x, _ in wa["crit_dice"])
+        for v, name in lines:
+            crit += v * (1 if is_once(name) else wa["base_mult"] if name.startswith("Divine Smite") else wa["mult"])
+        return hit, crit
+
+
+def slots(n):
+    """The weapons held: [(name of its ticks, slot, is it a double weapon's other end)]"""
+    w = n.gear.weapon("Main hand")
+    if w and w["double"]:
+        return [("Main hand", "Main hand", False), ("Other end", "Main hand", True)]
+    return [("Main hand", "Main hand", False), ("Off hand", "Off hand", False)]
+
+
+def weapons(build, n, ticks=True):
+    """[Weapon] for the weapons held. ticks: count the lines ticked on the Numbers tab. False: every line that always
+    counts. "auto": the ticks when there are any, else every line that always counts."""
+    out = []
+    for key, slot, double in slots(n):
+        wa = n.weapon_attack(slot, double_offhand=double)
+        if wa:
+            picked = list(((build.overrides or {}).get("damage_picks") or {}).get(key) or [])
+            out.append(Weapon(n, key, wa, None if ticks is False or (ticks == "auto" and not picked) else picked))
+    return out
+
+
+# ---------------------------------------------------------------- a round
+def chances(ab, ac, threat):
+    """(chance to hit, chance to crit) of one attack: 1 always misses, 20 always hits, and a threat needs a second roll
+    that reaches the AC. That roll doesn't fail on a 1 (logs: "Threat Roll: 1 + 39 = 40" was a critical)."""
+    hits = [r for r in range(2, 21) if r == 20 or r + ab >= ac]
+    confirm = max(0, min(20, 21 - (ac - ab))) / 20
+    return len(hits) / 20, sum(1 for r in hits if r >= threat) / 20 * confirm
+
+
+class Attack:
+    def __init__(self, what, ab, ac, threat, hit, crit, share=1.0, can_crit=True):
+        self.what, self.ab, self.share = what, ab, share
+        self.hits, self.crits = chances(ab, ac, threat)
+        if not can_crit:
+            self.crits = 0.0
+        self.average = share * ((self.hits - self.crits) * hit + self.crits * crit)
+
+
+class Round:
+    def __init__(self, ac):
+        self.ac, self.attacks, self.notes = ac, [], []
+        self.damage_known = True
+
+    @property
+    def total(self):
+        return sum(a.average for a in self.attacks)
+
+
+def modes(n):
+    """{mode: what it does}: the extra-attack modes the build can switch on with what it holds."""
+    w = n.gear.weapon("Main hand")
+    out = {}
+    if w and n.has("Rapid Shot") and set(w["groups"]) <= {"Missile", "Thrown"} and "rossbow" not in w["name"]:
+        out["Rapid Shot"] = -2                             # feat text
+    if n.has("Flurry of Blows") and (not w or (w["name"] in n.MONK_WEAPONS and "rossbow" not in w["name"]
+                                               and w["name"] not in ("Dart", "Sling"))):
+        out["Flurry of Blows"] = -1 if n.monk_tier("Martial") >= 5 else -2      # bb_numbers' Monk block
+    return out
+
+
+def extra_attacks(n):
+    """[what gives another attack a round], from gear, buffs and classes."""
+    out = []
+    items = n.gear.all_items() if hasattr(n, "gear") else []
+    names = {x.name for x in items}
+    worn = next((x.name or x.slot for x in items if any(p.lower() == "haste" for p in getattr(x, "properties", []))), None)
+    if "Haste" in names or worn:
+        out.append("Haste")
+    elif "Blinding Speed" in names:
+        out.append("Blinding Speed")
+    if "Barbarian Rage" in names and n.has("Thundering Rage"):
+        out.append("Thundering Rage")                      # wiki Barbarian page: stacks with Haste
+    if any(x.startswith("Bard Song: Selfish Solo") for x in names) and \
+            (n.classes.get("Bard", 0) >= 28 or n.has("Rhapsody of Blood")):
+        out.append("Selfish Solo")
+    if n.classes.get("Spellsword", 0) >= 27 and not n.classes.get("Monk"):
+        out.append("Spellsword 27")                        # wiki Spellsword page
+    return out
+
+
+def main_attacks(n):
+    """Attacks a round from BAB. Divine Power and Tenser's give a fighter's, up to 4 (buffs.py)."""
+    count = n.attacks()
+    if any(x.bab_fighter for x in n.gear.all_items()):
+        count = max(count, min(4, -(-min(n.level, 20) // 5)))
+    return count
+
+
+def per_round(build, n, ac, on=()):
+    """The Round against a target AC with the lines ticked on the Numbers tab. on: the modes() switched on."""
+    out = Round(ac)
+    have = modes(n)
+    on = [m for m in have if m in on]
+    less = sum(have[m] for m in on)
+    extras = on + extra_attacks(n)
+    held = weapons(build, n)
+    if not held:
+        unarmed(out, n, ac, less, extras)
+        return out
+    for w in held:
+        wa = w.wa
+        ab = wa["ab"] + less + (1 if w.point_blank else 0)
+        main = w.slot == "Main hand"
+        count = main_attacks(n) if main else wa["attacks"]
+        more = list(extras) if main else []
+        if main and "Crossbow" in w.name and not n.has("Rapid Reload"):
+            count, more = 1, []                            # feat text: full attacks need Rapid Reload
+            out.notes.append("Without Rapid Reload a crossbow fires once a round.")
+        label = w.name + ("" if main else " (other end)" if w.slot == "Other end" else " (off hand)")
+        # extra attacks start again at the top AB, each 5 lower than the last (combat log, user, 2026-11-27: Brawler
+        # with a Potion of Speed 33/28/23/18/33/28/23)
+        steps = [(label, i) for i in range(count)] + [(f"{label}: {x}", i) for i, x in enumerate(more)]
+        for what, i in steps:
+            out.attacks.append(Attack(what, ab - 5 * i, ac, wa["threat"], w.round_hit, w.round_crit))
+        if main and n.has("Manyshot") and w.name in ("Longbow", "Shortbow"):
+            # Ranger rework post: the second arrow at -5 AB, every 2nd round; feat text: no criticals, no sneak attack
+            out.attacks.append(Attack(f"{label}: Manyshot (every 2nd round)", ab - 5, ac, 21, w.plain_hit, 0, 0.5, False))
+        if any(is_single(name) for _, name in w.lines):
+            out.notes.append("Divine Smite and Assassinate are left out of the round: they aren't on every attack.")
+    return out
+
+
+def unarmed(out, n, ac, less, extras):
+    """Fists: the chance to hit. Build Buddy doesn't work out unarmed damage yet."""
+    out.damage_known = False
+    top = n.attack_unarmed()[0] + less
+    gl = n.gloves()
+    threat = 20 - (1 if gl and gl.keen else 0) - (1 if n.has("Improved Critical (Unarmed)") else 0)
+    for i in range(main_attacks(n)):
+        out.attacks.append(Attack("Unarmed", top - 5 * i, ac, threat, 0, 0))
+    more = [f"Brawler" for _ in range(n.brawler_attacks()[0])] + list(extras)
+    for i, x in enumerate(more):
+        out.attacks.append(Attack(f"Unarmed: {x}", top - 5 * i, ac, threat, 0, 0))
+    out.notes.append("Unarmed damage isn't covered yet, so this shows your chance to hit.")
+
+
+def setup(build):
+    """What the player last chose: (target AC or None, modes on)."""
+    s = (build.overrides or {}).get("round") or {}
+    return s.get("ac"), list(s.get("on") or [])
+
+
+def save_setup(build, ac, on):
+    build.overrides["round"] = {"ac": int(ac), "on": list(on)}
+
+
+def percent(x):
+    return f"{100 * x:.0f}%"
+
+
+def short(w):
+    """"about 57 a normal hit, 171 a critical\""""
+    return f"about {int(w.hit)} a normal hit, {int(w.crit)} a critical"

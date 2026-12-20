@@ -649,7 +649,8 @@ class Goals(Dialog):
         bar = tk.Frame(self, bg=PANEL)
         bar.pack(fill="x", padx=14, pady=12)
         app.button(bar, "Save goals", self.save).pack(side="left")
-        app.button(bar, "Clear all", lambda: [v.set("") for v in self.vars.values()]).pack(side="left", padx=8)
+        app.button(bar, "Save and find a plan\u2026", lambda: self.save() and ReachGoals(self.app)).pack(side="left", padx=8)
+        app.button(bar, "Clear all", lambda: [v.set("") for v in self.vars.values()]).pack(side="left")
         app.button(bar, "Cancel", self.destroy).pack(side="right")
         self.keep_at_bottom(bar)
         self.measure()
@@ -681,8 +682,251 @@ class Goals(Dialog):
     def save(self):
         if any(self.vars[k].get().strip() and self.goal(k) is None for k in self.vars):
             self.note.configure(text="Goals are whole numbers, like 50.", fg=WARN)
-            return
+            return False
         self.GO.set_targets(self.app.build, {k: self.goal(k) for k in self.vars}, self.full.get())
+        self.destroy()
+        self.app.mark_dirty()
+        return bool(self.GO.targets(self.app.build)[0])
+
+
+class ReachGoals(Dialog):
+    """A plan for all the goals at once, and what clashes (goals.reach). The search runs in the background; "Use this plan"
+    applies it as one undoable change."""
+
+    def __init__(self, app):
+        import goals as GO
+        super().__init__(app, "Reach your goals together", "900x640")
+        self.GO, self.run, self.plan = GO, 0, None
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 4))
+        app.label(top, "May change").pack(side="left")
+        self.uses = {}
+        for k, text, on, _ in GO.USES:
+            v = self.uses[k] = tk.BooleanVar(value=on)
+            tk.Checkbutton(top, text=text, variable=v, command=self.search, bg=PANEL, fg=TEXT, selectcolor=BG,
+                           activebackground=PANEL, activeforeground=TEXT, font=app.small).pack(side="left", padx=(8, 0))
+        app.info(top, "Build Buddy changes a copy of your build one step at a time. Each step is the legal change that brings "
+                      "all your goals closest together, for the least cost. Raising one goal by dropping another below its "
+                      "target doesn't count as progress.\n\n"
+                      "It's a good plan, not the only one: there may be a better one it didn't find. If goals can't all be "
+                      "reached, it shows what stands in the way.\n\n" + GO.NOT_COVERED).pack(side="left", padx=4)
+        self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(860))
+        self.head.pack(fill="x", padx=14, pady=(4, 0))
+        self.sub = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(860))
+        self.sub.pack(fill="x", padx=14, pady=(0, 6))
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        self.use_btn = app.button(bar, "Use this plan", self.apply, state="disabled")
+        self.use_btn.pack(side="left")
+        app.label(bar, "Undo (Ctrl+Z in the main window) puts it back.", DIM, app.small).pack(side="left", padx=8)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.keep_at_bottom(bar)
+        box = tk.Frame(self, bg=PANEL)
+        box.pack(fill="both", expand=True, padx=14)
+        self.text = tk.Text(box, bg=BG, fg=TEXT, font=app.font, relief="flat", wrap="word", padx=10, pady=8, height=10,
+                            highlightthickness=0, state="disabled", cursor="")
+        sb = ttk.Scrollbar(box, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.text.pack(side="left", fill="both", expand=True)
+        for tag, kw in (("title", {"foreground": ACCENT, "font": app.bold}), ("good", {"foreground": OK}),
+                        ("bad", {"foreground": ERROR}), ("dim", {"foreground": DIM})):
+            self.text.tag_configure(tag, **kw)
+        self.search()
+
+    def destroy(self):
+        self.run += 1                                  # stops a search that's still going
+        super().destroy()
+
+    def search(self):
+        import threading
+        self.run += 1
+        run, GO, data = self.run, self.GO, self.app.data
+        build = GO.clone(self.app.build)               # the search never touches the build on screen
+        goals, full = GO.targets(build)
+        uses = [k for k, v in self.uses.items() if v.get()]
+        self.plan = None
+        self.use_btn.configure(state="disabled")
+        self.write([])
+        if not R.Planner(data, build).last_level():
+            self.head.configure(text="Pick classes first.")
+            return
+        self.head.configure(text="Looking for a plan\u2026")
+        self.sub.configure(text="This can take up to a minute, longer with class levels.")
+        box = {"say": ""}
+
+        def work():
+            try:
+                box["found"] = GO.reach(data, build, goals, full, uses, lambda t: box.update(say=t),
+                                        lambda: self.run != run)
+            except GO.Stopped:
+                pass
+            except Exception as e:                      # say so, rather than "Looking" for ever
+                box["error"] = f"{type(e).__name__}: {e}"
+
+        t = threading.Thread(target=work, daemon=True)
+
+        def wait():
+            if self.run != run:
+                return
+            if t.is_alive():
+                if box["say"]:
+                    self.head.configure(text="Looking for a plan\u2026   " + box["say"])
+                self.after(150, wait)
+            elif "error" in box:
+                self.head.configure(text="Something went wrong. Please report it:")
+                self.sub.configure(text=box["error"])
+            else:
+                self.show(box["found"], full)
+        t.start()
+        self.after(150, wait)
+
+    def write(self, bits):
+        self.text.configure(state="normal")
+        self.text.delete("1.0", "end")
+        for text, tag in bits:
+            self.text.insert("end", text, tag)
+        self.text.configure(state="disabled")
+
+    def show(self, plan, full):
+        GO = self.GO
+        self.plan = plan
+        n = len(plan.goals)
+        already = all(plan.before[k] >= g for k, g in plan.goals.items())
+        self.head.configure(text="Your build already reaches every goal." if already else
+                            f"This plan reaches all {n} goals." if plan.met == n and n > 1 else "This plan reaches your goal."
+                            if plan.met == n else f"The closest it found: {plan.met} of {n} goals reached." if plan.steps
+                            else "Nothing found that brings the goals closer together.")
+        self.sub.configure(text="Full build, with your gear and buffs" + (" and +12 to every ability" if full else "") +
+                           (f". No weapon on the Gear tab, so AB counts a plain {plan.weapon}" if plan.weapon else "") + ".")
+        bits = [("Your goals\n", "title")]
+        for k, g in plan.goals.items():
+            was, now = plan.before[k], plan.after[k]
+            ok = now >= g
+            bits.append(("   \u2713 " if ok else "   \u2717 ", "good" if ok else "bad"))
+            bits.append((f"{GO.SHORT[k]}: {was}" + (f" \u2192 {now}" if now != was else ""), ""))
+            bits.append((f"   goal {g}" + ("" if ok else f", {g - now} short") + "\n", "dim"))
+        if plan.steps:
+            bits.append(("\nThe plan\n", "title"))
+            for i, o in enumerate(plan.steps, 1):
+                bits += [(f"   {i}. {o.title}\n", ""), (f"        {o.cost[0].upper() + o.cost[1:]}. Changes {o.others_text()}."
+                                                        + (f" Note: {'; '.join(o.notes)}." if o.notes else "") + "\n", "dim")]
+        if plan.clashes:
+            bits.append(("\nWhat stands in the way\n", "title"))
+            for k, short, lines in plan.clashes:
+                bits.append((f"   {GO.SHORT[k]} is {short} short\n", "bad"))
+                for x in lines:
+                    bits.append((f"        {x}\n", ""))
+                if not lines:
+                    bits.append(("        Nothing Build Buddy tries raises it any further. Better gear, or more boxes ticked "
+                                 "above, might.\n", "dim"))
+        self.write(bits)
+        self.use_btn.configure(state="normal" if plan.steps else "disabled")
+
+    def apply(self):
+        if not self.plan:
+            return
+        b = self.app.build                             # the same build, so Undo has the step before
+        for k in ("gifts", "base", "levels", "skills", "gear", "buffs"):
+            setattr(b, k, getattr(self.plan.build, k))
+        self.destroy()
+        self.app.mark_dirty()
+
+
+class DamageRound(Dialog):
+    """Hit chance and damage per round against a target's AC (the user's idea, 2026-12-18). The maths is damage.py; the
+    damage lines are the ones ticked on the Numbers tab."""
+
+    def __init__(self, app, numbers):
+        import damage as DM
+        super().__init__(app, "Damage per round", "820x600")
+        self.DM, self.n = DM, numbers
+        ac, on = DM.setup(app.build)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 4))
+        app.label(top, "Target's AC").pack(side="left")
+        self.ac = tk.StringVar(value=str(ac or 50))
+        e = tk.Entry(top, textvariable=self.ac, width=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font,
+                     justify="center")
+        e.pack(side="left", padx=8, ipady=2)
+        e.focus_set()
+        e.select_range(0, "end")
+        e.bind("<Return>", lambda ev: self.save())
+        self.modes = {}
+        for m, less in DM.modes(numbers).items():
+            v = self.modes[m] = tk.BooleanVar(value=m in on)
+            tk.Checkbutton(top, text=f"{m} ({less} AB, +1 attack)", variable=v, command=self.draw, bg=PANEL, fg=TEXT,
+                           selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=app.small)\
+                .pack(side="left", padx=(8, 0))
+        app.info(top, "How it's worked out: a 1 always misses and a 20 always hits. A roll in your critical range needs a "
+                      "second roll that reaches the target's AC.\n\n"
+                      "On a critical, your weapon's damage and its bonuses multiply, elemental damage too. Sneak attack and "
+                      "massive criticals are added once.\n\n" + DM.NOT_COUNTED).pack(side="left", padx=8)
+        self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(780))
+        self.head.pack(fill="x", padx=14, pady=(6, 0))
+        self.sub = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(780))
+        self.sub.pack(fill="x", padx=14, pady=(0, 6))
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        app.button(bar, "Save with the build", self.save).pack(side="left")
+        app.label(bar, "Shows it on the Numbers tab.", DIM, app.small).pack(side="left", padx=8)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.notes = app.label(self, "", DIM, app.small, anchor="nw", justify="left", wraplength=S(780))
+        self.notes.pack(fill="x", padx=14, pady=(6, 0))
+        self.other = app.label(self, "", TEXT, app.font, anchor="w", justify="left", wraplength=S(780))
+        self.other.pack(fill="x", padx=14, pady=(8, 0))
+        self.keep_at_bottom(bar, self.notes, self.other)
+        box = tk.Frame(self, bg=PANEL)
+        box.pack(fill="both", expand=True, padx=14)
+        self.tree = ttk.Treeview(box, columns=("ab", "hit", "crit", "avg"), show="tree headings", selectmode="none", height=6)
+        for c, t, w in (("#0", "Attack", 360), ("ab", "AB", 70), ("hit", "Hits", 80), ("crit", "Criticals", 90),
+                        ("avg", "Average damage", 130)):
+            self.tree.heading(c, text=t, anchor="w")
+            self.tree.column(c, width=S(w), anchor="w", stretch=c == "#0")
+        sb = ttk.Scrollbar(box, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="both", expand=True)
+        self.ac.trace_add("write", lambda *a: self.draw())
+        self.draw()
+
+    def target(self):
+        t = self.ac.get().strip()
+        return int(t) if t.isdigit() and 0 < int(t) < 1000 else None
+
+    def on(self):
+        return [m for m, v in self.modes.items() if v.get()]
+
+    def draw(self):
+        DM, b, ac = self.DM, self.app.build, self.target()
+        self.tree.delete(*self.tree.get_children())
+        if ac is None:
+            self.head.configure(text="Type the target's AC: a whole number, like 50.")
+            for w in (self.sub, self.notes, self.other):
+                w.configure(text="")
+            return
+        r = DM.per_round(b, self.n, ac, self.on())
+        self.head.configure(text=f"About {int(r.total)} damage a round against AC {ac}" if r.damage_known else
+                            f"Your chance to hit AC {ac}")
+        held = DM.weapons(b, self.n)
+        said = [f"{w.name}{'' if w.slot == 'Main hand' else ' (' + w.slot.lower() + ')'}: {DM.short(w)}" for w in held]
+        if held and not any(w.ticked for w in held):
+            said.append("No damage lines ticked on the Numbers tab, so this is the weapon alone: tick the ones that apply to count them")
+        self.sub.configure(text=". ".join(said) + ("." if said else ""))
+        for a in r.attacks:
+            self.tree.insert("", "end", text=a.what, values=(f"{a.ab:+d}", DM.percent(a.hits), DM.percent(a.crits),
+                                                             f"{a.average:.1f}" if r.damage_known else "-"))
+        near = [x for x in range(ac - 10, ac + 11, 5) if x > 0]
+        if r.damage_known:
+            self.other.configure(text="Other ACs:   " + "     ".join(
+                f"{x}: {int(DM.per_round(b, self.n, x, self.on()).total)}" for x in near))
+        self.notes.configure(text=" ".join(dict.fromkeys(r.notes + [DM.NOT_COUNTED])))
+
+    def save(self):
+        ac = self.target()
+        if ac is None:
+            return
+        self.DM.save_setup(self.app.build, ac, self.on())
         self.destroy()
         self.app.mark_dirty()
 
