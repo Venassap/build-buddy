@@ -3923,6 +3923,20 @@ check("Rage hurts unarmed only with Improved Unarmed Strike (wiki Barbarian page
 check("Imbue Weapon isn't for fists, and a weapon spell only counts if you say it's on your gloves",
       [x for x in fistb([("Spellsword", 30)], active=["Imbue Weapon: Fire", "Darkfire"], gloves="Keen")[1].unarmed_damage()["extra"] if "Fire" in x],
       ["8 Fire (Darkfire, if it's on your gloves)"])
+
+
+def thousand(al):
+    b = bardb([("Monk", 30)])
+    b.alignment = al
+    n = N.Geared(R.Planner(D, b), 30)
+    n.feats = set(n.feats) | {"Technique: Thousand Hand Godly Fist", "Discipline: Martial (Novice)"} | {
+        f"Discipline: Spiritual ({t})" for t in ("Novice", "Practitioner", "Adept")}
+    return [x.split(" (")[0] for x in n.unarmed_damage()["extra"] if "Thousand" in x and "only" not in x]
+
+
+check("Thousand Hand Godly Fist: by Spiritual tier (Adept 1d4) and alignment (news: The Way of the Monk)",
+      [thousand(a) for a in ("LG", "LN", "LE")],
+      [["1d4 Divine", "1d4 Positive"], ["1d4 Positive", "1d4 Negative"], ["1d4 Divine", "1d4 Negative"]])
 check("A Druid shape has its own attacks: no made-up damage", DM.per_round(*fistb([("Druid", 30)], active=["Totem shape"]), 40).damage_known, False)
 _db.overrides["round"] = {"ac": 55, "on": []}
 check("The target's AC is saved with the build", DM.setup(R.Build.from_json(_db.to_json())), (55, []))

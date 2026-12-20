@@ -2080,7 +2080,7 @@ class Geared(Numbers):
             notes.append("Dodge: +1 against your current target only (not on the character sheet).")
         return sum(v for _, v in parts), parts, notes
 
-    # unarmed dice by Monk level (wiki Monk page, level table: medium or large, small). PGCC: a Monk 23's sheet shows
+    # unarmed dice by Monk level (Arelith news "The Way of the Monk", 2026-12-17, level table: medium or large, small). PGCC: a Monk 23's sheet shows
     # 2-20 (user, 2026-11-29); a Fighter 10 / Liberator 20's and a Fighter 10 / Vigilante 14's 1-3
     MONK_FISTS = ((16, "2d10", "2d8"), (12, "2d8", "2d6"), (8, "2d6", "2d4"), (4, "2d4", "2d3"), (1, "2d3", "2d2"))
 
@@ -2129,12 +2129,15 @@ class Geared(Numbers):
         if self.has("Method: Signature Weapon"):
             extra.append(f"{self.signature_bonus()} physical (Signature Weapon, if you picked gloves: +{self.signature_bonus()} "
                          "AB too)")
-        mt = self.monk_tier("Martial")
-        if self.has("Technique: Thousand Hand Godly Fist") and mt:      # feat text
-            v = ("1", "2", "1d4", "1d6", "1d8")[mt - 1]
-            al = self.p.b.alignment or ""
-            kinds = ("Divine", "Positive") if al.endswith("Good") else ("Divine", "Negative") if al.endswith("Evil") else \
-                ("Positive", "Negative")
+        # Arelith news "The Way of the Monk" (2026-12-17): a Spiritual technique (the game files ask for Spiritual Novice
+        # too; only the in-game text says Martial)
+        st = self.monk_tier("Spiritual")
+        if self.has("Technique: Thousand Hand Godly Fist") and st:
+            v = ("1", "2", "1d4", "1d6", "1d8")[st - 1]
+            kinds = {"G": ("Divine", "Positive"), "E": ("Divine", "Negative")}.get((self.p.b.alignment or "TN")[1],
+                                                                                   ("Positive", "Negative"))
+            notes.append("Thousand Hand Godly Fist doesn't stack with other temporary damage, such as an essence: tick one or "
+                         "the other. Its damage types go by your alignment; a Stream changes them.")
             extra += [f"{v} {k} (Thousand Hand Godly Fist, if it's on)" for k in kinds]
             extra.append(f"only {v} Magical vs Outsiders, Fey, Aberrations and Undead (Thousand Hand Godly Fist)")
         if self.has("Technique: Open Hand of Deliverance"):
