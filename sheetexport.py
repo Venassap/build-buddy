@@ -6,11 +6,15 @@ the others have the numbers with their breakdowns, every level, the skills, gear
 
 A hidden tab holds the whole build, so importing the file gives it back with its gear and buffs. If someone has changed
 the first tab since, importer.from_export reads the changes from there and keeps the rest. No tkinter here."""
+import textwrap
+
 import rules as R
 import bb_numbers as N
 import buffs as BF
 import casting as CA
 import classlines as CLL
+import enchant as EN
+import essences as ES
 import gear as G
 import importer as I
 import levelguide as LG
@@ -32,8 +36,20 @@ def _title(sh, text, sub=""):
         sh.put(1, 1, sub, colour=DIM)
 
 
+# (key, what the tick box says, on by default). "gear_list" and "runes" go on the Build tab (the user, 2026-12-20)
+PARTS = [("gear_list", "Gear: what each slot uses and adds", False), ("runes", "Runes you added to your gear", False),
+         ("numbers", "Numbers", True), ("levels", "Level by level", True), ("skills", "Skills", True), ("gear", "Gear", True),
+         ("buffs", "Buffs", True), ("spells", "Spells", True), ("notes", "Notes", True)]
+ON_BUILD_TAB = ("gear_list", "runes")
+DEFAULT = [k for k, _, on in PARTS if on]
+
+
 class Maker:
-    def __init__(self, data, build, version=""):
+    def __init__(self, data, build, version="", parts=None):
+        self.parts = set(DEFAULT if parts is None else parts)
+        if "notes" not in self.parts and build.notes:          # left out means left out: of the hidden tab too
+            build = R.Build.from_json(build.to_json())
+            build.notes = ""
         self.d, self.b, self.version = data, build, version
         p = self.p = R.Planner(data, build)
         self.last = p.last_level()
@@ -107,8 +123,55 @@ class Maker:
         sh.put(r + 2, 12, "The PGCC has the final word.", italic=True, colour=DIM)
         for i, (k, v) in enumerate(self.main_numbers()):
             sh.put(3 + i, 18, k, box=True)
-            sh.put(3 + i, 19, v, box=True, align="center", bold=True, wrap=True)
+            sh.put(3 + i, 19, v, box=True, align="center", bold=True)
+        # compact, in the room under the skills, stats and numbers: nothing is to the right, so long lines show in full
+        r = max(r for r, row in sh.cells.items() if max(row) > 5) + 2
+        if "gear_list" in self.parts and self.worn:
+            sh.row(r, 7, ["Gear", "Item"] + [""] * 3 + ["What it adds"] + [""] * 7, **dict(HEADER, align="left", wrap=False))
+            for s, name, adds in self.gear_rows():
+                r += 1
+                sh.put(r, 7, s)
+                sh.put(r, 8, name, bold=True)
+                lines = [x.replace("_", " ") for x in textwrap.wrap(adds.replace(" ", "_").replace(",_", ", "), 115,
+                                                                    break_on_hyphens=False)] or [""]   # long: on in the next row
+                sh.put(r, 12, lines[0])
+                for more in lines[1:]:
+                    r += 1
+                    sh.put(r, 12, more)
+            r += 2
+        runes = EN.runes_added(b.gear) if "runes" in self.parts else {}
+        if runes:
+            sh.put(r, 7, "Runes added", bold=True, colour=DARK)
+            sh.put(r, 8, ", ".join(f"{k} {x}{'s' if k > 1 else ''}" for x, k in runes.items()))
         return sh
+
+    def gear_rows(self):
+        """[(slot, item, what it adds to the numbers)] for what's worn."""
+        items, out = G.Gear(self.d, self.b.gear).items, []
+        for s in G.SLOTS:
+            it = items[s]
+            if not (it.name or it.text.strip() or it.base):
+                continue
+            adds = G.numbers_text(it, [f for f in it.feats if self.feat_counts(s, f)])
+            saved = (self.b.gear or {}).get(s) or {}
+            extra = [f"{v} (essence)" for k, v in ES.of(saved, s).items() if v and k != "defensive"]
+            kind = it.base if isinstance(it.base, str) and not it.base.isdigit() else ""
+            name = it.name if it.name and it.name != s else kind or "Custom"
+            if kind and kind.lower() not in name.lower() and len(name) + len(kind) < 30:      # only if it fits
+                name += f" ({kind})"
+            out.append((s, name, ", ".join([x for x in [adds] if x] + extra)))
+        return out
+
+    def feat_counts(self, slot, feat):
+        """Does an item's bonus feat change a number? (Combat Casting doesn't; Toughness does.)"""
+        def numbers(gear):
+            m = N.Geared(self.p, self.last, gear)
+            wa = [m.weapon_attack(s) or {} for s in ("Main hand", "Off hand")]
+            return (m.hp()[0], m.ac()[0], [x[1] for x in m.saves()], m.spell_save_bonus()[0], m.attack_unarmed()[0],
+                    [(x.get("seq"), x.get("damage"), x.get("crit")) for x in wa], [v for v, _ in m.all_skills().values()])
+        full, less = G.Gear(self.d, self.b.gear), G.Gear(self.d, self.b.gear)
+        less.items[slot].feats = [f for f in less.items[slot].feats if f != feat]
+        return numbers(full) != numbers(less)
 
     def main_numbers(self):
         n = self.n
@@ -339,12 +402,13 @@ class Maker:
 
     def tabs(self):
         first = self.build_tab()
-        out = [first, self.numbers_tab(), self.levels_tab(), self.skills_tab()]
-        if self.worn:
+        out = [first] + [tab() for k, tab in (("numbers", self.numbers_tab), ("levels", self.levels_tab),
+                                             ("skills", self.skills_tab)) if k in self.parts]
+        if self.worn and "gear" in self.parts:
             out.append(self.gear_tab())
-        if self.buffed_on:
+        if self.buffed_on and "buffs" in self.parts:
             out.append(self.buffs_tab())
-        books = SP.spellbook(self.d, self.n, self.geared)
+        books = SP.spellbook(self.d, self.n, self.geared) if "spells" in self.parts else []
         if any(s for bk in books for s, _ in bk["slots"].values()):
             out.append(self.spells_tab(books))
         if (self.b.notes or "").strip():
@@ -361,8 +425,8 @@ def rows_of(sh):
     return out
 
 
-def export(data, build, path, version=""):
-    """Write the build to an .xlsx file. Raises ValueError when it has no classes yet, OSError when it can't be written."""
+def export(data, build, path, version="", parts=None):
+    """Write the build to an .xlsx file, with the PARTS asked for. Raises ValueError when it has no classes yet, OSError when it can't be written."""
     if not R.Planner(data, build).last_level():
         raise ValueError("pick classes first")
-    X.save(path, Maker(data, build, version).tabs())
+    X.save(path, Maker(data, build, version, parts).tabs())

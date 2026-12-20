@@ -97,6 +97,40 @@ IGNORE = re.compile(r"^(material|quality|use:|charges|weight|gold value|mundane$
 _WEAPONS = None
 
 
+def numbers_text(it, feats=()):
+    """What an item adds to the numbers, short: "Wis +2, Spot +2, 5% Fire immunity". Spells it casts, who can use it, its
+    weight and the like are left out. feats: the item's bonus feats that change a number."""
+    out = [f"{a} {it.abilities[a]:+d}" for a in ("Str", "Dex", "Con", "Int", "Wis", "Cha") if it.abilities.get(a)]
+    if it.slot == "Armour" and str(it.base or "").isdigit():
+        out.insert(0, f"{it.base} base AC")
+    out += [f"{v:+d} {t} AC" for t, v in it.ac]
+    out += [f"{v:+d} {t} AC vs {who}" for who, t, v in it.ac_vs]
+    out += [f"Enhancement +{it.enhancement}"] if it.enhancement else []
+    out += [f"Attack +{it.attack}"] if it.attack else []
+    out += list(it.damage) + list(it.vs) + (["Keen"] if it.keen else [])
+    out += [f"Massive criticals {it.massive}"] if it.massive else []
+    out += [f"Mighty +{it.mighty}"] if it.mighty else []
+    out += [f"Sure Striking +{it.sure_strike}"] if it.sure_strike else []
+    sv = it.saves
+    if sv["Fort"] and len(set(sv.values())) == 1:
+        out.append(f"All saves {sv['Fort']:+d}")
+    else:
+        out += [f"{k} {v:+d}" for k, v in sv.items() if v]
+    out += [f"Saves {x}" for x in it.saves_vs]
+    out += [f"{s} {v:+d}" for s, v in sorted(it.skills.items(), key=lambda x: (-x[1], x[0])) if v]
+    out += [f"Spell resistance {it.sr}"] if it.sr else []
+    out += [f"{x.rsplit(' ', 1)[1]} {x.rsplit(' ', 1)[0]} immunity" if x.endswith("%") else f"Immune: {x}" for x in it.immunities]
+    out += [f"{x} resistance" for x in it.resist] + [f"{x} damage reduction" for x in it.dr]
+    out += [f"{x} vulnerability" for x in it.vulnerable]
+    out += [f"Concealment {it.concealment}%"] if it.concealment else []
+    out += [f"Regeneration +{it.regen}"] if it.regen else []
+    out += [f"Vampiric regeneration +{it.vampiric}"] if it.vampiric else []
+    out += [f"Spell failure {it.asf:+d}%"] if it.asf else []
+    slots = [re.sub(r"\s+", " ", re.sub(r"(?i)\bspell slots?\s*:?|\blevel\b", "", x)).strip() for x in it.spell_slots]
+    out += ["Spell slots: " + ", ".join(slots)] if slots else []
+    return ", ".join(out + list(feats))
+
+
 def overview_totals(items):
     """Totals across worn items for the Gear overview: [(group, [(label, total, [(slot, value)])])]. Abilities, skills
     and saves add up (capped in Numbers: abilities +12, skills +50, saves +20); AC: the best of each type, dodge adds

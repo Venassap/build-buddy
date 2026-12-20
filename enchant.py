@@ -90,9 +90,59 @@ def rune_kind(slot, base=None):
     return None
 
 
-def rune_item(tier_n, slot=None, base=None):
-    """ "Greater Bejeweled Rune", or "Greater Woven, Forged or Etched Rune" when the item decides."""
-    kind = rune_kind(slot, base) if slot else None
+_TYPE_CRAFT = {}
+CRAFT_RUNES = {"Tailoring": "Woven", "Smithing": "Forged", "Carpentry": "Etched", "Art Crafting": "Bejeweled"}
+
+
+def item_rune_kind(slot, base=None, name=""):
+    """The kind of rune an item takes, from what it's made with: its own recipe, else the craft most items of its type
+    use (RUNE_KINDS: the user, 2026-12-15; leather armour takes a Woven one, 2026-12-20). None when it isn't clear."""
+    import shopping as SH
+    rec = SH.recipe(name)
+    if not _TYPE_CRAFT:
+        count = {}
+        for r in SH._RECIPES.values():
+            if r and r.get("type"):
+                per = count.setdefault(r["type"].lower(), {})
+                per[r.get("craft")] = per.get(r.get("craft"), 0) + 1
+        _TYPE_CRAFT.update({k: max(v, key=v.get) for k, v in count.items()} or {"": None})
+    craft = (rec or {}).get("craft")
+    if craft == "Tailoring":
+        return "Woven"                    # a whip too: the wiki's Variable Whip takes a Masterwork Woven rune
+    if rune_kind(slot, base):
+        return rune_kind(slot, base)
+    if not craft:
+        low = (name or "").lower()
+        if slot == "Armour":
+            craft = ("Smithing" if int(base) >= 4 else "Tailoring") if str(base or "").isdigit() else None
+        elif slot == "Gloves":
+            craft = "Smithing" if "bracer" in low else "Tailoring"
+        elif slot in ("Cloak", "Belt", "Boots"):
+            craft = "Tailoring"
+        elif base in G.SHIELDS:
+            craft = "Smithing"
+        else:
+            craft = _TYPE_CRAFT.get(str(base or "").lower())
+    return CRAFT_RUNES.get(craft)
+
+
+def runes_added(gear):
+    """{"Greater Woven Rune": how many} the player put on their gear. Runes an item is made with don't count."""
+    out = {}
+    for slot in G.SLOTS:
+        saved = (gear or {}).get(slot) or {}
+        item = G.Item(slot, saved.get("text") or "", saved.get("name") or "", saved.get("base"))
+        tiers = [int(m.group(1)) for m in (re.match(r"Tier (\d).*crafted", r, re.I) for r in item.runes) if m]
+        if tiers:
+            kind = item_rune_kind(slot, item.base, item.name)
+            name = " ".join(x for x in (RUNE_GRADES.get(max(tiers), ""), kind, "Rune") if x)
+            out[name] = out.get(name, 0) + 1
+    return out
+
+
+def rune_item(tier_n, slot=None, base=None, name=""):
+    """ "Greater Bejeweled Rune", or every kind when it isn't clear which the item takes."""
+    kind = item_rune_kind(slot, base, name) if slot else None
     kinds = kind or "Woven, Forged, Etched, Blade or Bejeweled"
     return f"{RUNE_GRADES.get(tier_n, '')} {kinds} Rune".strip()
 

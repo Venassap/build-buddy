@@ -24,7 +24,7 @@ import classlines as CLL
 import spells as SP
 import screens as SC
 import shortcuts
-from dialogs import (Dialog, ShoppingList, LevelGuide, ShareText, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (Dialog, ShoppingList, LevelGuide, ShareText, ExportSheet, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
@@ -280,7 +280,7 @@ class App:
         self.share_menu = sm = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG,
                                        activeforeground=TEXT, relief="flat", font=self.font)
         sm.add_command(label="Share as text…", command=lambda: ShareText(self))
-        sm.add_command(label="Export to spreadsheet…", command=self.export_sheet)
+        sm.add_command(label="Export to spreadsheet…", command=lambda: ExportSheet(self))
         self.share_btn = self.button(bar, "Share ▾", lambda: sm.tk_popup(
             self.share_btn.winfo_rootx(), self.share_btn.winfo_rooty() + self.share_btn.winfo_height()))
         self.share_btn.pack(side="left", padx=(0, 6))
@@ -2310,12 +2310,9 @@ class App:
         self.settings["builds_dir"] = os.path.dirname(path)
         return self.save()
 
-    def export_sheet(self):
-        """The build as a spreadsheet (sheetexport.py), for Excel or Google Sheets."""
+    def export_sheet(self, parts):
+        """Save the build as a spreadsheet (sheetexport.py), for Excel or Google Sheets."""
         import sheetexport as SE
-        if not R.Planner(self.data, self.build).last_level():
-            messagebox.showinfo(APP_NAME, "Pick classes first: there's nothing to export yet.", parent=self.root)
-            return
         safe = "".join(c for c in self.build.name if c not in '\\/:*?"<>|').strip() or "build"
         path = filedialog.asksaveasfilename(parent=self.root, title="Export to spreadsheet", initialdir=self.builds_dir(),
                                             initialfile=safe + ".xlsx", defaultextension=".xlsx",
@@ -2323,7 +2320,7 @@ class App:
         if not path:
             return
         try:
-            SE.export(self.data, self.build, path, VERSION)
+            SE.export(self.data, self.build, path, VERSION, parts)
         except OSError as e:
             messagebox.showerror(APP_NAME, "Couldn't save the spreadsheet. If it's open in another program, close it there "
                                  f"and try again.\n\n{e}", parent=self.root)

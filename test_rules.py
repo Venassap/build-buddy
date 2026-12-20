@@ -2345,7 +2345,7 @@ check("...a line the recipe doesn't have is to enchant", SHOP.entries(_sb, 17, 0
 
 check("Rune items by their game names: Greater Bejeweled (ring), Masterwork Blade (scimitar), Lesser for a cloak",
       [EN_R.rune_item(2, "Ring 1"), EN_R.rune_item(3, "Main hand", "Scimitar"), EN_R.rune_item(1, "Cloak")],
-      ["Greater Bejeweled Rune", "Masterwork Blade Rune", "Lesser Woven, Forged, Etched, Blade or Bejeweled Rune"])
+      ["Greater Bejeweled Rune", "Masterwork Blade Rune", "Lesser Woven Rune"])
 _sb.gear["Ring 1"]["text"] += "\nTier 2 Rune (crafted, Thorass)"
 check("...and a crafted rune is on the shopping list",
       SHOP.entries(_sb, 21, 0)[1]["rune"], "Greater Bejeweled Rune (tier 2)")
@@ -3764,6 +3764,32 @@ check("Export: an edited Build tab counts, the gear and buffs stay",
 dict(_xt)[I.DATA_TAB][3][0] = ":broken"
 check("Export: a damaged hidden tab is read like any other sheet", I.from_export(D, _xt), None)
 check("Export: other people's sheets aren't Build Buddy's", I.from_export(D, [("Build", _rows)]), None)
+# the compact gear list and the runes on the Build tab (the user, 2026-12-20)
+_gi = G.Item("Cloak", "Enhancement Bonus: Wisdom +2\nUse: Mage Armor (2) 1 uses/day\nOnly Usable By: Cleric\nWeight: 3.0 lbs\n"
+             "Tier 2 Rune (crafted, Thorass)\nSkill Bonus: Spot +2\nSaving Throw Bonus: Universal +1\n"
+             "Damage Immunity: Fire 5% Immunity Bonus\nDarkvision", "c")
+check("Gear list: only what changes a number", G.numbers_text(_gi), "Wis +2, All saves +1, Spot +2, 5% Fire immunity")
+_rg = {"Armour": {"name": "Displacer Beast Hide Armor", "base": 2, "text": "Tier 2 Rune (crafted, Thorass)"},
+       "Helmet": {"name": "Divine Diadem", "text": "Tier 3 Rune (Thorass)"},
+       "Ring 1": {"name": "a", "text": "Tier 2 Rune (crafted, Thorass)"}, "Ring 2": {"name": "b", "text": "Tier 2 Rune (crafted, Thorass)"},
+       "Main hand": {"name": "x", "base": "Longsword", "text": "Tier 1 Rune (crafted, Thorass)"}}
+check("Runes: the ones you added, by kind; the Diadem's own isn't one", EN.runes_added(_rg),
+      {"Greater Woven Rune": 1, "Greater Bejeweled Rune": 2, "Lesser Blade Rune": 1})
+check("Runes: heavy armour takes a Forged one, a bow an Etched one",
+      (EN.item_rune_kind("Armour", 8), EN.item_rune_kind("Main hand", "Longbow")), ("Forged", "Etched"))
+_sb.gear = dict(_rg, Boots={"name": "Boots", "text": "Bonus Feat: Toughness\nBonus Feat: Combat Casting"})
+SE.export(D, _sb, _xf, "test", SE.DEFAULT + ["gear_list", "runes"])
+_gt = I.tabs_from_file(_xf)
+_gc = [c for r in _gt[0][1] for c in r]
+check("Export: gear and runes on the Build tab when ticked; a feat only if it counts",
+      ("2 base AC" in _gc, "1 Greater Woven Rune, 2 Greater Bejeweled Runes, 1 Lesser Blade Rune" in _gc, "Toughness" in _gc), (True, True, True))
+check("Export: with the gear list it still comes back whole", I.from_export(D, _gt)[0].to_json(), _sb.to_json())
+check("Export: ...and its Build tab alone reads the same", (_same(I.from_rows(D, _gt[0][1], "x")[0], _sb),
+                                                          I.from_rows(D, _gt[0][1], "x")[0].skills), (True, _sb.skills))
+SE.export(D, _sb, _xf, "test", ["numbers"])
+_gt = I.tabs_from_file(_xf)
+check("Export: only the tabs ticked, and notes left out everywhere", ([t[0] for t in _gt], I.from_export(D, _gt)[0].notes),
+      (["Build", "Numbers", I.DATA_TAB], ""))
 check("Feat names word for word come first", D.feat_name(I.FeatMatcher(D).find("Ranger Spec: Horde-Breaker")), "Ranger Spec: Horde-Breaker")
 
 # feat search

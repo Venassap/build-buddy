@@ -278,6 +278,59 @@ class ShareText(Dialog):
         self.msg.configure(text="Copied: paste it where you like")
 
 
+class ExportSheet(Dialog):
+    """What goes in the exported spreadsheet (sheetexport.py). The ticks are remembered for next time."""
+
+    def __init__(self, app):
+        super().__init__(app, "Export to spreadsheet", "560x470")
+        import enchant as EN
+        import sheetexport as SE
+        self.ready = bool(R.Planner(app.data, app.build).last_level())
+        on = app.settings.get("export_sheet", SE.DEFAULT)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 0))
+        app.label(top, "The build itself is always in, laid out like the Build Compendium.", DIM, app.small).pack(side="left")
+        app.info(top, "Opens in Excel, LibreOffice and Google Sheets, and Build Buddy can import it again with its gear and "
+                      "buffs: the whole build is kept in a hidden tab.\n\nGear lists only what changes a number: "
+                      "spells an item casts, its weight and who can use it are left out.\n\nRunes counts the ones you "
+                      "added. Runes an item comes with don't count.\n\nLeave Notes unticked to keep your notes out of "
+                      "the file.").pack(side="left", padx=6)
+        self.vars = {}
+        worn = any((v or {}).get("text") or (v or {}).get("name") or (v or {}).get("base") for v in (app.build.gear or {}).values())
+        runes = EN.runes_added(app.build.gear)
+
+        def ticks(title, parts):
+            app.label(self, title).pack(anchor="w", padx=14, pady=(12, 2))
+            for key, name, _ in parts:
+                v = self.vars[key] = tk.BooleanVar(value=key in on)
+                row = tk.Frame(self, bg=PANEL)
+                row.pack(anchor="w", padx=24)
+                cb = tk.Checkbutton(row, text=name, variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
+                                    activeforeground=TEXT, disabledforeground=DIM, font=app.small)
+                cb.pack(side="left")
+                why = "nothing on the Gear tab yet" if key in ("gear_list", "gear") and not worn else \
+                    "none added to your gear" if key == "runes" and not runes else ""
+                if why:
+                    app.label(row, why, DIM, app.small).pack(side="left", padx=6)
+        ticks("On the Build tab", [x for x in SE.PARTS if x[0] in SE.ON_BUILD_TAB])
+        ticks("More tabs", [x for x in SE.PARTS if x[0] not in SE.ON_BUILD_TAB])
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=12)
+        self.save_btn = app.button(bar, "Save spreadsheet…", self.save)
+        self.save_btn.pack(side="left")
+        if not self.ready:
+            self.save_btn.configure(state="disabled")
+            app.label(bar, "Pick classes first.", DIM, app.small).pack(side="left", padx=8)
+        app.button(bar, "Cancel", self.destroy).pack(side="right")
+        self.keep_at_bottom(bar)
+
+    def save(self):
+        parts = [k for k, v in self.vars.items() if v.get()]
+        self.app.settings["export_sheet"] = parts
+        self.destroy()
+        self.app.export_sheet(parts)
+
+
 class FixPreview(Dialog):
     """"Find me a legal fix" (the user's idea, 2026-12-18): shows what importer.fix_build would change, and applies it
     as one change, so Undo puts it all back."""
