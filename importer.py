@@ -963,7 +963,7 @@ def _col(ref):
 
 
 def tabs_from_xlsx(path):
-    """[(tab name, rows)] of an Excel .xlsx file (Google Sheets: File > Download > Microsoft Excel), read with
+    """[(tab name, rows)] of an Excel .xlsx file, by its path or opened (Google Sheets: File > Download > Microsoft Excel), read with
     Python's own zip and XML readers. Raises ValueError if it isn't one."""
     import zipfile
     import xml.etree.ElementTree as ET
@@ -975,6 +975,8 @@ def tabs_from_xlsx(path):
     except (zipfile.BadZipFile, OSError) as e:
         raise ValueError(f"not an Excel .xlsx file ({e})")
     with z:
+        if sum(x.file_size for x in z.infolist()) > 200_000_000:
+            raise ValueError("it's far too big to be a build")
         names = set(z.namelist())
         shared = []
         if "xl/sharedStrings.xml" in names:
@@ -1021,20 +1023,24 @@ def tabs_from_xlsx(path):
         return out
 
 
-def tabs_from_file(path):
-    """[(tab name, rows)] of a spreadsheet file: .xlsx, or .csv / .tsv / .txt text. Raises ValueError."""
+def tabs_from_file(path, raw=None):
+    """[(tab name, rows)] of a spreadsheet file: .xlsx, or .csv / .tsv / .txt text. Raises ValueError. raw: the file's
+    bytes, when there's no file here to open (the phone)."""
+    import io
     import os
     ext = os.path.splitext(path)[1].lower()
     if ext in (".xlsx", ".xlsm"):
-        return tabs_from_xlsx(path)
+        return tabs_from_xlsx(path if raw is None else io.BytesIO(raw))
     if ext in (".xls", ".ods", ".numbers"):
         raise ValueError("save it as .xlsx or .csv first (in Excel or Google Sheets: Download / Save as)")
+    if raw is None:
+        with open(path, "rb") as f:
+            raw = f.read()
     try:
-        with open(path, encoding="utf-8-sig") as f:
-            text = f.read()
+        text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        with open(path, encoding="cp1252") as f:
-            text = f.read()
+        text = raw.decode("cp1252", "replace")
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     return [(os.path.splitext(os.path.basename(path))[0], rows_from_text(text))]
 
 

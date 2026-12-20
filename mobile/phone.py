@@ -1,6 +1,8 @@
 """Build Buddy on a phone: what the screens in mobile/ show and change, as plain JSON. The rules and the maths are the
 desktop version's own files (rules.py, bb_numbers.py, gear.py...), run in the browser by Pyodide; this file only puts
 them in the shape of a phone screen. No tkinter and no browser in here, so test_rules.py can test it."""
+import base64
+import io
 import json
 import re
 
@@ -19,6 +21,7 @@ import goals as GO
 import importer as I
 import levelguide as LG
 import sharetext as ST
+import sheetexport as SE
 import spells as SP
 
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")       # the order of Arelith's creation window
@@ -962,12 +965,58 @@ class Phone:
     def share_text(self, parts=None, fmt="Discord"):
         return {"parts": SHARE_PARTS, "default": sorted(ST.DEFAULT), "text": ST.text(self._p(), parts, fmt)}
 
+    # ------------------------------------------------------------ spreadsheets (sheetexport.py, importer.py)
+    def sheet_parts(self):
+        return {"default": SE.DEFAULT, "ready": bool(self._p().last_level()),
+                "parts": [{"key": k, "label": label, "first": k in SE.ON_BUILD_TAB, "empty": SE.nothing_for(self.b, k)} for k, label, _ in SE.PARTS]}
+
+    def make_sheet(self, parts):
+        """The PC's .xlsx, as base64."""
+        out = io.BytesIO()
+        SE.export(self.d, self.b, out, "(phone version)", [k for k, *_ in SE.PARTS if k in parts])
+        return base64.b64encode(out.getvalue()).decode("ascii")
+
+    def read_sheet(self, name, data):
+        """The builds in a spreadsheet file (base64): [its tab, levels read]. sheet_build() makes one of them."""
+        try:
+            tabs = I.tabs_from_file(name, base64.b64decode(data))
+        except ValueError as e:
+            raise ValueError(f"Build Buddy couldn't read that file: {e}")
+        self._sheet = name, tabs, []
+        if I.from_export(self.d, tabs):
+            return [["Build", 0]]                            # Build Buddy's own: nothing to choose
+        found = [(I.level_rows(self.d, rows), i) for i, (_, rows) in enumerate(tabs)]
+        found = sorted((x for x in found if x[0]), key=lambda x: -x[0])
+        if not found:
+            raise ValueError("No levels found in that spreadsheet. Build Buddy looks for rows that start with a level number (1 to 30) "
+                             "followed by a class name, like the Build Compendium's sheets.")
+        self._sheet[2].extend(i for _, i in found)
+        return [[tabs[i][0], n] for n, i in found]
+
+    def sheet_build(self, i):
+        """{"build", "say"}: one of read_sheet()'s builds, and what to check about it."""
+        name, tabs, found = self._sheet
+        mine = None if found else I.from_export(self.d, tabs)
+        if mine:
+            b, notes, edited = mine
+            say = "Opened with its gear and buffs."
+            if edited:
+                say += (" Its Build tab was changed after it was exported, so the levels, feats, skills and starting stats were "
+                        "read from there. Check them, and the problems at the top.")
+        else:
+            rows = tabs[found[i]][1]
+            b, notes = I.from_rows(self.d, rows, I.sheet_title(rows, re.sub(r"\.\w+$", "", name)))
+            say = (f"{I.level_rows(self.d, rows)} levels read. Check it against the sheet: race, starting stats, Gifts and skills are "
+                   "the parts most likely to be missed or misread.")
+        return {"build": b.to_json(), "say": say + (f" {len(notes)} thing{'s' if len(notes) > 1 else ''} to check: see the build's Notes."
+                                                    if notes else "")}
+
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
          "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
          "gear_sets", "compare", "guide", "buffs", "compendium", "from_compendium",
-         "share_text")
+         "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build")
 
 
 def call(phone, name, args):

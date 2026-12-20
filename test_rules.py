@@ -4092,6 +4092,19 @@ check("...where you are is kept with the build", (phone("guide")["done"], phone(
 phone("do:guide_done", 0)
 check("...and back to the start leaves nothing behind", "guide_done" in phone("dump")["overrides"], False)
 
+# spreadsheets on the phone: the PC's file, and opening one
+import base64 as B64
+_b = R.Build.from_json(json.loads(json.dumps(_me.to_json())))
+_b.notes = "Hi"
+phone("load", _b.to_json())
+_x = phone("make_sheet", SE.DEFAULT + ["gear_list"])
+SE.export(D, _b, _xf, "(phone version)", SE.DEFAULT + ["gear_list"])
+check("Phone spreadsheet: the same cells as the PC's", I.tabs_from_file("a.xlsx", B64.b64decode(_x)) == I.tabs_from_file(_xf), True)
+phone("load", None)
+check("...opened again: one build, with everything", (phone("read_sheet", "a.xlsx", _x), phone("sheet_build", 0)["build"]), ([["Build", 0]], _b.to_json()))
+_x = B64.b64encode(b"My Fighter\r\n1,Fighter,Power Attack\r\n2,Fighter,Dodge\r\n").decode()
+check("...a .csv: the levels it has", (phone("read_sheet", "x.csv", _x), [l["class"] for l in phone("sheet_build", 0)["build"]["levels"][:3]] != [None] * 3), ([["x", 2]], True))
+
 
 def phone_refuses(*a):
     try:
@@ -4101,7 +4114,8 @@ def phone_refuses(*a):
     return False
 
 
-check("...only the phone's own calls, and only builds", [phone_refuses("_p"), phone_refuses("change", "set", []), phone_refuses("load", {"x": 1}), phone_refuses("load", [1])], [True] * 4)
+check("...only the phone's own calls, and only builds", [phone_refuses("_p"), phone_refuses("change", "set", []), phone_refuses("load", {"x": 1}), phone_refuses("load", [1]),
+                                                           phone_refuses("read_sheet", "x.csv", "aGVsbG8="), phone_refuses("read_sheet", "x.xlsx", "aGVsbG8=")], [True] * 6)
 _bad = []
 for _key in ("top", "other"):
     for _x in phone("compendium", _key)[::6]:

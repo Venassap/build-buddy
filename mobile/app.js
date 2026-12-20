@@ -873,17 +873,35 @@ const openProblems = () => sheet(async () => {
 });
 
 // ---------------------------------------------------------------- your builds, and sharing
-/** A button that asks for a build's file and hands the build over. */
+/** A button that asks for a build's file and hands the build over: got(build, what to say about it). */
 function openFile(text, got) {
-  const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: () => run(async () => {
+  const file = h("input", { type: "file", hidden: true, accept: ".json,.xlsx,.csv,.tsv,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", onchange: () => run(async () => {
     const f = file.files[0];
+    file.value = "";
     if (!f) return;
-    if (f.size > 2e6) throw new Error("That file is too big to be a build.");
+    if (f.size > 1e7) throw new Error("That file is too big to be a build.");
+    if (/\.(xls|xlsx|xlsm|ods|csv|tsv)$/i.test(f.name)) return openSpreadsheet(f, got);
     let build;
     try { build = JSON.parse(await f.text()); } catch (e) { throw new Error("That file isn't a Build Buddy build."); }
     await got(build);
   }) });
   return [h("button", { onclick: () => file.click() }, text), file];
+}
+async function openSpreadsheet(f, got) {
+  const all = new Uint8Array(await f.arrayBuffer());
+  const tabs = await ask("read_sheet", f.name, btoa(Array.from(all, x => String.fromCharCode(x)).join("")));
+  const take = async i => { const x = await ask("sheet_build", i); await got(x.build, x.say); };
+  if (tabs.length === 1) return take(0);
+  await sheet(() => ({ title: "Which build?", body: [h("p", { class: "dim small" }, "That spreadsheet has several builds in it, one on each tab."),
+    tabs.map(([name, n], i) => h("button", { class: "row", onclick: () => run(async () => { await closeSheet(); await take(i); }) },
+      h("span", { class: "grow" }, h("b", {}, name), h("small", {}, `${n} levels`)), "›"))] }), { live: false });
+}
+/** Go back one sheet, and wait until it's gone. */
+const closeSheet = () => new Promise(ok => { addEventListener("popstate", ok, { once: true }); back(); });
+function download(what, type, ending) {
+  const a = h("a", { href: URL.createObjectURL(new Blob([what], { type })), download: (head.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Build") + ending });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 async function copyText(what, said) { try { await navigator.clipboard.writeText(what); toast(said); } catch (e) { toast("Your browser didn't allow copying."); } }
 
@@ -891,14 +909,14 @@ const openBuilds = () => sheet(async s => {
   const all = Object.entries(store.list()).sort((a, b) => b[1].when - a[1].when);
   return { title: "Your builds", body: [
     h("div", { class: "buttons" }, h("button", { class: "main", onclick: () => run(() => openFromSheet(null)) }, "New build"),
-      openFile("Open a file", build => openFromSheet(build)), h("button", { onclick: () => run(() => openCompendium()) }, "Browse the Compendium"),
+      openFile("Open a file", async (build, say) => { await openFromSheet(build); if (say) toast(say, 12000); }), h("button", { onclick: () => run(() => openCompendium()) }, "Browse the Compendium"),
       h("button", { onclick: () => run(openShare) }, "Share this build"), h("button", { onclick: () => run(() => openCompare()) }, "Compare this build")),
     all.map(([id, b]) => h("div", { class: "line" }, h("button", { class: "row grow", onclick: () => run(() => openFromSheet(store.get(id), id)) },
       h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
     id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
       if (confirm(`Delete "${b.name}" from this phone? This can't be undone.`)) { store.drop(id); run(() => s.draw()); } } }, "✕"))),
     h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
-    h("p", { class: "dim small" }, "Builds are kept on this phone, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The PC version opens the same files.")] };
+    h("p", { class: "dim small" }, "Builds are kept on this phone, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The PC version opens the same files. Open a file also reads spreadsheets: ones Build Buddy made, or any .xlsx or .csv laid out like the Build Compendium.")] };
 });
 /** Open a build from a sheet, and step back out of every sheet. */
 async function openFromSheet(build, id = null) {
@@ -952,19 +970,34 @@ async function openShare() {
     c.checked = on.has(k);
     return h("label", { class: "tick" }, c, label);
   });
-  const asFile = () => run(async () => {
-    const build = await ask("dump");
-    const name = (build.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Build") + ".json";
-    const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(build, null, 1)], { type: "application/json" })), download: name });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  });
+  const asFile = () => run(async () => download(JSON.stringify(await ask("dump"), null, 1), "application/json", ".json"));
   await sheet(() => ({ title: "Share this build", body: [
     h("div", { class: "buttons" }, h("button", { onclick: () => run(async () => copyText(await makeLink(), "Link copied. It opens this build in Build Buddy.")) }, "Copy a link"),
-      h("button", { onclick: asFile }, "Save as a file")),
+      h("button", { onclick: asFile }, "Save as a file"),
+      h("button", { onclick: () => run(openExport) }, "Make a spreadsheet")),
     h("h2", {}, "As text"), boxes, out],
   foot: [h("button", { class: "main", onclick: () => copyText(text, "Copied.") }, "Copy the text"),
     navigator.share && h("button", { onclick: () => navigator.share({ text }).catch(() => {}) }, "Send…")] }), { live: false });
+}
+
+async function openExport() {
+  const x = await ask("sheet_parts"), on = new Set(x.default);
+  try { const last = JSON.parse(localStorage.getItem("bb.sheet")); if (last) { on.clear(); last.forEach(k => on.add(k)); } } catch (e) { /* the usual ticks */ }
+  const tick = p => {
+    const c = h("input", { type: "checkbox", onchange: () => on[c.checked ? "add" : "delete"](p.key) });
+    c.checked = on.has(p.key);
+    return h("label", { class: "tick" }, c, h("span", {}, p.label, p.empty && h("span", { class: "dim" }, ` (${p.empty})`)));
+  };
+  await sheet(() => ({ title: "Make a spreadsheet", body: [
+    h("p", { class: "dim small" }, "The build itself is always in, laid out like the Build Compendium. It opens in Excel and Google Sheets, and Build Buddy can open it again with its gear and buffs."),
+    h("h2", {}, "On the Build tab"), x.parts.filter(p => p.first).map(tick), h("h2", {}, "More tabs"), x.parts.filter(p => !p.first).map(tick),
+    !x.ready && h("p", { class: "warning small" }, "Pick classes first, on the Levels tab.")],
+  foot: [h("button", { class: "main", disabled: !x.ready, onclick: () => run(async () => {
+    localStorage.setItem("bb.sheet", JSON.stringify([...on]));
+    const data = atob(await ask("make_sheet", [...on]));
+    download(Uint8Array.from(data, c => c.charCodeAt(0)), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx");
+    toast("Spreadsheet made: it's with your downloads.");
+  }) }, "Save the spreadsheet")] }), { live: false });
 }
 
 // ---------------------------------------------------------------- start

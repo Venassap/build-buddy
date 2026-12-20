@@ -283,7 +283,6 @@ class ExportSheet(Dialog):
 
     def __init__(self, app):
         super().__init__(app, "Export to spreadsheet", "560x470")
-        import enchant as EN
         import sheetexport as SE
         self.ready = bool(R.Planner(app.data, app.build).last_level())
         on = app.settings.get("export_sheet", SE.DEFAULT)
@@ -297,8 +296,6 @@ class ExportSheet(Dialog):
                       "weapon's attack. The Numbers tab has every number's, in full.\n\nLeave Notes unticked to keep your notes out of "
                       "the file.").pack(side="left", padx=6)
         self.vars = {}
-        worn = any((v or {}).get("text") or (v or {}).get("name") or (v or {}).get("base") for v in (app.build.gear or {}).values())
-        runes = EN.runes_added(app.build.gear)
 
         def ticks(title, parts):
             app.label(self, title).pack(anchor="w", padx=14, pady=(12, 2))
@@ -309,8 +306,7 @@ class ExportSheet(Dialog):
                 cb = tk.Checkbutton(row, text=name, variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
                                     activeforeground=TEXT, disabledforeground=DIM, font=app.small)
                 cb.pack(side="left")
-                why = "nothing on the Gear tab yet" if key in ("gear_list", "gear") and not worn else \
-                    "none added to your gear" if key == "runes" and not runes else ""
+                why = SE.nothing_for(app.build, key)
                 if why:
                     app.label(row, why, DIM, app.small).pack(side="left", padx=6)
         ticks("On the Build tab", [x for x in SE.PARTS if x[0] in SE.ON_BUILD_TAB])

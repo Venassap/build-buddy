@@ -481,6 +481,14 @@ def rows_of(sh):
     return out
 
 
+def nothing_for(build, key):
+    """Why ticking a part adds nothing to this build's spreadsheet, or ""."""
+    if key in ("gear_list", "gear") and not any((v or {}).get("text") or (v or {}).get("name") or (v or {}).get("base")
+                                                for v in (build.gear or {}).values()):
+        return "nothing on the Gear tab yet"
+    return "none added to your gear" if key == "runes" and not EN.runes_added(build.gear) else ""
+
+
 def export(data, build, path, version="", parts=None):
     """Write the build to an .xlsx file, with the PARTS asked for. Raises ValueError when it has no classes yet, OSError when it can't be written."""
     if not R.Planner(data, build).last_level():
