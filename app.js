@@ -1,0 +1,559 @@
+// Build Buddy's phone screens. All the rules are in Python (worker.js → phone.py): this file only draws and asks.
+// Everything from a build is put on the page as text, never as HTML, because builds come from other people.
+const $ = id => document.getElementById(id);
+const MARK = { error: "✗", warning: "!", info: "i" };
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "class") e.className = v;
+    else if (k === "value") e.value = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat(9).filter(x => x != null && x !== false && x !== ""));
+  return e;
+}
+
+// ---------------------------------------------------------------- Python
+const worker = new Worker("worker.js?v=6c552556d132", { type: "module" });
+const waiting = new Map();
+let asked = 0;
+const python = new Promise((ok, fail) => {
+  worker.onerror = e => fail(new Error(e.message || "The page couldn't start Python."));
+  worker.onmessage = ({ data }) => {
+    if (data.step) { const s = $("step"); if (s) s.textContent = data.step; }
+    else if (data.ready) ok();
+    else if (data.failed) fail(new Error(data.failed));
+    else {
+      const [yes, no] = waiting.get(data.id);
+      waiting.delete(data.id);
+      "error" in data ? no(new Error(data.error)) : yes(data.result);
+    }
+  };
+});
+const ask = (name, ...args) => new Promise((ok, fail) => {
+  waiting.set(++asked, [ok, fail]);
+  worker.postMessage({ id: asked, name, args });
+});
+
+// Taps run one after another, and a problem shows as a message instead of nothing happening.
+let queue = Promise.resolve();
+const run = job => (queue = queue.then(job).catch(e => toast(e.message)));
+const edit = (name, ...args) => run(async () => {
+  const message = await ask("do:" + name, ...args);
+  await changed();
+  if (message) toast(message, 7000);
+});
+
+let toastJob;
+function toast(text, ms = 4000, button) {
+  $("toast").replaceChildren(h("span", { class: "grow" }, text), button || "");
+  $("toast").hidden = false;
+  clearTimeout(toastJob);
+  if (ms) toastJob = setTimeout(() => ($("toast").hidden = true), ms);
+}
+
+// ---------------------------------------------------------------- builds kept on this phone
+const store = {
+  list: () => JSON.parse(localStorage.getItem("bb.builds") || "{}"),
+  keep(id, build, classes) {
+    localStorage.setItem("bb.build." + id, JSON.stringify(build));
+    localStorage.setItem("bb.builds", JSON.stringify({ ...this.list(), [id]: { name: build.name, classes, when: Date.now() } }));
+    localStorage.setItem("bb.open", id);
+  },
+  get: id => JSON.parse(localStorage.getItem("bb.build." + id)),
+  drop(id) {
+    const all = this.list();
+    delete all[id];
+    localStorage.setItem("bb.builds", JSON.stringify(all));
+    localStorage.removeItem("bb.build." + id);
+  },
+};
+let current = null;             // the id the open build is kept under
+let head = {};
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+async function save() {
+  const build = await ask("dump");
+  current ||= newId();
+  try { store.keep(current, build, head.classes); }
+  catch (e) { toast("Your phone's storage for this page is full: this change isn't saved. Delete a build, or save this one as a file.", 0); }
+}
+
+async function changed() {
+  await drawHead();
+  await save();
+  await redraw();
+}
+
+async function open(build, id = null, keep = true) {
+  await ask("load", build);
+  current = id;
+  await drawHead();
+  if (keep) await save();
+  while (sheets.length) dropSheet();
+  await redraw(true);
+}
+
+// ---------------------------------------------------------------- header and tabs
+async function drawHead() {
+  head = await ask("head");
+  $("name").textContent = head.name;
+  $("classes").textContent = head.classes || "No classes yet";
+  $("undo").disabled = !head.undo;
+  $("redo").disabled = !head.redo;
+  const p = $("problems");
+  p.hidden = false;
+  p.className = "chip " + (head.errors ? "error" : head.warnings ? "warning" : "ok");
+  p.textContent = head.errors || head.warnings ? [head.errors && head.errors + " ✗", head.warnings && head.warnings + " !"].filter(Boolean).join("  ") : "✓";
+  p.setAttribute("aria-label", `Problems: ${head.errors} errors, ${head.warnings} warnings`);
+}
+const TABS = { character: ["Character", drawCharacter], levels: ["Levels", drawLevels], skills: ["Skills", drawSkills],
+  gear: ["Gear", drawGear], buffs: ["Buffs", drawBuffs], numbers: ["Numbers", drawNumbers] };
+let tab = "character";
+for (const [key, [label]] of Object.entries(TABS))
+  $("nav").append(h("button", { "data-tab": key, onclick: () => run(() => { tab = key; return redraw(true); }) }, label));
+
+async function redraw(fresh) {
+  for (const b of $("nav").children) b.dataset.tab === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  const y = fresh ? 0 : $("main").scrollTop;
+  const got = (await TABS[tab][1]()).flat(9).filter(Boolean);
+  const at = !fresh && $("main").contains(document.activeElement) && document.activeElement.getAttribute("aria-label");
+  $("main").replaceChildren(...got);
+  $("main").scrollTop = y;
+  if (at) [...$("main").querySelectorAll("[aria-label]")].find(e => e.getAttribute("aria-label") === at)?.focus({ preventScroll: true });
+  for (const s of sheets) if (s.live) await s.draw();
+}
+
+// ---------------------------------------------------------------- sheets: full screens on top, closed by Back
+const sheets = [];
+function dropSheet() { sheets.pop().box.remove(); }
+// each history entry knows how many sheets it had, so going back several steps at once closes them all
+addEventListener("popstate", e => { while (sheets.length > (e.state?.sheet || 0)) dropSheet(); });
+const back = () => history.back();
+
+/** Open a sheet. fill() gives {title, body, foot}; live sheets draw again after every change. */
+async function sheet(fill, { live = true } = {}) {
+  const body = h("div", { class: "body" }), title = h("h1"), foot = h("div", { class: "foot" });
+  const box = h("section", { class: "sheet", role: "dialog" },
+    h("div", { class: "top" }, h("button", { class: "icon", "aria-label": "Back", onclick: back }, "‹"), title), body, foot);
+  const s = { box, live, async draw(fresh) {
+    const got = await fill(s);
+    if (!got) return;
+    const y = fresh ? 0 : body.scrollTop;
+    title.textContent = got.title;
+    box.setAttribute("aria-label", got.title);
+    body.replaceChildren(...got.body.flat(9).filter(Boolean));
+    foot.hidden = !got.foot;
+    foot.replaceChildren(...(got.foot || []).filter(Boolean));
+    body.scrollTop = y;
+  } };
+  await s.draw(true);
+  sheets.push(s);
+  history.pushState({ sheet: sheets.length }, "");
+  $("sheets").append(box);
+  return s;
+}
+
+// ---------------------------------------------------------------- small pieces
+const options = list => list.map(o => Array.isArray(o) ? o : [o, o]).map(([v, t]) => h("option", { value: v }, t || "—"));
+function select(label, value, list, change, info = []) {
+  const s = h("select", { onchange: () => change(s.value) }, options(list));
+  s.value = value ?? "";
+  return h("label", { class: "field" }, h("span", {}, label), s, info.map(x => h("small", { class: "dim" }, h("div", {}, x))));
+}
+const stepper = (value, name, change, low, high) => h("div", { class: "step" },
+  h("button", { "aria-label": "Lower " + name, disabled: value <= low, onclick: () => change(value - 1) }, "−"), h("b", {}, String(value)),
+  h("button", { "aria-label": "Raise " + name, disabled: value >= high, onclick: () => change(value + 1) }, "+"));
+const problem = x => h("p", { class: x.kind + " small" }, `${MARK[x.kind]} ${x.text}`);
+
+/** A search box over a list that asks Python for its rows as you type. */
+function finder(rows, draw, hint, every) {
+  const list = h("div"), q = h("input", { type: "search", placeholder: hint, "aria-label": hint, autocomplete: "off" });
+  const all = every && h("input", { type: "checkbox" });
+  let job, turn = 0;
+  const go = async () => {
+    const mine = ++turn;
+    try {
+      const got = await rows(q.value, !!all?.checked);
+      if (mine === turn) list.replaceChildren(...(got.length ? got.map(draw) : [h("p", { class: "dim" }, "Nothing found.")]));
+    } catch (e) { toast(e.message); }
+  };
+  q.addEventListener("input", () => { clearTimeout(job); job = setTimeout(go, 150); });
+  all?.addEventListener("change", go);
+  return { ready: go(), body: [q, all && h("label", { class: "tick" }, all, every), list] };
+}
+
+// ---------------------------------------------------------------- Character
+async function drawCharacter() {
+  const c = await ask("character");
+  const set = key => v => edit("set", key, v);
+  const field = f => select(f.label, f.value, f.options, set(f.key), f.info);
+  const name = h("input", { value: head.name, maxlength: 80, onchange: () => edit("set", "name", name.value) });
+  const notes = h("textarea", { rows: 5, value: c.notes, onchange: () => edit("set", "notes", notes.value) });
+  const [used, all] = c.points;
+  return [h("label", { class: "field" }, h("span", {}, "Build name"), name), c.fields.map(field),
+    h("div", { class: "field" }, h("span", {}, "Deity"),
+      h("button", { class: "row", onclick: () => run(pickDeity) },
+        h("span", { class: "grow" }, c.deity.name || "Choose…", c.deity.info && h("small", {}, c.deity.info)), "›")),
+    h("h2", {}, "Abilities", h("span", { class: used > all ? "error" : used < all ? "warning" : "ok" }, `${used} of ${all} points`)),
+    c.abilities.map(a => h("div", { class: "row" }, h("b", { class: "lv" }, a.name),
+      h("span", { class: "grow" }, h("b", {}, `${a.end} (${a.mod < 0 ? "" : "+"}${a.mod})`), h("small", {}, `starts at ${a.start}, costs ${a.cost}`)),
+      stepper(a.buy, a.name, v => edit("bump", a.name, v - a.buy), 8, 18))),
+    h("p", { class: "dim small" }, "The big number is at level 30, before gear and buffs."),
+    h("h2", {}, "Gifts"), c.gifts.map(field),
+    h("h2", {}, "Notes"), notes];
+}
+
+const pickDeity = async () => {
+  const find = finder((q, all) => ask("deities", q, all), d => h("button", { class: "row", onclick: () => { back(); edit("set", "deity", d.name); } },
+    h("span", { class: "grow" + (d.bad.length ? " dim" : "") }, d.name, h("small", {}, d.info), d.bad.map(x => h("small", { class: "error" }, x)))),
+  "Search a name or aspect", "Show deities this build can't follow");
+  await find.ready;
+  await sheet(() => ({ title: "Choose a deity", body: find.body,
+    foot: [h("button", { onclick: () => { back(); edit("set", "deity", ""); } }, "No deity")] }), { live: false });
+};
+
+// ---------------------------------------------------------------- Levels
+async function drawLevels() {
+  return (await ask("levels")).map(l => h("button", { class: "row", onclick: () => run(() => openLevel(l.lv)) },
+    h("span", { class: "lv" }, String(l.lv)),
+    h("span", { class: "grow" }, l.class ? h("b", {}, l.class) : h("span", { class: "dim" }, "Pick a class"),
+      l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.feats,
+        l.open && `${l.open} feat${l.open > 1 ? "s" : ""} to pick`].filter(Boolean).join(" · "))),
+    h("span", { class: "mark " + l.mark }, MARK[l.mark] || (l.class ? "" : "›"))));
+}
+
+async function openLevel(lv) {
+  let count = 1;
+  await sheet(async s => {
+    const l = await ask("level", lv);
+    const move = d => run(async () => { lv += d; count = 1; await s.draw(true); });
+    const cls = h("select", { "aria-label": "Class" }, options(l.classes));
+    cls.value = l.class;
+    const n = h("input", { type: "number", inputmode: "numeric", min: 1, max: 31 - lv, value: count, "aria-label": "How many levels", style: "width:72px",
+      onchange: () => { count = n.value; } });
+    return { title: `Level ${lv}` + (l.class ? `: ${l.class} ${l.n}` : ""), body: [
+      h("div", { class: "field" }, h("span", {}, "Class"), h("div", { class: "line" }, h("div", { class: "grow" }, cls), n, h("span", { class: "dim small" }, "levels"))),
+      h("button", { class: "main", onclick: () => edit("class", lv, cls.value, n.value || 1) }, "Set class"),
+      l.increase !== null && select("+1 ability", l.increase, l.abilities, v => edit("increase", lv, v)),
+      l.slots.length > 0 && h("h2", {}, "Feats"),
+      l.slots.map(x => h("div", { class: "line" },
+        h(x.gone ? "div" : "button", { class: "row grow", onclick: x.gone ? null : () => run(() => pickFeat(lv, x)) },
+          h("span", { class: "grow" + (x.bad ? " error" : x.feat ? "" : " dim") }, x.feat || "Choose…", h("small", {}, x.label)), x.gone ? "" : "›"),
+        x.feat && h("button", { class: "icon", "aria-label": "Remove " + x.feat, onclick: () => edit("feat", lv, x.key, null) }, "✕"))),
+      l.class && !l.slots.length && h("p", { class: "dim" }, "No feat to pick at this level."),
+      l.problems.map(problem),
+      l.granted.length > 0 && [h("h2", {}, "You get"), h("p", { class: "small" }, l.granted.join(", "))],
+      l.also.length > 0 && h("p", { class: "small" }, "Your picks here also give: " + l.also.join(", "))],
+    foot: [h("button", { disabled: lv <= 1, onclick: () => move(-1) }, "‹ Level " + Math.max(1, lv - 1)),
+      h("button", { disabled: lv >= 30, onclick: () => move(1) }, `Level ${Math.min(30, lv + 1)} ›`)] };
+  });
+}
+
+const pickFeat = async (lv, slot) => {
+  const find = finder((q, all) => ask("feats", lv, slot.key, q, all), f => h("button", { class: "row", onclick: () => run(() => showFeat(lv, slot, f.id)) },
+    h("span", { class: "grow" + (f.bad.length ? " dim" : f.warn ? " warning" : "") }, f.name, f.bad.length > 0 && h("small", {}, f.bad.join("; "))), "›"),
+  "Search feats", "Show feats I can't take here");
+  await find.ready;
+  await sheet(() => ({ title: `Level ${lv}: ${slot.label}`, body: find.body }), { live: false });
+};
+
+async function showFeat(lv, slot, id) {
+  const f = await ask("feat", lv, slot.key, id);
+  await sheet(() => ({ title: f.name, body: [f.why.map(x => h("p", { class: "error small" }, x)),
+    h("p", {}, h("b", {}, "Requires: "), f.requires), h("p", { class: "feattext" }, f.text)],
+  foot: [h("button", { class: "main", onclick: () => { history.go(-2); edit("feat", lv, slot.key, id); } }, "Take this feat")] }), { live: false });
+}
+
+// ---------------------------------------------------------------- Skills
+async function drawSkills() {
+  const s = await ask("skills");
+  return [h("h2", {}, "Skill points", h("span", { class: s.spent > s.points ? "error" : "" }, `${s.spent} of ${s.points} spent`)),
+    s.rows.map(x => {
+      const box = h("input", { type: "number", inputmode: "numeric", min: 0, max: 99, value: x.ranks || "", placeholder: "0", style: "width:64px;text-align:center",
+        "aria-label": x.name + " ranks", class: x.bad ? "error" : "", onchange: () => edit("skill", x.name, box.value || 0) });
+      return h("div", { class: "row" }, h("button", { class: "plain grow", onclick: () => run(() => showSkill(x.name)) }, x.name,
+        h("small", {}, `${x.class ? "class" : "cross-class"}, up to ${x.max}`)), box, h("b", { class: "lv", style: "width:38px" }, x.total === null ? "" : String(x.total)));
+    }),
+    h("p", { class: "dim small" }, "The last number is the total with your gear and buffs. Tap a skill's name to see where it comes from.")];
+}
+const showSkill = name => sheet(async () => {
+  const s = await ask("skill", name);
+  return { title: s.name, body: [h("h2", {}, "Total", h("span", {}, s.total === null ? "pick classes first" : String(s.total))), s.parts.map(part),
+    h("div", { class: "line", style: "margin-top:16px" }, h("span", { class: "grow" }, "Ranks", h("small", { class: "dim" }, ` (up to ${s.max})`)),
+      stepper(s.ranks, name, v => edit("skill", name, v), 0, 99)),
+    h("div", { class: "buttons" }, h("button", { onclick: () => edit("skill", name, s.max) }, "As high as it goes"), h("button", { onclick: () => edit("skill", name, 0) }, "None"))] };
+});
+
+// ---------------------------------------------------------------- Gear
+async function drawGear() {
+  const g = await ask("gear");
+  return [g.slots.map(s => h("button", { class: "row", onclick: () => run(() => openItem(s.slot)) },
+    h("span", { class: "grow" }, h("small", {}, s.slot), s.name ? h("b", {}, s.name) : h("span", { class: "dim" }, "empty"), s.info && h("small", {}, s.info)), "›")),
+  g.totals.length > 0 && h("h2", {}, "What it adds up to"),
+  g.totals.map(t => h("details", { open: opened.has("gear " + t.group), ontoggle: remember("gear " + t.group) }, h("summary", {}, h("b", {}, t.group), t.rows.length > 1 ? String(t.rows.length) : ""),
+    h("div", {}, t.rows.map(([a, b]) => part([a, b])))))];
+}
+
+async function openItem(slot) {
+  const it = await ask("item", slot);
+  const read = h("div"), name = h("input", { value: it.name, maxlength: 120, onchange: keep }), ess = {};
+  const base = it.bases.length ? h("select", { onchange: () => { keep(); run(look); } }, options(it.bases)) : null;
+  if (base) base.value = it.base;
+  const text = h("textarea", { rows: 8, value: it.text, placeholder: "One property a line, as the game shows them, or short:\n+1 Str, Con, Wis\n+1 AC", onchange: keep });
+  const more = h("div");
+  let job;
+  text.addEventListener("input", () => { clearTimeout(job); job = setTimeout(() => { keep(); run(readings); }, 400); });
+  function keep() {
+    const e = Object.fromEntries(Object.entries(ess).map(([k, s]) => [k, s.value]));
+    edit("item", slot, name.value, base ? base.value : "", text.value, e);
+  }
+  async function readings() {
+    const lines = await ask("read_lines", slot, base ? base.value : "", text.value);
+    read.replaceChildren(...lines.map(([a, b, how]) => h("p", { class: "small" },
+      h("span", { class: { ok: "ok", words: "warning", bad: "error" }[how] }, { ok: "✓ ", words: "? ", bad: "✗ " }[how]), a, h("span", { class: "dim" }, " → " + b))));
+  }
+  async function look() {                                   // the essences it can take depend on the weapon
+    const now = await ask("item", slot);
+    for (const k of Object.keys(ess)) delete ess[k];
+    more.replaceChildren(...now.warnings.map(x => h("p", { class: "warning small" }, x)), ...now.essences.map(e => {
+      const f = select(e.label, e.value, e.options, () => { keep(); run(look); });
+      ess[e.key] = f.querySelector("select");
+      return f;
+    }));
+  }
+  await look();
+  await readings();
+  await sheet(() => ({ title: slot, body: [
+    h("label", { class: "field" }, h("span", {}, "Name"), name), base && h("label", { class: "field" }, h("span", {}, it.base_label), base), more,
+    h("label", { class: "field" }, h("span", {}, "Properties"), text), read],
+  foot: [h("button", { class: "danger", onclick: () => { clearTimeout(job); back(); edit("item", slot, "", "", "", {}); } }, "Clear slot"), h("button", { class: "main", onclick: () => { keep(); back(); } }, "Done")] }), { live: false });
+}
+
+// ---------------------------------------------------------------- Buffs
+const opened = new Set(["Hit points"]);
+const remember = key => e => opened[e.target.open ? "add" : "delete"](key);
+let onlyMine = false;
+
+async function drawBuffs() {
+  const b = await ask("buffs");
+  const cl = h("input", { type: "number", inputmode: "numeric", min: 1, max: 40, value: b.cl, placeholder: String(b.auto), onchange: () => edit("buff_level", cl.value) });
+  const mine = h("input", { type: "checkbox", onchange: () => run(() => { onlyMine = mine.checked; return redraw(); }) });
+  mine.checked = onlyMine;
+  return [h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
+    h("label", { class: "tick" }, mine, "Only what this build can cast or use"),
+    b.groups.map(g => {
+      const rows = g.rows.filter(r => r.on || !onlyMine || (r.can && (r.own || !r.from)));
+      const on = g.rows.filter(r => r.on);
+      return rows.length > 0 && h("details", { open: opened.has(g.name), ontoggle: remember(g.name) },
+        h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", {}, on.map(r => r.label).join(", "))),
+        h("div", {}, rows.map(r => {
+          const box = h("input", { type: "checkbox", disabled: !r.can && !r.on, onchange: () => edit("buff", r.name, box.checked) });
+          box.checked = r.on;
+          return h("label", { class: "tick" }, box, h("span", {}, r.label, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
+            h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
+        })));
+    }),
+    h("details", { open: opened.has("Potions"), ontoggle: remember("Potions") }, h("summary", {}, h("b", {}, "Ability potions"), b.potions.filter(p => p[1]).map(([a, v]) => `${a} +${v}`).join(", ")),
+      h("div", {}, b.potions.map(([a, v]) => h("div", { class: "line" }, h("span", { class: "grow" }, a), stepper(v, a, n => edit("potion", a, n), 0, 12))))),
+    h("h2", {}, "Custom buffs"),
+    b.custom.map((c, i) => {
+      const box = h("input", { type: "checkbox", "aria-label": c.name, onchange: () => edit("custom", i, c.name, c.text, box.checked) });
+      box.checked = c.on;
+      return h("div", { class: "row" }, box, h("button", { class: "plain grow", onclick: () => run(() => customBuff(i, c)) }, c.name, h("small", {}, c.text)));
+    }),
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(() => customBuff(null, { name: "", text: "", on: true })) }, "Add a custom buff…"),
+      h("button", { onclick: () => edit("no_buffs") }, "Clear all buffs"))];
+}
+
+async function customBuff(i, c) {
+  const name = h("input", { value: c.name, maxlength: 80 }), text = h("textarea", { rows: 5, value: c.text, placeholder: "+2 Attack Bonus\n+4 dodge AC\nStr +4" });
+  await sheet(() => ({ title: i === null ? "New custom buff" : "Custom buff", body: [h("label", { class: "field" }, h("span", {}, "Name"), name),
+    h("label", { class: "field" }, h("span", {}, "What it does, written like item properties"), text)],
+  foot: [i !== null && h("button", { class: "danger", onclick: () => { back(); edit("custom", i, "", "", false); } }, "Remove"),
+    h("button", { class: "main", onclick: () => { back(); edit("custom", i, name.value, text.value, c.on); } }, "Save")] }), { live: false });
+}
+
+// ---------------------------------------------------------------- Numbers
+let numberLevel = null;
+const part = ([what, v]) => /^[+-]?\d+%?$/.test(v) ? h("div", { class: "part" }, h("b", {}, v), h("span", {}, what)) : h("div", { class: "part words" }, what + ": " + v);
+
+async function drawNumbers() {
+  const n = await ask("numbers", numberLevel);
+  if (!n.last) return [h("p", { class: "dim" }, "Pick classes first, on the Levels tab.")];
+  if (numberLevel > n.last) numberLevel = null;
+  const levels = [["", `Full build (level ${n.last})`], ...Array.from({ length: n.last }, (_, i) => [String(i + 1), `Level ${i + 1}`])];
+  return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; return redraw(true); })),
+    n.not_worn.map(x => h("p", { class: "error small" }, "Not worn yet: " + x)),
+    h("div", { class: "chips" }, n.chips.map(([a, b]) => h("div", {}, h("b", {}, String(b)), h("small", {}, a)))),
+    n.blocks.map(block), h("p", { class: "dim small" }, "Tap a line to see where its number comes from.")];
+}
+
+function block(b) {
+  const inside = [b.parts.map(part), b.notes.map(x => h("p", { class: "dim small" }, x))];
+  if (b.goals) inside.unshift(b.goals.map(g => h("p", { class: g.now >= g.goal ? "ok" : "error" }, `${g.now >= g.goal ? "✓" : "✗"} ${g.name} ${g.now} (goal ${g.goal})`)));
+  if (b.damage) inside.push(damage(b.damage));
+  if (b.round) inside.push(round(b.round));
+  if (b.choice) inside.push(h("button", { class: "link", onclick: () => run(() => choose(b.choice)) }, b.choice_text));
+  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "type a target's AC") : ""),
+    b.damage && h("small", {}, `${b.damage.dice}, ${b.damage.average}`)), h("div", {}, inside));
+}
+const damage = d => [h("h2", {}, "Damage " + d.dice), h("p", { class: "small" }, d.average), d.parts.map(part),
+  d.lines.some(x => x.tick) && h("p", { class: "dim small" }, "Tick the lines that apply:"),
+  d.lines.map(x => {
+    if (!x.tick) return h("p", { class: "dim small" }, x.text);
+    const box = h("input", { type: "checkbox", onchange: () => edit("pick_damage", d.key, x.tick) });
+    box.checked = x.on;
+    return h("label", { class: "tick" }, box, x.text);
+  })];
+function round(r) {
+  const boxes = r.modes.map(m => { const c = h("input", { type: "checkbox", onchange: send }); c.checked = m.on; return c; });
+  const ac = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: r.ac ?? "", placeholder: "such as 45", onchange: send });
+  function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name)); }
+  return [h("label", { class: "field" }, h("span", {}, "Target's AC"), ac),
+    r.modes.map((m, i) => h("label", { class: "tick" }, boxes[i], `${m.name} (${m.less} to hit)`)),
+    r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
+      r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
+}
+const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
+  foot: [h("button", { class: "main", onclick: back }, "Done")] }));
+
+// ---------------------------------------------------------------- Problems
+const openProblems = () => sheet(async () => {
+  const all = await ask("problems");
+  return { title: "Problems", body: all.length ? all.map(x => h("button", { class: "row", onclick: () => run(() => openLevel(x.lv)) },
+    h("span", { class: "lv" }, String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text))) :
+    [h("p", { class: "ok" }, "✓ No problems found.")] };
+});
+
+// ---------------------------------------------------------------- your builds, and sharing
+const openBuilds = () => sheet(async s => {
+  const all = Object.entries(store.list()).sort((a, b) => b[1].when - a[1].when);
+  const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: () => run(async () => {
+    const f = file.files[0];
+    if (!f) return;
+    if (f.size > 2e6) throw new Error("That file is too big to be a build.");
+    let build;
+    try { build = JSON.parse(await f.text()); } catch (e) { throw new Error("That file isn't a Build Buddy build."); }
+    await openFromSheet(build);
+  }) });
+  return { title: "Your builds", body: [
+    h("div", { class: "buttons" }, h("button", { class: "main", onclick: () => run(() => openFromSheet(null)) }, "New build"),
+      h("button", { onclick: () => file.click() }, "Open a file"), h("button", { onclick: () => run(openCompendium) }, "Browse the Compendium"),
+      h("button", { onclick: () => run(openShare) }, "Share this build"), file),
+    all.map(([id, b]) => h("div", { class: "line" }, h("button", { class: "row grow", onclick: () => run(() => openFromSheet(store.get(id), id)) },
+      h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
+    id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
+      if (confirm(`Delete "${b.name}" from this phone? This can't be undone.`)) { store.drop(id); run(() => s.draw()); } } }, "✕"))),
+    h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
+    h("p", { class: "dim small" }, "Builds are kept on this phone, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The PC version opens the same files.")] };
+});
+/** Open a build from a sheet, and step back out of every sheet. */
+async function openFromSheet(build, id = null) {
+  const deep = sheets.length;
+  await open(build, id);
+  if (deep) history.go(-deep);
+}
+
+async function openCompendium() {
+  let key = "top";
+  const find = finder(q => ask("compendium", key, q), x => h("button", { class: "row", onclick: () => run(async () => {
+    const deep = sheets.length;
+    await ask("from_compendium", key, x.i);
+    const build = await ask("dump");
+    await open(build);
+    history.go(-deep);
+    toast("Compendium builds can be out of date: check the problems at the top.", 6000);
+  }) }, h("span", { class: "grow" }, x.name, x.info && h("small", {}, x.info))), "Search a class or build");
+  await find.ready;
+  const which = select("List", key, [["top", "Top-Rated builds"], ["other", "Older builds"]], v => { key = v; find.body[0].dispatchEvent(new Event("input")); });
+  await sheet(() => ({ title: "Build Compendium", body: [which, find.body] }), { live: false });
+}
+
+const b64 = bytes => btoa(Array.from(bytes, x => String.fromCharCode(x)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const through = (data, stream) => new Response(new Blob([data]).stream().pipeThrough(stream));
+async function makeLink() {
+  const small = await through(JSON.stringify(await ask("dump")), new CompressionStream("deflate-raw")).arrayBuffer();
+  return location.origin + location.pathname + "#b=" + b64(new Uint8Array(small));
+}
+async function readLink(code) {
+  if (code.length > 60000) throw new Error("That link is too long to be a build.");
+  const bytes = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+  const parts = [];
+  for (let size = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if ((size += value.length) > 2e6) throw new Error("That link is too big to be a build.");
+    parts.push(value);
+  }
+  return JSON.parse(await new Blob(parts).text());
+}
+
+async function openShare() {
+  const first = await ask("share_text"), on = new Set(first.default), out = h("pre", {}, first.text || "Pick classes first.");
+  let text = first.text;
+  const boxes = first.parts.map(([k, label]) => {
+    const c = h("input", { type: "checkbox", onchange: () => run(async () => { on[c.checked ? "add" : "delete"](k); text = (await ask("share_text", [...on])).text; out.textContent = text; }) });
+    c.checked = on.has(k);
+    return h("label", { class: "tick" }, c, label);
+  });
+  const copy = async (what, said) => { try { await navigator.clipboard.writeText(what); toast(said); } catch (e) { toast("Your browser didn't allow copying."); } };
+  const asFile = () => run(async () => {
+    const build = await ask("dump");
+    const name = (build.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Build") + ".json";
+    const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(build, null, 1)], { type: "application/json" })), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  });
+  await sheet(() => ({ title: "Share this build", body: [
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(async () => copy(await makeLink(), "Link copied. It opens this build in Build Buddy.")) }, "Copy a link"),
+      h("button", { onclick: asFile }, "Save as a file")),
+    h("h2", {}, "As text"), boxes, out],
+  foot: [h("button", { class: "main", onclick: () => copy(text, "Copied.") }, "Copy the text"),
+    navigator.share && h("button", { onclick: () => navigator.share({ text }).catch(() => {}) }, "Send…")] }), { live: false });
+}
+
+// ---------------------------------------------------------------- start
+$("builds").onclick = () => run(openBuilds);
+$("problems").onclick = () => run(openProblems);
+$("undo").onclick = () => run(async () => { await ask("undo"); await changed(); });
+$("redo").onclick = () => run(async () => { await ask("redo"); await changed(); });
+
+async function fromLink() {
+  const code = location.hash.match(/^#b=([\w-]+)$/);
+  if (!code) return false;
+  history.replaceState(null, "", location.pathname);
+  try {
+    await open(await readLink(code[1]));
+    toast("Opened the build from your link. It's kept with your builds.");
+    return true;
+  } catch (e) { toast("That link doesn't hold a build Build Buddy can read.", 7000); return false; }
+}
+addEventListener("hashchange", () => run(fromLink));
+
+async function start() {
+  history.replaceState(null, "");                 // after a reload no sheet is open
+  $("main").replaceChildren(h("div", { class: "wait" }, h("img", { src: "icon-192.png", alt: "" }), h("i"), h("p", { id: "step" }, "Starting…"), h("p", { class: "warning small" }, "Phone test version"),
+    h("p", { class: "dim small" }, "The first time takes longer: it downloads Python, then keeps it on your phone.")));
+  for (const b of document.querySelectorAll("header button, nav button")) b.disabled = true;
+  try { await python; } catch (e) {
+    $("main").replaceChildren(h("div", { class: "wait" }, h("p", { class: "error" }, "Build Buddy couldn't start."), h("p", { class: "small" }, e.message),
+      h("p", { class: "dim small" }, "It needs internet the first time, and a browser that's up to date."), h("button", { class: "main", onclick: () => location.reload() }, "Try again")));
+    return;
+  }
+  for (const b of document.querySelectorAll("header button, nav button")) b.disabled = false;
+  if (await fromLink()) return;
+  const id = localStorage.getItem("bb.open");
+  let build = null;
+  try { build = id && store.get(id); } catch (e) { /* a broken save: start with a new build, the save stays */ }
+  await open(build || null, build ? id : null, false);
+}
+run(start);
+
+// offline use; sw.js fetches the newest page whenever there's internet
+navigator.serviceWorker?.register("sw.js");
+navigator.storage?.persist?.();
