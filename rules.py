@@ -236,6 +236,30 @@ def race_family(race_name):
     return None
 
 
+SKILL_SHORT = {"Sleight-of-hand": "SoH", "Move Silently": "MS"}
+GIFT_SHORT = {  # gifts whose effect isn't a plain number
+    "Gift of Wealth": "gold over time",
+    "Gift of Tongues": "4000 language points",
+    "Gift of Hardiness": "5% elemental immunity",
+    "Gift of Darkness": "Darkness 1/day",
+    "Gift of Hiding": "Invisibility",
+    "Gift of Light": "Light 1/day",
+    "Gift of Craftsmanship": "+10 crafting points",
+    "Gift of Devotion": "faith perks",
+    "Gift of Greenfingers": "tend plants",
+}
+
+
+def gift_short(g):
+    """'+2 Str', '+4 Hide, +4 MS', '-2 Str, +2 Wis'... for showing beside a gift's name."""
+    if g["name"] in GIFT_SHORT:
+        return GIFT_SHORT[g["name"]]
+    parts = [f"{v:+d} {k}" for k, v in g.get("abilities", {}).items()]
+    parts += [f"{v:+d} {SKILL_SHORT.get(k, k)}" for k, v in g.get("skills", {}).items()]
+    parts += [f"{v:+d} all saves" for k, v in g.get("saves", {}).items()]
+    return ", ".join(parts)
+
+
 class GameData:
     """All the tables a build is checked against, loaded once."""
 

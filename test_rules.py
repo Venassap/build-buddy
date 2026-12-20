@@ -3963,4 +3963,61 @@ check("No goals short: no steps", GOALS.reach(D, _gb, {"AB": 1}, uses=["buffs"])
 hits = R.Planner(D, R.Build()).search_feats("epic dodge")
 check("Search 'epic dodge' finds Epic Dodge", any(f["name"] == "Epic Dodge" for f, w in hits), True)
 
+# ---------------------------------------------------------------- the phone version (mobile/phone.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mobile"))
+import phone as PH
+
+_ph = PH.Phone()
+
+
+def phone(name, *args):
+    return json.loads(PH.call(_ph, name, json.dumps(args)))
+
+
+phone("do:class", 1, "Fighter", 4)
+check("Phone: a class for 4 levels", phone("head")["classes"], "Fighter 4")
+check("...another class too soon says why, and changes nothing",
+      ("3 levels in a row" in phone("do:class", 2, "Wizard", 1), phone("head")["classes"]), (True, "Fighter 4"))
+phone("do:set", "race", "Human")
+phone("do:set", "alignment", "LG")
+[phone("do:bump", "Str", 1) for _ in range(20)]
+check("...point buy stops at 18", phone("character")["abilities"][0]["buy"], 18)
+_slot = phone("level", 1)["slots"][0]
+_pa = next(f["id"] for f in phone("feats", 1, _slot["key"], "power attack"))
+phone("do:feat", 1, _slot["key"], _pa)
+check("...a feat in its slot", phone("level", 1)["slots"][0]["feat"], "Power Attack")
+phone("undo")
+check("...undo takes it out, redo puts it back", (phone("level", 1)["slots"][0]["feat"], phone("redo"), phone("level", 1)["slots"][0]["feat"]),
+      ("", None, "Power Attack"))
+check("...gear lines are read as on the desktop", [x[2] for x in phone("read_lines", "Main hand", "Longsword", "Enhancement Bonus +3\nblah 7x")], ["ok", "bad"])
+phone("do:item", "Main hand", "Sword", "Longsword", "Enhancement Bonus +3\nDamage Bonus: Fire 1d6 Damage", {"temporary": "1d4 Cold"})
+phone("do:buff", "Bless", True)
+phone("do:round", 20, [])
+_d = phone("dump")
+_n = N.Buffed(R.Planner(D, R.Build.from_json(_d)), 4)
+_shown = {b["title"]: b["total"] for b in phone("numbers")["blocks"]}
+check("...its numbers are bb_numbers' own", (_shown["Longsword (main hand)"], _shown["Armour class"].split()[0], _shown["Fortitude"]),
+      (_n.weapon_attack("Main hand")["seq"], str(_n.ac()[0]), str(_n.saves()[0][1])))
+check("...and the build opens the same on the PC", R.Build.from_json(_d).to_json(), _d)
+
+
+def phone_refuses(*a):
+    try:
+        phone(*a)
+    except ValueError:
+        return True
+    return False
+
+
+check("...only the phone's own calls, and only builds", [phone_refuses("_p"), phone_refuses("change", "set", []), phone_refuses("load", {"x": 1}), phone_refuses("load", [1])], [True] * 4)
+_bad = []
+for _key in ("top", "other"):
+    for _x in phone("compendium", _key)[::6]:
+        try:
+            phone("from_compendium", _key, _x["i"])
+            [phone(s) for s in ("head", "character", "levels", "problems", "numbers", "skills", "gear", "buffs", "share_text")]
+        except Exception as e:
+            _bad.append((_x["name"], repr(e)))
+check("...every screen opens for Compendium builds", _bad, [])
+
 print(f"\n{passed} passed, {failed} failed")

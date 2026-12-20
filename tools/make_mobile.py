@@ -1,0 +1,62 @@
+"""Build the phone version's web page: py tools\\make_mobile.py
+Puts mobile/, the rules (the desktop version's own Python files) and the data in mobile_site/, ready for any static
+host. To try it on this PC: py tools\\make_mobile.py --serve, then open http://localhost:8765."""
+import functools
+import hashlib
+import http.server
+import os
+import re
+import shutil
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from make_release import FILES
+
+SRC, OUT = os.path.join(ROOT, "mobile"), os.path.join(ROOT, "mobile_site")
+PYODIDE_VERSION = "314.0.8"
+PYODIDE_HOST = "https://cdn.jsdelivr.net"
+PYODIDE = f"{PYODIDE_HOST}/pyodide/v{PYODIDE_VERSION}/full/"
+# the desktop's windows stay out
+WINDOWS = {"build_buddy.py", "dialogs.py", "bb_style.py", "screens.py", "shortcuts.py"}
+PAGES = ("index.html", "app.js", "worker.js", "sw.js", "style.css", "manifest.webmanifest")
+PORT = 8765
+
+
+def rules():
+    """[(name in the zip, path)]: what phone.py needs."""
+    keep = [f for f in FILES if f not in WINDOWS and f.endswith((".py", ".json"))]
+    return [(f, os.path.join(ROOT, f)) for f in keep] + [("phone.py", os.path.join(SRC, "phone.py"))]
+
+
+def build():
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+    files = rules()
+    # the version is a fingerprint of everything in it: phones fetch again only when something changed
+    mark = hashlib.sha256(PYODIDE_VERSION.encode())
+    for path in [p for _, p in files] + [os.path.join(SRC, f) for f in PAGES]:
+        with open(path, "rb") as f:
+            mark.update(f.read().replace(b"\r\n", b"\n"))
+    version = mark.hexdigest()[:12]
+    with zipfile.ZipFile(os.path.join(OUT, "rules.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, path in files:
+            z.write(path, name)
+    words = {"VERSION": version, "PYODIDE": PYODIDE, "PYODIDE_HOST": PYODIDE_HOST, "PYODIDE_VERSION": PYODIDE_VERSION}
+    for f in PAGES:
+        with open(os.path.join(SRC, f), encoding="utf-8") as src:
+            text = re.sub(r"@([A-Z_]+)@", lambda m: words[m.group(1)], src.read())
+        with open(os.path.join(OUT, f), "w", encoding="utf-8", newline="\n") as out:
+            out.write(text)
+    for size in (192, 512):
+        shutil.copy(os.path.join(SRC, f"icon-{size}.png"), OUT)
+    total = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
+    print(OUT, version, total // 1024, "KB")
+
+
+if __name__ == "__main__":
+    build()
+    if "--serve" in sys.argv:
+        http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(
+            http.server.SimpleHTTPRequestHandler, directory=OUT)).serve_forever()

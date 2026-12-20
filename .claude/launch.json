@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"mobile","runtimeExecutable":"py","runtimeArgs":["tools/make_mobile.py","--serve"],"port":8765}]}

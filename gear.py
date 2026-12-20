@@ -1045,6 +1045,87 @@ def property_line(kind, detail="", amount="", vs=""):
     return PROPERTY_KINDS[kind][2](detail, amount, vs if PROPERTY_KINDS[kind][3] else "")
 
 
+def item_bits(item):
+    """What Build Buddy reads an item (or one line of it) as, in words."""
+    bits = []
+    if item.ac:
+        bits.append("AC: " + ", ".join(f"+{v} {t}" for t, v in item.ac))
+    for against, t, v in item.ac_vs:
+        bits.append(f"AC vs {against}: +{v} {t}")
+    if item.abilities:
+        bits.append("Abilities: " + ", ".join(f"{a} {v:+d}" for a, v in item.abilities.items()))
+    if item.skills:
+        bits.append("Skills: " + ", ".join(f"{a} {v:+d}" for a, v in item.skills.items()))
+    sv = {k: v for k, v in item.saves.items() if v}
+    if sv:
+        bits.append("Saves: " + ", ".join(f"{k} {v:+d}" for k, v in sv.items()))
+    bits += item.saves_vs
+    if item.sr:
+        bits.append(f"Spell resistance {item.sr}")
+    if item.concealment:
+        bits.append(f"Concealment {item.concealment}%")
+    if item.acp:
+        bits.append(f"Armour check {item.acp}")
+    if item.asf_base is not None:
+        bits.append(f"Spell failure {item.asf_base}%")
+    if item.asf:
+        bits.append(f"Spell failure {item.asf:+d}%")
+    if item.immunities:
+        bits.append("Immunity: " + ", ".join(item.immunities))
+    if item.slot == "Armour":
+        base = item.base_ac if item.base_ac is not None else (int(item.base) if str(item.base).isdigit() else None)
+        if base is not None:
+            md = item.max_dex if item.max_dex is not None else MAX_DEX.get(base, 99)
+            bits.append(f"Base AC {base}, max Dex {('+' + str(md)) if md < 99 else 'no limit'}"
+                        + ("" if item.max_dex is not None else " (from base AC)"))
+    if item.enhancement or item.attack:
+        bits.append(f"Weapon +{max(item.enhancement, item.attack)}")
+    if item.damage:
+        bits.append("Damage: " + ", ".join(item.damage))
+    if item.keen:
+        bits.append("Keen")
+    if item.runes:
+        bits.append("Rune: " + ", ".join(item.runes))
+    if item.runic is not None:
+        bits.append(f"Runic properties {item.runic:+d}")
+    if item.feats:
+        bits.append("Bonus feat: " + ", ".join(item.feats))
+    if item.needs:
+        bits.append("Needs: " + ", ".join((f"level {v}" if k == "level" else f"base {k} {v}") for k, v in item.needs.items()))
+    if item.only_by:
+        bits.append("Only usable by: " + " or ".join(item.only_by))
+    bits += item.vs
+    if item.regen:
+        bits.append(f"Regeneration +{item.regen}")
+    if item.vampiric:
+        bits.append(f"Vampiric regeneration +{item.vampiric}")
+    if item.resist:
+        bits.append("Damage resistance: " + ", ".join(item.resist))
+    if item.dr:
+        bits.append("Damage reduction: " + ", ".join(item.dr))
+    if item.vulnerable:
+        bits.append("Vulnerable: " + ", ".join(item.vulnerable))
+    if item.mighty:
+        bits.append(f"Mighty +{item.mighty}")
+    if item.massive:
+        bits.append(f"Massive criticals {item.massive}")
+    if item.spell_slots:
+        bits.append("Bonus spell slots: " + ", ".join(item.spell_slots))
+    sneak = [p for p in item.properties if re.fullmatch(r"sneak attack\s*:?\s*\+?\d+d6", p.strip().lower())]
+    dice_rx = re.compile(r"(\d+d6)")
+    bits += ["Sneak attack +" + dice_rx.search(p.lower()).group(1) for p in sneak]
+    other = [p for p in item.properties if p not in sneak]
+    if other:
+        bits.append("Properties: " + ", ".join(other))
+    for x in item.notes:
+        bits.append("Note: " + x)
+    if item.umd:
+        bits.append(f"UMD {item.umd} to get round that")
+    if item.sure_strike:
+        bits.append(f"Beats damage reduction up to +{item.sure_strike}")
+    return bits
+
+
 class Gear:
     """The build's gear: {slot: {"name", "text", "base"}} as saved in the build file."""
 

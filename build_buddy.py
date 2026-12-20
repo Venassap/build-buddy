@@ -36,30 +36,6 @@ SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
 
 
-SKILL_SHORT = {"Sleight-of-hand": "SoH", "Move Silently": "MS"}
-GIFT_SHORT = {  # gifts whose effect isn't a plain number
-    "Gift of Wealth": "gold over time",
-    "Gift of Tongues": "4000 language points",
-    "Gift of Hardiness": "5% elemental immunity",
-    "Gift of Darkness": "Darkness 1/day",
-    "Gift of Hiding": "Invisibility",
-    "Gift of Light": "Light 1/day",
-    "Gift of Craftsmanship": "+10 crafting points",
-    "Gift of Devotion": "faith perks",
-    "Gift of Greenfingers": "tend plants",
-}
-
-
-def gift_short(g):
-    """'+2 Str', '+4 Hide, +4 MS', '-2 Str, +2 Wis'... for showing beside a gift's name."""
-    if g["name"] in GIFT_SHORT:
-        return GIFT_SHORT[g["name"]]
-    parts = [f"{v:+d} {k}" for k, v in g.get("abilities", {}).items()]
-    parts += [f"{v:+d} {SKILL_SHORT.get(k, k)}" for k, v in g.get("skills", {}).items()]
-    parts += [f"{v:+d} all saves" for k, v in g.get("saves", {}).items()]
-    return ", ".join(parts)
-
-
 def load_settings():
     try:
         with open(SETTINGS, encoding="utf-8") as f:
@@ -400,7 +376,7 @@ class App:
         self.label(f, "Gifts", DIM, self.small).pack(anchor="w", **pad)
         gifts = self.data.gifts.get("gifts", [])
         # the list shows what each gift gives: "Gift of Might   (+2 Str)"
-        self.gift_shown = {g["name"]: f"{g['name']}   ({gift_short(g)})" if gift_short(g) else g["name"] for g in gifts}
+        self.gift_shown = {g["name"]: f"{g['name']}   ({R.gift_short(g)})" if R.gift_short(g) else g["name"] for g in gifts}
         self.gift_from_shown = {v: k for k, v in self.gift_shown.items()}
         self.gift_names = [""] + list(self.gift_shown.values())
         self.gift_vars = []
@@ -1484,7 +1460,7 @@ class App:
             items.append(it)
             name = it.name or (str(it.base) if it.base else "")
             t.insert("end", (name + " - " if name else ""), "big")
-            t.insert("end", ("; ".join(self.item_bits(it)) or "no properties") + "\n")
+            t.insert("end", ("; ".join(G.item_bits(it)) or "no properties") + "\n")
         groups = G.overview_totals(items)
         t.insert("end", "\nTotals\n", "h")
         if not groups:
@@ -1594,91 +1570,11 @@ class App:
             if not line.strip():
                 continue
             one = G.Item(item.slot, line, item.name, item.base)
-            bits = self.item_bits(one)
+            bits = G.item_bits(one)
             words_only = bool(one.properties) and len(bits) == 1 and bits[0].startswith("Properties:")
             rows.append((line.strip(), None if one.unread else ("; ".join(bits) or "fine (nothing to add up)"),
                          "text" if words_only and not one.unread else ""))
         self.show_readings(self.gear_read, rows)
-
-    @staticmethod
-    def item_bits(item):
-        bits = []
-        if item.ac:
-            bits.append("AC: " + ", ".join(f"+{v} {t}" for t, v in item.ac))
-        for against, t, v in item.ac_vs:
-            bits.append(f"AC vs {against}: +{v} {t}")
-        if item.abilities:
-            bits.append("Abilities: " + ", ".join(f"{a} {v:+d}" for a, v in item.abilities.items()))
-        if item.skills:
-            bits.append("Skills: " + ", ".join(f"{a} {v:+d}" for a, v in item.skills.items()))
-        sv = {k: v for k, v in item.saves.items() if v}
-        if sv:
-            bits.append("Saves: " + ", ".join(f"{k} {v:+d}" for k, v in sv.items()))
-        bits += item.saves_vs
-        if item.sr:
-            bits.append(f"Spell resistance {item.sr}")
-        if item.concealment:
-            bits.append(f"Concealment {item.concealment}%")
-        if item.acp:
-            bits.append(f"Armour check {item.acp}")
-        if item.asf_base is not None:
-            bits.append(f"Spell failure {item.asf_base}%")
-        if item.asf:
-            bits.append(f"Spell failure {item.asf:+d}%")
-        if item.immunities:
-            bits.append("Immunity: " + ", ".join(item.immunities))
-        if item.slot == "Armour":
-            base = item.base_ac if item.base_ac is not None else (int(item.base) if str(item.base).isdigit() else None)
-            if base is not None:
-                md = item.max_dex if item.max_dex is not None else G.MAX_DEX.get(base, 99)
-                bits.append(f"Base AC {base}, max Dex {('+' + str(md)) if md < 99 else 'no limit'}"
-                            + ("" if item.max_dex is not None else " (from base AC)"))
-        if item.enhancement or item.attack:
-            bits.append(f"Weapon +{max(item.enhancement, item.attack)}")
-        if item.damage:
-            bits.append("Damage: " + ", ".join(item.damage))
-        if item.keen:
-            bits.append("Keen")
-        if item.runes:
-            bits.append("Rune: " + ", ".join(item.runes))
-        if item.runic is not None:
-            bits.append(f"Runic properties {item.runic:+d}")
-        if item.feats:
-            bits.append("Bonus feat: " + ", ".join(item.feats))
-        if item.needs:
-            bits.append("Needs: " + ", ".join((f"level {v}" if k == "level" else f"base {k} {v}") for k, v in item.needs.items()))
-        if item.only_by:
-            bits.append("Only usable by: " + " or ".join(item.only_by))
-        bits += item.vs
-        if item.regen:
-            bits.append(f"Regeneration +{item.regen}")
-        if item.vampiric:
-            bits.append(f"Vampiric regeneration +{item.vampiric}")
-        if item.resist:
-            bits.append("Damage resistance: " + ", ".join(item.resist))
-        if item.dr:
-            bits.append("Damage reduction: " + ", ".join(item.dr))
-        if item.vulnerable:
-            bits.append("Vulnerable: " + ", ".join(item.vulnerable))
-        if item.mighty:
-            bits.append(f"Mighty +{item.mighty}")
-        if item.massive:
-            bits.append(f"Massive criticals {item.massive}")
-        if item.spell_slots:
-            bits.append("Bonus spell slots: " + ", ".join(item.spell_slots))
-        sneak = [p for p in item.properties if re.fullmatch(r"sneak attack\s*:?\s*\+?\d+d6", p.strip().lower())]
-        dice_rx = re.compile(r"(\d+d6)")
-        bits += ["Sneak attack +" + dice_rx.search(p.lower()).group(1) for p in sneak]
-        other = [p for p in item.properties if p not in sneak]
-        if other:
-            bits.append("Properties: " + ", ".join(other))
-        for x in item.notes:
-            bits.append("Note: " + x)
-        if item.umd:
-            bits.append(f"UMD {item.umd} to get round that")
-        if item.sure_strike:
-            bits.append(f"Beats damage reduction up to +{item.sure_strike}")
-        return bits
 
     def _gear_save(self):
         if not self.gear_slot:

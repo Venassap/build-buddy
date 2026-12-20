@@ -1,0 +1,38 @@
+// Runs Build Buddy's Python (Pyodide) away from the page, so the screen never freezes while it works things out.
+// Messages in: {id, name, args}; out: {id, result} or {id, error}, and {step} while it starts.
+const PYODIDE = "@PYODIDE@";
+const VERSION = "@VERSION@";
+let py, call;
+
+async function start() {
+  const say = step => postMessage({ step });
+  say("Getting Python ready…");
+  const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
+  const [got, pack] = await Promise.all([
+    loadPyodide({ indexURL: PYODIDE }),
+    fetch("rules.zip?v=" + VERSION).then(r => { if (!r.ok) throw new Error("rules.zip: " + r.status); return r.arrayBuffer(); }),
+  ]);
+  py = got;
+  say("Reading Arelith's rules…");
+  py.unpackArchive(pack, "zip", { extractDir: "/app" });
+  call = py.runPython(`
+import sys
+sys.path.insert(0, "/app")
+import phone
+_phone = phone.Phone()
+lambda name, args: phone.call(_phone, name, args)
+`);
+}
+
+const ready = start();
+ready.then(() => postMessage({ ready: true }), e => postMessage({ failed: String(e.message || e) }));
+
+onmessage = async ({ data: { id, name, args } }) => {
+  try {
+    await ready;
+    postMessage({ id, result: JSON.parse(call(name, JSON.stringify(args))) });
+  } catch (e) {
+    const lines = String(e.message || e).trim().split("\n");
+    postMessage({ id, error: lines[lines.length - 1].replace(/^\w*(Error|Exception): /, "") });
+  }
+};

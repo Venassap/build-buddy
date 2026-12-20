@@ -26,6 +26,7 @@ English.
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
 | `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |
 | `build_buddy.py` | The main window (`App`). `dialogs.py` holds the dialogs, `bb_style.py` the colours and scaling, `screens.py` window placement, `shortcuts.py` Windows shortcuts. |
+| `mobile/` | The phone version: a web page that runs the same Python rules in the browser (Pyodide). `phone.py` gives the screens what they show, as JSON (no tkinter, no browser); `app.js` draws them; `worker.js` runs Python; `sw.js` keeps it all for offline use. `py tools/make_mobile.py --serve` builds it into `mobile_site/` and serves it on this PC. |
 | `test_rules.py` | The tests. Run `python test_rules.py`; it ends with "N passed, 0 failed". |
 | `data/` | Game data as JSON, made by `tools/` (see below). `data/wiki/` has what the wiki says, plus notes. `data/tests/` has real PGCC characters for the tests. `data/builds/` has a saved copy of the Build Compendium. |
 | `tools/` | Data builders and makers: `make_release.py` (the zip), `make_guide_pdf.py` (the picture guide), `make_bot_kit.py` (the Discord bot kit), `make_report.py`. |

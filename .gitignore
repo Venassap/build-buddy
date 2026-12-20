@@ -11,3 +11,6 @@ build_buddy_settings.json
 
 # PGCC test screenshots (large; the numbers they show are in data\tests)
 PGCC screenshots/
+
+# The phone version, made by tools\make_mobile.py from mobile/
+/mobile_site/

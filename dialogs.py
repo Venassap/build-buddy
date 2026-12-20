@@ -2103,7 +2103,7 @@ class AddProperty(Dialog):
             it = BF.custom_item({"name": "", "text": line})
             reading = self.app._custom_summary(it)
         else:
-            reading = "; ".join(self.app.item_bits(G.Item(self.slot(), line)))
+            reading = "; ".join(G.item_bits(G.Item(self.slot(), line)))
         self.read.configure(text="Reads as: " + (reading or "fine"))
 
     def add(self):
