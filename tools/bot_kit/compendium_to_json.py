@@ -28,8 +28,13 @@ def import_sheet(rows, name=None, tab=""):
 
 
 def import_file(path):
-    """[(build, notes)] for each build-shaped tab of an .xlsx / .csv file."""
-    return [import_sheet(rows, I.sheet_title(rows, tab), tab) for tab, rows in I.tabs_from_file(path)
+    """[(build, notes)] for each build-shaped tab of an .xlsx / .csv file. One exported from Build Buddy comes back
+    whole, gear and buffs too."""
+    tabs = I.tabs_from_file(path)
+    mine = I.from_export(DATA, tabs)
+    if mine:
+        return [mine[:2]]
+    return [import_sheet(rows, I.sheet_title(rows, tab), tab) for tab, rows in tabs
             if I.level_rows(DATA, rows) >= 10]
 
 

@@ -7,7 +7,7 @@ for a Discord bot or any other script. It needs Python 3.10 or newer and nothing
 
 | | |
 |---|---|
-| `check_build.py` | **Checks a build file.** It prints the rule problems ("Level 14: needs 13 Str for Cleave") and the numbers: HP, AC, saves and attacks, with gear and buffs if the build has them. Run `python check_build.py "Some Build.json"` to try it, or `import` it in a bot and call `summary()`. |
+| `check_build.py` | **Checks a build file.** It prints the rule problems ("Level 14: needs 13 Str for Cleave") and the numbers: HP, AC, saves and attacks, with gear and buffs if the build has them. Run `python check_build.py "Some Build.json"` to try it, or `import` it in a bot and call `summary()`. It also takes a spreadsheet exported from Build Buddy (.xlsx). |
 | `compendium_to_json.py` | **Turns the build compendiums into build files.** It writes Build Buddy `.json` builds to `builds/`, plus `builds/index.json` with each build's list (**Top-Rated** or **Other**), class group (and `also_in`: other class sections listing the same build, which is saved once; `outdated` says why a build predates a class update, else null), race, classes, error count, a link to its Google Sheet and `builder_notes`: the builder's own notes on how to play it (Top-Rated builds; tidied up for Build Buddy, and only shown once checked, so a note the builder has rewritten since is left out until Build Buddy is updated). That's a ready-made library for `/build paladin`: show the Top-Rated ones first. `--update` fetches the Top-Rated builds again from Google Sheets. It also imports your own spreadsheets laid out like the Compendium's (`import_file()`). |
 | `engine/` | **Build Buddy's rules and maths** (the same files Build Buddy uses, minus the window). |
 | `engine/data/` | **The game data** as plain JSON: every class, feat, race, skill and base item, the crafting recipes, deities, domains, gifts and weapon rules. They come from Arelith's game files and the Arelith wiki. |
@@ -33,6 +33,8 @@ open it straight away.
  "alignment": "LG", "deity": "Tyr", "domains": [], "school": null, "status": "Free",
  "gear": {"Main hand": {"name": "...", "base": "Longsword", "text": "Enhancement Bonus: +7\n..."}},
  "buffs": {"active": ["Haste", "Bull's Strength"], "cl": 30, "potions": {}},
+ "spells_known": {"Sorcerer": {"1": ["Mage Armor", "Shield"]}},   // classes that learn a set number; spell level -> names
+ "gear_sets": {"PvP": {"Boots": {"name": "...", "text": "..."}}},  // optional: other gear kept with the build
  "overrides": {}, "notes": ""
 }
 ```
@@ -60,6 +62,20 @@ n.hp(), n.ac(), n.saves(), n.weapon_attack("Main hand"), n.all_skills()
 ```
 
 `check_build.py` shows all of this working. It's the best place to start.
+
+The engine can also do what Build Buddy's own windows do. Each of these gives plain text or a file, ready to post:
+
+```python
+import sharetext, compare, levelguide, sheetexport, spells
+
+sharetext.text(p)                                  # a short summary, in Discord's formatting (under 2,000 characters
+                                                   # for most builds); sharetext.PARTS lists what else it can show
+mode = compare.best_mode(build, other)             # the fair way to count: with gear and buffs, gear only, or neither
+compare.text(compare.rows(DATA, build, other, mode), build.name, other.name, mode)      # two builds, what differs
+levelguide.as_text(p)                              # the build as steps to click through in the PGCC (long: post it as a file)
+sheetexport.export(DATA, build, "build.xlsx", "my bot")    # the whole build as a spreadsheet; Build Buddy can import it
+spells.spellbook(DATA, n, n)                       # what the build can cast: spells by class and level, slots a day
+```
 
 ## Good to know
 
@@ -92,7 +108,11 @@ Paste this into Claude (or another AI coding helper), with this folder open:
 >    in Build Buddy.
 > 2. `/check` takes an uploaded Build Buddy `.json`, runs `check_build.summary()` on it, and replies with
 >    `check_build.as_text()` (split it if it's over Discord's 2,000 characters).
-> 3. `/feat <name>` looks the feat up in `engine/data/feats.json` and shows its description.
+> 3. `/show` takes an uploaded Build Buddy `.json` or `.xlsx` (`check_build.load_build()` reads both) and replies with
+>    `sharetext.text()`, plus a button that sends the build as a spreadsheet (`sheetexport.export()`).
+> 4. `/compare` takes two uploaded builds and replies with `compare.text()`. If it's over 2,000 characters, send it as
+>    a .txt file.
+> 5. `/feat <name>` looks the feat up in `engine/data/feats.json` and shows its description.
 >
 > Load `R.GameData()` once at startup, not per command. Keep the bot token in an environment variable or a
 > `.env` file that is never committed. Explain each step simply, because I'm learning as I go, and tell me

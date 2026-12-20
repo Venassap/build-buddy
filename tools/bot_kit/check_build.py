@@ -4,7 +4,7 @@
     python check_build.py "My Paladin.json" 20         # at level 20
     python check_build.py "My Paladin.json" --json     # the same as JSON, for a bot
 
-Needs nothing but Python 3.10 or newer: no window, no internet.
+Also takes a spreadsheet exported from Build Buddy (.xlsx). Needs nothing but Python 3.10 or newer: no window, no internet.
 """
 import json
 import os
@@ -15,14 +15,22 @@ sys.path.insert(0, os.path.join(HERE, "engine"))
 
 import rules as R            # noqa: E402  (the rules: classes, feats, requirements)
 import bb_numbers as N       # noqa: E402  (the maths: HP, AB, AC, saves, skills)
+import buffs as BF           # noqa: E402
+import importer as I         # noqa: E402
 
 DATA = R.GameData()          # loads engine/data once (about a second); keep it around in a bot
 
 
 def load_build(path_or_dict):
-    """A Build from a .json file path, or from the already-parsed JSON (e.g. a Discord attachment)."""
+    """A Build from a .json file path, from the already-parsed JSON (e.g. a Discord attachment), or from an .xlsx that
+    Build Buddy exported. ValueError: a spreadsheet from somewhere else (compendium_to_json.import_file reads those)."""
     if isinstance(path_or_dict, dict):
         return R.Build.from_json(path_or_dict)
+    if str(path_or_dict).lower().endswith(".xlsx"):
+        found = I.from_export(DATA, I.tabs_from_file(path_or_dict))
+        if not found:
+            raise ValueError("that spreadsheet wasn't exported from Build Buddy")
+        return found[0]
     with open(path_or_dict, encoding="utf-8") as f:
         return R.Build.from_json(json.load(f))
 
@@ -35,14 +43,14 @@ def summary(build, level=None):
     race = p.race()
     out = {
         "name": build.name,
-        "race": race["name"] if race else None,
+        "race": p.race_label() if race else None,
         "level": lv,
         "classes": {DATA.classes[c]["name"]: n for c, n in p.classes_up_to(lv).items()} if lv else {},
         "problems": [{"level": x.level, "kind": x.kind, "text": x.text} for x in p.problems()],
     }
     if not lv:
         return out
-    buffed = bool((build.buffs or {}).get("active") or any(((build.buffs or {}).get("potions") or {}).values()))
+    buffed = BF.any_on(build.buffs)
     n = N.Buffed(p, lv) if buffed else N.Geared(p, lv)     # Geared with no gear = naked
     n0 = N.Numbers(p, lv)
     out["with"] = "gear and buffs" if buffed else "gear" if build.gear else "nothing (naked)"
@@ -52,6 +60,8 @@ def summary(build, level=None):
     out["ac"] = n.ac()[0]
     out["ac_naked"] = n0.ac()[0]
     out["saves"] = {name: total for name, total, _ in n.saves()}
+    vs = n.spell_save_bonus()[0]
+    out["saves_vs_spells"] = {name: total + vs[k] for (name, total, _), k in zip(n.saves(), ("Fort", "Ref", "Will"))}
     wa = n.weapon_attack("Main hand") if build.gear else None
     if wa:
         out["attack"] = {"weapon": wa["weapon"], "attacks": wa["seq"], "damage": wa["damage"], "critical": wa["crit"]}
@@ -63,7 +73,7 @@ def summary(build, level=None):
 
 def as_text(s):
     """The summary as a short message (fits in a Discord message for most builds)."""
-    lines = [f"**{s['name']}**: {s['race']}, " + " / ".join(f"{c} {n}" for c, n in s["classes"].items())]
+    lines = [f"**{s['name']}**: {s['race'] or 'no race'}, " + " / ".join(f"{c} {n}" for c, n in s["classes"].items())]
     if s["level"]:
         a = s["attack"]
         lines.append(f"Level {s['level']}, with {s['with']}: HP {s['hp']}, AC {s['ac']}, "
