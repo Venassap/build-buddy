@@ -282,8 +282,9 @@ class Item:
         again. (The skills' names are only known once a Gear was made, so they're part of the key.)"""
         key = (self.slot, self.text, self.name, self.base, len(SKILLS))
         own = lambda d: {k: v.copy() if isinstance(v, (list, dict)) else v for k, v in d.items()}
-        if key in Item._READ:
-            self.__dict__.update(own(Item._READ[key]))
+        kept = Item._READ.get(key)                 # one look: the PC's searches run beside the window
+        if kept:
+            self.__dict__.update(own(kept))
             return
         self._read()
         if len(Item._READ) > 500:

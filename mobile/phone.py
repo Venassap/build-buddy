@@ -30,10 +30,14 @@ class Phone:
         self.b = R.Build()
         self.past, self.future = [], []
         self._comp = {}
+        self.say = lambda text: None             # how far a search is (worker.js shows it)
+        self._found = []                         # the builds the last search found
 
     # ------------------------------------------------------------ the build
     def _p(self):
-        return R.Planner(self.d, self.b)
+        p = R.Planner(self.d, self.b)
+        p._answers = {}                          # as Planner.still(): no screen changes the build while it's drawn
+        return p
 
     def _state(self):
         return json.dumps(self.b.to_json())
@@ -72,6 +76,7 @@ class Phone:
         p = self._p()
         probs = p.problems()
         return {"name": self.b.name, "undo": bool(self.past), "redo": bool(self.future), "last": p.last_level(),
+                "casts": any(self.d.classes[c]["name"] in self.d.spells.get("slots", {}) for c in p.classes_up_to(R.MAX_LEVEL)),
                 "classes": " / ".join(f"{self.d.classes[c]['name']} {n}" for c, n in p.classes_up_to(R.MAX_LEVEL).items()),
                 "errors": sum(x.kind == "error" for x in probs), "warnings": sum(x.kind == "warning" for x in probs)}
 
@@ -360,11 +365,11 @@ class Phone:
             block("Goals", f"{sum(now[k] >= g for k, g in goals.items())} of {len(goals)} reached", [],
                   ["Full build, with your gear and buffs" + (" and +12 to every ability" if full12 else "") +
                    (f". No weapon on: AB counts a plain {weapon}" if weapon else "") + "."],
-                  goals=[{"name": GO.SHORT[k], "now": now[k], "goal": g} for k, g in goals.items()])
+                  goals=[{"key": k, "name": GO.SHORT[k], "now": now[k], "goal": g} for k, g in goals.items()])
         hp, parts = n.hp()
         chips.append(["HP", hp])
         block("Hit points", f"{hp}" + (f" (naked {n0.hp()[0]})" if more else ""), parts,
-              ["Temporary: " + ", ".join(n.temp_hp())] if buffed and n.temp_hp() else [])
+              ["Temporary: " + ", ".join(n.temp_hp())] if buffed and n.temp_hp() else [], raises="HP")
 
         picks = self.b.overrides.get("damage_picks") or {}
         armed = False
@@ -373,7 +378,7 @@ class Phone:
             if not wa:
                 continue
             block(f"{wa['weapon']} ({'other end' if double else slot.lower()})", wa["seq"], wa["parts"],
-                  damage=self._damage(n, key, wa, n.gear.items[slot].vs, picks))
+                  damage=self._damage(n, key, wa, n.gear.items[slot].vs, picks), raises=None if armed else "AB")
             if not armed:
                 w = DM.Weapon(n, key, wa, picks.get(key) or [])
                 chips += [["Attack", wa["seq"].split("/")[0]], ["Hit / crit", f"{int(w.hit)} / {int(w.crit)}"]]
@@ -385,7 +390,7 @@ class Phone:
                 if not fists or not re.search(r"^(Unarmed critical|Pugilist:)|, unarmed damage: ", x)]
         if armed:
             blocks.append(self._round(n))
-        block("Unarmed attack", seq, parts, said)
+        block("Unarmed attack", seq, parts, said, raises=None if armed else "AB")
         if not armed:
             chips.append(["Unarmed", seq.split("/")[0]])
             if fists:
@@ -396,13 +401,13 @@ class Phone:
 
         ac, parts, notes = n.ac()
         chips.append(["AC", ac])
-        block("Armour class", f"{ac}" + (f" (naked {n0.ac()[0]})" if more else ""), parts, notes)
+        block("Armour class", f"{ac}" + (f" (naked {n0.ac()[0]})" if more else ""), parts, notes, raises="AC")
         chips.append(["Fort / Ref / Will", " / ".join(str(x[1]) for x in n.saves())])
         for name, total, parts in n.saves():
-            block(name, total, parts)
+            block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])
         vs, parts = n.spell_save_bonus()
         block("Saves vs spells", " / ".join(str(x[1] + vs[k]) for x, k in zip(n.saves(), ("Fort", "Ref", "Will"))), parts,
-              [] if parts else ["The same as your saves. Every 5 Spellcraft gives +1."])
+              [] if parts else ["The same as your saves. Every 5 Spellcraft gives +1."], raises="FortS")
         CLL.draw(n, block, lambda what, text: blocks[-1].update(choice=what, choice_text=text))
         asf, parts = n.spell_failure()
         if parts:
@@ -470,6 +475,142 @@ class Phone:
         if key not in self.CHOICES:
             raise ValueError(key)
         self._override(key, value)
+
+    # ------------------------------------------------------------ goals
+    def _full12(self):
+        """Count +12 to every ability? As the goals say, or only while no gear and no buffs are in (as on the desktop)."""
+        goals, full = GO.targets(self.b)
+        return full if goals else not any((v or {}).get("text") for v in (self.b.gear or {}).values()) and \
+            not BF.any_on(self.b.buffs)
+
+    def goals(self, full=None):
+        full = self._full12() if full is None else bool(full)
+        goals, _ = GO.targets(self.b)
+        now, weapon = GO.progress_to(self.d, self.b, GO.METRICS, full)
+        return {"full": full, "weapon": weapon, "ready": bool(now),
+                "rows": [{"key": k, "name": GO.NAMES[k][0].upper() + GO.NAMES[k][1:], "goal": goals.get(k), "now": now.get(k)}
+                         for k in GO.METRICS],
+                "uses": [[k, text, on] for k, text, on, _ in GO.USES], "not_covered": GO.NOT_COVERED}
+
+    def do_goals(self, goals, full):
+        GO.set_targets(self.b, {k: max(0, min(9999, int(v or 0))) for k, v in goals.items() if k in GO.METRICS}, full)
+
+    @staticmethod
+    def _footing(full, weapon):
+        return "Full build, with your gear and buffs" + (" and +12 to every ability" if full else "") + \
+            (f". No weapon on, so AB counts a plain {weapon}" if weapon else "") + "."
+
+    def _option(self, o):
+        return {"title": o.title, "gain": o.gain, "cost": o.cost[0].upper() + o.cost[1:], "others": o.others_text(),
+                "notes": "; ".join(o.notes)}
+
+    def raising(self, key, full):
+        """"What could raise this?": {"now", "goal", "about", "groups": [[name, [option]]]}. Each option's "i" is for found()."""
+        if key not in GO.METRICS:
+            raise ValueError(key)
+        options, now, weapon = GO.raise_options(self.d, self.b, key, self.say, None, bool(full))
+        self._found = [o.build for o in options]
+        goal = GO.targets(self.b)[0].get(key)
+        armour = self.b.gear.get("Armour") or {}
+        about = self._footing(full, weapon if key == "AB" else None)
+        if key in ("AC", "ACx") and not armour.get("text") and not armour.get("base"):
+            about += " No armour on the Gear tab: armour limits how much Dex counts."
+        groups = []
+        for g in GO.GROUPS:
+            rows = [dict(self._option(o), i=i, enough=bool(goal) and now < goal <= now + o.gain)
+                    for i, o in enumerate(options) if o.group == g]
+            if rows:
+                groups.append([g, rows])
+        return {"name": GO.NAMES[key][0].upper() + GO.NAMES[key][1:], "now": now, "goal": goal, "about": about, "groups": groups}
+
+    def reach(self, uses):
+        """A plan for all the goals together (goals.reach); found(0) is the build with all of it."""
+        goals, full = GO.targets(self.b)
+        if not goals or not self._p().last_level():
+            raise ValueError("Pick classes and set a goal first.")
+        plan = GO.reach(self.d, self.b, goals, full, [k for k, *_ in GO.USES if k in uses], self.say)
+        self._found = [plan.build]
+        return {"met": plan.met, "already": all(plan.before[k] >= g for k, g in goals.items()),
+                "about": self._footing(full, plan.weapon),
+                "goals": [{"name": GO.SHORT[k], "was": plan.before[k], "now": plan.after[k], "goal": g} for k, g in goals.items()],
+                "steps": [self._option(o) for o in plan.steps],
+                "clashes": [{"name": GO.SHORT[k], "short": short, "lines": lines} for k, short, lines in plan.clashes]}
+
+    def found(self, i):
+        return self._found[i].to_json()
+
+    def do_apply(self, build):
+        """Take what a search found: only the parts a search changes."""
+        new = R.Build.from_json(build)
+        for k in ("gifts", "base", "levels", "skills", "gear", "buffs"):
+            setattr(self.b, k, getattr(new, k))
+
+    # ------------------------------------------------------------ spells
+    def spells(self, q="", school="", can=False, mine=False):
+        """The Spells tab, as the desktop's _spells_fill()."""
+        p, q = self._p(), (q or "").lower().strip()
+        lv = p.last_level()
+        out = []
+        for book in SP.spellbook(self.d, N.Buffed(p, lv), N.Geared(p, lv)) if lv else []:
+            cls = book["class"]
+            n = p.classes_up_to(lv)[self.d.class_by_name[cls]["id"]]
+            know = p.spells_to_know(cls, n) if book["learns"] else {}
+            levels = []
+            for k, spells in book["levels"].items():
+                picks = p.spells_picked(cls, k)
+                rows = [(s, why, dom) for s, why, dom in spells if (not q or q in s["name"].lower() or q in s["text"].lower())
+                        and (not school or s["school"] == school) and (not can or not why) and (not mine or s["name"] in picks)]
+                if not rows:
+                    continue
+                rows.sort(key=lambda x: (bool(q) and q not in x[0]["name"].lower(), x[0]["name"]))
+                able, slots = any(not why for _, why, _ in spells), book["slots"].get(k)
+                note = f"{slots[0]} a day" if slots and able else "" if able else \
+                    next(why for _, why, _ in spells if not why.startswith("barred")).split(",")[0]
+                levels.append({"k": k, "can": able, "note": note, "know": know.get(k, 0), "picked": len(picks),
+                               "slots": ", ".join(f"{v:+d} {w}" if v else w for w, v in slots[1]) if slots and able else "",
+                               "rows": [{"name": s["name"], "school": s["school"], "domain": dom, "why": why, "on": s["name"] in picks,
+                                         "note": re.split("[:,]", why)[0] or (f"{dom} domain" if dom else "") or
+                                         self._learned(p, cls, k, s["name"], picks)} for s, why, dom in rows]})
+            out.append({"class": cls, "n": n, "learns": book["learns"], "know": sum(know.values()),
+                        "picked": sum(len(p.spells_picked(cls, k)) for k in book["levels"]), "levels": levels})
+        return {"books": out, "schools": sorted({s["school"] for s in self.d.spells["spells"] if s["school"]})}
+
+    @staticmethod
+    def _learned(p, cls, k, name, picks):
+        if name not in picks:
+            return ""
+        at = p.spell_learned_at(cls, k, name)
+        return f"learned at {cls} {at}" if at else "one too many"
+
+    def spell(self, cls, k, name, domain=""):
+        p, s = self._p(), self.d.spell_by_name[name]
+        nums, picks = N.Buffed(p, p.last_level()), p.spells_picked(cls, k)
+        why = SP.why_not(self.d, nums, cls, k, "" if domain else s["school"])
+        does, facts = SP.text_parts(s["text"])
+        on = BF.active(self.b.buffs or {})
+        return {"name": name, "can": not why, "learns": cls in self.d.spells.get("learns", []), "on": name in picks,
+                "sooner": name in picks[1:], "when": self._learned(p, cls, k, name, picks),
+                "status": f"{cls} level {k}: {why}" if why else
+                f"Your {cls} {SP.verb(self.d, self.b, cls, name)} (level {k}" + (f", {domain} domain" if domain else "") + ")",
+                "others": ", ".join(f"{c} {v}" for c, v in s["levels"].items() if c != cls), "self_only": bool(s["self_only"]),
+                "does": does, "facts": facts, "buffs": [[x, BF.short_name(x), x in on] for x in SP.buffs_for(name)]}
+
+    def do_spell(self, cls, k, name, on):
+        """Learn or forget a spell; the message to show when there's no room for it."""
+        if cls not in self.d.spells.get("learns", []) or name not in self.d.spell_by_name:
+            raise ValueError(name)
+        p = self._p()
+        if not p.pick_spell(cls, k, name, on):
+            most = p.spells_to_know(cls, p.learning_classes().get(cls, 0)).get(k, 0)
+            what = "cantrips" if k == 0 else f"level {k} spells"
+            return f"Your {cls} knows {most} {what}, and you've picked them all. Forget one first." if most else \
+                f"Your {cls} doesn't learn {what} at this many levels."
+
+    def do_spell_sooner(self, cls, k, name):
+        picks = (self.b.spells_known.get(cls) or {}).get(str(k)) or []
+        i = picks.index(name) if name in picks else 0
+        if i:
+            picks[i - 1], picks[i] = picks[i], picks[i - 1]
 
     # ------------------------------------------------------------ skills
     def skills(self):
@@ -652,7 +793,7 @@ class Phone:
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
-         "numbers", "choice", "skills", "skill", "gear", "item", "read_lines", "buffs", "compendium", "from_compendium",
+         "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "buffs", "compendium", "from_compendium",
          "share_text")
 
 

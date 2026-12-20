@@ -40,7 +40,7 @@ main :disabled { pointer-events: none; }                              /* a swipe
 main > *, .body > * { max-width: 720px; margin-left: auto; margin-right: auto; }
 nav { display: flex; background: var(--panel); flex: none; border-top: 1px solid var(--edge);
   padding-bottom: env(safe-area-inset-bottom); }
-nav button { flex: 1; min-width: 0; min-height: 52px; background: none; padding: 4px 0; font-size: 12.5px; color: var(--dim);
+nav button { flex: 1 1 auto; min-width: 0; min-height: 52px; background: none; padding: 4px 0; font-size: 12.5px; color: var(--dim);
   border-radius: 0; border-top: 2px solid transparent; }
 nav button { transition: color .12s; }
 nav button.next { color: var(--text); border-color: var(--dim); }
@@ -84,6 +84,11 @@ details > div { padding: 0 12px 10px; }
 .part.words { display: block; }
 .tick { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; min-height: 44px; font-size: 15px; cursor: pointer;
   overflow-wrap: anywhere; }
+.tick.grow { flex: 1; }
+.spell { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--edge); }
+.spell .grow { flex: 1; min-width: 0; min-height: 48px; padding: 6px 0; overflow-wrap: anywhere; }
+.spell small { display: block; color: var(--dim); font-size: 13px; }
+.busy { margin: 24px 0 8px; text-align: center; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 th { color: var(--dim); font-weight: 400; } th, td { text-align: right; padding: 5px 4px; }
@@ -101,10 +106,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); 
   border-radius: 8px; padding: 12px 14px; box-shadow: 0 4px 18px #000a; max-width: 560px; margin: auto; display: flex; gap: 12px; align-items: center; }
 .wait { text-align: center; margin-top: 20vh; }
 .wait img { width: 96px; border-radius: 18px; }
-.wait i { display: block; width: 160px; height: 4px; margin: 18px auto; border-radius: 2px;
+.wait i, .busy i { display: block; width: 160px; height: 4px; margin: 18px auto; border-radius: 2px;
   background: linear-gradient(90deg, var(--edge) 30%, var(--accent) 50%, var(--edge) 70%) 0 0 / 200% 100%; animation: go 1.4s linear infinite; }
 .starting { color: var(--accent); margin-top: 0; display: flex; align-items: center; gap: 10px; }
 .starting i { width: 46px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--edge) 30%, var(--accent) 50%, var(--edge) 70%) 0 0 / 200% 100%; animation: go 1.4s linear infinite; }
 .starting ~ * button:disabled, .starting ~ button:disabled { opacity: 1; }
 @keyframes go { from { background-position: 200% 0; } }
-@media (prefers-reduced-motion: reduce) { .wait i, .starting i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wait i, .busy i, .starting i { animation: none; } }

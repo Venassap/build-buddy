@@ -4007,6 +4007,31 @@ _vs.gear = {"Ring 1": {"name": "R", "text": "AC Bonus: +3 deflection"}, "Cloak":
 check("AC against some: what it adds, or that it adds nothing", [x for x in N.Geared(R.Planner(D, _vs), 10).ac()[2] if x.startswith("Against")],
       ["Against Outsiders: AC +2 (C: deflection +5 instead of +3)", "Against Undead: no extra AC (C: deflection +3, but you already have +3)"])
 
+# goals and spells on the phone: the desktop's own searches and spell lists
+_b = bardb([("Bard", 12), ("Fighter", 8)])
+phone("load", _b.to_json())
+phone("do:goals", {"AC": 30, "AB": 0}, False)
+check("Phone: goals are kept with the build", (phone("dump")["overrides"]["targets"], phone("goals")["rows"][1]["goal"], phone("goals")["full"]),
+      ({"AC": 30, "full12": False}, 30, False))
+_r = phone("raising", "AC", False)
+_want = GOALS.raise_options(D, GOALS.clone(_ph.b), "AC")
+check("...what could raise it: the desktop's answers", ([[o["title"], o["gain"]] for _, rows in _r["groups"] for o in rows], _r["now"]),
+      ([[o.title, o.gain] for o in _want[0]], _want[1]))
+phone("do:apply", phone("found", 0))
+check("...trying one raises it by what it said, and undo puts it back",
+      (phone("goals")["rows"][1]["now"], phone("undo"), phone("goals")["rows"][1]["now"]), (_want[1] + _want[0][0].gain, None, _want[1]))
+_pl = phone("reach", ["buffs", "others"])
+check("...a plan uses only what's ticked", bool(_pl["steps"]) and all("class" not in s["cost"].lower() or "cast" in s["cost"] for s in _pl["steps"]), True)
+_bk = phone("spells")["books"]
+check("...spells: casting classes only", [(x["class"], x["n"], x["learns"]) for x in _bk], [("Bard", 12, True)])
+_l1 = next(x for x in _bk[0]["levels"] if x["k"] == 1)
+_names = [x["name"] for x in _l1["rows"]]
+check("...learns as many as the class knows, then says so", ([phone("do:spell", "Bard", 1, x, True) for x in _names[:_l1["know"]]],
+      "Forget one first" in phone("do:spell", "Bard", 1, _names[_l1["know"]], True)), ([None] * _l1["know"], True))
+phone("do:spell_sooner", "Bard", 1, _names[1])
+check("...learn it sooner", (phone("dump")["spells_known"]["Bard"]["1"][:2], phone("spell", "Bard", 1, _names[1])["sooner"]), ([_names[1], _names[0]], False))
+check("...and only picked ones", sum(len(x["rows"]) for x in phone("spells", "", "", False, True)["books"][0]["levels"]), _l1["know"])
+
 
 def phone_refuses(*a):
     try:
@@ -4022,7 +4047,7 @@ for _key in ("top", "other"):
     for _x in phone("compendium", _key)[::6]:
         try:
             phone("from_compendium", _key, _x["i"])
-            [phone(s) for s in ("head", "character", "levels", "problems", "numbers", "skills", "gear", "buffs", "share_text")]
+            [phone(s) for s in ("head", "character", "levels", "problems", "numbers", "skills", "gear", "buffs", "spells", "goals", "share_text")]
         except Exception as e:
             _bad.append((_x["name"], repr(e)))
 check("...every screen opens for Compendium builds", _bad, [])
