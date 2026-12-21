@@ -4105,6 +4105,24 @@ check("...opened again: one build, with everything", (phone("read_sheet", "a.xls
 _x = B64.b64encode(b"My Fighter\r\n1,Fighter,Power Attack\r\n2,Fighter,Dodge\r\n").decode()
 check("...a .csv: the levels it has", (phone("read_sheet", "x.csv", _x), [l["class"] for l in phone("sheet_build", 0)["build"]["levels"][:3]] != [None] * 3), ([["x", 2]], True))
 
+# a build that stops early, and enchanting before its last level (the user, 2026-12-21: Vorbulk ends at 19, in game he's 17)
+_b = bardb([("Fighter", 30)])
+_b.levels[24]["feats"] = {"general": 1}
+_b.clear_levels(20, 30)
+check("Cleared levels 20-30: a level 19 build, nothing left behind", (R.Planner(D, _b).last_level(), _b.last_filled(), _b.levels[24]["feats"]), (19, 19, {}))
+check("...it says so, but not as a problem", [(x.kind, x.level) for x in R.Planner(D, _b).problems() if "no class" in x.text], [("info", 20)])
+_b.clear_levels(12, 12)
+check("...a gap: the levels after it don't count", ([(x.kind, x.level) for x in R.Planner(D, _b).problems() if "no class" in x.text], _b.last_filled()), ([("warning", 12)], 19))
+_b = bardb([("Fighter", 19)])
+_b.skills = {"Craft Mastery": 22}
+phone("load", _b.to_json())
+check("Enchanting at the build's last level 19: 18 + tier 2", phone("enchanting", "Cloak")["free"], 22)
+check("...at the level Numbers shows, 17: 20 motes, as in game", (phone("enchanting", "Cloak", 0, [], 1, 17)["free"], phone("enchanting", "Cloak")["level"]), (20, 19))
+phone("do:enchant_level", 17)
+check("...picked in the Enchanter: kept with the build", (phone("enchanting", "Cloak")["free"], phone("dump")["overrides"]["enchant_level"]), (20, 17))
+phone("do:clear", 11, 19)
+check("...never past the build's last level", (phone("enchanting", "Cloak")["level"], phone("head")["last"], phone("level", 10)["end"]), (10, 10, 10))
+
 
 def phone_refuses(*a):
     try:

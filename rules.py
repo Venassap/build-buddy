@@ -377,6 +377,15 @@ class Build:
         self.buffs = {}                     # {"active": [buff names], "cl": caster level, "potions": {abil: n}}
         self.overrides = {}                 # the user's corrections, e.g. {"mount": "Destrier"}
 
+    def clear_levels(self, first, last):
+        """Empty these levels: class, feats and ability increase."""
+        for lv in range(first, last + 1):
+            self.levels[lv - 1] = {"class": None, "increase": None, "feats": {}}
+
+    def last_filled(self):
+        """The last level with anything in it, also past an empty one (Planner.last_level() stops there)."""
+        return max((i for i, x in enumerate(self.levels, 1) if x["class"] is not None or x["feats"] or x.get("increase")), default=0)
+
     def to_json(self):
         return {"format": "Build Buddy build", "version": 1, "name": self.name, "race": self.race,
                 "gifts": self.gifts, "base_abilities": self.base, "levels": self.levels,
@@ -1353,7 +1362,9 @@ class Planner:
                                    "class"))
         if len(order) > MAX_CLASSES:
             out.append(Problem(seen[order[MAX_CLASSES]], "error", f"At most {MAX_CLASSES} classes.", "class"))
-        if last < MAX_LEVEL:
+        if any(x["class"] is not None for x in b.levels[last:]):
+            out.append(Problem(last + 1, "warning", f"Level {last + 1} has no class, so the levels after it don't count.", "class"))
+        elif last < MAX_LEVEL:
             out.append(Problem(last + 1, "info", f"Levels {last + 1}-{MAX_LEVEL} have no class yet.", "class"))
         # ability increases
         for lv in ABILITY_INCREASE_LEVELS:

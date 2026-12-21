@@ -603,6 +603,11 @@ class App:
         count.pack(side="left")
         self.label(row, "level(s)", DIM).pack(side="left", padx=4)
         self.button(row, "Set", lambda: self.set_class(lv, cv.get(), count.get())).pack(side="left", padx=6)
+        here, end = self.build.levels[lv - 1], self.build.last_filled()
+        if here["class"] is not None or here["feats"] or here.get("increase"):
+            self.button(row, "Clear level", lambda: self.clear_levels(lv, lv)).pack(side="left")
+        if end > lv:
+            self.button(row, f"Clear {lv}-{end}", lambda: self.clear_levels(lv, end)).pack(side="left", padx=6)
 
         if lv in R.ABILITY_INCREASE_LEVELS:
             row = tk.Frame(f, bg=PANEL)
@@ -685,6 +690,10 @@ class App:
             return
         self.mark_dirty()
 
+    def clear_levels(self, first, last):
+        self.build.clear_levels(first, last)
+        self.mark_dirty()
+
     def set_increase(self, lv, a):
         self.build.levels[lv - 1]["increase"] = a or None
         self.mark_dirty()
@@ -754,6 +763,7 @@ class App:
         # "full" / "table" are remembered; one level only lasts until another build is opened
         self.num_mode = "table" if self.settings.get("numbers_level") == "table" else "full"
         self.num_build = None
+        self.num_newer = False                  # was Numbers' level picked after the Enchanter's? See craft_level()
         nr = tk.Frame(nf, bg=PANEL)
         nr.pack(fill="x", padx=8, pady=(8, 2))
         self.label(nr, "Show numbers for", DIM, self.small).pack(side="left")
@@ -1745,6 +1755,7 @@ class App:
     def _num_level_picked(self, e=None):
         i = self.num_pick.current()
         self.num_mode = "full" if i == 0 else "table" if i == 1 else i - 1
+        self.num_newer = True
         if i in (0, 1):
             self.settings["numbers_level"] = self.num_mode
         self.num_pick.selection_clear()
@@ -1753,7 +1764,7 @@ class App:
     def _num_level(self, last):
         """The level Numbers shows (0: no classes yet); fills the level picker too."""
         if self.num_build is not self.build:        # another build: back to the remembered choice
-            self.num_build = self.build
+            self.num_build, self.num_newer = self.build, False
             if isinstance(self.num_mode, int):
                 self.num_mode = "table" if self.settings.get("numbers_level") == "table" else "full"
         if isinstance(self.num_mode, int) and self.num_mode > last:     # that level was cleared
@@ -1762,6 +1773,18 @@ class App:
                                 + [f"Level {i}" for i in range(1, last + 1)])
         self.num_pick.current({"full": 0, "table": 1}.get(self.num_mode, 1 + self.num_mode if isinstance(self.num_mode, int) else 0))
         return min({"full": last, "table": self.sel_level}.get(self.num_mode, self.num_mode), last)
+
+    def craft_level(self):
+        """The level your character enchants at (the user, 2026-12-21: the build ends at 19, the character is 17 now): what
+        was picked last, in the Enchanter (saved with the build) or for Numbers."""
+        last = R.Planner(self.data, self.build).last_level()
+        shown, kept = self._num_level(last), self.build.overrides.get("enchant_level")
+        return max(1, min(int(kept), last) if kept and not self.num_newer else shown)
+
+    def set_craft_level(self, lv):
+        self.num_newer = False
+        self.build.overrides["enchant_level"] = lv
+        self.mark_dirty(refresh=False)
 
     def _draw_summary(self, summary):
         """The tiles above Numbers. Each jumps to its breakdown."""
@@ -2051,6 +2074,7 @@ class App:
             self.root.after_cancel(job)
             self._gear_job = None
         self.build = R.Build.from_json(json.loads(state))
+        self.num_build = self.build                             # Numbers stays at its level
         self._undo_build, self._last = self.build, json.dumps(self.build.to_json(), sort_keys=True)
         self.dirty = True
         self._title()

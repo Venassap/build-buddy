@@ -55,9 +55,7 @@ class ShoppingList(Dialog):
         super().__init__(app, "Gear shopping list", "720x640")
         import shopping as SH
         p = R.Planner(app.data, app.build)
-        last = p.last_level() or 1
-        lv = app.num_mode if isinstance(getattr(app, "num_mode", None), int) and app.num_mode <= last else last
-        self.list_text = SH.text(app.build, N.Geared(p, lv))
+        self.list_text = SH.text(app.build, N.Geared(p, app.craft_level()))
         bar = tk.Frame(self, bg=PANEL)
         bar.pack(fill="x", padx=10, pady=8)
         app.button(bar, "Copy", self.copy).pack(side="left")
@@ -1383,9 +1381,7 @@ class Enchanter(Dialog):
         self.EN, self.slot = EN, slot
         app._gear_save()
         p = R.Planner(app.data, app.build)
-        self.level = p.last_level() or 1
-        self.nums = N.Numbers(p, self.level)
-        self.tier, self.kind, self.tier_parts = EN.tier(self.nums)
+        self.p = p
         self.bench = EN.Workbench(app.build, slot)
         self.item, self.weapon, self.prepared = self.bench.item, self.bench.weapon, self.bench.prepared
         import assembly as AT
@@ -1394,10 +1390,20 @@ class Enchanter(Dialog):
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=12, pady=(10, 4))
         app.label(top, f"{self.item.name or slot}", ACCENT, app.bold).pack(anchor="w")
-        why = ", ".join(f"{w}: {v} tier{'s' if v > 1 else ''}" for w, v in self.tier_parts)
-        app.label(top, (f"Your Dweomercraft tier: {self.tier} ({self.kind}: {why})" if self.tier else
-                        "Your Dweomercraft tier: 0 (caster levels, crafting feats or 10 Craft Mastery hard ranks give one)")
-                  + f" - at level {self.level}", DIM, app.small, justify="left", wraplength=S(720)).pack(anchor="w")
+        lr = tk.Frame(top, bg=PANEL)
+        lr.pack(anchor="w", pady=(2, 2))
+        app.label(lr, "Your level now", DIM, app.small).pack(side="left")
+        lcb = ttk.Combobox(lr, values=[str(i) for i in range(1, (p.last_level() or 1) + 1)], state="readonly", width=4, height=16)
+        lcb.pack(side="left", padx=(6, 6))
+        app.info(lr, "Higher levels give more motes and Dweomercraft tiers. Not at the build's last level yet? Pick the level your "
+                     "character is in game, to see what you can enchant now. It's saved with the build, and starts at the level you "
+                     "picked on the Numbers tab.").pack(side="left")
+        self.tier_lbl = app.label(top, "", DIM, app.small, justify="left", wraplength=S(720))
+        self.tier_lbl.pack(anchor="w")
+        self._at_level(app.craft_level())
+        lcb.set(str(self.level))
+        lcb.bind("<<ComboboxSelected>>", lambda e: (lcb.selection_clear(), app.set_craft_level(int(lcb.get())),
+                                                    self._at_level(int(lcb.get())), self._aspect_changed()))
         # someone else can do the enchanting: their level, tier and rune languages count (saved with the build)
         c = app.build.overrides.get("crafter") or {}
         self.other = tk.BooleanVar(value=bool(c.get("on")))
@@ -1509,6 +1515,14 @@ class Enchanter(Dialog):
             self._aspect_changed()
         self.refresh()
 
+    def _at_level(self, lv):
+        """Everything here is for your character at this level."""
+        self.level, self.nums = lv, N.Numbers(self.p, lv)
+        self.tier, self.kind, parts = self.EN.tier(self.nums)
+        why = ", ".join(f"{w}: {v} tier{'s' if v > 1 else ''}" for w, v in parts)
+        self.tier_lbl.configure(text=f"Your Dweomercraft tier: {self.tier} ({self.kind}: {why})" if self.tier else
+                                "Your Dweomercraft tier: 0 (caster levels, crafting feats or 10 Craft Mastery hard ranks give one)")
+
     def _scripts(self):
         """The rune scripts whoever enchants it can read (saved with the build: yours, and the other crafter's)."""
         ov = self.app.build.overrides
@@ -1566,7 +1580,7 @@ class Enchanter(Dialog):
         rt, nat = self.EN.rune(self._cap()[1])
         need = self.EN.rune_level(rt, nat)
         if need > self.level:
-            self.ilr_lbl.configure(text=f"A crafted Tier {rt} rune makes the item need level {need}, and your build is level "
+            self.ilr_lbl.configure(text=f"A crafted Tier {rt} rune makes the item need level {need}, and your character is level "
                                         f"{self.level}. You can still add it, but your character can't use the item until then.")
             self.ilr_lbl.pack(anchor="w")
         else:
@@ -1685,7 +1699,7 @@ class AssemblyTemplate(Dialog):
                        "thrown weapons.\n\nFrom the Arelith wiki, partly tested in game.").pack(side="left")
         names = [t["name"] for t in AT.data()["templates"]]
         self.tpl = tk.StringVar(value=saved.get("name") if saved.get("name") in names else "Stable")
-        self.lv = tk.StringVar(value=str(saved.get("level") or p.last_level() or 1))
+        self.lv = tk.StringVar(value=str(saved.get("level") or app.craft_level()))
         row = tk.Frame(self, bg=PANEL)
         row.pack(fill="x", padx=12, pady=4)
         app.label(row, "Template", DIM, app.small).pack(side="left")

@@ -90,7 +90,7 @@ def entries(build, level, tier_n):
 
 
 def crafter(nums, build):
-    """(level, tier) of whoever enchants: the build itself, or the other crafter set in the Enchanter."""
+    """(level, tier) of whoever enchants: the build itself (at the level nums is for), or the other crafter set in the Enchanter."""
     c = (getattr(build, "overrides", None) or {}).get("crafter") or {}
     if c.get("on"):
         lv = int(c.get("level") or 1)

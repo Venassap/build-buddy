@@ -276,7 +276,7 @@ class Phone:
         also = []
         for fid in picks.values():
             also += [x for x in p.pick_grants(fid) if x not in also]
-        return {"lv": lv, "class": self.d.classes[cid]["name"] if cid is not None else "", "n": n,
+        return {"lv": lv, "end": self.b.last_filled(), "filled": bool(cid is not None or picks or self.b.levels[lv - 1].get("increase")), "class": self.d.classes[cid]["name"] if cid is not None else "", "n": n,
                 "classes": [""] + [k["name"] for k in self.d.class_list()],
                 "increase": (self.b.levels[lv - 1].get("increase") or "") if lv in R.ABILITY_INCREASE_LEVELS else None,
                 "abilities": [""] + list(SHOWN_ABILITIES), "slots": slots,
@@ -297,6 +297,9 @@ class Phone:
             cn = self.d.classes[cid]["name"]
             return (f"{cn} was first taken at level {first}, so it must be taken for {R.MIN_CLASS_RUN} levels in a row. "
                     f"Take {R.MIN_CLASS_RUN - run} more {cn} level(s) before picking another class.")
+
+    def do_clear(self, first, last):
+        self.b.clear_levels(int(first), int(last))
 
     def do_increase(self, lv, ability):
         self.b.levels[lv - 1]["increase"] = ability or None
@@ -779,13 +782,15 @@ class Phone:
         self._override("guide_done", max(0, int(n)))
 
     # ------------------------------------------------------------ the Enchanter
-    def _bench(self, slot, rune=0, prepared=(), stack=1):
-        """(enchant.Workbench, Numbers) with the prepared [[aspect label, choice]] on it. The page keeps the list."""
+    def _bench(self, slot, rune=0, prepared=(), stack=1, level=None):
+        """(enchant.Workbench, Numbers) with the prepared [[aspect label, choice]] on it. The page keeps the list. level: your
+        character's now, or None for the one kept with the build."""
         if slot not in G.SLOTS:
             raise ValueError(slot)
         G.Gear(self.d, {})                            # it loads the skills' names
         p = self._p()
-        nums = N.Numbers(p, p.last_level() or 1)
+        last = p.last_level() or 1
+        nums = N.Numbers(p, max(1, min(last, int(level or self.b.overrides.get("enchant_level") or last))))
         w, ov, c = EN.Workbench(self.b, slot), self.b.overrides, self._crafter()
         if not EN.rune(w.item)[0]:
             w.rune_tier = int(rune) if str(rune) in EN.data()["mote_cap"]["rune"] else 0
@@ -798,7 +803,7 @@ class Phone:
         mine = dict(EN.aspects(slot, w.weapon))
         for label, choice in prepared:
             a = mine[label]
-            if choice not in (EN.choices(a, nums) or [""]):
+            if choice not in (EN.choices(a) or [""]):
                 raise ValueError(choice)
             why = w.refuse(a, choice)[0]
             if why:
@@ -811,15 +816,15 @@ class Phone:
         return {"on": bool(c.get("on")), "level": min(30, max(1, int(c.get("level", 30)))), "tier": int(c.get("tier", 3)),
                 "improved": bool(c.get("improved")), "scripts": c.get("scripts") or []}
 
-    def enchanting(self, slot, rune=0, prepared=(), stack=1):
-        w, nums = self._bench(slot, rune, prepared, stack)
+    def enchanting(self, slot, rune=0, prepared=(), stack=1, level=None):
+        w, nums = self._bench(slot, rune, prepared, stack, level)
         tier, kind, parts = EN.tier(nums)
         cap, (motes, gold, each, over), c = w.cap(), w.costs(), self._crafter()
         own, _ = EN.rune(w.item)
         rt, nat = EN.rune(w.runed())
         need, warn = EN.rune_level(rt, nat), []
         if need > nums.level:
-            warn.append(f"A crafted Tier {rt} rune makes the item need level {need}, and your build is level {nums.level}. "
+            warn.append(f"A crafted Tier {rt} rune makes the item need level {need}, and your character is level {nums.level}. "
                         "You can still add it, but your character can't use the item until then.")
         if cap["floored"]:
             warn.append("Already enchanted this item in game? It's naturally runic and over its cap, so what you added counts "
@@ -828,9 +833,9 @@ class Phone:
         kinds = EN.rune_kind(slot, w.item.base)
         made = [["Level", cap["level"]], ["Dweomercraft tier", cap["tier"]], ["Moteful", cap["moteful"]], ["Rune", cap["rune"]]] + \
             [[what, -v] for what, v in cap["parts"]]
-        return {"name": w.item.name or slot, "free": cap["free"], "cap": [[a, f"{v:+d}"] for a, v in made if v], "warnings": warn,
-                "who": dict(c, max=EN.tier_cap(c["level"]), you=f"Tier {tier} ({kind}) at level {nums.level}" if tier else
-                            f"Tier 0 at level {nums.level}: caster levels, crafting feats or 10 Craft Mastery hard ranks give one",
+        return {"level": nums.level, "last": self._p().last_level() or 1, "name": w.item.name or slot, "free": cap["free"], "cap": [[a, f"{v:+d}"] for a, v in made if v], "warnings": warn,
+                "who": dict(c, max=EN.tier_cap(c["level"]), you=f"Dweomercraft tier {tier} ({kind})" if tier else
+                            "Dweomercraft tier 0: caster levels, crafting feats or 10 Craft Mastery hard ranks give one",
                             why=[[a, f"{v:+d}"] for a, v in parts]),
                 "rune": {"has": f"Tier {own}, {'naturally runic' if EN.rune(w.item)[1] else 'crafted'}" +
                          (f", {w.script}" if w.script else "") if own else "", "tier": w.rune_tier,
@@ -843,10 +848,10 @@ class Phone:
                 "ready": not over and bool(w.prepared or w.rune_tier),
                 "prepared": [{"label": x[0], "line": x[4], "motes": x[3], "gold": g} for x, g in zip(w.prepared, each)]}
 
-    def aspects(self, slot, rune=0, prepared=(), stack=1):
+    def aspects(self, slot, rune=0, prepared=(), stack=1, level=None):
         """What can be added: [{"group", "note", "motes", "rows": [{"what", "picks": [{"label", "choice", "name", "motes", "bad",
         "warn"}]}]}], and the motes left."""
-        w, nums = self._bench(slot, rune, prepared, stack)
+        w, nums = self._bench(slot, rune, prepared, stack, level)
         groups = {}
         for label, a in EN.aspects(slot, w.weapon):
             g = groups.setdefault(a["group"], {"group": a["group"], "notes": [], "motes": [], "rows": {}})
@@ -868,6 +873,10 @@ class Phone:
         self.b.overrides["crafter"] = dict(self.b.overrides.get("crafter") or {}, on=bool(on), tier=max(0, min(3, int(tier))),
                                            level=max(1, min(30, int(level or 1))), improved=bool(improved))
 
+    def do_enchant_level(self, lv):
+        """Your character's level now, for the Enchanter."""
+        self.b.overrides["enchant_level"] = max(1, min(R.MAX_LEVEL, int(lv)))
+
     def do_reads_rune(self, script, on):
         """Whoever enchants knows a language of this script (kept for you and for the other crafter apart)."""
         if script not in EN.data()["runic_scripts"]:
@@ -879,8 +888,8 @@ class Phone:
         else:
             self._override("rune_scripts", known)
 
-    def do_enchant(self, slot, rune, prepared, stack=1):
-        if not self._bench(slot, rune, prepared, stack)[0].imbue(self.b):
+    def do_enchant(self, slot, rune, prepared, stack=1, level=None):
+        if not self._bench(slot, rune, prepared, stack, level)[0].imbue(self.b):
             return "That's too many motes for this item."
 
     # ------------------------------------------------------------ buffs

@@ -114,6 +114,8 @@ async function changed() {
 async function open(build, id = null, keep = true, top = true) {
   await ask("load", build);
   current = id;
+  numberNewer = false;
+  numberLevel = null;
   if (compared?.[0] === "set") compared = null;
   await drawHead();
   if (keep) await save();
@@ -328,6 +330,8 @@ async function openLevel(lv) {
     return { title: `Level ${lv}` + (l.class ? `: ${l.class} ${l.n}` : ""), body: [
       h("div", { class: "field" }, h("span", {}, "Class"), h("div", { class: "line" }, h("div", { class: "grow" }, cls), n, h("span", { class: "dim small" }, "levels"))),
       h("button", { class: "main", onclick: () => edit("class", lv, cls.value, n.value || 1) }, "Set class"),
+      (l.filled || l.end > lv) && h("div", { class: "buttons" }, l.filled && h("button", { onclick: () => edit("clear", lv, lv) }, "Clear level"),
+        l.end > lv && h("button", { onclick: () => edit("clear", lv, l.end) }, `Clear ${lv}–${l.end}`)),
       l.increase !== null && select("+1 ability", l.increase, l.abilities, v => edit("increase", lv, v)),
       l.slots.length > 0 && h("h2", {}, "Feats"),
       l.slots.map(x => h("div", { class: "line" },
@@ -577,7 +581,7 @@ const motes = n => `${n} mote${n === 1 ? "" : "s"}`;
 /** Nothing touches the item until "Enchant it": the list of what's prepared lives here. done() runs after that. */
 async function openEnchanter(slot, done) {
   const st = { rune: 0, list: [], stack: slot === "Ammo" ? 500 : 50 };
-  const now = () => [slot, st.rune, st.list, st.stack];
+  const now = () => [slot, st.rune, st.list, st.stack, numberNewer ? numberLevel : null];
   const s = await sheet(async () => {
     const e = await ask("enchanting", ...now()), w = e.who;
     const again = () => run(() => s.draw());
@@ -601,6 +605,8 @@ async function openEnchanter(slot, done) {
       e.script && [tick(e.script.known, `${w.on ? "The crafter" : "My character"} knows a ${e.script.name} language`, v => edit("reads_rune", e.script.name, v)),
         h("p", { class: "dim small" }, `Without one, the rune gives no motes. Any of: ${e.script.langs}.`)],
       h("h2", {}, "Who enchants it"),
+      select("Your level now", String(e.level), Array.from({ length: e.last }, (_, i) => String(i + 1)), v => { numberNewer = false; edit("enchant_level", +v); },
+        ["Pick the level your character is in game, to see what you can enchant now. It's saved with the build."]),
       tick(w.on, "Someone else enchants it", v => crafter({ on: v })),
       w.on ? [h("label", { class: "field" }, h("span", {}, "Their level"), level), select("Their Dweomercraft tier", String(w.tier), ["0", "1", "2", "3"], v => crafter({ tier: +v })),
         w.tier > w.max && h("p", { class: "warning small" }, `At level ${w.level} the highest tier is ${w.max}, so that's what counts.`),
@@ -684,6 +690,7 @@ async function customBuff(i, c) {
 
 // ---------------------------------------------------------------- Numbers
 let numberLevel = null;
+let numberNewer = false;        // picked after the Enchanter's level: then the Enchanter starts there
 const part = ([what, v]) => /^[+-]?\d+%?$/.test(v) ? h("div", { class: "part" }, h("b", {}, v), h("span", {}, what)) : h("div", { class: "part words" }, what + ": " + v);
 
 async function drawNumbers() {
@@ -691,7 +698,7 @@ async function drawNumbers() {
   if (!n.last) return [h("p", { class: "dim" }, "Pick classes first, on the Levels tab.")];
   if (numberLevel > n.last) numberLevel = null;
   const levels = [["", `Full build (level ${n.last})`], ...Array.from({ length: n.last }, (_, i) => [String(i + 1), `Level ${i + 1}`])];
-  return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; return redraw(true); })),
+  return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; numberNewer = !!v; return redraw(true); })),
     n.not_worn.map(x => h("p", { class: "error small" }, "Not worn yet: " + x)),
     h("div", { class: "chips" }, n.chips.map(([a, b]) => h("div", {}, h("b", {}, String(b)), h("small", {}, a)))),
     h("div", { class: "buttons" }, h("button", { onclick: () => run(openGoals) }, "Goals"), h("button", { onclick: () => run(() => openRaise("AB")) }, "What could raise this?"),
