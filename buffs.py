@@ -23,12 +23,12 @@ user's PGCC tests.
   (Battletide +2 saves); casting one removes the other (user's PGCC test).
 - Bull's Strength etc.: stack to +5; +6 with Greater Spell Focus (Transmutation), +7 with Epic (user).
 - Blade Thirst +2, +1 per 5 CL beyond 11 (max 5). Greater Magic Weapon (CL+3)/4 (max 5). Magic Weapon +1.
-  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: vs outsiders,
-  dragons); scroll +3 (user); Sun domain 1d8 fire (+1d8 positive vs undead); Moon domain 2d6 magic vs undead,
+  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: divine vs outsiders
+  (user, 2026-12-22), vs dragons); scroll +3 (user); Sun domain 1d8 fire (+1d8 positive vs undead); Moon domain 2d6 magic vs undead,
   shapechangers. Keen Edge by hit dice: +1/+2/+3/+4 AB, keen, massive criticals 1d4/1d8/2d6/2d8.
   Elemental Weapon (was Flame Weapon) / Darkfire by hit dice: +1/+2/+2/+3 AB, 2/4/6/8 fire. Deafening Clang sonic
   1d4/1d6/1d8/1d10 at CL 1/14/21/28. Elemental Weapon, Darkfire, Deafening Clang and Sun Bless Weapon share the
-  weapon's temporary essence. "Restricted" enchantments (Greater Magic Weapon, Magic Weapon, Keen Edge, Darkfire,
+  weapon's temporary essence (essences.py: Corrupt Weapon and the other Bless Weapons don't). "Restricted" enchantments (Greater Magic Weapon, Magic Weapon, Keen Edge, Darkfire,
   Elemental Weapon) don't work on a weapon that's already magical.
 - Blood Frenzy: a Ranger gets only 1d4 bleeding on the held weapon (PGCC), and since KenC's patch (2026-12) the
   spell's usual -3 Reflex, -2 AC too. Others +2 AB, +2 damage, +2 Will,
@@ -811,7 +811,7 @@ def items(state, nums):
             it.weapon_enh = 1
         elif n == "Bless Weapon (Paladin)":
             it.weapon_enh = _bless_paladin(cl)
-            it.vs = ["2d6 Divine vs Undead"] + (["2d6 vs Outsiders", "2d6 vs Dragons"] if cl >= 13 else [])
+            it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders", "2d6 vs Dragons"] if cl >= 13 else [])
         elif n == "Bless Weapon (scroll, +3)":
             it.weapon_enh = 3
         elif n == "Bless Weapon (Sun domain)":

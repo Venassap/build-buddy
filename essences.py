@@ -2,9 +2,10 @@
 damage essence. They don't use Dweomercraft motes. The amounts and damage types are the Alchemy ones the Assembly
 Template uses (data/wiki/assembly_template.json).
 
-- A buff that puts temporary damage on the weapon (Elemental Weapon, Darkfire, Deafening Clang, Bless Weapon...)
-  removes the temporary essence. Corrupt Weapon removes one that's already on, but an essence put on after it stays,
-  and both count (the user, 2026-12-22).
+- A buff that puts temporary damage on the weapon (Elemental Weapon, Darkfire, Deafening Clang, Sun Bless Weapon)
+  removes the temporary essence. Corrupt Weapon and Bless Weapon remove one that's already on, but an essence put on
+  after them stays, and both count (the user, 2026-12-22). A Divine temporary essence doesn't stack with Bless
+  Weapon's Divine damage vs undead and outsiders.
 - Some weapons come with their permanent essence used: a built-in elemental damage property (1d10 Acid on a high
   level weapon). A permanent essence replaces it, which is usually worse.
 Defensive essences (wiki Alchemy page, read 2026-12-18; the user's PGCC test 2026-12-18): 5/- resistance to one
@@ -25,13 +26,16 @@ DEFENSIVE = ("Acid", "Cold", "Divine", "Electrical", "Entropy", "Fire", "Negativ
 PHYSICAL = ("bludgeoning", "piercing", "slashing", "physical")
 # weapon buffs whose damage goes in the temporary essence's place (user, 2026-12-10: "anything that gives a temporary
 # damage bonus"; not Corrupt Weapon after all: AFTER_BUFFS)
-TEMP_DAMAGE_BUFFS = ("Elemental Weapon", "Darkfire", "Deafening Clang", "Bless Weapon (Paladin)",
-                     "Bless Weapon (scroll, +3)", "Bless Weapon (Sun domain)", "Bless Weapon (Moon domain)")
+TEMP_DAMAGE_BUFFS = ("Elemental Weapon", "Darkfire", "Deafening Clang", "Bless Weapon (Sun domain)")
 
 
 # these remove a temporary essence already on the weapon, but one put on after them stays and both count (the user,
-# 2026-12-22, correcting 2026-12-10)
-AFTER_BUFFS = ("Corrupt Weapon",)
+# 2026-12-22, correcting 2026-12-10: Corrupt Weapon and Bless Weapon do; Elemental Weapon, Darkfire and Deafening Clang
+# don't. The Sun domain's Bless Weapon shares the essence's place, as Elemental Weapon does: not tested)
+AFTER_BUFFS = ("Corrupt Weapon", "Bless Weapon (Paladin)", "Bless Weapon (scroll, +3)", "Bless Weapon (Moon domain)")
+# Divine damage "vs" that a Divine temporary essence doesn't stack with: against those, only the bigger counts (user,
+# 2026-12-22)
+DIVINE_VS = {"Bless Weapon (Paladin)": "undead and outsiders"}
 
 
 def options(kind):
@@ -134,5 +138,9 @@ def lines(saved, slot, item_damage=(), buff_names=()):
             first = [b for b in buff_names if b in AFTER_BUFFS]
             if first:
                 warn.append(f"Put the temporary essence on after {' and '.join(first)}, not before: "
-                            f"{' and '.join(first)} removes an essence that's already on the weapon. Then both count.")
+                            f"{' and '.join(first)} {'remove' if len(first) > 1 else 'removes'} an essence that's "
+                            "already on the weapon. Then both count.")
+            if e["temporary"].endswith(" Divine"):
+                warn += [f"Your Divine essence doesn't stack with {b}'s Divine damage vs {who}: against those, only the "
+                         "bigger one counts." for b, who in DIVINE_VS.items() if b in buff_names]
     return add, drop, warn

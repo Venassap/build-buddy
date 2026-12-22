@@ -2289,6 +2289,20 @@ check("The user, 2026-12-22: Corrupt Weapon and a temporary essence put on after
        [n for n in _wa["notes"] if "temporary essence" in n]),
       (True, True, ["Put the temporary essence on after Corrupt Weapon, not before: Corrupt Weapon removes an essence "
                     "that's already on the weapon. Then both count."]))
+_ess_was = dict(_es.gear["Main hand"]["essences"])
+_es.gear["Main hand"]["essences"]["temporary"] = "1d6 Divine"
+_es.buffs = {"active": ["Bless Weapon (Paladin)"], "cl": 16}
+_wa = N.Buffed(R.Planner(D, _es), 16).weapon_attack()
+check("...Bless Weapon too; a Divine essence doesn't stack with its Divine vs undead and outsiders (user, 2026-12-22)",
+      ("1d6 Divine (temporary essence)" in _wa["extra"], [n for n in _wa["notes"] if "essence" in n and "permanent" not in n]),
+      (True, ["Put the temporary essence on after Bless Weapon (Paladin), not before: Bless Weapon (Paladin) removes an "
+              "essence that's already on the weapon. Then both count.",
+              "Your Divine essence doesn't stack with Bless Weapon (Paladin)'s Divine damage vs undead and outsiders: "
+              "against those, only the bigger one counts."]))
+for _bw in ("Darkfire", "Deafening Clang"):
+    _es.buffs = {"active": [_bw]}
+    check(f"...{_bw} still removes it", "1d6 Divine (temporary essence)" in N.Buffed(R.Planner(D, _es), 16).weapon_attack()["extra"], False)
+_es.gear["Main hand"]["essences"] = _ess_was
 check("...essences aren't item properties, so they use no motes (the item's text is untouched)",
       (_es.gear["Main hand"]["text"], [l for l in N.Geared(R.Planner(D, _es), 16).gear.items["Main hand"].damage]),
       ("Keen\nDamage Bonus: Acid 1d10", ["1d10 Acid"]))
