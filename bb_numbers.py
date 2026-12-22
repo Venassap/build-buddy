@@ -370,13 +370,18 @@ class Numbers:
             if d.get("innate"):
                 it.notes.append("Innate: " + d["innate"])
             it.notes += d.get("notes", [])
+        speed = 0
         for at, gain in sorted(((int(k), v) for k, v in (t[1].get("by_level") or {}).items())):
-            if at <= self.level:                    # Vampire: soft Str / Dex / Con and regeneration by level
+            if at <= self.level:                    # Vampire: soft Str / Dex / Con, regeneration and speed by level
                 for k, v in gain.items():
                     if k == "regen":
                         it.regen += v
+                    elif k == "speed":
+                        speed += v
                     else:
                         it.abilities[k] = it.abilities.get(k, 0) + v
+        if speed:
+            it.notes.append(f"Movement speed +{speed}%")
         return [it]
 
     def class_items(self):
