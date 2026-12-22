@@ -2297,8 +2297,14 @@ check("...Bless Weapon too; a Divine essence doesn't stack with its Divine vs un
       ("1d6 Divine (temporary essence)" in _wa["extra"], [n for n in _wa["notes"] if "essence" in n and "permanent" not in n]),
       (True, ["Put the temporary essence on after Bless Weapon (Paladin), not before: Bless Weapon (Paladin) removes an "
               "essence that's already on the weapon. Then both count.",
-              "Your Divine essence doesn't stack with Bless Weapon (Paladin)'s Divine damage vs undead and outsiders: "
+              "Your Divine essence doesn't stack with Bless Weapon (Paladin)'s Divine damage vs undead, outsiders and dragons: "
               "against those, only the bigger one counts."]))
+_es.buffs = {"active": ["Bless Weapon (Sun domain)"]}
+_wa = N.Buffed(R.Planner(D, _es), 16).weapon_attack()
+check("...Sun domain Bless Weapon: its 1d8 Fire or the essence, the last one put on; Numbers counts the Fire (user, 2026-12-22)",
+      ("1d6 Divine (temporary essence)" in _wa["extra"], [x for x in _wa["extra"] if "Sun domain" in x],
+       ["don't stack: the one put on last stays" in n for n in _wa["notes"] if "Sun domain" in n]),
+      (False, ["1d8 Fire (Bless Weapon (Sun domain))", "only 1d8 Divine vs Undead (Bless Weapon (Sun domain))"], [True]))
 for _bw in ("Darkfire", "Deafening Clang"):
     _es.buffs = {"active": [_bw]}
     check(f"...{_bw} still removes it", "1d6 Divine (temporary essence)" in N.Buffed(R.Planner(D, _es), 16).weapon_attack()["extra"], False)

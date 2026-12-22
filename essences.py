@@ -3,7 +3,8 @@ damage essence. They don't use Dweomercraft motes. The amounts and damage types 
 Template uses (data/wiki/assembly_template.json).
 
 - A buff that puts temporary damage on the weapon (Elemental Weapon, Darkfire, Deafening Clang, Sun Bless Weapon)
-  removes the temporary essence. Corrupt Weapon and Bless Weapon remove one that's already on, but an essence put on
+  removes the temporary essence. Sun Bless Weapon and a temporary essence: the last one put on stays (an essence takes
+  only the 1d8 fire's place). Corrupt Weapon and Bless Weapon remove one that's already on, but an essence put on
   after them stays, and both count (the user, 2026-12-22). A Divine temporary essence doesn't stack with Bless
   Weapon's Divine damage vs undead and outsiders.
 - Some weapons come with their permanent essence used: a built-in elemental damage property (1d10 Acid on a high
@@ -31,11 +32,15 @@ TEMP_DAMAGE_BUFFS = ("Elemental Weapon", "Darkfire", "Deafening Clang", "Bless W
 
 # these remove a temporary essence already on the weapon, but one put on after them stays and both count (the user,
 # 2026-12-22, correcting 2026-12-10: Corrupt Weapon and Bless Weapon do; Elemental Weapon, Darkfire and Deafening Clang
-# don't. The Sun domain's Bless Weapon shares the essence's place, as Elemental Weapon does: not tested)
+# don't. The Sun domain's Bless Weapon: SUN_BLESS)
 AFTER_BUFFS = ("Corrupt Weapon", "Bless Weapon (Paladin)", "Bless Weapon (scroll, +3)", "Bless Weapon (Moon domain)")
 # Divine damage "vs" that a Divine temporary essence doesn't stack with: against those, only the bigger counts (user,
 # 2026-12-22)
-DIVINE_VS = {"Bless Weapon (Paladin)": "undead and outsiders"}
+DIVINE_VS = {"Bless Weapon (Paladin)": "undead, outsiders and dragons", "Bless Weapon (Sun domain)": "undead",
+             "Bless Weapon (Moon domain)": "undead and shapechangers"}
+# its 1d8 Fire and a temporary essence: whichever goes on last stays (user, 2026-12-22). Numbers counts the 1d8 Fire,
+# more than any temporary essence (1d4 or 1d6)
+SUN_BLESS = "Bless Weapon (Sun domain)"
 
 
 def options(kind):
@@ -130,10 +135,16 @@ def lines(saved, slot, item_damage=(), buff_names=()):
                         + " Numbers leaves the old damage out.")
     if e["temporary"]:
         gone = temp_removers(buff_names)
+        sun = SUN_BLESS in gone
+        if sun:
+            warn.append(f"Sun domain Bless Weapon's 1d8 Fire and your temporary essence ({e['temporary']}) don't stack: the "
+                        "one put on last stays (an essence takes only the 1d8 Fire's place; the Divine damage vs undead stays). "
+                        "Numbers counts the 1d8 Fire, which is more.")
+            gone.remove(SUN_BLESS)
         if gone:
             warn.append(f"{', '.join(gone)} removes the temporary essence ({e['temporary']}): Numbers leaves it out "
                         "while that's on.")
-        else:
+        elif not sun:
             add.append(f"{e['temporary']} (temporary essence)")
             first = [b for b in buff_names if b in AFTER_BUFFS]
             if first:

@@ -23,9 +23,9 @@ user's PGCC tests.
   (Battletide +2 saves); casting one removes the other (user's PGCC test).
 - Bull's Strength etc.: stack to +5; +6 with Greater Spell Focus (Transmutation), +7 with Epic (user).
 - Blade Thirst +2, +1 per 5 CL beyond 11 (max 5). Greater Magic Weapon (CL+3)/4 (max 5). Magic Weapon +1.
-  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: divine vs outsiders
-  (user, 2026-12-22), vs dragons); scroll +3 (user); Sun domain 1d8 fire (+1d8 positive vs undead); Moon domain 2d6 magic vs undead,
-  shapechangers. Keen Edge by hit dice: +1/+2/+3/+4 AB, keen, massive criticals 1d4/1d8/2d6/2d8.
+  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: vs outsiders, dragons);
+  scroll +3 (user); Sun domain 1d8 fire (+1d8 vs undead); Moon domain 2d6 vs undead, shapechangers. All the "vs" damage
+  is divine (user, 2026-12-22). Keen Edge by hit dice: +1/+2/+3/+4 AB, keen, massive criticals 1d4/1d8/2d6/2d8.
   Elemental Weapon (was Flame Weapon) / Darkfire by hit dice: +1/+2/+2/+3 AB, 2/4/6/8 fire. Deafening Clang sonic
   1d4/1d6/1d8/1d10 at CL 1/14/21/28. Elemental Weapon, Darkfire, Deafening Clang and Sun Bless Weapon share the
   weapon's temporary essence (essences.py: Corrupt Weapon and the other Bless Weapons don't). "Restricted" enchantments (Greater Magic Weapon, Magic Weapon, Keen Edge, Darkfire,
@@ -314,8 +314,8 @@ def describe(name, cl, level, feats=()):
             "Bless": "+1 AB", "Prayer": "+1 AB, damage, saves, skills", "Aid": "+1 AB, +1d8 HP",
             "War Cry": "+2 AB and damage", "Battletide": "+2 AB, damage, saves",
             "Protection from Spells": "+8 saves vs spells", "Magic Weapon": "weapon +1 (non-magical)",
-            "Bless Weapon (scroll, +3)": "weapon +3", "Bless Weapon (Sun domain)": "1d8 fire, 1d8 positive vs undead",
-            "Bless Weapon (Moon domain)": "2d6 magic vs undead, shapechangers", "Divine Shield": "Cha bonus to AC",
+            "Bless Weapon (scroll, +3)": "weapon +3", "Bless Weapon (Sun domain)": "1d8 fire, 1d8 divine vs undead",
+            "Bless Weapon (Moon domain)": "2d6 divine vs undead, shapechangers", "Divine Shield": "Cha bonus to AC",
             "Divine Might": "Cha bonus to damage", "Power Attack": "-5 AB, +5 damage",
             "Improved Power Attack": "-10 AB, +10 damage", "Expertise": "+5 AC, -5 AB",
             "Improved Expertise": "+10 AC, -10 AB"}.get(name, "")
@@ -811,13 +811,13 @@ def items(state, nums):
             it.weapon_enh = 1
         elif n == "Bless Weapon (Paladin)":
             it.weapon_enh = _bless_paladin(cl)
-            it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders", "2d6 vs Dragons"] if cl >= 13 else [])
+            it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders", "2d6 Divine vs Dragons"] if cl >= 13 else [])
         elif n == "Bless Weapon (scroll, +3)":
             it.weapon_enh = 3
         elif n == "Bless Weapon (Sun domain)":
-            it.dmg_bonus, it.vs = ["1d8 Fire"], ["1d8 Positive vs Undead"]
+            it.dmg_bonus, it.vs = ["1d8 Fire"], ["1d8 Divine vs Undead"]     # every "vs" of Bless Weapon is divine (user, 2026-12-22)
         elif n == "Bless Weapon (Moon domain)":
-            it.vs = ["2d6 Magical vs Undead", "2d6 Magical vs Shapechangers"]
+            it.vs = ["2d6 Divine vs Undead", "2d6 Divine vs Shapechangers"]
         elif n == "Keen Edge":
             ab, mc = _keen_table(nums.level)
             it.weapon_keen, it.weapon_attack, it.weapon_massive = True, ab, mc
