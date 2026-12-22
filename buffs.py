@@ -548,6 +548,10 @@ def _shape(it, nums, n):
                 it.notes.append("Monolithic shapes are for pure Druids")
         if dr < lvl:
             it.notes.append(f"needs Druid {lvl}")
+        if SHAPES.HASTED.get(n[17:]):             # PGCC 2026-12-22, Druid 30: "Hasted", AC 43 = 10 + Dex 19 + 10 + 4
+            it.ac.append(("dodge", 4))
+            it.properties = list(getattr(it, "properties", []) or []) + ["Haste"]
+            it.notes.append("hasted: +4 dodge AC and +1 attack a round")
     else:
         s, d, c, atk, extra = SHAPES.PLANT[n[13:]]
         it.ab_bonus = SHAPES.PLANT_AB[n[13:]]        # PGCC 2026-12-22: Shambling Mound +36 = BAB 16 + Str 15 + 5
@@ -718,6 +722,9 @@ def items(state, nums):
             it.notes.append("restricted enchantment: your weapon is already magical, so it doesn't take")
             continue
         if n == "Haste":
+            if any(SHAPES.HASTED.get(x.split(": ", 1)[-1]) for x in names if x.startswith("Elemental shape: ")):
+                it.notes.append("the shape is hasted already: Haste doesn't add to it")
+                continue
             it.ac.append(("dodge", 4))
             it.notes.append("+1 attack per round")
         elif n == "Mage Armor":

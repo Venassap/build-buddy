@@ -18,7 +18,8 @@ ELEMENTAL = {
                       {"Acid": 50, "Fire": 100, "Slashing": 10, "Piercing": 10}, {"Electrical": 100}, 3, []),
     "Earth (Elder)": (20, 40, 10, 30, 10, "2d12 + 15 bludgeoning", {"Slashing": 10, "Piercing": 10}, {"Sonic": 100}, 0,
                       ["Large", "DR 5/-", "knockdown immunity"]),
-    "Air (Elder)": (20, 26, 38, 22, 9,     # PGCC 2026-12-22: AC 33 = 10 + Dex 14 + 9 (the wiki says 13)
+    "Air (Elder)": (20, 26, 38, 22, 9,     # PGCC 2026-12-22: AC 33 = 10 + Dex 14 + 9 (the wiki says 13); Cat's Grace
+                                           # gave +2 AC, so Dex isn't capped
                      "2d6 + 8 bludgeoning + 2d6 sonic", {}, {"Cold": 100}, 0, ["Huge"]),
     # Monolithic: pure Druid 28, +3 AB
     "Fire (Monolithic)": (28, 38, 32, 34, 9, "2d8 + 10 bludgeoning + 20 fire",
@@ -30,7 +31,7 @@ ELEMENTAL = {
     "Earth (Monolithic)": (28, 50, 10, 34, 15, "2d12 + 20 bludgeoning", {"Slashing": 25, "Piercing": 25}, {"Sonic": 150}, 0,
                            ["knockdown immunity", "damage resistance 10/- bludgeoning, slashing, piercing", "Knockdown feat"]),
     "Air (Monolithic)": (28, 26, 48, 26, 10, "2d6 + 8 bludgeoning + 2d10 sonic", {"Magical": 10}, {"Cold": 100}, 0,
-                         ["Haste (+4 dodge)", "aura: DC 14 Will or stunned 1 round"]),
+                         ["aura: DC 14 Will or stunned 1 round"]),      # its Haste: HASTED
 }
 
 # Epic Plant Shape (21, Wis 25): all Large, dodge +20, regen 3, the staff gives +2 soft Str / Dex / Con
@@ -42,6 +43,8 @@ PLANT = {
     "Fungal Shambler": (46, 16, 24, "Shambler Slam: 1d6 + Str + 2d10 bludgeoning; the staff's +5 AB", []),
 }
 PLANT_AB = {"Shambling Mound": 5, "Deep Fungal Shambler": 4, "Fungal Shambler": 5}   # PGCC 2026-12-22: on the sheet
+
+HASTED = {"Air (Monolithic)": True}     # PGCC 2026-12-22: "Hasted" in its effects
 
 # a shape's hit, as the PGCC showed it (the user, 2026-12-22, Druid 21): (weapon, dice, damage added to Str). Elementals
 # hit with fists (1d3) plus a "Damage Increased" effect, the plants with a slam. All of it doubles on a critical
