@@ -700,8 +700,8 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"<b>Slots</b>. {ui('Overview')} at the top shows every item and the totals.",
         "<b>The weapon</b> (or armour's base AC, or shield).",
         "<b>Essences</b> on a melee weapon in a hand: one permanent, one temporary. They add damage and use "
-        "no motes. Build Buddy warns you when a buff (Corrupt Weapon, Elemental Weapon, Darkfire…) removes "
-        "the temporary one, or a permanent one replaces damage the weapon came with.",
+        "no motes. Build Buddy warns you when a buff (Elemental Weapon, Darkfire…) removes "
+        "the temporary one, when to put it on after Corrupt Weapon, or a permanent one replaces damage the weapon came with.",
         "<b>The item's properties</b>: paste them from the item's window in the game, or type shorthand like "
         "<b>+1 Str, Con, Wis</b> or <b>+1 AC</b>.",
         "<b>What Build Buddy read</b>, line by line. Anything it didn't understand is in yellow or red.",

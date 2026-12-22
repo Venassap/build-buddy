@@ -2,8 +2,9 @@
 damage essence. They don't use Dweomercraft motes. The amounts and damage types are the Alchemy ones the Assembly
 Template uses (data/wiki/assembly_template.json).
 
-- A buff that puts temporary damage on the weapon (Corrupt Weapon, Elemental Weapon, Darkfire, Deafening Clang,
-  Bless Weapon...) removes the temporary essence.
+- A buff that puts temporary damage on the weapon (Elemental Weapon, Darkfire, Deafening Clang, Bless Weapon...)
+  removes the temporary essence. Corrupt Weapon removes one that's already on, but an essence put on after it stays,
+  and both count (the user, 2026-12-22).
 - Some weapons come with their permanent essence used: a built-in elemental damage property (1d10 Acid on a high
   level weapon). A permanent essence replaces it, which is usually worse.
 Defensive essences (wiki Alchemy page, read 2026-12-18; the user's PGCC test 2026-12-18): 5/- resistance to one
@@ -23,9 +24,14 @@ DEFENSIVE = ("Acid", "Cold", "Divine", "Electrical", "Entropy", "Fire", "Negativ
              "Sonic")        # wiki Alchemy, Defensive Essence: all 5/-
 PHYSICAL = ("bludgeoning", "piercing", "slashing", "physical")
 # weapon buffs whose damage goes in the temporary essence's place (user, 2026-12-10: "anything that gives a temporary
-# damage bonus, such as Corrupt Weapon")
-TEMP_DAMAGE_BUFFS = ("Corrupt Weapon", "Elemental Weapon", "Darkfire", "Deafening Clang", "Bless Weapon (Paladin)",
+# damage bonus"; not Corrupt Weapon after all: AFTER_BUFFS)
+TEMP_DAMAGE_BUFFS = ("Elemental Weapon", "Darkfire", "Deafening Clang", "Bless Weapon (Paladin)",
                      "Bless Weapon (scroll, +3)", "Bless Weapon (Sun domain)", "Bless Weapon (Moon domain)")
+
+
+# these remove a temporary essence already on the weapon, but one put on after them stays and both count (the user,
+# 2026-12-22, correcting 2026-12-10)
+AFTER_BUFFS = ("Corrupt Weapon",)
 
 
 def options(kind):
@@ -125,4 +131,8 @@ def lines(saved, slot, item_damage=(), buff_names=()):
                         "while that's on.")
         else:
             add.append(f"{e['temporary']} (temporary essence)")
+            first = [b for b in buff_names if b in AFTER_BUFFS]
+            if first:
+                warn.append(f"Put the temporary essence on after {' and '.join(first)}, not before: "
+                            f"{' and '.join(first)} removes an essence that's already on the weapon. Then both count.")
     return add, drop, warn

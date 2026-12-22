@@ -2282,6 +2282,13 @@ check("...Elemental Weapon on: the temporary essence is gone, and a note says so
       ("1d6 Sonic (temporary essence)" in _wa["extra"],
        [n for n in _wa["notes"] if "temporary essence" in n]),
       (False, ["Elemental Weapon removes the temporary essence (1d6 Sonic): Numbers leaves it out while that's on."]))
+_es.buffs = {"active": ["Corrupt Weapon"]}
+_wa = N.Buffed(R.Planner(D, _es), 16).weapon_attack()
+check("The user, 2026-12-22: Corrupt Weapon and a temporary essence put on after it both count, with the order tip",
+      ("1d6 Sonic (temporary essence)" in _wa["extra"], any("Corrupt" in x for x in _wa["extra"]),
+       [n for n in _wa["notes"] if "temporary essence" in n]),
+      (True, True, ["Put the temporary essence on after Corrupt Weapon, not before: Corrupt Weapon removes an essence "
+                    "that's already on the weapon. Then both count."]))
 check("...essences aren't item properties, so they use no motes (the item's text is untouched)",
       (_es.gear["Main hand"]["text"], [l for l in N.Geared(R.Planner(D, _es), 16).gear.items["Main hand"].damage]),
       ("Keen\nDamage Bonus: Acid 1d10", ["1d10 Acid"]))
