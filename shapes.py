@@ -36,7 +36,9 @@ ELEMENTAL = {
                            ["aura: 2d10 cold"]),
     "Earth (Monolithic)": (28, 50, 10, 34, 15, "fists + Str + 2d10 bludgeoning (PGCC; the wiki says 2d12)", {"Slashing": 25, "Piercing": 25}, {"Sonic": 150}, 0,
                            ["knockdown immunity", "damage resistance 10/- bludgeoning, slashing, piercing", "Knockdown feat"]),
-    "Air (Monolithic)": (28, 26, 48, 26, 10, "2d6 + 8 bludgeoning + 2d10 sonic", {"Magical": 10}, {"Cold": 100}, 0,
+    # PGCC log 2026-12-22 vs a Barbarian with DR 7: Sonic 3 to 10 (2d6, not the wiki's 2d10); the physical part was hidden
+    # by the DR, so its hits aren't counted yet. 4 attacks: +42/+37/+32/+27 (its Haste's attack comes last)
+    "Air (Monolithic)": (28, 26, 48, 26, 10, "fists + Str + bludgeoning (not known yet) + 2d6 sonic", {"Magical": 10}, {"Cold": 100}, 0,
                          ["aura: DC 14 Will or stunned 1 round"]),      # its Haste: HASTED
 }
 
