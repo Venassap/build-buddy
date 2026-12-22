@@ -4257,6 +4257,10 @@ check("PGCC 2026-12-22 Druid 21 shapes: AC, HP, saves, AB and the average hit (l
 check("PGCC 2026-12-22 Druid 15, Bear totem shape: AC 28, AB +21, fists 1d3 + 10 (log: 12, 13, 12, 12)",
       _druid(15, "Totem shape", "Bear", Str=10, Dex=10, Con=10, Int=8, Wis=23, Cha=8)[3:], [21, "Unarmed", 12.0])
 check("...and its AC 28", _druid(15, "Totem shape", "Bear", Str=10, Dex=10, Con=10, Int=8, Wis=23, Cha=8)[0], 28)
+_hj = dict(Str=10, Dex=10, Con=10, Int=10, Wis=19, Cha=9)
+check("PGCC 2026-12-22 Druid 16, Huge Fire / Water / Earth / Air: AC, HP, saves, AB",
+      [_druid(16, f"Elemental shape: {s} (Huge)", **_hj)[:4] for s in ("Fire", "Water", "Earth", "Air")],
+      [[20, 176, [13, 10, 14], 19], [22, 192, [14, 11, 14], 19], [17, 224, [16, 5, 14], 25], [27, 192, [14, 14, 14], 21]])
 _ma = dict(Str=10, Dex=10, Con=10, Int=10, Wis=19, Cha=12)
 check("PGCC 2026-12-22 Druid 30, Monolithic Air (hasted): AC 43, HP 480, saves 25 / 30 / 21, AB +42 (log; sheet +39)",
       _druid(30, "Elemental shape: Air (Monolithic)", **_ma)[:4], [43, 480, [25, 30, 21], 42])
@@ -4271,8 +4275,8 @@ def _mono(*more):
 check("...Haste on top adds no more AC; the shape gets its extra attack either way",
       (_mono("Haste").ac()[0] - _mono().ac()[0], DM.extra_attacks(_mono()).count("Haste"),
        DM.extra_attacks(_mono("Haste")).count("Haste")), (0, 1, 1))
-check("A shape the PGCC hasn't shown yet: no made-up damage",
-      DM.per_round(*fistb([("Druid", 30)], active=["Elemental shape: Fire (Elder)"]), 40).damage_known, False)
+check("A shape the PGCC hasn't shown yet: no made-up damage (Water Monolithic)",
+      DM.per_round(*fistb([("Druid", 30)], active=["Elemental shape: Water (Monolithic)"]), 40).damage_known, False)
 
 # themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
 import themes as THM

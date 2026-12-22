@@ -8,10 +8,11 @@ SHAPE_HITS. The other elemental shapes are from the wiki (Monolithic Fire and Ai
 
 # name: (Druid level, Str, Dex, Con, dodge AC, attack, {immunity: %}, {vulnerability: %}, regen, extras)
 ELEMENTAL = {
-    "Fire (Huge)": (16, 24, 20, 16, 11, "2d8 + 4 bludgeoning + 2d8 fire", {"Fire": 100}, {"Cold": 50}, 0, []),
-    "Water (Huge)": (16, 24, 22, 19, 10, "2d8 + 3 bludgeoning + 2d6 cold", {"Acid": 50, "Fire": 100}, {"Electrical": 50}, 2, []),
+    # PGCC 2026-12-22, Druid 16: AC 20 / 22 / 17 / 27 = 10 + Dex + 5 / 6 / 7 / 8 (the wiki says 11 / 10 / 7 / 12)
+    "Fire (Huge)": (16, 24, 20, 16, 5, "2d8 + 4 bludgeoning + 2d8 fire", {"Fire": 100}, {"Cold": 50}, 0, []),
+    "Water (Huge)": (16, 24, 22, 19, 6, "2d8 + 3 bludgeoning + 2d6 cold", {"Acid": 50, "Fire": 100}, {"Electrical": 50}, 2, []),
     "Earth (Huge)": (16, 36, 10, 22, 7, "2d10 + 13 bludgeoning", {"Slashing": 5, "Piercing": 5}, {"Sonic": 50}, 0, ["Large"]),
-    "Air (Huge)": (16, 19, 28, 19, 12, "2d6 + 4 bludgeoning + 2d6 sonic", {}, {"Cold": 50}, 0, []),
+    "Air (Huge)": (16, 19, 28, 19, 8, "2d6 + 4 bludgeoning + 2d6 sonic", {}, {"Cold": 50}, 0, []),
     "Fire (Elder)": (20, 28, 26, 26, 13, "2d8 + 5 bludgeoning + 2d2 fire",
                      {"Fire": 100, "Bludgeoning": 10, "Piercing": 10, "Slashing": 10}, {"Cold": 100}, 0, []),
     "Water (Elder)": (20, 30, 22, 26, 10, "2d8 + 8 bludgeoning + 2d8 cold",
@@ -50,6 +51,12 @@ HASTED = {"Air (Monolithic)": True}     # PGCC 2026-12-22: "Hasted" in its effec
 # hit with fists (1d3) plus a "Damage Increased" effect, the plants with a slam. All of it doubles on a critical
 # (Shambling Mound: 61 on a critical). Shapes not here: their damage isn't covered yet.
 SHAPE_HITS = {
+    # Druid 16 logs: the wiki's dice on top of fists + Str (Fire: 12-17 Physical + 11-15 Fire; Water: 11-20 + 7-8 Cold;
+    # Earth: 19-32; Air: 7-13 + 4-11 Sonic)
+    "Fire (Huge)": ("Unarmed", "1d3", ["2d8 Physical", "2d8 Fire"]),
+    "Water (Huge)": ("Unarmed", "1d3", ["2d8 Physical", "2d6 Cold"]),
+    "Earth (Huge)": ("Unarmed", "1d3", ["2d10 Physical"]),
+    "Air (Huge)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),
     "Earth (Elder)": ("Unarmed", "1d3", ["2d12 Physical"]),                       # log: 32, 28, 30 with Str +15
     "Air (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),             # log: 18-20 Physical + 6-9 Sonic, Str +8
     "Shambling Mound": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
