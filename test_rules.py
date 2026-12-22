@@ -3393,6 +3393,11 @@ check("Aasimar Archon (Human): its label, 2 Major + 1 Minor, +2 Listen from its 
       ("Aasimar (Human, Archon Heritage)", (2, 1), 2))
 check("an Archon Aasimar can't be Chaotic", any("Archon Heritage can't be Chaotic" in x.text
       for x in R.Planner(D, _tmpl("Human", "Aasimar", "Archon", "CG")).problems()), True)
+_p = R.Planner(D, _tmpl("Human", "Aasimar", "Eladrin", "CG"))
+check("PGCC 2026-12-22: Eladrin Aasimar has Skill Affinity (Perform) +2; only the amounts and Blur are left to check",
+      (dict(N.Numbers(_p, 30).skill("Perform")[1]).get("Skill Affinity (Perform)"),
+       [x.text for x in _p.problems() if "not checked in game" in x.text]),
+      (2, ["Aasimar: the immunity and resistance amounts and Blur, not checked in game yet."]))
 check("an Aasimar with no Heritage: pick one", any("pick a Heritage" in x.text for x in R.Planner(D, _tmpl("Human", "Aasimar")).problems()), True)
 _g = N.Geared(R.Planner(D, _tmpl("Moon Elf", "Tiefling", "Abyssal", "CE")), 30)
 check("Abyssal Tiefling: 10% electrical immunity, 5/- acid, cold, electrical and fire (PGCC)",

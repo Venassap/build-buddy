@@ -10,7 +10,7 @@
     "Aasimon": {"feats": ["Skill Affinity (Leadership)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Virtue (no cooldown)"},
     "Archon": {"not": "Chaotic", "feats": ["Skill Affinity (Listen)"], "immune": {"Electrical": 15}, "resist": {"Electrical": 10}, "innate": "Continual Flame (no cooldown), Protection from Evil (1/rest)"},
     "Divine": {"feats": ["Skill Affinity (Leadership)"], "immune": {"Divine": 5, "Negative": 5}, "resist": {"Divine": 5, "Negative": 5}, "innate": "Sacred Flame (no cooldown)"},
-    "Eladrin": {"not": "Lawful", "feats": ["Skill Affinity (Perform)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Blur (5 minute cooldown)", "unchecked": "offered in the PGCC to a non-Lawful Aasimar; its bonuses are from the wiki"},
+    "Eladrin": {"not": "Lawful", "feats": ["Skill Affinity (Perform)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Blur (5 minute cooldown)", "unchecked": "the immunity and resistance amounts and Blur", "checked": "PGCC 2026-12-22 (user): Skill Affinity (Perform) +2, Electrical immunity and a damage resistance on the sheet"},
     "Guardinal": {"feats": ["Skill Affinity (Animal Empathy)"], "immune": {"Acid": 5, "Cold": 5}, "resist": {"Acid": 5, "Cold": 5}, "innate": "One with the Land (1/rest)"}
    }
   },
