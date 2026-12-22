@@ -39,7 +39,7 @@ function h(tag, props, ...kids) {
 // ---------------------------------------------------------------- Python
 /** Start a Python of its own: {ready, ask(name, ...args), stop()}. said(text) hears what it's busy with. */
 function startPython(said) {
-  const worker = new Worker("worker.js?v=5b239c581f88", { type: "module" });
+  const worker = new Worker("worker.js?v=bf6e79f45160", { type: "module" });
   const waiting = new Map();
   let asked = 0;
   const ready = new Promise((ok, fail) => {
@@ -65,7 +65,7 @@ const { ready: python, ask } = startPython(text => { const s = $("step"); if (s)
 
 // What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
 // Only for the same version of Build Buddy and the same build; every change throws it away first.
-const VERSION = "5b239c581f88";
+const VERSION = "bf6e79f45160";
 let views = null;
 const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
 let viewJob;
