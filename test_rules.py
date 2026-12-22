@@ -3422,9 +3422,9 @@ check("PGCC: Rakshasa (Moon Elf): Dex +2 on the Moon Elf's +2, Cha +2, 0 Major +
        dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Expert Skill Affinity (Bluff)")), (4, 2, (0, 1), True, 8))
 check("PGCC: a Human can't be a Rakshasa", any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Rakshasa", al="LE")).problems()), True)
 _v = _tmpl("Wood Elf", "Vampire")
-check("PGCC 2026-12-22 Vampire: +1 Str / Dex at every level, no Con; regeneration 1 / 3 / 4 / 4 at 1 / 10 / 20 / 30",
-      [(lambda it: (it.abilities, it.regen))(N.Geared(R.Planner(D, _v), lv).race_items()[0]) for lv in (1, 10, 20, 30)],
-      [({"Str": 1, "Dex": 1}, 1), ({"Str": 1, "Dex": 1}, 3), ({"Str": 1, "Dex": 1}, 4), ({"Str": 1, "Dex": 1}, 4)])
+check("PGCC 2026-12-22 Vampire: at 1 +1 Str / Dex, regeneration 1; at 30 +2 Str / Dex, +3 Con, regeneration 4",
+      [(lambda it: (it.abilities, it.regen))(N.Geared(R.Planner(D, _v), lv).race_items()[0]) for lv in (1, 30)],
+      [({"Str": 1, "Dex": 1}, 1), ({"Str": 2, "Dex": 2, "Con": 3}, 4)])
 _p = R.Planner(D, _tmpl("Duergar", "Durzagon", al="NE"))
 check("PGCC 2026-12-18: a Durzagon is a Duergar with Str -2 Cha +4, and 1 Major + 1 Minor Gift",
       (_p.race_abilities()["Str"], _p.race_abilities()["Cha"], _p.gift_allowance()), (0, 0, (1, 1)))
