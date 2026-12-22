@@ -63,7 +63,7 @@ class Weapon:
     def averages(self, lines):
         """(a normal hit, a critical)"""
         wa = self.wa
-        base = N.dice_average(wa["damage"])
+        base = N.dice_average(wa["damage"]) + sum(N.dice_average(x.split()[0]) for x in wa.get("shape_dice", []))
         hit = base + sum(v for v, _ in lines)
         crit = base * wa["mult"] + sum(N.dice_average(x) for x, _ in wa["crit_dice"])
         for v, name in lines:
@@ -211,7 +211,8 @@ def unarmed(out, n, ac, less, extras, w):
     for what, i in steps:
         out.attacks.append(Attack(what, top - 5 * i, ac, threat, hit, crit))
     if not w:
-        out.notes.append("A Druid shape's damage isn't covered yet, so this shows your chance to hit.")
+        out.notes.append("This shape's damage isn't covered yet (only Elder Earth and Air and the plant shapes are), so this shows your "
+                         "chance to hit.")
     elif any(is_single(name) for _, name in w.lines):
         out.notes.append(SINGLE_NOTE)
 

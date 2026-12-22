@@ -3979,7 +3979,7 @@ def open_hand(tiers, gloves=True):
 check("PGCC 2026-12-22, Monk 24 Spiritual Novice: Open Hand of Deliverance +1 Force, on gloves only",
       (open_hand(["Novice"]), open_hand(["Novice"], gloves=False)),
       ((["1 Force (Open Hand of Deliverance, if it's on)"], False), ([], True)))
-check("A Druid shape has its own attacks: no made-up damage", DM.per_round(*fistb([("Druid", 30)], active=["Totem shape"]), 40).damage_known, False)
+check("The totem shape fights with fists (PGCC 2026-12-22: Bear, 1d3 + Str)", DM.per_round(*fistb([("Druid", 30)], active=["Totem shape"]), 40).damage_known, True)
 _db.overrides["round"] = {"ac": 55, "on": []}
 check("The target's AC is saved with the build", DM.setup(R.Build.from_json(_db.to_json())), (55, []))
 # the user's Sythoril in game, 2026-12-20: a Halberd, hasted, rolls 45/40/35/30/45; 2d4 massive isn't tripled by x3
@@ -4232,6 +4232,33 @@ check("PGCC 2026-12-22: a Wizard picks 3 + Int bonus spells at 1 (7 with Int 18)
 _hm = lambda n: next(v for k, v in N.Numbers(R.Planner(D, bardb([("Ranger", n)])), n).ranger_lines() if k == "Hunter's Mark")
 check("PGCC 2026-12-22 (combat log, Ranger 30 vs a human favored enemy): Hunter's Mark +2 damage; +1 below 21",
       [_hm(30).endswith("+2 damage for 3 minutes"), _hm(10).endswith("+1 damage")], [True, True])
+
+# the user's PGCC Druid shapes, 2026-12-22 (character sheets and combat logs)
+def _druid(n, buff, totem=None, **base):
+    b = bardb([("Druid", n)])
+    b.base.update(base)
+    b.buffs = {"active": [buff]}
+    if totem:
+        b.overrides["totem"] = totem
+    x = N.Buffed(R.Planner(D, b), n)
+    w = DM.weapons(b, x)
+    return [x.ac()[0], x.hp()[0], [s[1] for s in x.saves()], x.attack_unarmed()[0]] + ([w[0].name, w[0].hit] if w else [])
+
+
+_pa = dict(Str=10, Dex=10, Con=10, Int=8, Wis=25, Cha=8)
+_js = dict(Str=10, Dex=10, Con=10, Int=10, Wis=19, Cha=10)
+check("PGCC 2026-12-22 Druid 21 shapes: AC, HP, saves, AB and the average hit (log)",
+      [_druid(21, "Plant shape: Shambling Mound", **_pa), _druid(21, "Plant shape: Fungal Shambler", **_pa),
+       _druid(21, "Plant shape: Deep Fungal Shambler", **_pa), _druid(21, "Elemental shape: Earth (Elder)", **_js),
+       _druid(21, "Elemental shape: Air (Elder)", **_js)],
+      [[38, 357, [21, 14, 19], 36, "Shambler Slam", 29.5], [34, 336, [20, 10, 19], 40, "Shambler Slam", 33.5],
+       [36, 294, [18, 12, 19], 34, "Deep Shambler Slam", 24.5], [20, 378, [22, 6, 16], 31, "Unarmed", 30.0],
+       [33, 294, [18, 20, 16], 30, "Unarmed", 24.0]])
+check("PGCC 2026-12-22 Druid 15, Bear totem shape: AC 28, AB +21, fists 1d3 + 10 (log: 12, 13, 12, 12)",
+      _druid(15, "Totem shape", "Bear", Str=10, Dex=10, Con=10, Int=8, Wis=23, Cha=8)[3:], [21, "Unarmed", 12.0])
+check("...and its AC 28", _druid(15, "Totem shape", "Bear", Str=10, Dex=10, Con=10, Int=8, Wis=23, Cha=8)[0], 28)
+check("A shape the PGCC hasn't shown yet: no made-up damage",
+      DM.per_round(*fistb([("Druid", 30)], active=["Elemental shape: Fire (Elder)"]), 40).damage_known, False)
 
 # themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
 import themes as THM

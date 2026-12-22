@@ -2090,8 +2090,17 @@ class Geared(Numbers):
         """Fists, in the shape of weapon_attack()'s answer (damage.py reads both). None in a Druid shape: those have their
         own attacks."""
         items = self.gear.all_items()
-        if any(getattr(x, "shape_abil", None) for x in items):
-            return None
+        shape = next((x for x in items if getattr(x, "shape_abil", None)), None)
+        if shape and getattr(shape, "shape", None):
+            import shapes
+            hit = shapes.SHAPE_HITS.get(shape.shape)
+            if not hit:
+                return None
+            ab, parts, seq = self.attack_unarmed()
+            return {"seq": seq, "ab": ab, "parts": parts, "damage": f"{hit[1]} {self.mods['Str']:+d}",
+                    "dparts": [("Str", self.mods["Str"])], "extra": [], "crit": "20 / x2", "shape_dice": hit[2],
+                    "notes": [f"The {shape.shape} shape adds {' and '.join(hit[2])} to every hit (counted)."], "weapon": hit[0], "attacks": self.attacks(), "threat": 20, "mult": 2, "base_mult": 2,
+                    "crit_dice": []}
         small = self.size <= 2
         monk = self.classes.get("Monk", 0)
         dice = next((s if small else m for lv, m, s in self.MONK_FISTS if monk >= lv), "1d2" if small else "1d3")

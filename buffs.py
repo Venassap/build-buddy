@@ -550,11 +550,13 @@ def _shape(it, nums, n):
             it.notes.append(f"needs Druid {lvl}")
     else:
         s, d, c, atk, extra = SHAPES.PLANT[n[13:]]
+        it.ab_bonus = SHAPES.PLANT_AB[n[13:]]        # PGCC 2026-12-22: Shambling Mound +36 = BAB 16 + Str 15 + 5
         ac, regen = 20, 3
         imm, vul = SHAPES.PLANT_COMMON
         s, d, c = s + 2, d + 2, c + 2
     it.shape_abil = {"Str": s, "Dex": d, "Con": c}
-    it.ac.append(("shape", ac))         # like the totem shape: outside the dodge cap (assumed)
+    it.shape = n.split(": ", 1)[1]
+    it.ac.append(("shape", ac))         # outside the dodge cap: PGCC 2026-12-22, the plants' AC = 10 + Dex + 20
     it.regen = max(it.regen, regen)
     it.immunities += [f"{k} {v}%" for k, v in imm.items()]
     it.vulnerable += [f"{k} {v}%" for k, v in vul.items()]

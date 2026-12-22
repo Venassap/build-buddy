@@ -1,7 +1,9 @@
 """Arelith's Druid shapes and totems (wiki Druid page, read 2026-11-26).
 
 A shape replaces Str / Dex / Con with its own (item bonuses still add on top), gives dodge AC and its own attack.
-Not tested in game yet.
+PGCC (the user, 2026-12-22): Elder Earth and Air, the three plant shapes and the Bear totem shape at Druid 15 match
+in Str / Dex / Con, AC, HP, saves and AB, with Air Elder's AC fixed (+9) and the plant staff's AB added. Their hits are in
+SHAPE_HITS. The other elemental shapes are from the wiki (Monolithic Fire and Air's AB were checked earlier).
 """
 
 # name: (Druid level, Str, Dex, Con, dodge AC, attack, {immunity: %}, {vulnerability: %}, regen, extras)
@@ -16,7 +18,8 @@ ELEMENTAL = {
                       {"Acid": 50, "Fire": 100, "Slashing": 10, "Piercing": 10}, {"Electrical": 100}, 3, []),
     "Earth (Elder)": (20, 40, 10, 30, 10, "2d12 + 15 bludgeoning", {"Slashing": 10, "Piercing": 10}, {"Sonic": 100}, 0,
                       ["Large", "DR 5/-", "knockdown immunity"]),
-    "Air (Elder)": (20, 26, 38, 22, 13, "2d6 + 8 bludgeoning + 2d6 sonic", {}, {"Cold": 100}, 0, ["Huge"]),
+    "Air (Elder)": (20, 26, 38, 22, 9,     # PGCC 2026-12-22: AC 33 = 10 + Dex 14 + 9 (the wiki says 13)
+                     "2d6 + 8 bludgeoning + 2d6 sonic", {}, {"Cold": 100}, 0, ["Huge"]),
     # Monolithic: pure Druid 28, +3 AB
     "Fire (Monolithic)": (28, 38, 32, 34, 9, "2d8 + 10 bludgeoning + 20 fire",
                           {"Fire": 100, "Bludgeoning": 25, "Piercing": 25, "Slashing": 25}, {"Cold": 100}, 0,
@@ -33,10 +36,22 @@ ELEMENTAL = {
 # Epic Plant Shape (21, Wis 25): all Large, dodge +20, regen 3, the staff gives +2 soft Str / Dex / Con
 PLANT_COMMON = ({"Cold": 50, "Piercing": 25, "Slashing": 25}, {"Bludgeoning": 10, "Fire": 25})
 PLANT = {
-    "Shambling Mound": (38, 24, 26, "magic staff +5 AB, 2d10 bludgeoning", []),
-    "Deep Fungal Shambler": (36, 20, 20, "magic staff +4 AB, 2d6 bludgeoning/slashing, poison 1d2 Con (DC 26)",
-                             ["3d6 sneak attack", "darkvision", "+12 Hide and Move Silently"]),
-    "Fungal Shambler": (46, 16, 24, "magic staff +5 AB, 2d10 bludgeoning/slashing", []),
+    "Shambling Mound": (38, 24, 26, "Shambler Slam: 1d6 + Str + 2d10 bludgeoning; the staff's +5 AB", []),
+    "Deep Fungal Shambler": (36, 20, 20, "Deep Shambler Slam: 1d6 + Str + 2d6 bludgeoning; the staff's +4 AB; poison 1d2 "
+                             "Con (DC 26)", ["3d6 sneak attack", "darkvision", "+12 Hide and Move Silently"]),
+    "Fungal Shambler": (46, 16, 24, "Shambler Slam: 1d6 + Str + 2d10 bludgeoning; the staff's +5 AB", []),
+}
+PLANT_AB = {"Shambling Mound": 5, "Deep Fungal Shambler": 4, "Fungal Shambler": 5}   # PGCC 2026-12-22: on the sheet
+
+# a shape's hit, as the PGCC showed it (the user, 2026-12-22, Druid 21): (weapon, dice, damage added to Str). Elementals
+# hit with fists (1d3) plus a "Damage Increased" effect, the plants with a slam. All of it doubles on a critical
+# (Shambling Mound: 61 on a critical). Shapes not here: their damage isn't covered yet.
+SHAPE_HITS = {
+    "Earth (Elder)": ("Unarmed", "1d3", ["2d12 Physical"]),                       # log: 32, 28, 30 with Str +15
+    "Air (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),             # log: 18-20 Physical + 6-9 Sonic, Str +8
+    "Shambling Mound": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
+    "Fungal Shambler": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
+    "Deep Fungal Shambler": ("Deep Shambler Slam", "1d6", ["2d6 Bludgeoning"]),
 }
 
 # Totem Druid: the totem shape by Druid level - Str = Dex = Con, dodge AC (counts up to 20), temp HP
