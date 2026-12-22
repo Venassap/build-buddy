@@ -3964,6 +3964,21 @@ def thousand(al):
 check("Thousand Hand Godly Fist: by Spiritual tier (Adept 1d4) and alignment (news: The Way of the Monk)",
       [thousand(a) for a in ("LG", "LN", "LE")],
       [["1d4 Divine", "1d4 Positive"], ["1d4 Positive", "1d4 Negative"], ["1d4 Divine", "1d4 Negative"]])
+
+
+def open_hand(tiers, gloves=True):
+    b = bardb([("Monk", 24)])
+    if gloves:
+        b.gear = {"Gloves": {"name": "Gauntlet", "base": "Gauntlet", "text": "Enhancement Bonus: +1"}}
+    n = N.Geared(R.Planner(D, b), 24)
+    n.feats = set(n.feats) | {"Technique: Open Hand of Deliverance"} | {f"Discipline: Spiritual ({t})" for t in tiers}
+    u = n.unarmed_damage()
+    return [x for x in u["extra"] if "Open Hand" in x], any("Open Hand" in x and "needs gloves" in x for x in u.get("notes", []))
+
+
+check("PGCC 2026-12-22, Monk 24 Spiritual Novice: Open Hand of Deliverance +1 Force, on gloves only",
+      (open_hand(["Novice"]), open_hand(["Novice"], gloves=False)),
+      ((["1 Force (Open Hand of Deliverance, if it's on)"], False), ([], True)))
 check("A Druid shape has its own attacks: no made-up damage", DM.per_round(*fistb([("Druid", 30)], active=["Totem shape"]), 40).damage_known, False)
 _db.overrides["round"] = {"ac": 55, "on": []}
 check("The target's AC is saved with the build", DM.setup(R.Build.from_json(_db.to_json())), (55, []))

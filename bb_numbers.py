@@ -2142,9 +2142,17 @@ class Geared(Numbers):
                          "the other. Its damage types go by your alignment; a Stream changes them.")
             extra += [f"{v} {k} (Thousand Hand Godly Fist, if it's on)" for k in kinds]
             extra.append(f"only {v} Magical vs Outsiders, Fey, Aberrations and Undead (Thousand Hand Godly Fist)")
-        if self.has("Technique: Open Hand of Deliverance"):
-            notes.append("Open Hand of Deliverance adds Force damage unarmed. The feat doesn't say how much, so it isn't "
-                         "counted.")
+        # the user's PGCC test 2026-12-22, Monk 24 with Spiritual Novice: the technique puts "Damage Bonus: Force 1 Damage
+        # (Temporary)" on the gloves, so it needs gloves; +1 Force on each hit in the log. Higher tiers not tested yet
+        if self.has("Technique: Open Hand of Deliverance") and st:
+            if not gl:
+                notes.append("Open Hand of Deliverance's Force damage needs gloves: it goes on them as a temporary "
+                             "property. Its Golden Replica works without.")
+            elif st == 1:
+                extra.append("1 Force (Open Hand of Deliverance, if it's on)")
+            else:
+                notes.append("Open Hand of Deliverance adds Force damage on your gloves: +1 at Spiritual Novice. Higher "
+                             "tiers aren't covered yet, so it isn't counted.")
         if self.oath_damage():                                 # PGCC: "+2 Divine Damage" unarmed
             extra.append(f"{self.oath_damage()} Divine (Paladin Oath, passive)")
         smite = self.divine_smite()                            # wiki: works with melee weapons and unarmed
