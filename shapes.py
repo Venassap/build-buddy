@@ -6,6 +6,9 @@ in Str / Dex / Con, AC, HP, saves and AB, with Air Elder's AC fixed (+9) and the
 SHAPE_HITS. The other elemental shapes are from the wiki (Monolithic Fire and Air's AB were checked earlier).
 """
 
+# Str / Dex / Con and the AC are in Arelith's polymorph.2da (nwsync, read 2026-12-22: STR, DEX, CON, NATURALACBONUS), and
+# all of them here match it. The shapes' slams (ar_it_*_slam) are server-side, not in nwsync: their damage comes from
+# the PGCC logs (SHAPE_HITS), or the wiki where there's none yet.
 # name: (Druid level, Str, Dex, Con, dodge AC, attack, {immunity: %}, {vulnerability: %}, regen, extras)
 ELEMENTAL = {
     # PGCC 2026-12-22, Druid 16: AC 20 / 22 / 17 / 27 = 10 + Dex + 5 / 6 / 7 / 8 (the wiki says 11 / 10 / 7 / 12)
