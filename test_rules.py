@@ -3408,6 +3408,10 @@ check("PGCC 2026-12-22: Rakshasa-heritage Tiefling: Skill Affinity (Bluff) +2, S
       (dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Skill Affinity (Bluff)"), N.Geared(_p, 30).race_items()[0].sr,
        [x.text for x in _p.problems() if "not checked in game" in x.text],
        any("couldn't be found in the PGCC" in x for it in N.Geared(_p, 30).race_items() for x in it.notes)), (2, 12, [], True))
+_p = R.Planner(D, _tmpl("Sun Elf", "Fey'ri", al="LN"))
+check("PGCC 2026-12-22: Fey'ri: Cha +2, Greater Skill Affinity (Bluff) +4, Fire / Cold / Electrical immunity (not Acid)",
+      (_p.abilities(1)["Cha"] - _p.b.base.get("Cha", 8), dict(N.Numbers(_p, 30).skill("Bluff")[1]).get("Greater Skill Affinity (Bluff)"),
+       sorted(N.Geared(_p, 30).race_items()[0].immunities)), (2, 4, ["Cold 15%", "Electrical 15%", "Fire 15%"]))
 check("an Aasimar with no Heritage: pick one", any("pick a Heritage" in x.text for x in R.Planner(D, _tmpl("Human", "Aasimar")).problems()), True)
 _g = N.Geared(R.Planner(D, _tmpl("Moon Elf", "Tiefling", "Abyssal", "CE")), 30)
 check("Abyssal Tiefling: 10% electrical immunity, 5/- acid, cold, electrical and fire (PGCC)",
