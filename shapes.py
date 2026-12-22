@@ -55,7 +55,9 @@ HASTED = {"Air (Monolithic)": True}     # PGCC 2026-12-22: "Hasted" in its effec
 SHAPE_HITS = {
     # Druid 16 logs: the wiki's dice on top of fists + Str (Fire: 12-17 Physical + 11-15 Fire; Water: 11-20 + 7-8 Cold;
     # Earth: 19-32; Air: 7-13 + 4-11 Sonic)
-    "Fire (Huge)": ("Unarmed", "1d3", ["2d8 Physical", "2d8 Fire"]),
+    # Huge Fire, 18 hits: Fire 3-15 (8.4 on average: 2d8, as the wiki says); Physical 2-12 over fists + Str (7.1: 2d6,
+    # not the wiki's 2d8). 24.6 a hit in the log, 25 here
+    "Fire (Huge)": ("Unarmed", "1d3", ["2d6 Physical", "2d8 Fire"]),
     "Water (Huge)": ("Unarmed", "1d3", ["2d8 Physical", "2d6 Cold"]),
     "Earth (Huge)": ("Unarmed", "1d3", ["2d10 Physical"]),
     "Air (Huge)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),
