@@ -36,9 +36,9 @@ ELEMENTAL = {
                            ["aura: 2d10 cold"]),
     "Earth (Monolithic)": (28, 50, 10, 34, 15, "fists + Str + 2d10 bludgeoning (PGCC; the wiki says 2d12)", {"Slashing": 25, "Piercing": 25}, {"Sonic": 150}, 0,
                            ["knockdown immunity", "damage resistance 10/- bludgeoning, slashing, piercing", "Knockdown feat"]),
-    # PGCC log 2026-12-22 vs a Barbarian with DR 7: Sonic 3 to 10 (2d6, not the wiki's 2d10); the physical part was hidden
-    # by the DR, so its hits aren't counted yet. 4 attacks: +42/+37/+32/+27 (its Haste's attack comes last)
-    "Air (Monolithic)": (28, 26, 48, 26, 10, "fists + Str + bludgeoning (not known yet) + 2d6 sonic", {"Magical": 10}, {"Cold": 100}, 0,
+    # PGCC logs 2026-12-22 (a Barbarian with DR 7, then an Ancient Dire Bear without): Sonic 2 to 10 (2d6, not the wiki's
+    # 2d10); Physical 11 to 20 over fists + Str 8, about 15 (1d10 fits, not the wiki's 2d6). 4 attacks: +42/+37/+32/+27
+    "Air (Monolithic)": (28, 26, 48, 26, 10, "fists + Str + about 1d10 bludgeoning + 2d6 sonic (from the PGCC logs)", {"Magical": 10}, {"Cold": 100}, 0,
                          ["aura: DC 14 Will or stunned 1 round"]),      # its Haste: HASTED
 }
 
@@ -74,6 +74,8 @@ SHAPE_HITS = {
     "Fire (Monolithic)": ("Unarmed", "1d3", ["2d8 Physical", "20 Fire"]),
     "Water (Monolithic)": ("Unarmed", "1d3", ["2d6 Physical", "15 Cold"]),
     "Earth (Monolithic)": ("Unarmed", "1d3", ["2d10 Physical"]),
+    # Monolithic Air vs the bear, 13 hits: 21.0 a hit (22.5 here); the exact physical dice aren't known
+    "Air (Monolithic)": ("Unarmed", "1d3", ["1d10 Physical", "2d6 Sonic"]),
     # Elder Fire: the dice aren't known, these fit 17 hits (Fire 8-20, about 14; Physical about 6.5 over 1d3 + Str)
     "Fire (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d8+4 Fire"]),            # log: 8-15 Physical over 1d3 + 10, 3-9 Cold                       # log: 32, 28, 30 with Str +15
     "Air (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),             # log: 18-20 Physical + 6-9 Sonic, Str +8

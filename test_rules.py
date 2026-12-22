@@ -4283,9 +4283,9 @@ check("...Haste on top adds no more AC; the shape gets its extra attack either w
       (_mono("Haste").ac()[0] - _mono().ac()[0], DM.extra_attacks(_mono()).count("Haste"),
        DM.extra_attacks(_mono("Haste")).count("Haste")), (0, 1, 1))
 check("PGCC 2026-12-22 Druid 30, Monolithic Fire / Water / Earth: AC, HP, saves, AB (log), average hit (log 44.75 / 37.7 / 31.9)",
-      [_druid(30, f"Elemental shape: {s} (Monolithic)", **_ma) for s in ("Fire", "Water", "Earth")],
+      [_druid(30, f"Elemental shape: {s} (Monolithic)", **_ma) for s in ("Fire", "Water", "Earth", "Air")],
       [[30, 600, [29, 22, 21], 37, "Unarmed", 45.0], [29, 540, [27, 19, 21], 36, "Unarmed", 37.0],
-       [25, 600, [29, 11, 21], 43, "Unarmed", 33.0]])
+       [25, 600, [29, 11, 21], 43, "Unarmed", 33.0], [43, 480, [25, 30, 21], 42, "Unarmed", 22.5]])
 
 # themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
 import themes as THM
