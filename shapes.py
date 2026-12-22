@@ -14,8 +14,8 @@ ELEMENTAL = {
     "Earth (Huge)": (16, 36, 10, 22, 7, "2d10 + 13 bludgeoning", {"Slashing": 5, "Piercing": 5}, {"Sonic": 50}, 0, ["Large"]),
     "Air (Huge)": (16, 19, 28, 19, 8, "2d6 + 4 bludgeoning + 2d6 sonic", {}, {"Cold": 50}, 0, []),
     # PGCC 2026-12-22, Druid 20: Fire AC 25 = 10 + Dex 8 + 7, Water AC 22 = 10 + Dex 6 + 6 (the wiki says 13 and 10).
-    # Fire's fire damage was 12 to 19 a hit in the log, not the wiki's 2d2: not counted until it's known
-    "Fire (Elder)": (20, 28, 26, 26, 7, "2d8 + 5 bludgeoning + fire (12 to 19 a hit in the PGCC)",
+    # Fire's hits (17 in the logs): Fire 8 to 20, about 14 (not the wiki's 2d2); Physical 1d3 + Str + 4 to 11, about 6.5
+    "Fire (Elder)": (20, 28, 26, 26, 7, "fists + Str + about 2d6 bludgeoning + about 2d8 + 4 fire (from the PGCC logs)",
                      {"Fire": 100, "Bludgeoning": 10, "Piercing": 10, "Slashing": 10}, {"Cold": 100}, 0, []),
     "Water (Elder)": (20, 30, 22, 26, 6, "2d8 + 8 bludgeoning + 2d8 cold",
                       {"Acid": 50, "Fire": 100, "Slashing": 10, "Piercing": 10}, {"Electrical": 100}, 3, []),
@@ -60,7 +60,9 @@ SHAPE_HITS = {
     "Earth (Huge)": ("Unarmed", "1d3", ["2d10 Physical"]),
     "Air (Huge)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),
     "Earth (Elder)": ("Unarmed", "1d3", ["2d12 Physical"]),
-    "Water (Elder)": ("Unarmed", "1d3", ["2d8 Physical", "2d8 Cold"]),            # log: 8-15 Physical over 1d3 + 10, 3-9 Cold                       # log: 32, 28, 30 with Str +15
+    "Water (Elder)": ("Unarmed", "1d3", ["2d8 Physical", "2d8 Cold"]),
+    # Elder Fire: the dice aren't known, these fit 17 hits (Fire 8-20, about 14; Physical about 6.5 over 1d3 + Str)
+    "Fire (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d8+4 Fire"]),            # log: 8-15 Physical over 1d3 + 10, 3-9 Cold                       # log: 32, 28, 30 with Str +15
     "Air (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),             # log: 18-20 Physical + 6-9 Sonic, Str +8
     "Shambling Mound": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
     "Fungal Shambler": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
