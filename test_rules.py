@@ -3426,6 +3426,14 @@ check("PGCC 2026-12-22 Vampire at 1 / 10 / 20 / 30: Str / Dex / Con and regenera
       [(lambda it: (it.abilities, it.regen))(N.Geared(R.Planner(D, _v), lv).race_items()[0]) for lv in (1, 10, 20, 30)],
       [({"Str": 1, "Dex": 1}, 1), ({"Str": 1, "Dex": 1, "Con": 2}, 3), ({"Str": 2, "Dex": 2, "Con": 2}, 4),
        ({"Str": 2, "Dex": 2, "Con": 3}, 4)])
+_vf = _tmpl("Human", "Vampire", al="NE")
+_vf.buffs = {"active": ["Vampire: fed"]}
+_vb = N.Buffed(R.Planner(D, _vf), 30)
+check("PGCC 2026-12-22 Vampire 30 after feeding: Con +4, regeneration 6 (hungry: +3 and 4)",
+      (sum(it.abilities.get("Con", 0) for it in _vb.gear.all_items() if it.slot in ("Race", "Buff")),
+       sum(it.regen for it in _vb.gear.all_items() if it.slot in ("Race", "Buff"))), (4, 6))
+check("...the fed buff needs the Vampire Menu (a Vampire's)", ("Vampire Menu" in {D.feat_name(x) for x in R.Planner(D, _vf).owned_all()},
+      "Vampire Menu" in {D.feat_name(x) for x in R.Planner(D, bardb([("Fighter", 30)])).owned_all()}), (True, False))
 _p = R.Planner(D, _tmpl("Duergar", "Durzagon", al="NE"))
 check("PGCC 2026-12-18: a Durzagon is a Duergar with Str -2 Cha +4, and 1 Major + 1 Minor Gift",
       (_p.race_abilities()["Str"], _p.race_abilities()["Cha"], _p.gift_allowance()), (0, 0, (1, 1)))

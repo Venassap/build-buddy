@@ -177,6 +177,7 @@ for _n in SONGS.SONGS:                      # one Bard Song at a time (the last 
     BUFFS[f"Bard Song: {_n}"] = ("Bard Song", "bard song", "Bard Song")
 import shapes as SHAPES
 BUFFS["Totem shape"] = ("Druid shapes", "shape", "Wild Shape")
+BUFFS["Vampire: fed"] = ("Class and feats", None, "Vampire Menu")      # PGCC 2026-12-22: more Con and regeneration
 for _n in SHAPES.ELEMENTAL:
     BUFFS[f"Elemental shape: {_n}"] = ("Druid shapes", "shape", "Elemental Shape")
 for _n in SHAPES.PLANT:
@@ -306,7 +307,7 @@ def describe(name, cl, level, feats=()):
         if "Ranger" in feats:
             return "Ranger: 1d4 bleeding on the weapon; -3 Ref, -2 AC"
         return "+2 AB/dmg, +2 Will, -3 Ref, -2 AC (more with Transmutation focus)"
-    return {"Haste": "+4 dodge AC, +1 attack", "Mage Armor": "+1 of each AC type",
+    return {"Haste": "+4 dodge AC, +1 attack", "Vampire: fed": "after feeding: regeneration +1 at 20, +2 at 25, and Con +1 at 30", "Mage Armor": "+1 of each AC type",
             "Greater Mage Armor": "+2 of each AC type", "Epic Mage Armor": "+5 of each AC type",
             "Shield": "+4 deflection AC", "Stoneskin": "DR 10/+5", "Improved Invisibility": "50% concealment",
             "Displacement": "50% concealment", "Tenser's Transformation": "fighter BAB, +5 Fort",
@@ -720,6 +721,20 @@ def items(state, nums):
         it = make(n)
         if n in RESTRICTED and magical:
             it.notes.append("restricted enchantment: your weapon is already magical, so it doesn't take")
+            continue
+        if n == "Vampire: fed":
+            t = nums.p.template() if hasattr(nums, "p") else None
+            if not t or t[0] != "Vampire":
+                it.notes.append("only for Vampires")
+                continue
+            for at, gain in sorted((int(k), v) for k, v in (t[1].get("fed_by_level") or {}).items()):
+                if at <= nums.level:
+                    for k, v in gain.items():
+                        if k == "regen":
+                            it.regen += v
+                        else:
+                            it.abilities[k] = it.abilities.get(k, 0) + v
+            it.notes.append("after feeding: the wiki's numbers (PGCC at 30: Con +4, regeneration 6)")
             continue
         if n == "Haste":
             if any(SHAPES.HASTED.get(x.split(": ", 1)[-1]) for x in names if x.startswith("Elemental shape: ")):
