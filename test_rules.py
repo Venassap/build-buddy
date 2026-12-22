@@ -3428,7 +3428,8 @@ check("Vampire at 30: soft Str +2 Dex +2 Con +4, 6 regeneration; at 9: Str +1 De
 _p = R.Planner(D, _tmpl("Duergar", "Durzagon", al="NE"))
 check("PGCC 2026-12-18: a Durzagon is a Duergar with Str -2 Cha +4, and 1 Major + 1 Minor Gift",
       (_p.race_abilities()["Str"], _p.race_abilities()["Cha"], _p.gift_allowance()), (0, 0, (1, 1)))
-check("PGCC: a Human isn't offered Vampire", any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Vampire")).problems()), True)
+check("PGCC 2026-12-22: a Neutral Evil Human can be a Vampire (a True Neutral one wasn't offered it)",
+      any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Vampire", al="NE")).problems()), False)
 check("Fey'ri is made from a Sun Elf only", any("can't be made from a Moon Elf" in x.text
       for x in R.Planner(D, _tmpl("Moon Elf", "Fey'ri", al="CE")).problems()), True)
 check("Genasi: Earth Genasi gets Darkvision and +2 Search", [D.feat_name(x) for x in R.Planner(D, _tmpl("Human", "Earth Genasi")).granted_at(1)][-2:],
