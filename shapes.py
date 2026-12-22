@@ -13,9 +13,11 @@ ELEMENTAL = {
     "Water (Huge)": (16, 24, 22, 19, 6, "2d8 + 3 bludgeoning + 2d6 cold", {"Acid": 50, "Fire": 100}, {"Electrical": 50}, 2, []),
     "Earth (Huge)": (16, 36, 10, 22, 7, "2d10 + 13 bludgeoning", {"Slashing": 5, "Piercing": 5}, {"Sonic": 50}, 0, ["Large"]),
     "Air (Huge)": (16, 19, 28, 19, 8, "2d6 + 4 bludgeoning + 2d6 sonic", {}, {"Cold": 50}, 0, []),
-    "Fire (Elder)": (20, 28, 26, 26, 13, "2d8 + 5 bludgeoning + 2d2 fire",
+    # PGCC 2026-12-22, Druid 20: Fire AC 25 = 10 + Dex 8 + 7, Water AC 22 = 10 + Dex 6 + 6 (the wiki says 13 and 10).
+    # Fire's fire damage was 12 to 19 a hit in the log, not the wiki's 2d2: not counted until it's known
+    "Fire (Elder)": (20, 28, 26, 26, 7, "2d8 + 5 bludgeoning + fire (12 to 19 a hit in the PGCC)",
                      {"Fire": 100, "Bludgeoning": 10, "Piercing": 10, "Slashing": 10}, {"Cold": 100}, 0, []),
-    "Water (Elder)": (20, 30, 22, 26, 10, "2d8 + 8 bludgeoning + 2d8 cold",
+    "Water (Elder)": (20, 30, 22, 26, 6, "2d8 + 8 bludgeoning + 2d8 cold",
                       {"Acid": 50, "Fire": 100, "Slashing": 10, "Piercing": 10}, {"Electrical": 100}, 3, []),
     "Earth (Elder)": (20, 40, 10, 30, 10, "2d12 + 15 bludgeoning", {"Slashing": 10, "Piercing": 10}, {"Sonic": 100}, 0,
                       ["Large", "DR 5/-", "knockdown immunity"]),
@@ -57,7 +59,8 @@ SHAPE_HITS = {
     "Water (Huge)": ("Unarmed", "1d3", ["2d8 Physical", "2d6 Cold"]),
     "Earth (Huge)": ("Unarmed", "1d3", ["2d10 Physical"]),
     "Air (Huge)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),
-    "Earth (Elder)": ("Unarmed", "1d3", ["2d12 Physical"]),                       # log: 32, 28, 30 with Str +15
+    "Earth (Elder)": ("Unarmed", "1d3", ["2d12 Physical"]),
+    "Water (Elder)": ("Unarmed", "1d3", ["2d8 Physical", "2d8 Cold"]),            # log: 8-15 Physical over 1d3 + 10, 3-9 Cold                       # log: 32, 28, 30 with Str +15
     "Air (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),             # log: 18-20 Physical + 6-9 Sonic, Str +8
     "Shambling Mound": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
     "Fungal Shambler": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),

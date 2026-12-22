@@ -4261,6 +4261,11 @@ _hj = dict(Str=10, Dex=10, Con=10, Int=10, Wis=19, Cha=9)
 check("PGCC 2026-12-22 Druid 16, Huge Fire / Water / Earth / Air: AC, HP, saves, AB",
       [_druid(16, f"Elemental shape: {s} (Huge)", **_hj)[:4] for s in ("Fire", "Water", "Earth", "Air")],
       [[20, 176, [13, 10, 14], 19], [22, 192, [14, 11, 14], 19], [17, 224, [16, 5, 14], 25], [27, 192, [14, 14, 14], 21]])
+check("PGCC 2026-12-22 Druid 20, Elder Fire / Water: AC, HP, saves, AB",
+      [_druid(20, f"Elemental shape: {s} (Elder)", **_js)[:4] for s in ("Fire", "Water")],
+      [[25, 320, [20, 14, 16], 24], [22, 320, [20, 12, 16], 25]])
+check("...Elder Fire's fire damage isn't known (12 to 19 in the log, the wiki says 2d2): no made-up damage",
+      DM.per_round(*fistb([("Druid", 30)], active=["Elemental shape: Fire (Elder)"]), 40).damage_known, False)
 _ma = dict(Str=10, Dex=10, Con=10, Int=10, Wis=19, Cha=12)
 check("PGCC 2026-12-22 Druid 30, Monolithic Air (hasted): AC 43, HP 480, saves 25 / 30 / 21, AB +42 (log; sheet +39)",
       _druid(30, "Elemental shape: Air (Monolithic)", **_ma)[:4], [43, 480, [25, 30, 21], 42])
