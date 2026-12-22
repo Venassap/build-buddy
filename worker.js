@@ -2,7 +2,7 @@
 // Messages in: {id, name, args}; out: {id, result} or {id, error}, and {step} while it starts, {say}
 // while a search runs.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const VERSION = "12ff106abff4";
+const VERSION = "6f503b59bd7c";
 let py, call;
 
 async function start() {
