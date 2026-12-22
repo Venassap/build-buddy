@@ -4151,6 +4151,49 @@ phone("do:clear", 11, 19)
 check("...never past the build's last level", (phone("enchanting", "Cloak")["level"], phone("head")["last"], phone("level", 10)["end"]), (10, 10, 10))
 
 
+# the phone has what the PC has (the user, 2026-12-22: "get mobile up to par with PC before we release 2.0")
+import shopping as SHOP
+_b = bardb([("Ranger", 20)])
+_b.gear = {"Main hand": {"name": "Bow", "base": "Longbow", "text": "Mighty: +4"}, "Cloak": {"name": "Cloak", "text": "+2 AC"}}
+phone("load", _b.to_json())
+check("Phone shopping list: the PC's", phone("shopping"), SHOP.text(_b, N.Geared(R.Planner(D, _b), 20)))
+_r = phone("recipes", "Amulet")
+_i = next(x["i"] for x in _r if x["pr"])
+check("Phone recipes: the slot's, from gear.recipes(); one fills the slot as the PC's picker does",
+      (len(_r), phone("do:recipe", "Amulet", _i), phone("dump")["gear"]["Amulet"]),
+      (sum("Amulet" in x.get("slots", []) for x in G.recipes()), None, G.recipe_item(G.recipes()[_i])))
+check("Phone Add property: the PC's wording and reading; no weapon kinds on a buff",
+      (phone("property", "Ability", "charisma", "2", "", "Amulet"), "Keen" in phone("properties", True)["kinds"],
+       "Keen" in phone("properties")["kinds"]),
+      ({"line": "Enhancement Bonus: Charisma +2", "reads": "Abilities: Cha +2"}, False, True))
+check("...a custom buff's lines read as on the PC", phone("custom_lines", "+2 Attack Bonus\nfoo"),
+      [["+2 Attack Bonus", "+2 AB", "ok"], ["foo", "kept as words only: adds no numbers", "words"]])
+phone("do:ammo")
+check("Phone Create Ammo: arrows for the longbow, as Create Ammunition makes them at 20",
+      phone("dump")["gear"]["Ammo"], dict(zip(("name", "text"), G.created_ammo("Arrow", 20)), base="Arrow"))
+_t = phone("template", "Ammo", "Stable", 20, None)
+_pk = [AT.EMPTY] * (len(_t["slots"]) - 1) + ["Temporary essence: 1d6 Fire"]
+_t = phone("template", "Ammo", "Stable", 20, _pk)
+phone("do:template", "Ammo", "Stable", 20, _pk)
+check("Phone Assembly Template: the lines it adds, kept on the arrows with the template",
+      (_t["lines"], _t["bad"], phone("dump")["gear"]["Ammo"]["template"]["lines"], "Piercing" in phone("dump")["gear"]["Ammo"]["text"]),
+      (["Damage Bonus: Fire 1d6"], [], ["Damage Bonus: Fire 1d6"], True))
+phone("load", _fb.to_json())                       # the PC's legal fix test above
+_f = phone("legal_fix")
+phone("do:legal_fix")
+_bonus4 = lambda: D.feat_name(phone("dump")["levels"][3]["feats"].get("bonus"))
+check("Phone Find me a legal fix: the PC's changes, as one change Undo takes back",
+      ((_f["before"], _f["after"], _f["changes"]), _bonus4(), phone("undo") or phone("dump") == _fb.to_json()),
+      ((_fbef, _faft, _fn), "Weapon Specialization (One-Handed Edged)", True))
+_rows = CMP.load("top", D)[0][1]
+check("Phone pasted cells: read like a spreadsheet", phone("read_pasted", "\n".join("\t".join(str(c) for c in r) for r in _rows))[0][1],
+      I.level_rows(D, _rows))
+check("...a Google Sheets link downloads as .xlsx; anything else is refused",
+      (phone("sheet_url", "https://docs.google.com/spreadsheets/d/1j-WlmAedkzJnye_oPG_cyNSJFtaPY8ScIG5flp1BV4E/edit#gid=0"),
+       "sheet_url" in PH.READS and not CMP.sheet_from_link("hello")),
+      ("https://docs.google.com/spreadsheets/d/1j-WlmAedkzJnye_oPG_cyNSJFtaPY8ScIG5flp1BV4E/export?format=xlsx", True))
+
+
 def phone_refuses(*a):
     try:
         phone(*a)

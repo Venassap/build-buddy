@@ -1271,19 +1271,7 @@ class App:
 
     @staticmethod
     def _custom_summary(it):
-        bits = []
-        if it.ab_bonus:
-            bits.append(f"{it.ab_bonus:+d} AB")
-        bits += [f"{v:+d} {t} AC" for t, v in it.ac]
-        bits += [f"{a} {v:+d}" for a, v in it.abilities.items()]
-        bits += [f"{k} {v:+d}" for k, v in it.saves.items() if v]
-        if it.weapon_enh:
-            bits.append(f"weapon +{it.weapon_enh}")
-        bits += it.dmg_bonus
-        if it.skills:
-            bits.append(f"{len(it.skills)} skill(s)")
-        bits += [f"'{x}' (no numbers)" for x in it.properties]
-        return ", ".join(bits) + ("   (some lines not understood)" if it.unread else "")
+        return BF.custom_summary(it)
 
     def _buffs_changed(self):
         if getattr(self, "_buff_filling", False):

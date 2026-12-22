@@ -139,6 +139,16 @@ def sheet_from_link(link):
     return ("id", m.group(1)) if m else None
 
 
+def export_url(link):
+    """Where a Google Sheets link's whole sheet downloads as .xlsx. Raises ValueError for something that isn't one."""
+    which = sheet_from_link(link)
+    if not which:
+        raise ValueError("That isn't a Google Sheets link (they start https://docs.google.com/spreadsheets/...).")
+    kind, sid = which
+    return (f"https://docs.google.com/spreadsheets/d/{sid}/export?format=xlsx" if kind == "id" else
+            f"https://docs.google.com/spreadsheets/d/e/{sid}/pub?output=xlsx")
+
+
 def download_link(link, folder):
     """A build sheet shared as a Google Sheets link, downloaded as .xlsx into `folder` (the user's idea,
     2026-12-18: people share builds as screenshots, but the link imports the real sheet). Raises ValueError for
@@ -166,7 +176,8 @@ def download_link(link, folder):
 
 
 def _directory_links(xlsx):
-    """[(label, sheet id)] from the directory's =HYPERLINK("https://docs.google.com/.../d/ID/...", "Paladins") cells."""
+    """[(label, sheet id)] from the directory's =HYPERLINK("https://docs.google.com/.../d/ID/...", "Paladins") cells.
+    xlsx: a path or a file object (the phone has the bytes)."""
     out = []
     with zipfile.ZipFile(xlsx) as z:
         for name in sorted(n for n in z.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", n)):
@@ -187,23 +198,30 @@ def update_top_rated(progress=print):
         links = _directory_links(_download(TOP_DIRECTORY, tmp))
         if not links:
             raise OSError("the build directory has no class links (has its layout changed?)")
-        sheets, builds = {}, 0
+        sheets = {}
         for i, (label, sid) in enumerate(links, 1):
             progress(f"Downloading {label} ({i} of {len(links)})...")
-            tabs = []
-            for tab, rows in I.tabs_from_xlsx(_download(sid, tmp)):
-                is_build = I.level_rows(data, rows) >= 10
-                builds += is_build
-                tabs.append({"name": tab, "build": is_build, "rows": rows})
-            sheets[sid] = {"title": label, "tabs": tabs}
+            sheets[sid] = top_sheet(label, _download(sid, tmp), data)
+    builds = save_top_rated(sheets)
+    progress(f"Done: {builds} builds from {len(sheets)} class sheets.")
+    return len(sheets), builds
+
+
+def top_sheet(label, xlsx, data):
+    """One class sheet of the Top-Rated builds, as it's saved: {"title", "tabs": [{"name", "build", "rows"}]}."""
+    return {"title": label, "tabs": [{"name": tab, "build": I.level_rows(data, rows) >= 10, "rows": rows}
+                                     for tab, rows in I.tabs_from_xlsx(xlsx)]}
+
+
+def save_top_rated(sheets):
+    """Save the downloaded Top-Rated sheets ({sheet id: top_sheet()}) over the old ones. Returns the build tabs."""
     out = {"saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "source": COMPENDIUMS[0]["about"], "directory": sheet_link(TOP_DIRECTORY), "sheets": sheets}
     target = path(COMPENDIUMS[0])
     with open(target + ".new", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(target + ".new", target)          # only once everything came through
-    progress(f"Done: {builds} builds from {len(sheets)} class sheets.")
-    return len(sheets), builds
+    return sum(t["build"] for s in sheets.values() for t in s["tabs"])
 
 
 if __name__ == "__main__":

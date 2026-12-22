@@ -945,6 +945,151 @@ class Phone:
     def do_no_buffs(self):
         self.b.buffs = {}
 
+    # ------------------------------------------------------------ more gear: shopping list, recipes, properties, ammo, templates
+    def _level_now(self, level=None):
+        """The level your character is now: the one picked, else the Enchanter's (kept with the build), else the last."""
+        last = self._p().last_level() or 1
+        return max(1, min(last, int(level or self.b.overrides.get("enchant_level") or last)))
+
+    def shopping(self, level=None):
+        """The desktop's Shopping list: what to craft and enchant, motes and gold, as text."""
+        import shopping as SH
+        return SH.text(self.b, N.Geared(self._p(), self._level_now(level)))
+
+    def recipes(self, slot):
+        """The Arelith wiki's recipes for a slot: [{"i", "n", "type", "lv", "pr"}] (i: the place in gear.recipes())."""
+        return [{"i": i, "n": r["n"], "type": r["type"], "lv": r.get("lv") or "", "pr": r.get("pr") or ""}
+                for i, r in enumerate(G.recipes()) if slot in r.get("slots", [])]
+
+    def recipe(self, slot, i):
+        """One recipe, as the desktop's RecipePicker shows it."""
+        r = G.recipes()[i]
+        base = r.get("base")
+        it = G.Item(slot, (r.get("pr") or "").replace(";", "\n"), r["n"], base)
+        return {"n": r["n"], "info": r["type"] + (f" (base AC {base})" if r.get("group") == "Armour" and base is not None else "")
+                + (f" · {r['craft']}" if r.get("craft") else "") + (f" · level {r['lv']}" if r.get("lv") else ""),
+                "lines": [x.strip() for x in (r.get("pr") or "").split(";") if x.strip()], "unread": it.unread}
+
+    def do_recipe(self, slot, i):
+        r = G.recipes()[i]
+        if slot not in r.get("slots", []):
+            raise ValueError(slot)
+        self.b.gear[slot] = G.recipe_item(r)
+
+    BUFF_NOT = ("Keen", "Massive criticals", "Mighty (bows, slings)", "Sure Striking (beats DR)", "Bonus feat")
+
+    def properties(self, buff=False):
+        """The desktop's Add property lists: {kind: {"which": [...], "amounts": [...], "vs": bool, "amount": default}}."""
+        out = {}
+        for k, (_, amts, _, takes_vs) in G.PROPERTY_KINDS.items():
+            if buff and k in self.BUFF_NOT:
+                continue
+            amts = list(amts or ())
+            out[k] = {"which": list(G.property_details(k)), "amounts": amts, "vs": takes_vs,
+                      "amount": (amts[1] if len(amts) > 1 and k != "Spell resistance" else amts[0]) if amts else ""}
+        return {"kinds": out, "vs": list(G.VS_TARGETS)}
+
+    def property(self, kind, which, amount, vs, slot):
+        """{"line", "reads"}: one property's wording, and what Build Buddy reads it as. slot "Buff": a custom buff."""
+        allv = G.property_details(kind)
+        if allv:
+            which = next((v for v in allv if v.lower() == (which or "").strip().lower()), None)
+            if not which:
+                return {"line": "", "reads": ""}
+        line = G.property_line(kind, which or "", amount or "", vs or "")
+        reads = BF.custom_summary(BF.custom_item({"name": "", "text": line})) if slot == "Buff" else \
+            "; ".join(G.item_bits(G.Item(slot, line)))
+        return {"line": line, "reads": reads or "fine"}
+
+    def custom_lines(self, text):
+        """A custom buff's lines and what each reads as: [line, reading, "ok" / "words" / "bad"]."""
+        out = []
+        for line in (text or "").splitlines():
+            if line.strip():
+                it = BF.custom_item({"name": "", "text": line})
+                summ = BF.custom_summary(it)
+                words = bool(it.properties) and summ == ", ".join(f"'{x}' (no numbers)" for x in it.properties)
+                out.append([line.strip(), "not understood (ignored)" if it.unread else
+                            "kept as words only: adds no numbers" if words else summ or "fine (nothing to add up)",
+                            "bad" if it.unread else "words" if words else "ok"])
+        return out
+
+    def ammo(self, slot, base):
+        """What the item sheet offers for ammunition and thrown weapons: Create Ammunition, the Assembly Template."""
+        main = G.Gear(self.d, self.b.gear).weapon("Main hand")
+        kind = base or (G.ammo_for(main["name"]) if main and slot == "Ammo" else None)
+        return {"create": slot == "Ammo", "kind": kind or "", "template": AT.applies(slot, base or kind)}
+
+    def do_ammo(self):
+        """As the desktop's Create Ammo: what Create Ammunition makes at the build's level, for its launcher."""
+        g = dict(self.b.gear.get("Ammo") or {})
+        kind = self.ammo("Ammo", g.get("base"))["kind"]
+        if not kind:
+            raise ValueError("Pick Arrow, Bolt or Bullet (or put a bow, crossbow or sling in the main hand) first.")
+        name, text = G.created_ammo(kind, self._p().last_level() or 1)
+        old = (g.get("text") or "").strip()
+        g.update(base=kind, name=name, text=text + ("\n" + old if old and old != text else ""))
+        self.b.gear["Ammo"] = g
+
+    def _template(self, slot, name, level, picks):
+        d = self.b.gear.get(slot) or {}
+        saved = d.get("template") or {}
+        own = AT.without(d.get("text", ""), saved.get("lines", []))
+        main = G.Gear(self.d, self.b.gear).weapon("Main hand")
+        base = d.get("base") or (G.ammo_for(main["name"]) if slot == "Ammo" and main else None)
+        names = [t["name"] for t in AT.data()["templates"]]
+        name = name if name in names else saved.get("name") if saved.get("name") in names else "Stable"
+        level = max(1, min(30, int(level or saved.get("level") or self._level_now())))
+        old = [o for o in (saved.get("slots", []) if picks is None else picks) if o != AT.EMPTY]
+        slots = []
+        for kind in AT.slot_kinds(name):                    # what was picked stays where it still fits
+            opts = AT.options(kind)
+            keep = next((o for o in old if o in opts), AT.EMPTY)
+            if keep in old:
+                old.remove(keep)
+            slots.append((kind, opts, keep))
+        return d, own, base, names, name, level, slots
+
+    def template(self, slot, name=None, level=None, picks=None):
+        """The desktop's Assembly Template: the template, the caster's level, its slots and what it puts on the item."""
+        d, own, base, names, name, level, slots = self._template(slot, name, level, picks)
+        chosen = [k for _, _, k in slots]
+        lines, notes = AT.result(chosen, level, base, own) if base else ([], [])
+        bad = AT.problems(chosen, base, level) if base else \
+            ["Pick Arrow, Bolt or Bullet for this slot first (or put a bow, crossbow or sling in the main hand)"]
+        t = AT.template(name)
+        p = self._p()
+        return {"item": d.get("name") or base or slot, "names": names, "name": name, "level": level,
+                "info": f"Crafting DC {t['dc']}. Condition: {t['condition']}. {AT.data()['use']}",
+                "slots": [{"kind": k, "options": o, "value": v} for k, o, v in slots], "lines": lines,
+                "notes": notes, "bad": bad,
+                "sources": [[x, w] for x, w in AT.sources(chosen, N.Numbers(p, p.last_level() or 1).classes)]}
+
+    def do_template(self, slot, name, level, picks):
+        """As the desktop's "Put it on the item": the template's lines replace the ones it put there before."""
+        d, own, base, names, name, level, slots = self._template(slot, name, level, picks)
+        chosen = [k for _, _, k in slots]
+        if not base or AT.problems(chosen, base, level):
+            raise ValueError("That template can't go on the item yet: see what it says in red.")
+        lines, _ = AT.result(chosen, level, base, own)
+        d = self.b.gear.setdefault(slot, {})
+        d["text"], d["base"] = "\n".join(x for x in [own] + lines if x), base
+        if lines:
+            d["template"] = {"name": name, "level": level, "slots": chosen, "lines": list(lines)}
+        else:
+            d.pop("template", None)
+
+    # ------------------------------------------------------------ Find me a legal fix (importer.fix_build)
+    def legal_fix(self):
+        """{"changes", "before", "after"}: what the desktop's Find me a legal fix would change."""
+        _, changes, before, after = I.fix_build(self.d, self.b)
+        return {"changes": changes, "before": before, "after": after}
+
+    def do_legal_fix(self):
+        fixed, changes, _, _ = I.fix_build(self.d, self.b)
+        if changes:
+            self.b.levels, self.b.skills, self.b.overrides = fixed.levels, fixed.skills, fixed.overrides
+
     # ------------------------------------------------------------ builds to start from, and sharing
     def _compendium(self, key):
         if key not in self._comp:
@@ -1002,6 +1147,44 @@ class Phone:
         self._sheet[2].extend(i for _, i in found)
         return [[tabs[i][0], n] for n, i in found]
 
+    def read_pasted(self, text):
+        """Cells copied out of Google Sheets or Excel and pasted: as read_sheet()."""
+        return self.read_sheet("Pasted cells.txt", base64.b64encode((text or "").encode("utf-8")).decode())
+
+    def sheet_url(self, link):
+        """Where a Google Sheets link downloads from (the page fetches it, then hands it to read_sheet())."""
+        return CM.export_url((link or "").strip())
+
+    # the Top-Rated builds, downloaded again from Google Sheets (the page fetches each sheet)
+    def top_links(self, data):
+        """[[label, sheet id, url]] of the class sheets in the build directory (an .xlsx, base64)."""
+        self._top_new = {}
+        links = CM._directory_links(io.BytesIO(base64.b64decode(data)))
+        if not links:
+            raise ValueError("The build directory has no class links (has its layout changed?)")
+        return [[label, sid, f"https://docs.google.com/spreadsheets/d/{sid}/export?format=xlsx"] for label, sid in links]
+
+    def top_add(self, label, sid, data):
+        self._top_new[sid] = CM.top_sheet(label, io.BytesIO(base64.b64decode(data)), self.d)
+
+    def top_finish(self):
+        """Save what came down over the old Top-Rated builds: [sheets, builds, the saved file's text (the page keeps it)]."""
+        builds = CM.save_top_rated(self._top_new)
+        self._comp.pop("top", None)
+        with open(CM.path(CM.COMPENDIUMS[0]), encoding="utf-8") as f:
+            return [len(self._top_new), builds, f.read()]
+
+    def top_restore(self, text):
+        """The Top-Rated builds the page downloaded before (top_finish()), back in place after a restart."""
+        json.loads(text)
+        with open(CM.path(CM.COMPENDIUMS[0]), "w", encoding="utf-8") as f:
+            f.write(text)
+        self._comp.pop("top", None)
+
+    def top_saved(self):
+        """{"saved": when the Top-Rated builds were saved, "directory": where the build directory downloads from}."""
+        return {"saved": CM.saved_on("top") or "", "directory": CM.export_url(CM.sheet_link(CM.TOP_DIRECTORY))}
+
     def sheet_build(self, i):
         """{"build", "say"}: one of read_sheet()'s builds, and what to check about it."""
         name, tabs, found = self._sheet
@@ -1025,7 +1208,9 @@ SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
          "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
          "gear_sets", "compare", "guide", "buffs", "compendium", "from_compendium",
-         "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build")
+         "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build", "shopping", "recipes", "recipe",
+         "properties", "property", "custom_lines", "ammo", "template", "legal_fix", "read_pasted", "sheet_url",
+         "top_links", "top_add", "top_finish", "top_restore", "top_saved")
 
 
 def call(phone, name, args):

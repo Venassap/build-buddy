@@ -349,6 +349,23 @@ def any_on(state):
     return bool(state.get("active") or any((state.get("potions") or {}).values()) or custom_on(state))
 
 
+def custom_summary(it):
+    """A custom buff (custom_item) in words: "+2 AB, Str +4". The window and the phone show it."""
+    bits = []
+    if it.ab_bonus:
+        bits.append(f"{it.ab_bonus:+d} AB")
+    bits += [f"{v:+d} {t} AC" for t, v in it.ac]
+    bits += [f"{a} {v:+d}" for a, v in it.abilities.items()]
+    bits += [f"{k} {v:+d}" for k, v in it.saves.items() if v]
+    if it.weapon_enh:
+        bits.append(f"weapon +{it.weapon_enh}")
+    bits += it.dmg_bonus
+    if it.skills:
+        bits.append(f"{len(it.skills)} skill(s)")
+    bits += [f"'{x}' (no numbers)" for x in it.properties]
+    return ", ".join(bits) + ("   (some lines not understood)" if it.unread else "")
+
+
 def custom_item(entry):
     """A custom buff: its text read like item properties; weapon-ish lines become bonuses to every attack."""
     it = G.Item("Buff", entry.get("text", ""), entry.get("name") or "Custom buff")

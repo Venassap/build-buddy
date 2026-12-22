@@ -1357,18 +1357,9 @@ class DeityPicker(Dialog):
         self.app.mark_dirty()
 
 
-_RECIPES = []
-
-
 def gear_recipes():
-    """The gear recipes copied from Arelith Buddy (tools\\recipe_data.py), loaded once."""
-    if not _RECIPES:
-        try:
-            with open(os.path.join(R.DATA, "recipes.json"), encoding="utf-8") as f:
-                _RECIPES.extend(json.load(f)["recipes"])
-        except (OSError, ValueError):
-            pass
-    return _RECIPES
+    """The gear recipes copied from Arelith Buddy (gear.recipes())."""
+    return G.recipes()
 
 
 class Enchanter(Dialog):
@@ -1878,11 +1869,7 @@ class RecipePicker(Dialog):
         sel = self.lst.selection()
         if not sel:
             return
-        r = self.shown[sel[0]]
-        d = {"name": r["n"], "text": "\n".join(x.strip() for x in (r.get("pr") or "").split(";") if x.strip())}
-        if r.get("base") is not None:
-            d["base"] = r["base"]
-        self.app.build.gear[self.slot] = d
+        self.app.build.gear[self.slot] = G.recipe_item(self.shown[sel[0]])
         self.destroy()
         self.app._gear_show()
         self.app.mark_dirty()

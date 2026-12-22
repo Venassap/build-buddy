@@ -443,7 +443,7 @@ const showSpell = (cls, k, row) => sheet(async () => {
 async function drawGear() {
   const g = await read("gear");
   return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openSets) }, "Gear sets" + (g.sets ? ` (${g.sets})` : "")),
-    h("button", { onclick: () => run(() => openCompare()) }, "Compare")), g.slots.map(s => h("button", { class: "row", onclick: () => run(() => openItem(s.slot)) },
+    h("button", { onclick: () => run(() => openCompare()) }, "Compare"), h("button", { onclick: () => run(openShopping) }, "Shopping list")), g.slots.map(s => h("button", { class: "row", onclick: () => run(() => openItem(s.slot)) },
     h("span", { class: "grow" }, h("small", {}, s.slot), s.name ? h("b", {}, s.name) : h("span", { class: "dim" }, "empty"), s.info && h("small", {}, s.info)), "›")),
   g.totals.length > 0 && h("h2", {}, "What it adds up to"),
   g.totals.map(t => h("details", { open: opened.has("gear " + t.group), ontoggle: remember("gear " + t.group) }, h("summary", {}, h("b", {}, t.group), t.rows.length > 1 ? String(t.rows.length) : ""),
@@ -456,8 +456,10 @@ async function openItem(slot) {
   const base = it.bases.length ? h("select", { onchange: () => { keep(); run(look); } }, options(it.bases)) : null;
   if (base) base.value = it.base;
   const text = h("textarea", { rows: 8, value: it.text, placeholder: "One property a line, as the game shows them, or short:\n+1 Str, Con, Wis\n+1 AC", onchange: keep });
-  const more = h("div");
+  const more = h("div"), tools = h("div", { class: "buttons" });
   let job;
+  const stop = () => { clearTimeout(job); keep(); };
+  const addLine = line => { text.value = text.value.replace(/\s+$/, "") + (text.value.trim() ? "\n" : "") + line; keep(); run(readings); };
   text.addEventListener("input", () => { clearTimeout(job); job = setTimeout(() => { keep(); run(readings); }, 400); });
   function keep() {
     const e = Object.fromEntries(Object.entries(ess).map(([k, s]) => [k, s.value]));
@@ -476,10 +478,18 @@ async function openItem(slot) {
       ess[e.key] = f.querySelector("select");
       return f;
     }));
+    const a = await ask("ammo", slot, base ? base.value : "");
+    tools.replaceChildren(...[h("button", { onclick: () => { stop(); run(() => openEnchanter(slot, enchanted)); } }, "Enchant this…"),
+      a.template && h("button", { onclick: () => { stop(); run(() => openTemplate(slot, enchanted)); } }, "Assembly Template…"),
+      a.create && h("button", { onclick: () => { stop(); edit("ammo"); run(enchanted); } }, "Create Ammo"),
+      h("button", { onclick: () => { stop(); run(() => openRecipes(slot, enchanted)); } }, "Pick from recipes…"),
+      h("button", { onclick: () => run(() => openProperty(slot, addLine)) }, "Add property…")].filter(Boolean));
   }
-  async function enchanted() {
+  async function enchanted() {                              // the item changed elsewhere: the Enchanter, a recipe, a template...
     const now = await ask("item", slot);
     text.value = now.text;
+    name.value = now.name;
+    if (base) base.value = now.base;
     await look();
     await readings();
   }
@@ -487,9 +497,99 @@ async function openItem(slot) {
   await readings();
   await sheet(() => ({ title: slot, body: [
     h("label", { class: "field" }, h("span", {}, "Name"), name), base && h("label", { class: "field" }, h("span", {}, it.base_label), base), more,
-    h("label", { class: "field" }, h("span", {}, "Properties"), text),
-    h("div", { class: "buttons" }, h("button", { onclick: () => { clearTimeout(job); keep(); run(() => openEnchanter(slot, enchanted)); } }, "Enchant this…")), read],
+    h("label", { class: "field" }, h("span", {}, "Properties"), text), tools, read],
   foot: [h("button", { class: "danger", onclick: () => { clearTimeout(job); back(); edit("item", slot, "", "", "", {}); } }, "Clear slot"), h("button", { class: "main", onclick: () => { keep(); back(); } }, "Done")] }), { live: false });
+}
+
+/** The Arelith wiki's recipes for a slot (the desktop's Pick from recipes). */
+async function openRecipes(slot, done) {
+  const all = await ask("recipes", slot);
+  const types = ["", ...new Set(all.map(r => r.type))].sort();
+  let type = "";
+  const f = finder(async (q, plain) => {
+    const w = q.toLowerCase().trim();
+    return all.filter(r => (plain || r.pr) && (!type || r.type === type) && (!w || (r.n + " " + r.pr).toLowerCase().includes(w))).slice(0, 150);
+  }, r => h("button", { class: "row", onclick: () => run(() => showRecipe(slot, r.i, done)) },
+    h("span", { class: "grow" }, h("b", {}, r.n), h("small", {}, r.type + (r.lv ? " · level " + r.lv : "") + (r.pr ? " · " + r.pr.split(";").length + " properties" : ""))), "›"),
+  "Search recipes", "Show plain items too");
+  const pick = select("Type", "", types.map(t => [t, t || "All"]), v => { type = v; f.body[0].dispatchEvent(new Event("input")); });
+  await f.ready;
+  await sheet(() => ({ title: "Recipes: " + slot, body: [pick, ...f.body,
+    h("p", { class: "dim small" }, `${all.length} recipes fit this slot. From the Arelith wiki, via Arelith Buddy's crafting data.`)] }), { live: false });
+}
+async function showRecipe(slot, i, done) {
+  const r = await ask("recipe", slot, i);
+  await sheet(() => ({ title: r.n, body: [h("p", { class: "dim" }, r.info),
+    r.lines.length ? r.lines.map(x => h("p", { class: "small" }, x)) : h("p", { class: "dim" }, "No properties (a mundane item)."),
+    r.unread.length > 0 && h("p", { class: "warning small" }, "Build Buddy doesn't understand: " + r.unread.join("; "))],
+  foot: [h("button", { class: "main", onclick: () => run(async () => {
+    await closeSheet(); await closeSheet();
+    edit("recipe", slot, i); run(done); toast("It's in the slot: change what you like.");
+  }) }, "Use this item")] }), { live: false });
+}
+
+/** Pick a property from lists; add(line) puts it in the text (the desktop's Add property). slot "Buff": a custom buff. */
+async function openProperty(slot, add) {
+  const all = await ask("properties", slot === "Buff");
+  const kinds = Object.keys(all.kinds);
+  const st = { kind: kinds[0], which: "", amount: "", vs: "" };
+  const line = h("p", {}, ""), reads = h("p", { class: "dim small" });
+  let shown = "";
+  const s = await sheet(async () => {
+    const k = all.kinds[st.kind];
+    const say = async () => {
+      const r = await ask("property", st.kind, st.which, st.amount, st.vs, slot);
+      shown = r.line;
+      line.replaceChildren(r.line ? h("b", {}, r.line) : h("span", { class: "dim" }, "Pick one from the Which list."));
+      reads.textContent = r.line ? "Reads as: " + r.reads : "";
+    };
+    let which = null;
+    if (k.which.length > 40) {                              // feats, skills: type to search
+      const list = h("datalist", { id: "prop-which" }, k.which.map(x => h("option", { value: x })));
+      const box = h("input", { list: "prop-which", value: st.which, placeholder: "Type to search", autocomplete: "off",
+        oninput: () => { st.which = box.value; run(say); } });
+      which = h("label", { class: "field" }, h("span", {}, "Which"), box, list);
+    } else if (k.which.length) which = select("Which", st.which, k.which, v => { st.which = v; run(say); });
+    await say();
+    return { title: "Add property", body: [
+      select("Kind", st.kind, kinds, v => { const n = all.kinds[v]; Object.assign(st, { kind: v, which: n.which.length && v !== "Bonus feat" ? n.which[0] : "", amount: n.amount, vs: "" }); run(() => s.draw()); }),
+      which, k.amounts.length > 0 && select("Amount", st.amount, k.amounts, v => { st.amount = v; run(say); }),
+      k.vs && select("Only vs", st.vs, [["", "Always"], ...all.vs], v => { st.vs = v; run(say); }),
+      line, reads, h("p", { class: "dim small" }, "Add puts the line at the end of the text; add as many as you like.")],
+    foot: [h("button", { onclick: back }, "Done"), h("button", { class: "main", onclick: () => { if (shown) { add(shown); toast("Added: " + shown); } } }, "Add")] };
+  }, { live: false });
+  Object.assign(st, { which: all.kinds[st.kind].which[0] || "", amount: all.kinds[st.kind].amount });
+  await s.draw();
+}
+
+/** Ammunition and thrown weapons: what an Assembly Template puts on them. */
+async function openTemplate(slot, done) {
+  const st = { name: null, level: null, picks: null };
+  const s = await sheet(async () => {
+    const t = await ask("template", slot, st.name, st.level, st.picks);
+    Object.assign(st, { name: t.name, level: t.level, picks: t.slots.map(x => x.value) });
+    const again = () => run(() => s.draw());
+    const level = h("input", { type: "number", inputmode: "numeric", min: 1, max: 30, value: t.level, onchange: () => { st.level = +level.value || 1; again(); } });
+    return { title: "Assembly Template", body: [h("p", {}, h("b", {}, t.item)),
+      h("p", { class: "dim small" }, "An assembly template holds essences and weapon spells, and goes on a bundle of ammunition or thrown weapons. From the Arelith wiki, partly tested in game."),
+      select("Template", t.name, t.names, v => { st.name = v; again(); }),
+      h("label", { class: "field" }, h("span", {}, "Caster's character level (a wand's or scroll's caster level, if it's higher)"), level),
+      h("p", { class: "dim small" }, t.info),
+      t.slots.map((x, i) => select(x.kind + " slot", x.value, x.options, v => { st.picks[i] = v; again(); })),
+      t.bad.map(x => h("p", { class: "error small" }, x + ".")),
+      h("h2", {}, "Added to the item"), t.lines.length ? t.lines.map(x => h("p", { class: "small" }, x)) : h("p", { class: "dim" }, "Nothing"),
+      t.notes.map(x => h("p", { class: "warning small" }, x + ".")), t.sources.map(([x, w]) => h("p", { class: (w ? "warning" : "dim") + " small" }, x + "."))],
+    foot: [h("button", { onclick: () => run(async () => { await closeSheet(); await openEnchanter(slot, done); }) }, "Use the basin instead"),
+      h("button", { class: "main", disabled: t.bad.length > 0, onclick: () => run(async () => { await closeSheet(); edit("template", slot, st.name, st.level, st.picks); run(done); }) }, "Put it on the item")] };
+  }, { live: false });
+}
+
+/** The gear as a shopping list: what to craft, what to enchant onto what, motes and gold. */
+async function openShopping() {
+  const text = await ask("shopping", numberNewer ? numberLevel : null);
+  await sheet(() => ({ title: "Shopping list", body: [h("pre", {}, text)],
+    foot: [h("button", { onclick: () => download(text + "\n", "text/plain", " - shopping list.txt") }, "Save as a file"),
+      h("button", { class: "main", onclick: () => copyText(text, "Copied: paste it into Discord, a note...") }, "Copy")] }), { live: false });
 }
 
 // ---------------------------------------------------------------- gear sets
@@ -682,8 +782,19 @@ async function drawBuffs() {
 
 async function customBuff(i, c) {
   const name = h("input", { value: c.name, maxlength: 80 }), text = h("textarea", { rows: 5, value: c.text, placeholder: "+2 Attack Bonus\n+4 dodge AC\nStr +4" });
+  const read = h("div");
+  let job;
+  async function readings() {
+    const lines = await ask("custom_lines", text.value);
+    read.replaceChildren(...lines.map(([a, b, how]) => h("p", { class: "small" },
+      h("span", { class: { ok: "ok", words: "warning", bad: "error" }[how] }, { ok: "✓ ", words: "? ", bad: "✗ " }[how]), a, h("span", { class: "dim" }, " → " + b))));
+  }
+  text.addEventListener("input", () => { clearTimeout(job); job = setTimeout(() => run(readings), 400); });
+  const addLine = line => { text.value = text.value.replace(/\s+$/, "") + (text.value.trim() ? "\n" : "") + line; run(readings); };
+  await readings();
   await sheet(() => ({ title: i === null ? "New custom buff" : "Custom buff", body: [h("label", { class: "field" }, h("span", {}, "Name"), name),
-    h("label", { class: "field" }, h("span", {}, "What it does, written like item properties"), text)],
+    h("label", { class: "field" }, h("span", {}, "What it does, written like item properties"), text),
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openProperty("Buff", addLine)) }, "Add property…")), read],
   foot: [i !== null && h("button", { class: "danger", onclick: () => { back(); edit("custom", i, "", "", false); } }, "Remove"),
     h("button", { class: "main", onclick: () => { back(); edit("custom", i, name.value, text.value, c.on); } }, "Save")] }), { live: false });
 }
@@ -874,10 +985,20 @@ foot: [h("button", { class: "main", onclick: () => useFound(o.i, `Applied: ${o.t
 // ---------------------------------------------------------------- Problems
 const openProblems = () => sheet(async () => {
   const all = await ask("problems");
-  return { title: "Problems", body: all.length ? all.map(x => h("button", { class: "row", onclick: () => run(() => openLevel(x.lv)) },
-    h("span", { class: "lv" }, String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text))) :
+  return { title: "Problems", body: all.length ? [all.some(x => x.kind === "error") && h("div", { class: "buttons" }, h("button", { onclick: () => run(openFix) }, "Find me a legal fix")),
+    all.map(x => h("button", { class: "row", onclick: () => run(() => openLevel(x.lv)) },
+    h("span", { class: "lv" }, String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text)))] :
     [h("p", { class: "ok" }, "✓ No problems found.")] };
 });
+/** What the importer's repairs would change in this build; applied as one change, so Undo puts it all back. */
+async function openFix() {
+  const f = await ask("legal_fix");
+  if (!f.changes.length) return sheet(() => ({ title: "Find me a legal fix", body: [h("p", {}, h("b", {}, "No automatic fix found.")),
+    h("p", { class: "dim small" }, "What's left needs your choice: a different feat, more of a score, another class split. Tap a problem in the list to go to its level.")] }), { live: false });
+  await sheet(() => ({ title: "Find me a legal fix", body: [h("p", {}, `Errors: ${f.before} now, ${f.after ? f.after + " left" : "none left"} after these changes:`),
+    f.changes.map(c => h("p", { class: "small" }, "• " + c)), f.after > 0 && h("p", { class: "dim small" }, "The rest need your choice.")],
+  foot: [h("button", { class: "main", onclick: () => run(async () => { await closeSheet(); edit("legal_fix"); toast("Changed. Undo puts it all back."); }) }, "Apply these changes")] }), { live: false });
+}
 
 // ---------------------------------------------------------------- your builds, and sharing
 /** A button that asks for a build's file and hands the build over: got(build, what to say about it). */
@@ -894,9 +1015,17 @@ function openFile(text, got) {
   }) });
   return [h("button", { onclick: () => file.click() }, text), file];
 }
-async function openSpreadsheet(f, got) {
-  const all = new Uint8Array(await f.arrayBuffer());
-  const tabs = await ask("read_sheet", f.name, btoa(Array.from(all, x => String.fromCharCode(x)).join("")));
+const base64 = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
+const openSpreadsheet = async (f, got) => pickTab(await ask("read_sheet", f.name, base64(new Uint8Array(await f.arrayBuffer()))), got);
+/** A Google Sheets link's whole sheet, as bytes (Google lets pages download shared sheets). */
+async function fetchSheet(url, what) {
+  let r;
+  try { r = await fetch(url); } catch (e) { throw new Error("Couldn't reach Google Sheets. Are you online?"); }
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  if (!r.ok || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error(what);
+  return bytes;
+}
+async function pickTab(tabs, got) {
   const take = async i => { const x = await ask("sheet_build", i); await got(x.build, x.say); };
   if (tabs.length === 1) return take(0);
   await sheet(() => ({ title: "Which build?", body: [h("p", { class: "dim small" }, "That spreadsheet has several builds in it, one on each tab."),
@@ -912,11 +1041,36 @@ function download(what, type, ending) {
 }
 async function copyText(what, said) { try { await navigator.clipboard.writeText(what); toast(said); } catch (e) { toast("Your browser didn't allow copying."); } }
 
+/** A build from someone's spreadsheet: a Google Sheets link, cells copied and pasted, or a file. */
+async function openImport(got) {
+  const link = h("input", { type: "url", placeholder: "https://docs.google.com/spreadsheets/...", autocomplete: "off" });
+  const cells = h("textarea", { rows: 6, placeholder: "Select the build's cells in the sheet, copy them, and paste them here." });
+  const fetchIt = () => run(async () => {
+    const url = await ask("sheet_url", link.value);
+    toast("Fetching the sheet…");
+    const bytes = await fetchSheet(url, "Google Sheets didn't send the sheet. Is it shared as \"Anyone with the link\"?");
+    await pickTab(await ask("read_sheet", "Google sheet.xlsx", base64(bytes)), got);
+  });
+  await sheet(() => ({ title: "Import a spreadsheet", body: [
+    h("p", { class: "dim small" }, "Every builder lays out their sheet differently, so this is best effort: an unusual layout may come in with gaps or mistakes. Anything Build Buddy can't read goes in the build's Notes. Always check the result against the sheet."),
+    h("h2", {}, "A Google Sheets link"), h("label", { class: "field" }, h("span", {}, "Link (the sheet must be shared as \"Anyone with the link\")"), link),
+    h("button", { class: "main", onclick: fetchIt }, "Fetch it"),
+    h("h2", {}, "Or paste the cells"), cells,
+    h("button", { onclick: () => run(async () => {
+      if (/docs\.google\.com\/spreadsheets/.test(cells.value) && !cells.value.trim().includes("\n")) { link.value = cells.value.trim(); return fetchIt(); }
+      if (!cells.value.trim()) throw new Error("Paste the build's cells first.");
+      await pickTab(await ask("read_pasted", cells.value), got);
+    }) }, "Read the cells"),
+    h("h2", {}, "Or open a file"), h("div", { class: "buttons" }, openFile("Open a file (.xlsx, .csv)", got)),
+    h("p", { class: "dim small" }, "Build Buddy reads sheets laid out like the Build Compendium's: a row per level with its class, feats and ability increase. It also reads the race, starting stats, Gifts and skills when the sheet has them in the Compendium's places; otherwise set those yourself.")] }), { live: false });
+}
+
+const gotBuild = async (build, say) => { await openFromSheet(build); if (say) toast(say, 12000); };
 const openBuilds = () => sheet(async s => {
   const all = Object.entries(store.list()).sort((a, b) => b[1].when - a[1].when);
   return { title: "Your builds", body: [
     h("div", { class: "buttons" }, h("button", { class: "main", onclick: () => run(() => openFromSheet(null)) }, "New build"),
-      openFile("Open a file", async (build, say) => { await openFromSheet(build); if (say) toast(say, 12000); }), h("button", { onclick: () => run(() => openCompendium()) }, "Browse the Compendium"),
+      openFile("Open a file", gotBuild), h("button", { onclick: () => run(() => openImport(gotBuild)) }, "Import a spreadsheet"), h("button", { onclick: () => run(() => openCompendium()) }, "Browse the Compendium"),
       h("button", { onclick: () => run(openShare) }, "Share this build"), h("button", { onclick: () => run(() => openCompare()) }, "Compare this build")),
     all.map(([id, b]) => h("div", { class: "line" }, h("button", { class: "row grow", onclick: () => run(() => openFromSheet(store.get(id), id)) },
       h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
@@ -945,8 +1099,44 @@ async function openCompendium(take) {
     toast("Compendium builds can be out of date: check the problems at the top.", 6000);
   }) }, h("span", { class: "grow" }, x.name, x.info && h("small", {}, x.info))), "Search a class or build");
   await find.ready;
-  const which = select("List", key, [["top", "Top-Rated builds"], ["other", "Older builds"]], v => { key = v; find.body[0].dispatchEvent(new Event("input")); });
-  await sheet(() => ({ title: "Build Compendium", body: [which, find.body] }), { live: false });
+  const top = await ask("top_saved"), said = h("p", { class: "dim small" }), more = h("div");
+  const showTop = () => {
+    said.textContent = key === "top" ? `Top-Rated builds saved ${top.saved || "never"}.` : "The older Build Compendium: it isn't updated any more.";
+    more.replaceChildren(...(key === "top" ? [h("div", { class: "buttons" }, h("button", { onclick: () => run(update) }, "Update from Google Sheets"))] : []));
+  };
+  async function update() {
+    if (!confirm("Download the Top-Rated builds again from Google Sheets? That's about 30 sheets, a few MB, so Wi-Fi is best.")) return;
+    said.textContent = "Reading the build directory…";
+    try {
+      const links = await ask("top_links", base64(await fetchSheet(top.directory, "Google Sheets didn't send the build directory.")));
+      let done = 0;
+      const one = async ([label, sid, url]) => {
+        await ask("top_add", label, sid, base64(await fetchSheet(url, `Google Sheets didn't send ${label} (is it still public?)`)));
+        said.textContent = `Downloaded ${++done} of ${links.length} class sheets…`;
+      };
+      for (let i = 0; i < links.length; i += 4) await Promise.all(links.slice(i, i + 4).map(one));
+      const [sheets, builds, text] = await ask("top_finish");
+      try { localStorage.setItem("bb.top", text); } catch (e) { toast("This phone is out of room to keep them: they last until you close the page.", 8000); }
+      Object.assign(top, await ask("top_saved"));
+      showTop();
+      said.textContent = `Updated: ${builds} builds from ${sheets} class sheets.`;
+      find.body[0].dispatchEvent(new Event("input"));
+    } catch (e) {
+      said.textContent = `Couldn't update: ${e.message} The saved builds are unchanged.`;
+    }
+  }
+  showTop();
+  const which = select("List", key, [["top", "Top-Rated builds"], ["other", "Older builds"]], v => { key = v; showTop(); find.body[0].dispatchEvent(new Event("input")); });
+  await sheet(() => ({ title: "Build Compendium", body: [which, said, more, find.body] }), { live: false });
+}
+/** Top-Rated builds this phone downloaded before: put back, unless the page came with newer ones. */
+async function restoreTop() {
+  const text = localStorage.getItem("bb.top");
+  if (!text) return;
+  try {
+    const mine = (JSON.parse(text).saved || "").slice(0, 10), bundled = (await ask("top_saved")).saved;
+    if (mine >= bundled) await ask("top_restore", text); else localStorage.removeItem("bb.top");
+  } catch (e) { localStorage.removeItem("bb.top"); }
 }
 
 const b64 = bytes => btoa(Array.from(bytes, x => String.fromCharCode(x)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1058,6 +1248,7 @@ async function begin(id) {
   views = null;
   localStorage.setItem("bb.started", "1");
   for (const b of document.querySelectorAll("header button, nav button")) b.disabled = false;
+  await restoreTop();
   if (await fromLink()) return;
   let build = null;
   try { build = id && store.get(id); } catch (e) { /* a broken save: start with a new build, the save stays */ }

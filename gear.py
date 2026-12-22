@@ -47,6 +47,30 @@ def weapon_damage_type(name):
     return _DMG_TYPES.get(alias) or _DMG_TYPES.get("*" + alias) or "Physical"
 
 
+_RECIPES = []
+
+
+def recipes():
+    """The gear recipes copied from Arelith Buddy (tools/recipe_data.py), loaded once. Each: n (name), type, slots,
+    pr (properties, ";"-separated), base, lv, craft, group."""
+    if not _RECIPES:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "recipes.json"),
+                      encoding="utf-8") as f:
+                _RECIPES.extend(json.load(f)["recipes"])
+        except (OSError, ValueError):
+            pass
+    return _RECIPES
+
+
+def recipe_item(r):
+    """{"name", "text", "base"}: what a recipe puts in a gear slot."""
+    d = {"name": r["n"], "text": "\n".join(x.strip() for x in (r.get("pr") or "").split(";") if x.strip())}
+    if r.get("base") is not None:
+        d["base"] = r["base"]
+    return d
+
+
 def ammo_for(weapon_name):
     return next((a for a, ws in AMMO_FOR.items() if weapon_name in ws), None)
 
