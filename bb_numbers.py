@@ -996,9 +996,12 @@ class Numbers:
         if r > self.classes["Ranger"]:
             out.append(("Shaman synergy", f"path features and feats at Ranger level {r} (+ 2/3 of Shaman levels; PGCC: "
                                           "works with the new paths)"))
-        if r >= 6:      # KenC's Ranger patch (Discord, 2026-12): vs a favored enemy +1 damage, was 1d4
-            out.append(("Hunter's Mark", "the marked target counts as a favored enemy; if it already is, +1 damage"
-                        + (" (it was 2d4 from Ranger 21 before the patch: check in the PGCC)" if r >= 21 else "")))
+        # KenC's Ranger patch (Discord, 2026-12): vs a favored enemy +1 damage, was 1d4 (2d4 from Ranger 21). The user's
+        # PGCC combat log 2026-12-22, Ranger 30 vs a human (favored enemy): "+2 Base" damage for 3 minutes. +2 from 21
+        # is assumed, where it used to step up; only 30 was tested
+        if r >= 6:
+            out.append(("Hunter's Mark", "the marked target counts as a favored enemy; if it already is, "
+                        + ("+2 damage for 3 minutes" if r >= 21 else "+1 damage")))
         # KenC's Ranger patches (Discord, 2026-12): maneuver DC 15 + effective Ranger / 3 + hard Con mod; vs a favored
         # enemy + FE bonus + hard Wis mod; +2 with Bane of Enemies. Warden Charge, Pack Strike, Hordebreaker Fear.
         dc = 15 + r // 3 + R.mod(self.hard["Con"])

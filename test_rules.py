@@ -1939,8 +1939,8 @@ _sk = N.Geared(R.Planner(D, rgr("Skirmisher", gear=_dw)), 30)
 check("Skirmisher 30 dual-wielding: shield AC 1 + FE 7 / 2 = 4 (max 4)", [v for w, v in _sk.ac()[1] if w.startswith("Skirmisher")], [4])
 _mm = N.Geared(R.Planner(D, rgr("Marksman", gear={"Main hand": {"name": "b", "base": "Longbow", "text": ""}})), 30)
 check("Marksman 24+: +2 ranged damage", [v for w, v in _mm.weapon_attack()["dparts"] if w.startswith("Marksman")], [2])
-check("Ranger block: FE bonus 7 at Ranger 30, Hunter's Mark 2d4", ("+7" in dict(_mm.ranger_lines())["Favored Enemy bonus"],
-      "2d4" in dict(_mm.ranger_lines())["Hunter's Mark"]), (True, True))
+check("Ranger block: FE bonus 7 at Ranger 30, Hunter's Mark +2 (PGCC 2026-12-22)", ("+7" in dict(_mm.ranger_lines())["Favored Enemy bonus"],
+      "+2 damage" in dict(_mm.ranger_lines())["Hunter's Mark"]), (True, True))
 
 # Rogue page pass (2026-11-27)
 rgb = bardb([("Rogue", 30)])
@@ -3420,8 +3420,8 @@ check("an award subrace is saved and loaded", R.Planner(D, _b).race_label(), "Aa
 # KenC's Ranger patches (Discord, 2026-12) and the Monk news page (2026-12-17)
 _rb = bardb([("Ranger", 30)])
 _rl = dict(N.Numbers(R.Planner(D, _rb), 30).ranger_lines())
-check("Ranger: the maneuver DC line, and Hunter's Mark +1 vs a favored enemy",
-      (_rl["Maneuver DC"].startswith(f"{15 + 10 + R.mod(R.Planner(D, _rb).abilities(30)['Con'])},"), "+1 damage" in _rl["Hunter's Mark"]),
+check("Ranger: the maneuver DC line, and Hunter's Mark +2 vs a favored enemy at 30 (PGCC 2026-12-22)",
+      (_rl["Maneuver DC"].startswith(f"{15 + 10 + R.mod(R.Planner(D, _rb).abilities(30)['Con'])},"), "+2 damage" in _rl["Hunter's Mark"]),
       (True, True))
 _mb = bardb([("Monk", 30)])
 _mb.gear = {"Main hand": {"base": "Quarterstaff"}}
@@ -4214,6 +4214,9 @@ check("PGCC 2026-12-22: a Wizard picks 3 + Int bonus spells at 1 (7 with Int 18)
       (_g[0][-2:], _g[2][-1]), (["  Pick 7 level 1 spells for your spellbook (3 + your Int bonus, with Int 18). You know every cantrip.",
                                  "Familiar: pick its type (the last screen)."],
                                 "  Pick 2 new spells for your spellbook, of any spell level you can cast."))
+_hm = lambda n: next(v for k, v in N.Numbers(R.Planner(D, bardb([("Ranger", n)])), n).ranger_lines() if k == "Hunter's Mark")
+check("PGCC 2026-12-22 (combat log, Ranger 30 vs a human favored enemy): Hunter's Mark +2 damage; +1 below 21",
+      [_hm(30).endswith("+2 damage for 3 minutes"), _hm(10).endswith("+1 damage")], [True, True])
 
 # themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
 import themes as THM
