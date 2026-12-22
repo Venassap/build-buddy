@@ -24,6 +24,7 @@ from PIL import Image
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
+os.environ["BB_THEME"] = "Dark"   # the guide's pictures are in the default colours, whatever theme is picked
 import build_buddy as BB        # noqa: E402
 import rules as R               # noqa: E402
 

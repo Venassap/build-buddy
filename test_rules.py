@@ -4194,6 +4194,19 @@ check("...a Google Sheets link downloads as .xlsx; anything else is refused",
       ("https://docs.google.com/spreadsheets/d/1j-WlmAedkzJnye_oPG_cyNSJFtaPY8ScIG5flp1BV4E/export?format=xlsx", True))
 
 
+# themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
+import themes as THM
+check("Themes: Dark is the default, with Build Buddy's own colours",
+      (THM.DEFAULT, THM.theme("Nope") is THM.THEMES["Dark"], [THM.THEMES["Dark"][k] for k in ("BG", "PANEL", "TEXT", "DIM", "ACCENT")]),
+      ("Dark", True, ["#1b1c1e", "#26282b", "#dcdde0", "#8c9099", "#f2a541"]))
+check("...in every theme, text, hints and problem colours read well on the page and panels (4.5:1), and on buttons",
+      [(n, k, s) for n, t in THM.THEMES.items() for k in ("TEXT", "DIM", "ERROR", "WARN", "OK", "INFO", "ACCENT", "READ_OK")
+       for s in ("BG", "PANEL") if THM.contrast(t[k], t[s]) < 4.5] +
+      [(n, "TEXT", "HOVER_BG") for n, t in THM.THEMES.items() if THM.contrast(t["TEXT"], t["HOVER_BG"]) < 4.5] +
+      [(n, "ON_ACCENT", "ACCENT") for n, t in THM.THEMES.items() if THM.contrast(t["ON_ACCENT"], t["ACCENT"]) < 4.5], [])
+check("...every theme has every colour", [n for n, t in THM.THEMES.items() if set(THM.NAMES) - set(t)], [])
+
+
 def phone_refuses(*a):
     try:
         phone(*a)

@@ -32,6 +32,19 @@ def rules():
     return [(f, os.path.join(ROOT, f)) for f in keep] + [("phone.py", os.path.join(SRC, "phone.py"))]
 
 
+def phone_themes():
+    """themes.py as the page's colour variables (style.css), for app.js."""
+    import json
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import themes
+    names = {"BG": "--bg", "PANEL": "--panel", "TEXT": "--text", "DIM": "--dim", "HOVER_BG": "--edge",
+             "SELECTED_BG": "--on", "ERROR": "--error", "WARN": "--warn", "OK": "--ok", "INFO": "--info",
+             "ACCENT": "--accent", "ON_ACCENT": "--on-accent"}
+    return json.dumps({n: {"about": t["about"], "light": t["LIGHT"], "vars": {v: t[k] for k, v in names.items()}}
+                       for n, t in themes.THEMES.items()}, separators=(",", ":"))
+
+
 def build():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
@@ -45,7 +58,7 @@ def build():
     with zipfile.ZipFile(os.path.join(OUT, "rules.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, path in files:
             z.write(path, name)
-    words = {"VERSION": version, "PYODIDE": PYODIDE, "PYODIDE_HOST": PYODIDE_HOST, "PYODIDE_VERSION": PYODIDE_VERSION}
+    words = {"THEMES": phone_themes(), "VERSION": version, "PYODIDE": PYODIDE, "PYODIDE_HOST": PYODIDE_HOST, "PYODIDE_VERSION": PYODIDE_VERSION}
     for f in PAGES:
         with open(os.path.join(SRC, f), encoding="utf-8") as src:
             text = re.sub(r"@([A-Z_]+)@", lambda m: words[m.group(1)], src.read())

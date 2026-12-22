@@ -25,6 +25,7 @@ English.
 | `classlines.py` | What each class brings besides the plain numbers (songs, mounts, dragon breath...), for the Numbers tab and the spreadsheet. |
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
 | `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |
+| `themes.py` | Colour themes (Dark is the default). `bb_style.py` takes the one picked in the window (☰ > Theme, saved in the settings; `App.set_theme()` recolours open windows); the phone gets them through `tools/make_mobile.py` and picks one in Your builds. A new theme must pass the contrast test. |
 | `build_buddy.py` | The main window (`App`). `dialogs.py` holds the dialogs, `bb_style.py` the colours and scaling, `screens.py` window placement, `shortcuts.py` Windows shortcuts. |
 | `mobile/` | The phone version: a web page that runs the same Python rules in the browser (Pyodide). `phone.py` gives the screens what they show, as JSON (no tkinter, no browser); `app.js` draws them; `worker.js` runs Python; `sw.js` keeps it all for offline use. `py tools/make_mobile.py --serve` builds it into `mobile_site/` and serves it on this PC. |
 | `test_rules.py` | The tests. Run `python test_rules.py`; it ends with "N passed, 0 failed". |

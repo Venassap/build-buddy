@@ -3,6 +3,26 @@
 const $ = id => document.getElementById(id);
 const MARK = { error: "✗", warning: "!", info: "i" };
 
+// ---------------------------------------------------------------- themes (themes.py; Dark is style.css's own)
+const THEMES = @THEMES@;
+const AUTO = "Match my phone";
+function applyTheme(pick) {
+  const name = pick === AUTO ? (matchMedia("(prefers-color-scheme: light)").matches ? "Parchment" : "Dark") : pick;
+  const t = THEMES[name] && name !== "Dark" ? THEMES[name] : null, root = document.documentElement.style;
+  for (const k of Object.keys(THEMES.Dark.vars)) root.removeProperty(k);
+  if (t) for (const [k, v] of Object.entries(t.vars)) root.setProperty(k, v);
+  root.colorScheme = t && t.light ? "light" : "dark";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t ? t.vars["--bg"] : THEMES.Dark.vars["--bg"];
+}
+const theme = () => localStorage.getItem("bb.theme") || "Dark";
+applyTheme(theme());
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme() === AUTO) applyTheme(AUTO); });
+function themePicker() {
+  const list = [...Object.entries(THEMES).map(([n, t]) => [n, `${n}: ${t.about}`]), [AUTO, `${AUTO}: Dark or Parchment, with your phone's light or dark setting`]];
+  return select("Theme", theme(), list, v => { localStorage.setItem("bb.theme", v); applyTheme(v); });
+}
+
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -1076,6 +1096,7 @@ const openBuilds = () => sheet(async s => {
       h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
     id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
       if (confirm(`Delete "${b.name}" from this phone? This can't be undone.`)) { store.drop(id); run(() => s.draw()); } } }, "✕"))),
+    themePicker(),
     h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
     h("p", { class: "dim small" }, "Builds are kept on this phone, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The PC version opens the same files. Open a file also reads spreadsheets: ones Build Buddy made, or any .xlsx or .csv laid out like the Build Compendium.")] };
 });

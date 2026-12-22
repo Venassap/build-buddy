@@ -28,6 +28,7 @@ import damage as DM
 from dialogs import (Dialog, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
 
 import bb_style as ST
+import themes
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
                       KIND_COLOR, KIND_MARK, S)
 VERSION = "Alpha 1.9"
@@ -201,8 +202,8 @@ class App:
                       cursor="hand2", **kw)
         return b
 
-    def label(self, parent, text="", fg=TEXT, font=None, **kw):
-        return tk.Label(parent, text=text, bg=parent["bg"], fg=fg, font=font or self.font, **kw)
+    def label(self, parent, text="", fg=None, font=None, **kw):
+        return tk.Label(parent, text=text, bg=parent["bg"], fg=fg or TEXT, font=font or self.font, **kw)
 
     def info(self, parent, text):
         """A small (i): click it for an explanation that would otherwise sit on screen all the time (the user,
@@ -270,6 +271,13 @@ class App:
                                      activeforeground=TEXT, relief="flat", font=self.font)
         m.add_command(label="Fit to screen", command=self.fit_to_screen)
         m.add_command(label="Full screen", accelerator="F11", command=self.toggle_full_screen)
+        tm = tk.Menu(m, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG, activeforeground=TEXT,
+                     relief="flat", font=self.font, selectcolor=TEXT)
+        self.theme_var = tk.StringVar(value=ST.THEME)
+        for name, t in themes.THEMES.items():
+            tm.add_radiobutton(label=f"{name}: {t['about']}", value=name, variable=self.theme_var,
+                               command=lambda n=name: self.set_theme(n))
+        m.add_cascade(label="Theme", menu=tm)
         m.add_separator()
         m.add_command(label="Make shortcut (Desktop and Start menu)", command=self.make_shortcut)
         self.more_btn = self.button(bar, "☰", lambda: m.tk_popup(self.more_btn.winfo_rootx(),
@@ -2396,6 +2404,81 @@ class App:
         else:
             r.after(100, self.keep_on_screen)
         return "break"
+
+    # colour options a widget can have, and the names Text, Treeview, Canvas and Menu give theirs
+    _COLOUR_OPTIONS = ("bg", "fg", "activebackground", "activeforeground", "insertbackground", "selectcolor",
+                       "highlightbackground", "highlightcolor", "disabledforeground", "selectbackground",
+                       "selectforeground", "troughcolor", "readonlybackground", "buttonbackground")
+
+    def set_theme(self, name):
+        """Change the colours now (themes.py): every open window is recoloured, and what's drawn later uses the new
+        ones. Saved for next time."""
+        import dialogs
+        new = themes.theme(name)
+        old = {k: getattr(ST, k) for k in themes.NAMES}
+        swap = {}
+        for k in themes.NAMES:
+            swap.setdefault(old[k].lower(), new[k])
+        for mod in (ST, sys.modules[__name__], dialogs):
+            for k in themes.NAMES:
+                if hasattr(mod, k):
+                    setattr(mod, k, new[k])
+            if hasattr(mod, "EDGE"):
+                mod.EDGE = new["HOVER_BG"]
+        ST.KIND_COLOR.update(error=new["ERROR"], warning=new["WARN"], info=new["INFO"])
+        ST.THEME = name
+        self._recolour(self.root, swap)
+        self._style()
+        self.settings["theme"] = name
+        self.theme_var.set(name)
+        self.refresh()
+
+    def _recolour(self, w, swap):
+        """A widget and everything in it, in the new colours: each old colour becomes the new one in its place."""
+        def new(v):
+            return swap.get(str(v).lower())
+        for opt in self._COLOUR_OPTIONS:
+            try:
+                c = new(w.cget(opt))
+            except tk.TclError:
+                continue
+            if c:
+                w.configure(**{opt: c})
+        try:
+            if isinstance(w, tk.Text):
+                for tag in w.tag_names():
+                    for opt in ("foreground", "background"):
+                        c = new(w.tag_cget(tag, opt))
+                        if c:
+                            w.tag_configure(tag, **{opt: c})
+            elif isinstance(w, ttk.Treeview):
+                for tag in w.tk.splitlist(w.tk.call(w._w, "tag", "names")):
+                    for opt in ("foreground", "background"):
+                        c = new(w.tag_configure(tag, opt))
+                        if c:
+                            w.tag_configure(tag, **{opt: c})
+            elif isinstance(w, tk.Canvas):
+                for item in w.find_all():
+                    for opt in ("fill", "outline"):
+                        try:
+                            c = new(w.itemcget(item, opt))
+                        except tk.TclError:
+                            continue
+                        if c:
+                            w.itemconfigure(item, **{opt: c})
+            elif isinstance(w, tk.Menu) and w.index("end") is not None:
+                for i in range(w.index("end") + 1):
+                    for opt in ("background", "foreground", "activebackground", "activeforeground", "selectcolor"):
+                        try:
+                            c = new(w.entrycget(i, opt))
+                        except tk.TclError:
+                            continue
+                        if c:
+                            w.entryconfigure(i, **{opt: c})
+        except tk.TclError:
+            pass
+        for child in w.winfo_children():
+            self._recolour(child, swap)
 
     def fit_to_screen(self):
         """Fills the screen the window is on, above the taskbar (maximised): for when it's too big or half off."""
