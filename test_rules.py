@@ -3729,7 +3729,7 @@ def _domain_skills(dom):
             if any("omain" in w for w, _ in parts)}
 
 
-check("Healing domain: +3 Heal, once", _domain_skills("Healing"), {"Heal": 3})
+check("Healing domain: +3 Heal, once (PGCC 2026-12-22: Cleric 10, 5 ranks + Wis 4 + 3 = 12)", _domain_skills("Healing"), {"Heal": 3})
 check("Travel domain: +3 Climb and Sail, once", _domain_skills("Travel"), {"Climb": 3, "Sail": 3})
 check("Trickery domain: +2 each, once", set(_domain_skills("Trickery").values()), {2})
 check("Air domain: its feat text doesn't say it, still +3 Sail", _domain_skills("Air"), {"Sail": 3})
@@ -4193,6 +4193,27 @@ check("...a Google Sheets link downloads as .xlsx; anything else is refused",
        "sheet_url" in PH.READS and not CMP.sheet_from_link("hello")),
       ("https://docs.google.com/spreadsheets/d/1j-WlmAedkzJnye_oPG_cyNSJFtaPY8ScIG5flp1BV4E/export?format=xlsx", True))
 
+
+# the user's PGCC tests, 2026-12-22: slots a day (Cleric, Wizard, Sorcerer 10 with 18), Healing domain Heal +3 once,
+# a Wizard's free spells (3 + Int bonus at Wizard 1, then 2 a level) and the level-up's last screens
+def _caster10(cls, ab, n=10):
+    b = bardb([(cls, n)])
+    b.base[ab] = 18 - ((R.Planner(D, b).race() or {}).get("abilities") or {}).get(ab, 0)
+    return b
+
+
+for _cls, _ab, _want in (("Cleric", "Wis", [6, 6, 6, 5, 5, 3]), ("Wizard", "Int", [4, 5, 5, 4, 4, 2]),
+                         ("Sorcerer", "Cha", [6, 7, 7, 7, 6, 3])):
+    _b = _caster10(_cls, _ab)
+    _P = R.Planner(D, _b)
+    _bk = SPL.spellbook(D, N.Buffed(_P, 10), N.Geared(_P, 10))[0]
+    check(f"PGCC 2026-12-22: {_cls} 10 with {_ab} {_P.abilities(10)[_ab]}: slots a day, spell levels 0-5",
+          [_bk["slots"][k][0] for k in range(6)], _want)
+_g = {lv: lines for lv, title, lines, _ in LG.steps(R.Planner(D, _caster10("Wizard", "Int", 5)))}
+check("PGCC 2026-12-22: a Wizard picks 3 + Int bonus spells at 1 (7 with Int 18), then 2 a level; the familiar comes last",
+      (_g[0][-2:], _g[2][-1]), (["  Pick 7 level 1 spells for your spellbook (3 + your Int bonus, with Int 18). You know every cantrip.",
+                                 "Familiar: pick its type (the last screen)."],
+                                "  Pick 2 new spells for your spellbook, of any spell level you can cast."))
 
 # themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
 import themes as THM

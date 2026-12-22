@@ -807,8 +807,7 @@ Invisible Blade, Rangers, Blackguards, Monks and more): naked, geared and buffed
 critical range all match.</p>
 <h2>Not covered yet</h2>
 <ul><li>Animal companions and summons.</li>
-<li>Spells from a Warlock pact or a path, and a Wizard's free spells at level-up. Spell slots a day and the number
-of known spells haven't been checked in the PGCC yet.</li>
+<li>Spells from a Warlock pact or a path. The number of spells a class knows is from the wiki.</li>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
 <h2>Something not right?</h2>

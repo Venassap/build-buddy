@@ -9,7 +9,10 @@ The game's order (the user, PGCC 2026-12-18):
 - Unspent skill points can be saved for a later level.
 - A general and a bonus feat on one level share one window: the first pick is the general feat, then only the
   bonus feats are left for the second.
-- Spells, for a class that learns a set number, come last (NWN's own order; not checked in the PGCC).
+- Spells are the second-to-last screen; the familiar, for a class that has one, is the last (the user, PGCC
+  2026-12-22).
+- A Wizard picks 3 + Int bonus level 1 spells at Wizard 1 (7 with Int 18), then 2 at every Wizard level after, of any
+  spell level it can cast (the user, PGCC 2026-12-22). Cantrips are all known.
 
 Skills: a build stores only its final ranks, so the guide plans each level's spending (plan_skills)."""
 import rules as R
@@ -161,12 +164,32 @@ def steps(p):
             rows.append("  You get: " + ", ".join(free))
         return rows
 
+    def wizard_lines(lv):
+        """A Wizard's free spells at this level-up (the user, PGCC 2026-12-22)."""
+        cid, n = p.class_level_at(lv)
+        if cid is None or d.classes[cid]["name"] != "Wizard":
+            return []
+        if n == 1:
+            score = (creation_scores(p) if lv == 1 else p.abilities(lv))["Int"]
+            k = max(0, 3 + (score - 10) // 2)
+            return ["Spells to learn:", f"  Pick {k} level 1 spells for your spellbook (3 + your Int bonus, with Int {score}). "
+                    "You know every cantrip."]
+        return ["Spells to learn:", "  Pick 2 new spells for your spellbook, of any spell level you can cast."]
+
+    def familiar_lines(lv):
+        """The last screen of a Wizard's or Sorcerer's first level: the familiar (the user, PGCC 2026-12-22)."""
+        cid, n = p.class_level_at(lv)
+        return ["Familiar: pick its type (the last screen)."] if cid is not None and n == 1 and \
+            d.classes[cid]["name"] in ("Wizard", "Sorcerer") else []
+
     def spell_lines(lv):
-        rows = []
+        rows = wizard_lines(lv)
         for k, n, names in p.spells_learned(lv):
             left = n - len(names)
             more = f"{left} {'more ' if names else ''}to pick" if left else ""
             rows.append(f"  {'Cantrips' if k == 0 else f'Level {k}'}: " + ", ".join(names + ([more] if more else [])))
+        if rows and rows[0] == "Spells to learn:":
+            return rows
         return ["Spells to learn:"] + rows if rows else []
 
     # ---- character creation
@@ -191,7 +214,7 @@ def steps(p):
     lines += skill_lines(1)
     lines.append("Feats (level 1):")
     lines += feat_lines(1)
-    lines += spell_lines(1)
+    lines += spell_lines(1) + familiar_lines(1)
     out.append((0, "Character creation", lines,
                 "Everything you pick here is permanent: a relevel takes you back to level 1 and keeps it."))
 
@@ -225,7 +248,7 @@ def steps(p):
         if fl:
             lines.append("Feats:")
             lines += fl
-        lines += spell_lines(lv)
+        lines += spell_lines(lv) + familiar_lines(lv)
         out.append((lv, f"Level {lv}  ·  {d.classes[cid]['name']} {n}", lines, ""))
 
     if short:

@@ -850,7 +850,7 @@ class App:
                        "them in the order you picked them. Picking spells doesn't change your numbers. How many you know "
                        "is from the wiki.\n\n"
                        "Slots a day count your class levels, casting ability with gear, and bonus slots on gear. Spells and "
-                       "potions that raise an ability don't add slots. The slots haven't been checked in the PGCC.\n\n"
+                       "potions that raise an ability don't add slots. Checked in the PGCC for Cleric, Wizard and Sorcerer.\n\n"
                        "Not covered: spells your path, pact or a script gives you on top, and Harper, Shadowdancer and "
                        "other class abilities that copy spells.").pack(side="left", padx=4)
         self.spell_head = self.label(f, "", DIM, self.small, anchor="w", justify="left")

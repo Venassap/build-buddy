@@ -137,9 +137,8 @@ Not covered yet:
   - Damage in a Druid's shape (the chance to hit is shown), and the
     Force damage from Open Hand of Deliverance.
   - Animal companions and summons.
-  - Spells from a Warlock pact or a path, and a Wizard's free spells
-    at level-up. Spell slots a day and the number of known spells
-    haven't been checked in the PGCC yet.
+  - Spells from a Warlock pact or a path. The number of spells a
+    class knows is from the wiki.
   - Some spells' exact numbers: if one is off, use a custom buff and
     please report it.
   - Server-side rules the game files don't show. The PGCC decides.

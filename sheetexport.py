@@ -417,7 +417,7 @@ class Maker:
 
     def spells_tab(self, books):
         sh = X.Sheet("Spells", [2, 12, 12, 120], colour="45818E")
-        _title(sh, "Spells", "Slots a day and spells known haven't been checked in the PGCC yet.")
+        _title(sh, "Spells", "How many spells a class knows is from the wiki.")
         r = 3
         for bk in books:
             cls = bk["class"]
