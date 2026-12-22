@@ -3,6 +3,26 @@
 const $ = id => document.getElementById(id);
 const MARK = { error: "✗", warning: "!", info: "i" };
 
+// ---------------------------------------------------------------- themes (themes.py; Dark is style.css's own)
+const THEMES = {"Dark":{"about":"Build Buddy's own: charcoal with orange.","light":false,"vars":{"--bg":"#1b1c1e","--panel":"#26282b","--text":"#dcdde0","--dim":"#8c9099","--edge":"#373a3f","--on":"#454950","--error":"#ff5c8a","--warn":"#ffd166","--ok":"#7bd88f","--info":"#6fb3ff","--accent":"#f2a541","--on-accent":"#1b1c1e"}},"Arcane":{"about":"Deep indigo with violet.","light":false,"vars":{"--bg":"#16172a","--panel":"#212342","--text":"#dcdcf0","--dim":"#a3a6c8","--edge":"#33365e","--on":"#44477a","--error":"#ff6b95","--warn":"#ffd166","--ok":"#7bd88f","--info":"#7fbcff","--accent":"#b197fc","--on-accent":"#16172a"}},"Moonlit steel":{"about":"Blue-grey steel with teal.","light":false,"vars":{"--bg":"#141b22","--panel":"#1e2833","--text":"#d8e2ea","--dim":"#99a8b6","--edge":"#2e3b49","--on":"#3d4d5e","--error":"#ff6b95","--warn":"#ffd166","--ok":"#7bd88f","--info":"#8fb8ff","--accent":"#4fc3c9","--on-accent":"#0e2a2c"}},"Woodland":{"about":"Forest green with brass.","light":false,"vars":{"--bg":"#151b17","--panel":"#1f2a22","--text":"#dde5dc","--dim":"#9dab9d","--edge":"#2f3d33","--on":"#3e5043","--error":"#ff6b95","--warn":"#ffd166","--ok":"#8fdf9a","--info":"#8fd0ff","--accent":"#d4bc6f","--on-accent":"#2a2410"}},"Parchment":{"about":"Light: cream page, ink text, wine red.","light":true,"vars":{"--bg":"#f3ead6","--panel":"#fffaf0","--text":"#2f251b","--dim":"#65574a","--edge":"#e6d9bd","--on":"#d6c6a3","--error":"#b3261e","--warn":"#805400","--ok":"#2c6e30","--info":"#1f5aa0","--accent":"#7a2e3a","--on-accent":"#fff6ee"}}};
+const AUTO = "Match my phone";
+function applyTheme(pick) {
+  const name = pick === AUTO ? (matchMedia("(prefers-color-scheme: light)").matches ? "Parchment" : "Dark") : pick;
+  const t = THEMES[name] && name !== "Dark" ? THEMES[name] : null, root = document.documentElement.style;
+  for (const k of Object.keys(THEMES.Dark.vars)) root.removeProperty(k);
+  if (t) for (const [k, v] of Object.entries(t.vars)) root.setProperty(k, v);
+  root.colorScheme = t && t.light ? "light" : "dark";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t ? t.vars["--bg"] : THEMES.Dark.vars["--bg"];
+}
+const theme = () => localStorage.getItem("bb.theme") || "Dark";
+applyTheme(theme());
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme() === AUTO) applyTheme(AUTO); });
+function themePicker() {
+  const list = [...Object.entries(THEMES).map(([n, t]) => [n, `${n}: ${t.about}`]), [AUTO, `${AUTO}: Dark or Parchment, with your phone's light or dark setting`]];
+  return select("Theme", theme(), list, v => { localStorage.setItem("bb.theme", v); applyTheme(v); });
+}
+
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -19,7 +39,7 @@ function h(tag, props, ...kids) {
 // ---------------------------------------------------------------- Python
 /** Start a Python of its own: {ready, ask(name, ...args), stop()}. said(text) hears what it's busy with. */
 function startPython(said) {
-  const worker = new Worker("worker.js?v=66f04996ba0e", { type: "module" });
+  const worker = new Worker("worker.js?v=baa714d9335c", { type: "module" });
   const waiting = new Map();
   let asked = 0;
   const ready = new Promise((ok, fail) => {
@@ -45,7 +65,7 @@ const { ready: python, ask } = startPython(text => { const s = $("step"); if (s)
 
 // What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
 // Only for the same version of Build Buddy and the same build; every change throws it away first.
-const VERSION = "66f04996ba0e";
+const VERSION = "baa714d9335c";
 let views = null;
 const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
 let viewJob;
@@ -1076,6 +1096,7 @@ const openBuilds = () => sheet(async s => {
       h("span", { class: "grow" }, h("b", { class: id === current ? "ok" : "" }, b.name), h("small", {}, (b.classes || "No classes yet") + (id === current ? " · open now" : "")))),
     id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
       if (confirm(`Delete "${b.name}" from this phone? This can't be undone.`)) { store.drop(id); run(() => s.draw()); } } }, "✕"))),
+    themePicker(),
     h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
     h("p", { class: "dim small" }, "Builds are kept on this phone, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The PC version opens the same files. Open a file also reads spreadsheets: ones Build Buddy made, or any .xlsx or .csv laid out like the Build Compendium.")] };
 });

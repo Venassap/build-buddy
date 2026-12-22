@@ -1,8 +1,8 @@
 // Keeps Build Buddy on the phone, so it opens without internet. A new version gets its own cache.
-const APP = "build-buddy-66f04996ba0e";
+const APP = "build-buddy-baa714d9335c";
 const PYTHON = "build-buddy-python-314.0.8";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const SHELL = ["./", "style.css?v=66f04996ba0e", "app.js?v=66f04996ba0e", "worker.js?v=66f04996ba0e", "rules.zip?v=66f04996ba0e",
+const SHELL = ["./", "style.css?v=baa714d9335c", "app.js?v=baa714d9335c", "worker.js?v=baa714d9335c", "rules.zip?v=baa714d9335c",
   "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 const PYTHON_FILES = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];
 

@@ -1,4 +1,4 @@
-/* The desktop version's colours (bb_style.py). Everything you tap is at least 44px high. */
+/* The desktop version's colours (bb_style.py): the Dark theme. Other themes (themes.py) are set by app.js. Everything you tap is at least 44px high. */
 :root {
   --bg: #1b1c1e; --panel: #26282b; --text: #dcdde0; --dim: #9a9ea7; --edge: #373a3f; --on: #454950;
   --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #f2a541;
@@ -13,7 +13,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { min-height: 44px; border: 0; border-radius: 8px; background: var(--edge); padding: 8px 14px; cursor: pointer; }
 button:active { background: var(--on); }
 button:disabled { opacity: .35; }
-button.main { background: var(--accent); color: #1b1c1e; font-weight: 600; }
+button.main { background: var(--accent); color: var(--on-accent, #1b1c1e); font-weight: 600; }
 button.plain { background: none; padding: 0; text-align: left; }
 button.link { background: none; color: var(--info); padding: 8px 0; }
 button.danger { color: var(--error); }
