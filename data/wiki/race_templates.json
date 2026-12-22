@@ -19,7 +19,7 @@
    "ecl": 0, "feats": ["Darkvision"],
    "heritages": {
     "Abyssal": {"not": "Lawful", "feats": ["Skill Affinity (Bluff)"], "immune": {"Electrical": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Electric Jolt (no cooldown)"},
-    "Infernal": {"not": "Chaotic", "feats": ["Skill Affinity (Intimidate)"], "immune": {"Fire": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Command (1 minute cooldown)", "unchecked": "offered in the PGCC to a non-Chaotic Tiefling; its bonuses are from the wiki"},
+    "Infernal": {"not": "Chaotic", "feats": ["Skill Affinity (Intimidate)"], "immune": {"Fire": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Command (1 minute cooldown; the wiki lists it, but it couldn't be found in the PGCC)", "checked": "PGCC 2026-12-22 (user): Skill Affinity (Intimidate), Fire immunity and the resistances confirmed; Command not found"},
     "Night Hag": {"feats": ["Skill Affinity (Bluff)", "Immunity To Sleep"], "immune": {"Cold": 5, "Fire": 5}, "resist": {"Cold": 5, "Fire": 5}, "innate": "Sleep (every minute)"},
     "Rakshasa": {"not": "Chaotic", "feats": ["Skill Affinity (Bluff)"], "sr": 12, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Polymorph Self (5 minute cooldown), Serene Visage (1/day)", "unchecked": "offered in the PGCC to a non-Chaotic Tiefling; its bonuses are from the wiki"},
     "Yugoloth": {"feats": ["Skill Affinity (Bluff)"], "immune": {"Acid": 10}, "resist": {"Acid": 5, "Cold": 5, "Electrical": 5, "Fire": 5}, "innate": "Darkness (every 5 minutes)"}

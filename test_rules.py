@@ -3399,6 +3399,10 @@ check("PGCC 2026-12-22: Eladrin Aasimar has Skill Affinity (Perform) +2, nothing
        [x.text for x in _p.problems() if "not checked in game" in x.text],
        any("couldn't be found in the PGCC" in x for it in N.Geared(_p, 30).race_items() for x in it.notes)),
       (2, [], True))
+_p = R.Planner(D, _tmpl("Human", "Tiefling", "Infernal", "LE"))
+check("PGCC 2026-12-22: Infernal Tiefling confirmed, nothing left unchecked; Command wasn't found",
+      ([x.text for x in _p.problems() if "not checked in game" in x.text],
+       any("couldn't be found in the PGCC" in x for it in N.Geared(_p, 30).race_items() for x in it.notes)), ([], True))
 check("an Aasimar with no Heritage: pick one", any("pick a Heritage" in x.text for x in R.Planner(D, _tmpl("Human", "Aasimar")).problems()), True)
 _g = N.Geared(R.Planner(D, _tmpl("Moon Elf", "Tiefling", "Abyssal", "CE")), 30)
 check("Abyssal Tiefling: 10% electrical immunity, 5/- acid, cold, electrical and fire (PGCC)",
