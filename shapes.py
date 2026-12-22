@@ -31,10 +31,10 @@ ELEMENTAL = {
     "Fire (Monolithic)": (28, 38, 32, 34, 9, "2d8 + 10 bludgeoning + 20 fire",
                           {"Fire": 100, "Bludgeoning": 25, "Piercing": 25, "Slashing": 25}, {"Cold": 100}, 0,
                           ["DR 5/-", "aura of fire"]),
-    "Water (Monolithic)": (28, 36, 26, 30, 11, "2d10 + 13 bludgeoning + 15 cold",
+    "Water (Monolithic)": (28, 36, 26, 30, 11, "fists + Str + 2d6 bludgeoning + 15 cold (PGCC; the wiki says 2d10)",
                            {"Acid": 50, "Fire": 100, "Slashing": 25, "Piercing": 25}, {"Electrical": 100}, 4,
                            ["aura: 2d10 cold"]),
-    "Earth (Monolithic)": (28, 50, 10, 34, 15, "2d12 + 20 bludgeoning", {"Slashing": 25, "Piercing": 25}, {"Sonic": 150}, 0,
+    "Earth (Monolithic)": (28, 50, 10, 34, 15, "fists + Str + 2d10 bludgeoning (PGCC; the wiki says 2d12)", {"Slashing": 25, "Piercing": 25}, {"Sonic": 150}, 0,
                            ["knockdown immunity", "damage resistance 10/- bludgeoning, slashing, piercing", "Knockdown feat"]),
     "Air (Monolithic)": (28, 26, 48, 26, 10, "2d6 + 8 bludgeoning + 2d10 sonic", {"Magical": 10}, {"Cold": 100}, 0,
                          ["aura: DC 14 Will or stunned 1 round"]),      # its Haste: HASTED
@@ -66,6 +66,12 @@ SHAPE_HITS = {
     "Air (Huge)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),
     "Earth (Elder)": ("Unarmed", "1d3", ["2d12 Physical"]),
     "Water (Elder)": ("Unarmed", "1d3", ["2d8 Physical", "2d8 Cold"]),
+    # Druid 30 logs (12 to 15 hits each): Fire 2-13 Physical over fists + Str (2d8) and always 20 Fire; Water 2-12
+    # (2d6, not the wiki's 2d10) and always 15 Cold; Earth 5-21, about 10 (2d10 fits; the wiki's 2d12 would be 35 a hit,
+    # the log was 31.9). Averages: Fire 44.75, Water 37.7, Earth 31.9 a hit
+    "Fire (Monolithic)": ("Unarmed", "1d3", ["2d8 Physical", "20 Fire"]),
+    "Water (Monolithic)": ("Unarmed", "1d3", ["2d6 Physical", "15 Cold"]),
+    "Earth (Monolithic)": ("Unarmed", "1d3", ["2d10 Physical"]),
     # Elder Fire: the dice aren't known, these fit 17 hits (Fire 8-20, about 14; Physical about 6.5 over 1d3 + Str)
     "Fire (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d8+4 Fire"]),            # log: 8-15 Physical over 1d3 + 10, 3-9 Cold                       # log: 32, 28, 30 with Str +15
     "Air (Elder)": ("Unarmed", "1d3", ["2d6 Physical", "2d6 Sonic"]),             # log: 18-20 Physical + 6-9 Sonic, Str +8

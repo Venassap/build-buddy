@@ -134,9 +134,9 @@ Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves,
 damage and critical range all match.
 
 Not covered yet:
-  - Damage in the Fire and Water shapes and the Huge and Monolithic
-    ones (the chance to hit is shown), the animal Wild Shapes, and
-    Open Hand of Deliverance's Force damage above Spiritual Novice.
+  - Damage in the Monolithic Air shape (the chance to hit is
+    shown), the animal Wild Shapes, and Open Hand of Deliverance's
+    Force damage above Spiritual Novice.
   - Animal companions and summons.
   - Spells from a Warlock pact or a path. The number of spells a
     class knows is from the wiki.
