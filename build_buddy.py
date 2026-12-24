@@ -31,7 +31,7 @@ import bb_style as ST
 import themes
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
                       KIND_COLOR, KIND_MARK, S)
-VERSION = "Alpha 1.9"
+VERSION = "Alpha 1.10"
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")

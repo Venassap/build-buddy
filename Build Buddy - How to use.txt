@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.9)
+                        (Alpha 1.10)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,39 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.10
+  A big correctness release: every race, class and domain page on the
+  wiki read again and compared with the game's own texts, plus a lot
+  of PGCC tests. Some numbers in your saved builds may change.
+  - Races: spell resistance, resistances, immunities, AC and
+    regeneration now count, and so do more race feats (Good Aim,
+    Fearless, Hardiness and others). The Numbers tab lists your race's
+    powers. Goblins, Drow, Wild Elves and others no longer lose 8 AB
+    with weapons their race can use.
+  - Vampire, Fey'ri, Rakshasa and the Aasimar and Tiefling heritages:
+    checked in the PGCC. Vampires show their fully fed numbers.
+  - Druid shapes: elemental and plant shapes have their real AC and
+    damage, from PGCC fights.
+  - Warlock Pacts give their free feats, such as Beguiling Influence.
+    Unseelie Fey gives Wild Shape, which opens Shifter.
+  - Classes: Parry AC is limited by base attack, Divine Might is x1.5
+    with two-handed weapons, Skill Focus covers Hide / Move Silently
+    and Listen / Spot in pairs, and Cleric Seekers and Warpriests add
+    to more class features.
+  - Bard Song is 3 levels lower in heavy armour or with a tower
+    shield, and its skill bonus grows with your Perform.
+  - Hunter's Mark, Open Hand of Deliverance, Bless Weapon and Corrupt
+    Weapon work as they do in the game.
+  - New on the Numbers tab: what your Cleric domains give, Sprint,
+    Dirty Fighting's DC and more Ranger details.
+  - Themes (menu > Theme): Dark, Arcane, Moonlit steel, Woodland and
+    Parchment.
+  - Clear levels: one level, or from there to the end. The Enchanter
+    can work at the level your character is now.
+  - Goals and "What could raise this?" are about 10 times faster.
+  - Some of the new race and class numbers come from the wiki only,
+    and haven't been checked in the PGCC yet.
 
 WHAT'S NEW IN 1.9
   - Average critical hits (Numbers tab): each weapon shows "about 62 a
@@ -52,31 +85,6 @@ WHAT'S NEW IN 1.8
   - Fixed: Cleric domain skill bonuses counted twice. A custom buff on
     its own now counts. Rune names say Woven, Forged or Etched when
     the item makes it clear.
-
-WHAT'S NEW IN 1.7
-  - What could raise this? (Numbers tab, beside AB, AC and each save):
-    Build Buddy tries legal changes to your build (feats, abilities,
-    Gifts, skills, class levels, buffs) and lists the ones that raise
-    the number, with what each takes and what else it changes. Try it
-    applies one; Undo takes it back.
-  - Goals (button on the Numbers tab): set the numbers you want, such
-    as AB 50 or AC 60. They're saved with the build and show green
-    when you reach them, or red with how far off you are.
-  - Spells tab: every spell your classes can cast, by level, with your
-    slots a day, a search and the game's own text.
-  - Pick your known spells: Sorcerer, Bard, Favored Soul, Shaman,
-    Warlock, Paladin, Elementalist, Hemomancer and Harbinger tick the
-    spells they'll learn. They're saved with the build, and the
-    Level-up guide says when to take each one.
-  - Buffs tab: each spell buff says if your build can cast it or if it
-    comes from an item or a friend. Nothing is locked: tick any buff
-    you can get in the game.
-  - Saves vs spells on the Numbers tab: +1 for every 5 points of your
-    total Spellcraft, plus Hardiness vs. Spells, gear and buffs.
-  - Fixed: Paladins get their spell levels at 4, 8, 11 and 14. Epic
-    Mage Armor needs its epic spell feat. 68 more builds from the
-    older Compendium now come in with their skills.
-  - "Feat search" is now the "Feats" tab.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)

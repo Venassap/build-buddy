@@ -1079,7 +1079,7 @@ class Numbers:
             m = re.search(r"Domain Power: (.+?)(?:Domain Spell List:|\n|$)", text)
             need = R.DOMAIN_POWER_LEVEL.get(dn, 0)
             power = m.group(1).strip() if m else "none"
-            out.append((f"{dn}: power", power + (f" - needs Cleric {need}" if need > cl else "")))
+            out.append((f"{dn} power", power + (f" - needs Cleric {need}" if need > cl else "")))
             for x in re.findall(r"^- (.+)$", text, re.M):
                 if not x.startswith("Skill Bonuses"):
                     what, _, rest = x.partition(": ")

@@ -4653,7 +4653,7 @@ _dc.p.b.domains = ["Death", "Darkness"]
 _dc = N.Buffed(R.Planner(D, _dc.p.b), 30)
 check("Cleric domains: the power and the Cleric level it needs, from the game's text",
       ([x for x in _dc.domain_lines() if x[0].endswith("power")], "Immune to Darkness spells and effects (Darkness domain)" in _dc.other_lines()),
-      ([("Death: power", "Death's Touch (5-minute cooldown) - needs Cleric 20"), ("Darkness: power", "Darkness (3-minute cooldown)")], True))
+      ([("Death power", "Death's Touch (5-minute cooldown) - needs Cleric 20"), ("Darkness power", "Darkness (3-minute cooldown)")], True))
 _every = _pn([("Cleric", 30)])
 _every.p.b.domains = list(D.domains)
 check("...all 34 domains have a power", len([x for x in _every.domain_lines() if x[0].endswith("power") and x[1] != "none"]), 34)
