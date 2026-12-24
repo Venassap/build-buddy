@@ -600,8 +600,10 @@ def _rage(it, nums, feats):
     if not bb:
         return
     low_con = nums.hard["Con"] < 16
-    it.ab_bonus = max(0, (2 if bb >= 12 else 1) - (1 if low_con else 0))
-    it.rage_dmg = max(v for lvl, v in ((1, 2), (7, 3), (14, 4), (21, 5), (24, 6), (27, 7), (30, 8)) if bb >= lvl)
+    # AB and damage: + 1/3 of a Warpriest's Cleric levels (wiki Cleric page); the rest of the rage doesn't scale with them
+    fight = nums.barb_fight_level() if hasattr(nums, "barb_fight_level") else bb
+    it.ab_bonus = max(0, (2 if fight >= 12 else 1) - (1 if low_con else 0))
+    it.rage_dmg = max(v for lvl, v in ((1, 2), (7, 3), (14, 4), (21, 5), (24, 6), (27, 7), (30, 8)) if fight >= lvl)
     it.saves["Will"] += sum(1 for x in (1, 4, 8, 12, 16, 20, 24, 28) if bb >= x)
     imm = (10 if bb >= 16 else 5 if bb >= 4 else 0) - (5 if low_con else 0)
     if imm > 0:

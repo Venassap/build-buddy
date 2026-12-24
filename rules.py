@@ -126,6 +126,11 @@ PATH_GRANTS = {
     "Path of the Healer": {23: ["Respite"]},
     "Path of the Defiler": {},
 }
+# Seeker: 2/3 of Cleric (+ Favored Soul) levels count towards these class feats, once you have a level of the class (wiki
+# Cleric page, 2026-12-24: 3 Swashbuckler + 9 Seeker or 4 + 6 for Panache, 3 + 12 Luck of Heroes, 3 + 21 Slippery Mind)
+SEEKER_CLASS_FEATS = {"Swashbuckler": {8: "Panache!", 11: "Luck of Heroes", 17: "Slippery Mind"},
+                      "Rogue": {3: "Uncanny Dodge I", 6: "Uncanny Dodge II", 11: "Uncanny Dodge III",
+                                14: "Uncanny Dodge IV", 17: "Uncanny Dodge V", 20: "Uncanny Dodge VI+"}}
 SEEKER_SKILLS = {"Spot": 2, "Hide": 2, "Move Silently": 2, "Open Lock": 4, "Disable Trap": 4, "Search": 4}
 
 
@@ -699,6 +704,13 @@ class Planner:
                     return name
         return None
 
+    def cleric_path_level(self, level, *paths):
+        """Cleric + Favored Soul levels at `level` if the Cleric Path is one of `paths`, else 0."""
+        if self.cleric_path(level) not in paths:
+            return 0
+        have = self.classes_up_to(level)
+        return sum(have.get(self.d.class_by_name[k]["id"], 0) for k in ("Cleric", "Favored Soul") if k in self.d.class_by_name)
+
     @_kept
     def oath(self, level=MAX_LEVEL):
         """The Paladin Oath picked at or before `level`, or None."""
@@ -745,11 +757,26 @@ class Planner:
                 for at, names in SPELLSWORD_PATH_GRANTS[path].items():
                     if at == n or (first and at <= n):
                         out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
-        if cid is not None and self.d.classes[cid]["name"] in ("Ranger", "Shaman"):
+        if cid is not None and self.d.classes[cid]["name"] in ("Rogue", "Swashbuckler", "Cleric", "Favored Soul") and \
+                self.cleric_path(level) == "Path of the Seeker":
+            for cname, feats in SEEKER_CLASS_FEATS.items():
+                kid = self.d.class_by_name[cname]["id"]
+                own = self.classes_up_to(level).get(kid, 0)
+                if not own:
+                    continue
+                now = own + self.cleric_path_level(level, "Path of the Seeker") * 2 // 3
+                was = self.classes_up_to(level - 1).get(kid, 0) if level > 1 else 0
+                before = was + self.cleric_path_level(level - 1, "Path of the Seeker") * 2 // 3 if was else 0
+                out += [self.d.feat_by_name[x]["id"] for at, x in feats.items()
+                        if before < at <= now and own < at and x in self.d.feat_by_name]
+        if cid is not None and self.d.classes[cid]["name"] in ("Ranger", "Shaman", "Cleric", "Favored Soul"):
             # the Ranger level for the path: + 2/3 of Shaman levels (wiki Shaman page; PGCC, user 2026-11-27: Shaman 21 /
             # Ranger 3 Skirmisher had Improved and Greater Two-Weapon Fighting and Woodland Stride - Ranger 17)
             rid, sid = self.d.class_by_name["Ranger"]["id"], self.d.class_by_name["Shaman"]["id"]
-            eff = lambda lv: (lambda c: c.get(rid, 0) + c.get(sid, 0) * 2 // 3 if c.get(rid) else 0)(self.classes_up_to(lv))
+            # ... and + 2/3 of a Seeker's or Warpriest's Cleric levels (wiki Ranger and Cleric pages, 2026-12-24; the
+            # Warpriest was 1/3 on the wiki before, 2/3 in the game's text)
+            eff = lambda lv: (lambda c: c.get(rid, 0) + c.get(sid, 0) * 2 // 3 + self.cleric_path_level(
+                lv, "Path of the Seeker", "Path of the Warpriest") * 2 // 3 if c.get(rid) else 0)(self.classes_up_to(lv))
             now, before = eff(level), eff(level - 1) if level > 1 else 0
             path = next((self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()
                          if self.d.feat_name(f) in RANGER_PATH_GRANTS), None)
@@ -759,7 +786,7 @@ class Planner:
                     if before < at <= now or (first and at <= now):
                         out += [self.d.feat_by_name[x]["id"] for x in names if x in self.d.feat_by_name]
             ranger_lv = self.classes_up_to(level).get(rid, 0)
-            if before < 7 <= now and ranger_lv < 7 and "Woodland Stride" in self.d.feat_by_name:
+            if self.classes_up_to(level).get(sid) and before < 7 <= now and ranger_lv < 7 and "Woodland Stride" in self.d.feat_by_name:
                 out.append(self.d.feat_by_name["Woodland Stride"]["id"])
         if cid is not None and self.d.classes[cid]["name"] in OATH_CLASSES and self.oath(level) and \
                 not self._in_oath:

@@ -2056,6 +2056,52 @@ check("Shaman 21 / Ranger 3 Skirmisher (Ranger 17): ITWF, GTWF, Woodland Stride 
       [x in _rsg for x in ("Improved Two-Weapon Fighting", "Greater Two-Weapon Fighting", "Woodland Stride", "Evasion")],
       [True, True, True, False])
 
+# Class pass (2026-12-24): a Cleric Path's levels count towards other classes' features (wiki Cleric, Ranger, Rogue,
+# Barbarian and Swashbuckler pages, "Class Synergy")
+def _pathed(split, path, weapon=None, buffs=(), cls="Cleric"):
+    b = bardb(split)
+    i = [k for k, lv in enumerate(b.levels) if lv["class"] == D.class_by_name[cls]["id"]][2]
+    b.levels[i]["feats"]["bonus"] = D.feat_by_name[path]["id"]
+    b.base.update({"Str": 14, "Dex": 14, "Con": 16, "Int": 14})
+    if weapon:
+        b.gear["Main hand"] = {"name": "w", "base": weapon, "text": ""}
+    b.buffs = {"active": list(buffs)}
+    return b, N.Buffed(R.Planner(D, b), 30)
+
+def _granted(b):
+    return [D.feats[f]["name"] for lv in range(1, 31) for f in R.Planner(D, b).granted_at(lv)]
+
+for _sw, _cl, _f in ((3, 9, "Panache!"), (4, 6, "Panache!"), (3, 12, "Luck of Heroes"), (3, 21, "Slippery Mind")):
+    _b, _ = _pathed([("Swashbuckler", _sw), ("Cleric", 27 - _sw + 3)], "Path of the Seeker")
+    _p = R.Planner(D, _b)
+    _id = D.feat_by_name[_f]["id"]
+    check(f"Swashbuckler {_sw} / Seeker {_cl}: {_f} (wiki example), not 2 levels before",
+          [_id in _p.owned_at(_sw + _cl - k) for k in (0, 2)], [True, False])
+_b, _n = _pathed([("Rogue", 3), ("Cleric", 27)], "Path of the Seeker", "Rapier")
+check("Rogue 3 / Seeker 24+: +1 AB with finesse weapons (wiki example)", _n.rogue_specialty(), (21, 1))
+check("...counted in the attack", [v for w, v in _n.weapon_attack("Main hand")["parts"] if "specialty" in w], [1])
+check("...Uncanny Dodge up to VI", "Uncanny Dodge VI+" in _granted(_b), True)
+_b, _n = _pathed([("Rogue", 3), ("Cleric", 27)], "Path of the Warpriest", "Rapier")
+check("Rogue 3 / Warpriest 27: none of the Seeker's Rogue bonuses",
+      (_n.rogue_specialty()[1], "Uncanny Dodge II" in _granted(_b)), (0, False))
+_b, _n = _pathed([("Barbarian", 4), ("Cleric", 26)], "Path of the Warpriest", "Greatsword", ["Barbarian Rage"])
+_rg = next(x for x in _n.buff_items if x.name == "Barbarian Rage")
+check("Barbarian 4 / Warpriest 26: rage AB, damage and Dodge at level 12; Will and immunity stay at 4",
+      (_n.barb_fight_level(), _rg.ab_bonus, _rg.rage_dmg, _n.barbarian_dodge(), _rg.saves["Will"]), (12, 2, 3, 1, 2))
+for _path, _yes in (("Path of the Seeker", True), ("Path of the Warpriest", True), ("Path of the Cleric", False)):
+    _b = bardb([("Ranger", 3), ("Cleric", 27)])
+    _b.levels[1]["feats"]["bonus"] = D.feat_by_name["Ranger Path: Skirmisher"]["id"]
+    _b.levels[5]["feats"]["bonus"] = D.feat_by_name[_path]["id"]
+    _p = R.Planner(D, _b)
+    _id = D.feat_by_name["Improved Two-Weapon Fighting"]["id"]
+    check(f"Ranger 3 / {_path} 9: Improved Two-Weapon Fighting at Ranger level 9", [_id in _p.owned_at(k) for k in (11, 12)],
+          [False, _yes])
+_b = bardb([("Ranger", 30)])
+_b.levels[1]["feats"]["bonus"] = D.feat_by_name["Ranger Path: Marksman"]["id"]
+_b.gear["Main hand"] = {"name": "w", "base": "Longbow", "text": ""}
+check("Marksman Ranger 28+: +1 critical range (longbow 19-20)",
+      [N.Geared(R.Planner(D, _b), k).weapon_attack("Main hand")["crit"].split(" ")[0] for k in (27, 28)], ["20", "19-20"])
+
 # Shifter page pass (2026-11-27)
 shb = bardb([("Druid", 10), ("Shifter", 20)])
 check("Shifter: a DM token note", any("Prestige Class token" in p.text for p in R.Planner(D, shb).problems()), True)

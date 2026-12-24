@@ -301,6 +301,20 @@ class Numbers:
             return 0
         return sum(self.classes.get(k, 0) for k in which)
 
+    def cleric_path_level(self, *paths):
+        """Cleric + Favored Soul levels on one of these Paths (what counts towards other classes), else 0."""
+        if not any(self.has(f"Path of the {p}") for p in paths):
+            return 0
+        return self.classes.get("Cleric", 0) + self.classes.get("Favored Soul", 0)
+
+    def rogue_specialty(self):
+        """Specialty weapon AB: +1 at 19 combined levels, +2 at 24. 2/3 of a Seeker's Cleric levels count (wiki Cleric
+        page: 24 Cleric / 3 Rogue gets +1), with Rogue levels."""
+        comb = self.rogue_combined()
+        if comb:
+            comb += self.cleric_path_level("Seeker") * 2 // 3
+        return comb, (comb >= 19) + (comb >= 24)
+
     # ---- Shaman synergies (wiki Shaman page)
     def shaman_majority(self):
         sh = self.classes.get("Shaman", 0)
@@ -312,10 +326,17 @@ class Numbers:
         bb = self.classes.get("Barbarian", 0)
         return bb + self.classes.get("Shaman", 0) * 2 // 3 if bb else 0
 
+    def barb_fight_level(self):
+        """Barbarian level for rage AB, rage damage and Barbarian Dodge only: + 1/3 of a Warpriest's Cleric levels (wiki
+        Cleric page) on top of barb_level()."""
+        bb = self.barb_level()
+        return bb + self.cleric_path_level("Warpriest") // 3 if bb else 0
+
     def ranger_level(self):
-        """Ranger level for the path features: + 2/3 of Shaman levels (wiki Shaman page; PGCC: the new paths too)."""
+        """Ranger level for the path features: + 2/3 of Shaman levels (wiki Shaman page; PGCC: the new paths too), or of a
+        Seeker's or Warpriest's Cleric levels (wiki Ranger page, 2026-12-24)."""
         r = self.classes.get("Ranger", 0)
-        return r + self.classes.get("Shaman", 0) * 2 // 3 if r else 0
+        return r + self.classes.get("Shaman", 0) * 2 // 3 + self.cleric_path_level("Seeker", "Warpriest") * 2 // 3 if r else 0
 
     def shaman_ab(self):
         """Shaman majority with a full-BAB class: the pre-epic BAB lost to the slower progression comes back as soft
@@ -332,7 +353,7 @@ class Numbers:
     # ---- Barbarian (wiki Barbarian page, Arelith's rewrite, 2026-11-25)
     def barbarian_dodge(self, armour_base=0):
         """+1 dodge AC at Barbarian 7, 14, 21, 28, at most the hard Con modifier, in medium or lighter armour."""
-        bb = self.barb_level()
+        bb = self.barb_fight_level()
         if not bb or (armour_base or 0) > 5:
             return 0
         return max(0, min(sum(1 for x in (7, 14, 21, 28) if bb >= x), R.mod(self.hard["Con"])))
@@ -485,7 +506,9 @@ class Numbers:
         r = self.p.race() or {}
         native = any(self.d.feat_name(f) in ("Keen Sense", "Keen Senses") for f in r.get("feats", []))
         c = self.classes
-        from_class = c.get("Assassin", 0) >= 7 or c.get("Ranger", 0) >= 10 or c.get("Rogue", 0) >= 10 or \
+        # Harper Scout and Zhentarim Operative levels count as Rogue for it (wiki Keen Sense feat, 2026-12-24)
+        from_class = c.get("Assassin", 0) >= 7 or c.get("Ranger", 0) >= 10 or \
+            self.rogue_combined(("Rogue", "Harper Scout", "Zhentarim Operative")) >= 10 or \
             (c.get("Vigilante", 0) >= 18 and self.has("Cause of Vigilance"))
         return native and from_class
 
@@ -972,8 +995,9 @@ class Numbers:
         out.append(("Stealth", (f"{speed}% less stealth speed penalty" if speed else "no speed bonus yet (16 / 20 / 24)")
                     + (f"; leaving stealth +{2 if ab >= 24 else 1} AB for 1 round (Rogue / Harper Scout / Zhentarim "
                        f"Operative {ab})" if ab >= 18 else "")))
-        out.append(("Specialty weapons", f"+{(comb >= 19) + (comb >= 24)} AB with finesse weapons (counts for DR); "
-                                         "+1 at 19, +2 at 24"))
+        scomb, sab = self.rogue_specialty()
+        out.append(("Specialty weapons", f"+{sab} AB with finesse weapons (counts for DR); +1 at 19, +2 at 24"
+                    + (f" (level {scomb} with 2/3 of your Seeker levels)" if scomb > comb else "")))
         out.append(("Lightly Armored", f"Dex lost to a light armour's cap comes back as armour AC, up to {max(1, comb // 4)}"
                     + (" - removed by the Seeker path" if self.has("Path of the Seeker") else "")))
         traps = sum(self.classes.get(k, 0) for k in ("Rogue", "Assassin", "Harper Scout", "Zhentarim Operative")) // 5
@@ -1018,7 +1042,10 @@ class Numbers:
         path, fe = self.ranger_path(), self.fe_bonus()
         spec = next((f[13:] for f in sorted(self.feats) if f.startswith("Ranger Spec: ")), None)
         out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {self.classes['Ranger']} / 5)")]
-        if r > self.classes["Ranger"]:
+        if r > self.classes["Ranger"] and self.cleric_path_level("Seeker", "Warpriest"):
+            out.append(("Cleric path synergy", f"path features and feats at Ranger level {r} (+ 2/3 of Cleric levels; from the "
+                                               "wiki, not tested in game yet)"))
+        elif r > self.classes["Ranger"]:
             out.append(("Shaman synergy", f"path features and feats at Ranger level {r} (+ 2/3 of Shaman levels; PGCC: "
                                           "works with the new paths)"))
         # KenC's Ranger patch (Discord, 2026-12): vs a favored enemy +1 damage, was 1d4 (2d4 from Ranger 21). The user's
@@ -1038,7 +1065,7 @@ class Numbers:
         feats = {
             "Marksman": [(16, "Shot on the Run: no ranged AB penalties while sprinting"),
                          (21, "Manyshot: a second attack on a hit at -5 AB (2-round cooldown)"),
-                         (24, "+2 ranged damage"), (28, "Keen projectiles")],
+                         (24, "+2 ranged damage"), (28, "+1 critical range with ranged weapons (counted)")],
             "Skirmisher": [(2, f"dual-wielding (light / no armour): +{min(4, 1 + fe // 2)} shield AC (1 + FE / 2, max 4)"),
                            (16, "Greater Two-Weapon Fighting: an off-hand attack at " + ("-5" if r >= 24 else "-10") +
                             " after both hands hit (double weapons too)"),
@@ -2329,7 +2356,7 @@ class Geared(Numbers):
         # NWN: weapon and spell attack bonuses together are capped at +20 (feats and abilities are outside it)
         if weapon_ab + spell_ab > 20:
             parts.append(("Cap: weapon + spell bonuses +20", 20 - weapon_ab - spell_ab))
-        rogue_spec = ((self.rogue_combined() >= 19) + (self.rogue_combined() >= 24)) if w["finesse"] else 0
+        rogue_spec = self.rogue_specialty()[1] if w["finesse"] else 0
         bypass = max(weapon_ab + rogue_spec, arrows)
         if bypass and it.sure_strike <= bypass:
             notes.append(f"Gets through damage reduction up to +{bypass} "
@@ -2347,16 +2374,18 @@ class Geared(Numbers):
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
         if fab:
             parts.append(("Fighter levels", fab))
-        rogue = self.rogue_combined()
-        rs = 0
+        rogue, rs = self.rogue_specialty()
+        if not w["finesse"]:
+            rs = 0
         if rogue and w["finesse"]:
-            rs = (rogue >= 19) + (rogue >= 24)
             if rs:
                 parts.append((f"Rogue weapon specialty (combined {rogue}; counts as the weapon's AB for DR)", rs))
         # Assassin's Hidden Danger: +1 AB per 5 Assassin levels with a concealable weapon (tiny for small
         # characters, small or tiny for medium+; slings count; not Lance, Magic Staff, Spear, Shuriken), less any
         # Rogue weapon specialty bonus (they don't stack)
         asn = self.classes.get("Assassin", 0)
+        if asn:                    # 2/3 of a Seeker's Cleric levels count too (wiki Cleric page)
+            asn += self.cleric_path_level("Seeker") * 2 // 3
         if asn >= 5:
             missile = "Missile" in w["groups"]
             conceal = w["size"] <= (1 if self.size <= 2 else 2) and w["name"] not in ("Lance", "Magic Staff", "Spear",
@@ -2491,7 +2520,7 @@ class Geared(Numbers):
         if wa and wa_attr == "Str" and not (self.spellsword_path() == "Arcane Marauder" and
                                             not (w["size"] > self.size and not w["double"])):
             dparts.append(("Weave Affinity (Str)", wa))
-        if ranged and self.ranger_path() == "Marksman" and self.classes.get("Ranger", 0) >= 24:
+        if ranged and self.ranger_path() == "Marksman" and self.ranger_level() >= 24:
             dparts.append(("Marksman (Ranger 24)", 2))
         if self.has("Method: Signature Weapon"):
             dparts.append(("Signature Weapon (if this is it)", self.signature_bonus()))
@@ -2516,6 +2545,8 @@ class Geared(Numbers):
         lo = 21 - width * mult
         if self.has("Ki Critical") and self.woc(w):
             lo -= 2       # Weapon Master's Ki Critical: +2 threat with the Weapon of Choice (PGCC: Bladesinger longsword 17-20)
+        if ranged and self.ranger_path() == "Marksman" and self.ranger_level() >= 28:
+            lo -= 1       # wiki Ranger page, 2026-12-24: "increases the critical range of ranged weapons by 1"
         massive = it.massive or next((x.weapon_massive for x in allit if x.weapon_massive), "")
         cmult = w["mult"] + (1 if self.has("Increased Multiplier") and self.woc(w) else 0)
         crit = (f"{lo}-20" if lo < 20 else "20") + f" / x{cmult}" + (f" (+{massive} massive)" if massive else "")
