@@ -353,25 +353,34 @@ class Numbers:
     }
 
     def race_items(self):
-        """A pseudo-item for an award subrace's resistances, immunities and the like (data/wiki/race_templates.json)."""
-        t = self.p.template()
-        if not t:
+        """A pseudo-item for the race's resistances, immunities, spell resistance and the like: the race's own
+        (data/wiki/race_traits.json) and an award subrace's on top (data/wiki/race_templates.json)."""
+        t, h = self.p.template(), self.p.heritage()
+        parts = self.p.race_traits() + ([t[1]] if t else []) + ([h[1]] if h else [])
+        if not any(set(d) - {"award", "feats", "bloodlines"} for d in parts):
             return []
-        h = self.p.heritage()
-        parts = [t[1]] + ([h[1]] if h else [])
-        it = self.G.Item("Race", "", self.p.race_label())
+        import gear as G                    # (the naked Numbers show the race's notes too)
+        it = G.Item("Race", "", self.p.race_label())
         for d in parts:
             it.immunities += [f"{k} {v}%" for k, v in (d.get("immune") or {}).items()]
             it.resist += [f"{k} {v}/-" for k, v in (d.get("resist") or {}).items()]
-            if d.get("sr"):
-                it.sr = max(it.sr, d["sr"])
+            it.vulnerable += [f"{k} {v}%" for k, v in (d.get("vulnerable") or {}).items()]
+            it.saves_vs += d.get("saves_vs", [])
+            it.vs += d.get("vs", [])
+            if d.get("sr"):              # Drow, Svirfneblin, Gith: 11 + level, up to 26
+                it.sr = max(it.sr, min(26, d["sr"] + self.level) if d.get("sr_level") else d["sr"])
+            if d.get("regen"):           # Firbolg Fast Healing: +1, and +1 more for each 15 levels (the game's own text)
+                it.regen += d["regen"] + (self.level // d["regen_per"] if d.get("regen_per") else 0)
+            if d.get("stench"):          # game text: 10 + Con + level / 2
+                it.notes.append(f"Stench Aura: Fortitude DC {10 + self.mods['Con'] + self.level // 2} or -2 AB, damage, "
+                                "saves, abilities and skills for 10 rounds")
             if d.get("dr"):
                 it.dr.append(d["dr"])
             if d.get("innate"):
                 it.notes.append("Innate: " + d["innate"])
             it.notes += d.get("notes", [])
         speed = 0
-        for at, gain in sorted(((int(k), v) for k, v in (t[1].get("by_level") or {}).items())):
+        for at, gain in sorted(((int(k), v) for k, v in ((t[1] if t else {}).get("by_level") or {}).items())):
             if at <= self.level:                    # Vampire: soft Str / Dex / Con, regeneration and speed by level
                 for k, v in gain.items():
                     if k == "regen":
@@ -1471,6 +1480,9 @@ class Numbers:
         rs = ((self.p.template() or (None, {}))[1].get("skills") or {}).get(name)
         if rs:                                  # Rakshasa +8 Bluff (wiki): racial, like Skill Affinity
             parts.append((self.p.template()[0], rs))
+        for t in self.p.race_traits():          # Green Hag +4 Leadership (wiki): there's no such feat in the game's list
+            if (t.get("skills") or {}).get(name):
+                parts.append((self.p.race()["name"], t["skills"][name]))
         tb = self.totem_boon().get("skills", {}).get(name)
         if tb:
             parts.append((f"{self.p.b.overrides['totem']} totem", tb))
@@ -1801,7 +1813,7 @@ class Geared(Numbers):
         for it in self.gear.all_items() + ([self.gear.ammo()] if self.gear.ammo() else []):
             for x in self.gear.requirements_met(it, self.p, self.level):
                 out.append(("error", f"{it.name or it.slot}: {x}."))
-            for note in it.notes:       # "Divine Shield is ineffective while wearing this armour"
+            for note in it.notes if it.slot != "Race" else ():    # "Divine Shield is ineffective while wearing this armour"
                 hit = [f for f in self.feats if f.lower() in note.lower() and len(f) > 4]
                 if hit:
                     out.append(("warning", f"{it.name or it.slot}: {note} (you have {', '.join(sorted(hit))})."))
@@ -1934,6 +1946,7 @@ class Geared(Numbers):
         resist += [f"Damage {'resistance' if '/-' in x else 'reduction'} {x} ({w})" for x, w in self.monk_dr()]
         resist += [f"{x} ({it.name})" for it in self.gear.all_items() if it.slot == "Buff" for x in it.notes
                    if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
+        resist += [f"Vulnerable: {x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.vulnerable]
         return ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
             ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + self.saves_vs() + \
             ["Immunity: " + x for x in self.immunities()] +                 [f"Immunity total: " + ", ".join(f"{k} {v}%" for k, v in sorted(self.immunity_totals().items()))
@@ -1972,6 +1985,9 @@ class Geared(Numbers):
         parts.append((f"Dex (armour max {md})", md) if dex > md else ("Dex", dex))
         if size_mod(self.p):
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", size_mod(self.p)))
+        for t in self.p.race_traits():          # Ogre, Troglodyte: "+2 Armor Bonus (Other)" (wiki; not compared in game yet)
+            if t.get("ac"):
+                parts.append((f"{self.p.race()['name']} (tough hide)", t["ac"]))
         by_type = {"armour": [], "shield": [], "deflection": [], "natural": [], "dodge": [], "shape": []}
         for it in items:
             for t, v in it.ac:

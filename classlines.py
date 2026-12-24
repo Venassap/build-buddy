@@ -63,11 +63,26 @@ def _knight(n, block):
                                 "are in Buffs."])
 
 
+def _race(n, block):
+    """What the race gives besides plain numbers: innate powers, notes (an award subrace's too)."""
+    for it in n.race_items():
+        lines = [("Innate", x[8:]) for x in it.notes if x.startswith("Innate: ")]
+        lines += [("Vulnerable", x) for x in it.vulnerable]
+        notes = [x for x in it.notes if not x.startswith("Innate: ")]
+        if any((it.immunities, it.resist, it.dr, it.sr, it.regen, it.saves_vs)):
+            notes.append("Its resistances and the like are under Other.")
+        if any(set(t) - {"award", "feats", "bloodlines", "regen", "regen_per", "regen_source"} and not t.get("checked")
+               for t in n.p.race_traits()):
+            notes.append("The race's extras are from the wiki; not compared in game yet.")
+        block(f"Race: {it.name}", "", lines, notes)
+
+
 def draw(n, block, link=lambda what, text: None):
     """Caster level per spellbook, the highest spell level each class can cast, song levels, and each class's own lines.
     block(title, total, [(what, value)], [notes]) is called for each; link(what, text) where the window offers a choice
     ("totem", "path", "blood", "steed")."""
     cls, feats = n.classes, n.feats
+    _race(n, block)
     for k, (cl, parts, notes) in CA.all_caster_levels(cls, feats).items():
         block(f"Caster level: {k} spells", cl, parts, notes)
     sl = CA.spell_levels(cls, n.ab)

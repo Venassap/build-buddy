@@ -315,6 +315,10 @@ class GameData:
         except OSError:
             self.templates = {"templates": {}, "planetouched_bases": []}
         try:
+            self.race_traits = _load(os.path.join("wiki", "race_traits.json"))["races"]
+        except OSError:
+            self.race_traits = {}
+        try:
             self.auto = _load(os.path.join("wiki", "auto_granted.json"))
         except OSError:
             self.auto = {}
@@ -579,6 +583,20 @@ class Planner:
         r = self.race()
         return [n for n in self.d.templates["templates"] if r and r["name"] in self.template_bases(n)]
 
+    def race_traits(self):
+        """[data] of what the race itself gives beyond its feats: resistances, spell resistance... (data/wiki/
+        race_traits.json), its Bloodline's part (Githyanki, Githzerai) included."""
+        t = self.d.race_traits.get((self.race() or {}).get("name"))
+        if not t:
+            return []
+        bl = (t.get("bloodlines") or {}).get(self.bloodline_name())
+        return [t] + ([bl] if bl else [])
+
+    def race_award(self):
+        """"Minor Award (40,000 points)" if the race needs an award, else None (an award subrace says its own)."""
+        t = self.template()
+        return t[1].get("award") if t else next((x["award"] for x in self.race_traits() if x.get("award")), None)
+
     def template(self):
         """(name, data) of the build's award subrace, or None."""
         name = (getattr(self.b, "overrides", None) or {}).get("template")
@@ -830,6 +848,7 @@ class Planner:
             out.extend(self.d.stand_in.get(x, x) for x in self.race()["feats"])
             extra = list((self.template() or (None, {}))[1].get("feats", [])) + \
                 list((self.heritage() or (None, {}))[1].get("feats", []))
+            extra += [x for t in self.race_traits() for x in t.get("feats", [])]       # Githyanki, Githzerai...
             have = set(out)
             for n in extra:                                 # the award subrace's feats (Darkvision, Skill Affinity...)
                 f = self.d.feat_by_name.get(n)
@@ -1607,6 +1626,15 @@ class Planner:
                 if x in banned:
                     out.append(Problem(1, "error", f"{deity['Name']} bans the {x} domain: the game replaces it "
                                                    "with a random one.", "domains"))
+        for t in self.race_traits():               # wiki Category:Race: a Shadovar can't be a Druid or a Wild Mage
+            path = (getattr(self.b, "overrides", None) or {}).get("arcane_path")
+            for x in [c for c in t.get("no_class", []) if c in names] + [c for c in t.get("no_path", []) if c == path]:
+                out.append(Problem(1, "error", f"A {self.race()['name']} can't be a {x}.", "class"))
+        if (self.race() or {}).get("name") == "Arctic Dwarf" and deity and race_family(deity.get("Race")) == "dwarf" and \
+                any(c in DIVINE_CLASSES for c in names):
+            # wiki Category:Race: "Cannot worship the Mordinsamman if Divine Classes are present"
+            out.append(Problem(1, "error", "An Arctic Dwarf with a divine class can't follow the dwarven gods "
+                                           "(the Mordinsamman).", "deity"))
         if (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
             # wiki Shadow Mage page: a Wizard (not an Evoker) or Sorcerer path; non-good; no Druid; a Shadow Weave deity
             if not ({"Wizard", "Sorcerer"} & set(names)):

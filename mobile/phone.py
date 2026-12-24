@@ -105,6 +105,8 @@ class Phone:
             allow = p.gift_allowance()
             if allow:
                 info.append(f"Gifts: {allow[0]} Major + {allow[1]} Minor")
+            if p.race_award():
+                info.append(f"Needs a {p.race_award()}")
         fields[0]["info"] = info
         if tmpl:
             fields.append({"key": "made_from", "label": "Made from", "value": r["name"] if r else "",

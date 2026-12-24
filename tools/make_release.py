@@ -11,7 +11,7 @@ FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "
          "Build Buddy - How to use.txt", "Build Buddy - How to use.pdf",
          "data/classes.json", "data/feats.json", "data/base_items.json", "data/skills.json", "data/race_feats.json", "data/recipes.json", "data/spells.json",
          "data/wiki/gifts.json", "data/wiki/auto_granted.json", "data/wiki/arelith_deities.json",
-         "data/wiki/deity_rules.json", "data/wiki/race_rules.json", "data/wiki/race_templates.json", "data/wiki/domains.json", "data/wiki/weapons.json", "data/wiki/dweomercraft.json", "data/wiki/assembly_template.json",
+         "data/wiki/deity_rules.json", "data/wiki/race_rules.json", "data/wiki/race_templates.json", "data/wiki/race_traits.json", "data/wiki/domains.json", "data/wiki/weapons.json", "data/wiki/dweomercraft.json", "data/wiki/assembly_template.json",
          "data/builds/arelith_build_compendium.json", "data/builds/top_rated_compendium.json",
          "data/builds/top_rated_notes.json"]
 

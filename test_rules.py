@@ -3471,6 +3471,67 @@ check("PGCC 2026-12-22: a Neutral Evil Human can be a Vampire (a True Neutral on
       any("can't be made from a Human" in x.text for x in R.Planner(D, _tmpl("Human", "Vampire", al="NE")).problems()), False)
 check("Fey'ri is made from a Sun Elf only", any("can't be made from a Moon Elf" in x.text
       for x in R.Planner(D, _tmpl("Moon Elf", "Fey'ri", al="CE")).problems()), True)
+# What a normal race gives beyond its abilities and feats (wiki Category:Race, read 2026-12-24; data/wiki/race_traits.json)
+def _raced(name, cls="Fighter", level=30, al="NE", blood=None):
+    b = R.Build()
+    b.race, b.alignment = D.race_by_name[name]["id"], al
+    if blood:
+        b.overrides["bloodline"] = blood
+    b.levels = [{"class": D.class_by_name[cls]["id"], "increase": None, "feats": {}} for _ in range(30)]
+    return N.Geared(R.Planner(D, b), level)
+
+
+check("race_traits.json only names real races, Bloodlines, feats, classes and skills",
+      [k for k, v in D.race_traits.items() if k not in D.playable_race_names or
+       any(x not in D.feat_by_name for t in [v] + list(v.get("bloodlines", {}).values()) for x in t.get("feats", [])) or
+       set(v.get("bloodlines", {})) - set(R.RACE_BLOODLINES.get(k, {})) or set(v.get("no_class", [])) - set(D.class_by_name) or
+       set(v.get("skills", {})) - set(D.skill_by_name)], [])
+check("wiki: Drow, Svirfneblin and Gith have spell resistance 11 + level, up to 26",
+      [_raced(r, level=lv).spell_resistance()[0] for r in ("Drow", "Svirfneblin", "Gith") for lv in (1, 15, 30)], [12, 26, 26] * 3)
+check("wiki: Derro, Fey and Green Hag SR 16, Imp 10, a Human none",
+      [_raced(r).spell_resistance()[0] for r in ("Derro", "Fey", "Green Hag", "Imp", "Human")], [16, 16, 16, 10, 0])
+check("wiki: Ogre and Troglodyte +2 AC (an Orog has none)",
+      [dict(_raced(r).ac()[1]).get(f"{r} (tough hide)") for r in ("Ogre", "Troglodyte", "Orog")], [2, 2, None])
+check("wiki: Half-Orc 5% physical immunity; Fire Half-Giant 50% Fire, 20/- and weak to Cold",
+      (_raced("Half-Orc").immunity_totals(), _raced("Fire Half-Giant").immunity_totals()["Fire"],
+       [x for x in _raced("Fire Half-Giant").other_lines() if "20/-" in x or "Vulnerable" in x]),
+      ({"Bludgeoning": 5, "Piercing": 5, "Slashing": 5}, 50,
+       ["Damage resistance Fire 20/- (Fire Half-Giant)", "Vulnerable: Cold 25% (Fire Half-Giant)"]))
+check("Firbolg Fast Healing (game text): regeneration 1, 2 at level 15, 3 at 30; Imp 2 (wiki)",
+      [_raced("Firbolg", level=lv).race_items()[0].regen for lv in (1, 14, 15, 30)] + [_raced("Imp").race_items()[0].regen], [1, 1, 2, 3, 2])
+check("wiki: Githyanki and Githzerai get their own feats",
+      [sorted(f for f in ("Improved Combat Casting", "Still Mind (Githzerai)", "Skill Affinity (Intimidate)",
+                          "Skill Affinity (Concentration)") if _raced("Gith", blood=x).has(f)) for x in ("Githyanki", "Githzerai")],
+      [["Improved Combat Casting", "Skill Affinity (Intimidate)"], ["Skill Affinity (Concentration)", "Still Mind (Githzerai)"]])
+check("wiki: Green Hag +4 Bluff and Leadership",
+      (dict(_raced("Green Hag").skill("Bluff")[1]).get("Greater Skill Affinity (Bluff)"),
+       dict(_raced("Green Hag").skill("Leadership")[1]).get("Green Hag")), (4, 4))
+check("wiki: a Shadovar can't be a Druid (a Wizard is fine)",
+      [any("Shadovar can't be a Druid" in x.text for x in _raced("Shadovar", c).p.problems()) for c in ("Druid", "Wizard")], [True, False])
+_ad = _raced("Arctic Dwarf", "Cleric").p
+_ad.b.deity = "Moradin"
+check("wiki: an Arctic Dwarf Cleric can't follow the dwarven gods (a Fighter can)",
+      (any("Arctic Dwarf with a divine" in x.text for x in R.Planner(D, _ad.b).problems()),
+       (lambda b: (setattr(b, "deity", "Moradin"), any("Arctic Dwarf with a divine" in x.text for x in R.Planner(D, b).problems()))[1])(
+           _raced("Arctic Dwarf").p.b)), (True, False))
+check("the award a race needs: Imp Greater, Durzagon Greater, Half-Orc none",
+      (_raced("Imp").p.race_award(), R.Planner(D, _tmpl("Duergar", "Durzagon", al="NE")).race_award(), _raced("Half-Orc").p.race_award()),
+      ("Greater Award (400,000 points)", "Greater Award", None))
+
+
+def _race_block(n):
+    import classlines as _cl
+    got = []
+    _cl.draw(n, lambda title, val, lines, notes=(): got.append((title, list(lines), list(notes))) if title.startswith("Race:") else None)
+    return got
+
+
+check("the Numbers tab shows the race's powers and notes, naked too (they were kept but shown nowhere)",
+      (_race_block(N.Numbers(_raced("Drow").p, 30))[0][:2], _race_block(_raced("Human")),
+       any("couldn't be found in the PGCC" in x for _, x in _race_block(N.Geared(R.Planner(D, _tmpl("Human", "Aasimar", "Eladrin", "CG")), 30))[0][1])),
+      (("Race: Drow", [("Innate", "Darkness (5 minute cooldown)")]), [], True))
+check("a race's notes don't warn like an item's do (an elf Vampire has Keen Sense, and its notes name it)",
+      [x for k, x in N.Geared(R.Planner(D, _tmpl("Wood Elf", "Vampire", al="NE")), 30).gear_problems() if "Vampire" in x], [])
 check("Genasi: Earth Genasi gets Darkvision and +2 Search", [D.feat_name(x) for x in R.Planner(D, _tmpl("Human", "Earth Genasi")).granted_at(1)][-2:],
       ["Darkvision", "Skill Affinity (Search)"])
 _b = R.Build.from_json(_tmpl("Human", "Aasimar", "Guardinal", "NG").to_json())

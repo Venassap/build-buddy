@@ -2135,7 +2135,8 @@ class App:
             ecl = (r.get("ecl") or 0) + (p.bloodline() or {}).get("ecl", 0) + (tmpl[1].get("ecl", 0) if tmpl else 0)
             self.race_info.configure(text=(adj or "No ability changes") + (f"   ECL {ecl}" if ecl else "")
                                      + (f" ({p.bloodline_name()})" if p.bloodline() else "")
-                                     + (f"\nGifts: {allow[0]} Major + {allow[1]} Minor" if allow else ""))
+                                     + (f"\nGifts: {allow[0]} Major + {allow[1]} Minor" if allow else "")
+                                     + (f"\nNeeds a {p.race_award()}" if p.race_award() else ""))
         else:
             self.race_info.configure(text="")
         lines = R.RACE_BLOODLINES.get(r["name"]) if r else None
