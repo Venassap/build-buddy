@@ -416,7 +416,7 @@ def short_name(name):
 
 def song_level_for(nums, song):
     """(level sung, why) for a Bard Song: the effective level (casting.py), 3 lower in heavy armour, then limited by
-    your Perform. That order isn't tested: if Perform came first, a low-Perform Bard would lose the 3 levels too."""
+    your Perform. In that order: Sythoril (user, 2026-12-24) sings at 6 in heavy armour (9 - 3; Perform 12 allows 6), not 3."""
     import casting
     full, _ = casting.song_with_bonus(song, nums.classes, nums.feats)
     lvl = casting.armour_song_level(full, getattr(nums, "gear", None))

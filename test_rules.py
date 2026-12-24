@@ -944,6 +944,9 @@ check("...and so a song above level 10 is shorter (17 rounds, not 20)", ("20 rou
 check("...the song itself is sung at 17", _heavy[2][0], "sung at level 17 (20")
 _low = armoured_song([("Bard", 5), ("Fighter", 25)], "Classic Chorus", 8)
 check("...a low song keeps the 10 round minimum (Sythoril, 2026-12-24)", (_low[2], "10 rounds" in _low[3]), (2, True))
+_sy = armoured_song([("Bard", 5), ("Paladin", 6), ("Dragon Disciple", 19)], "Selfish Solo", 8, perform=9)     # 9 + Cha 3 = 12
+check("user, 2026-12-24: Sythoril sings at level 6 in heavy armour (9 - 3, then Perform 12), not 3",
+      (_sy[0], _sy[2]), ("sung at level 6 (9", 6))
 _rr = {r: armoured_song([("Bard", 30)], "Ranger's Round", ranks={"Animal Empathy": r})[1]["Animal Empathy"] - 5 for r in (0, 5, 20, 33)}
 check("wiki Bard page: a song's own skill bonus grows with your ranks (Ranger's Round at 30: +7 Animal Empathy, +1 with 5 ranks)",
       _rr, {0: 0, 5: 1, 20: 4, 33: 7})

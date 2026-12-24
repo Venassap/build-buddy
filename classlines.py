@@ -197,7 +197,7 @@ def draw(n, block, link=lambda what, text: None):
                + ("" if any(f in feats for f in CA.COOLDOWN_FEATS) else
                   " (Extra Music, Skill Focus (Perform) or Artist: 3 min less)")] + bonus
               + (["Song of the Heart: every song one tier stronger (in the Buffs list)"] if "Song of the Heart" in feats else [])
-              + (["Heavy armour or a tower shield: 3 levels lower (from the wiki, not checked in game yet)"] if lvl < full else []))
+              + (["Heavy armour or a tower shield: 3 levels lower (from the wiki; not compared with and without in game yet)"] if lvl < full else []))
         clvl, cparts, _ = CA.song_level(cls, feats, curse=True)
         cbonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats, True)[0]} ({c} levels count)"
                   for s, c in CA.CURSE_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats, True)[0] > clvl]

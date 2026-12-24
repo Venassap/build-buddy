@@ -285,7 +285,7 @@ HEAVY_SONG = "Heavy armour or a tower shield"
 
 def armour_song_level(level, gear):
     """The Bard Song level in this gear: 3 lower in heavy armour and / or with a tower shield (wiki Bard page, "General
-    Song Customizations"; not tested in the PGCC, 2026-12-24). The page says Bard Song only, so Curse Song keeps its
+    Song Customizations"; Sythoril's level 6 in game fits, user 2026-12-24, but his Perform allows only 6 anyway). The page says Bard Song only, so Curse Song keeps its
     level. Not known: whether it can go below 1 (kept at 1 here)."""
     if level < 1 or gear is None:
         return level
