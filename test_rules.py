@@ -4428,6 +4428,40 @@ check("PGCC 2026-12-22 Druid 30, Monolithic Fire / Water / Earth: AC, HP, saves,
       [[30, 600, [29, 22, 21], 37, "Unarmed", 45.0], [29, 540, [27, 19, 21], 36, "Unarmed", 37.0],
        [25, 600, [29, 11, 21], 43, "Unarmed", 33.0], [43, 480, [25, 30, 21], 42, "Unarmed", 22.5]])
 
+# race by race (2026-12-24): every race page read in full and its table compared with what Build Buddy works out
+def _wields(race, *weapons, cls="Wizard", blood=None):
+    n = _raced(race, cls, 1, blood=blood)
+    return [w for w in weapons if n.proficient(_WEAPONS[w])]
+
+
+_ws = json.load(open(os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "data", "wiki", "weapons.json"), encoding="utf8"))
+_ws = _ws.get("weapons", _ws)
+_WEAPONS = {k: dict(v, name=k) for k, v in _ws.items()} if isinstance(_ws, dict) else {w["name"]: w for w in _ws}
+_some = ("Longsword", "Longbow", "Spear", "Sling", "Trident", "Whip", "Dwarven Waraxe", "Hookhammer")
+check("races wield what their proficiency feats say (each feat's game text), not what their name suggests",
+      {r: _wields(r, *_some) for r in ("Human", "Moon Elf", "Drow", "Wild Elf", "Aquatic Elf", "Goblin", "Troglodyte",
+                                       "Shield Dwarf", "Duergar", "Wild Dwarf", "Rock Gnome", "Svirfneblin")},
+      {"Human": [], "Moon Elf": ["Longsword", "Longbow"], "Drow": ["Longsword", "Longbow", "Whip"],
+       "Wild Elf": ["Spear", "Sling"], "Aquatic Elf": ["Longbow", "Spear", "Trident"], "Goblin": ["Spear", "Sling"],
+       "Troglodyte": ["Spear", "Sling"], "Shield Dwarf": ["Dwarven Waraxe"], "Duergar": ["Dwarven Waraxe"],
+       "Wild Dwarf": ["Spear", "Sling"], "Rock Gnome": ["Hookhammer"], "Svirfneblin": ["Hookhammer"]})
+check("...a Githzerai has the Monk's weapons whatever its class", _wields("Gith", "Kama", "Shuriken", cls="Cleric", blood="Githzerai"),
+      ["Kama", "Shuriken"])
+
+
+def _may_follow(race, god):
+    b = R.Build()
+    b.race = D.race_by_name[race]["id"]
+    return R.Planner(D, b).deity_race_ok(D.deities[god])
+
+
+check("Fey can follow elven gods (wiki Category:Race); Kenku can't",
+      (_may_follow("Fey", "Corellon Larethian"), _may_follow("Kenku", "Corellon Larethian")), (True, False))
+check("extra summon streams and the Yuan-ti's forms show with the race",
+      ("Extra summon stream: Air, Water" in _race_block(_raced("Storm Half-Giant"))[0][2],
+       "Extra summon stream: Planar, Devil" in _race_block(N.Geared(R.Planner(D, _tmpl("Human", "Tiefling", "Infernal", "LE")), 30))[0][2],
+       any("Gold Cobra" in x for x in _race_block(_raced("Yuan-ti Pureblood"))[0][2])), (True, True, True))
+
 # themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
 import themes as THM
 check("Themes: Dark is the default, with Build Buddy's own colours",

@@ -72,7 +72,8 @@ RACE_FAMILY = {
     "orc": ("Orc", "Half-Orc", "Orog"),
 }
 TWO_PANTHEONS = {"Half-Orc": ("orc", "human"), "Half-Elf": ("human", "elf"), "Lightfoot Halfling": ("halfling", "elf"),
-                 "Strongheart Halfling": ("halfling", "dwarf")}
+                 "Strongheart Halfling": ("halfling", "dwarf"),
+                 "Fey": ("elf",)}            # wiki Category:Race: "Can worship elf deities as patrons"
 
 
 def alignment_allowed(k, align):

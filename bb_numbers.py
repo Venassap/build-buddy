@@ -387,6 +387,8 @@ class Numbers:
                 it.dr.append(d["dr"])
             if d.get("innate"):
                 it.notes.append("Innate: " + d["innate"])
+            if d.get("stream"):
+                it.notes.append(f"Extra summon stream: {d['stream']}")
             it.notes += d.get("notes", [])
         speed = 0
         for at, gain in sorted(((int(k), v) for k, v in ((t[1] if t else {}).get("by_level") or {}).items())):
@@ -2250,12 +2252,17 @@ class Geared(Numbers):
         if ("Hammer" in w.get("name", "") or w.get("name") == "Maul") and self.classes.get("Cleric") and \
                 "Forge" in (getattr(self.p.b, "domains", None) or []):
             return True                      # Forge domain: "all varieties of hammers"
-        if any(f"weapon proficiency ({c.lower()})" in owned for c in self.classes):
-            if any(c.lower() in prof for c in ("druid", "monk", "rogue", "wizard") if f"weapon proficiency ({c})" in owned):
+        if any(c in prof and f"weapon proficiency ({c})" in owned for c in ("druid", "monk", "rogue", "wizard", "assassin")):
+            return True                      # (a Githzerai has the Monk's list whatever its class)
+        # Races: by the proficiency feats the race gets, not its name (game text of each feat: Primitive for Forest Gnome,
+        # Ghostwise Halfling, Goblin, Troglodyte, Wild Dwarf, Wild Elf; Elf for Drow too; Aquatic Elves have their own
+        # list, without swords). "Sea Elf" is the wiki's other name for the Aquatic Elf.
+        for feat, words in (("primitive", ("primitive",)), ("elf", ("elf",)), ("aquatic elf", ("aquatic elf", "sea elf"))):
+            if f"weapon proficiency ({feat})" in owned and any(x in prof for x in words):
                 return True
-        race = (self.p.race() or {}).get("name", "").lower()
-        fam = R.race_family((self.p.race() or {}).get("name", "")) or ""
-        return bool(race and (race in prof or fam in prof or (fam == "elf" and "elf" in prof)))
+        name = w.get("name", "").lower()     # feats for one weapon: Whip, Hookhammer, Dwarven Waraxe, Katana, Heavy Flail...
+        return f"weapon proficiency ({name})" in owned or \
+            (name == "dire maca" and "weapon proficiency (maca)" in owned)      # "both the Maca and Dire Maca"
 
     def two_weapon_feats(self):
         """(Two-Weapon Fighting, Ambidexterity) as they apply now. A Ranger's Dual-Wield counts as both only on
