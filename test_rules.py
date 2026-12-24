@@ -3519,6 +3519,27 @@ check("the award a race needs: Imp Greater, Durzagon Greater, Half-Orc none",
       ("Greater Award (400,000 points)", "Greater Award", None))
 
 
+def _thrown(race, base):
+    n = _raced(race)
+    n.p.b.gear = {"Main hand": {"name": "Test", "base": base, "text": ""}}
+    return dict(N.Geared(n.p, 30).weapon_attack("Main hand")["parts"]).get("Good Aim")
+
+
+check("game text: a halfling's Good Aim, +1 attack with throwing weapons only",
+      [_thrown("Lightfoot Halfling", x) for x in ("Dart", "Throwing Axe", "Sling", "Dagger")] + [_thrown("Human", "Dart")],
+      [1, 1, None, None, None])
+check("game text: race feats against fear, poison, mind spells and some enemies are listed",
+      [[x for x in _raced(r).other_lines() if "Immune: " not in x] for r in ("Lightfoot Halfling", "Shield Dwarf", "Moon Elf")],
+      [["+2 vs Fear (Fearless)"],
+       ["+2 vs Poison (Hardiness vs. Poisons)", "+1 dodge AC vs giants (Battle Training)", "+1 attack vs goblinoids (Battle Training)",
+        "+1 attack vs orcs (Battle Training)", "+2 Search indoors (Stonecunning)"],
+       ["Immune to Sleep", "+2 vs Mind-affecting (Hardiness vs. Enchantments)"]])
+check("...and an immunity replaces the save bonus (Duergar: Venom Immunity)",
+      [x for x in _raced("Duergar").saves_vs() if "Poison" in x], ["Immune to Poison (Venom Immunity)"])
+check("Minotaur Prowess: +4 Spot, Listen and Search",
+      [dict(_raced("Minotaur").skill(s)[1]).get("Minotaur Prowess") for s in ("Spot", "Listen", "Search")], [4, 4, 4])
+
+
 def _race_block(n):
     import classlines as _cl
     got = []

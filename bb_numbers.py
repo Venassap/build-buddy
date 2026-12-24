@@ -15,6 +15,14 @@ SAVE_FEATS = {  # feat: (Fort, Ref, Will)
     "Secret Knowledge of True Stamina": (2, 0, 0), "Secret Knowledge of Avoidance": (0, 2, 0),
     "Secret Knowledge of Inner Strength": (0, 0, 2),
 }
+RACE_SAVES = (("Fearless", 2, "Fear"), ("Hardiness vs. Enchantments", 2, "Mind-affecting"),
+              ("Hardiness vs. Illusions", 2, "Mind-affecting"), ("Hardiness vs. Poisons", 2, "Poison"),
+              ("Snake Blood", 2, "Poison"), ("Strong Soul", 1, "Death"))
+RACE_TRAINING = (("Battle Training vs. Giants", "+1 dodge AC vs giants (Battle Training)"),
+                 ("Battle Training vs. Goblins", "+1 attack vs goblinoids (Battle Training)"),
+                 ("Battle Training vs. Orcs", "+1 attack vs orcs (Battle Training)"),
+                 ("Battle Training vs. Reptilians", "+1 attack vs reptilians (Battle Training)"),
+                 ("Stonecunning", "+2 Search indoors (Stonecunning)"))
 STATUS_SAVES = {"Slave": (1, 0, -1)}     # Andunor slave status (user's PGCC test)
 SKILL_ALIASES = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap", "set trap": "Use Traps",
                  "set traps": "Use Traps", "persuade": "Leadership", "pick pocket": "Sleight-of-hand",
@@ -27,6 +35,7 @@ SKILL_FEATS = {
     "Divine Patronage": {"Bluff": 3, "Intimidate": 3, "Taunt": 3},
     "Knight of Dragon Down": {"Leadership": 3, "Ride": 3, "Heal": 3},
     "Herald of the Grave": {"Appraise": 3, "Sail": 3, "Search": 3},
+    "Minotaur Prowess": {"Spot": 4, "Listen": 4, "Search": 4},     # game text: "Gain +4 to Spot, Listen, and Search"
     "Trackless Step": {},          # +4 Hide / Move Silently only in wilderness areas (situational)
     "Method: Skirmish Maneuver": {"Hide": 2, "Move Silently": 2},
     "Secret Knowledge of the Explorer": {"Climb": 12, "Sail": 6},       # wiki Loremaster page
@@ -1668,7 +1677,19 @@ class Geared(Numbers):
             fl = max([n for n in (2, 4, 6) if self.has(f"Fearless +{n}")] or [0])
             if fl:
                 out.insert(0, f"+{fl} vs Fear ({who} Fearless)")
+        # race feats (the game's own text)
+        immune = {w for w in ("Fear", "Poison", "Mind-affecting") if any(x.startswith(f"Immune to {w}") for x in out)}
+        if self.has("Venom Immunity"):
+            immune.add("Poison")
+            out.append("Immune to Poison (Venom Immunity)")
+        if self.has("Immunity To Sleep"):
+            out.append("Immune to Sleep")
+        out += [f"+{v} vs {w} ({f})" for f, v, w in RACE_SAVES if self.has(f) and w not in immune]
         return out
+
+    def race_training(self):
+        """Race feats that only count against some enemies or in some places (the game's own text)."""
+        return [text for f, text in RACE_TRAINING if self.has(f)]
 
     # one-handed weapons Arelith lets you hold in both hands (wiki Weapons page "Weapon Changes"): on by default
     # with an empty off hand, 1.5 x Str damage, no +1 AB. Seen in game: Cavalry Hammer +12 at Str +8 (+8 with
@@ -1948,7 +1969,7 @@ class Geared(Numbers):
                    if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
         resist += [f"Vulnerable: {x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.vulnerable]
         return ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
-            ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + self.saves_vs() + \
+            ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + self.saves_vs() + self.race_training() + \
             ["Immunity: " + x for x in self.immunities()] +                 [f"Immunity total: " + ", ".join(f"{k} {v}%" for k, v in sorted(self.immunity_totals().items()))
              for _ in [0] if len(self.immunities()) > len(self.immunity_totals())]
 
@@ -2400,6 +2421,9 @@ class Geared(Numbers):
         if size_mod(self.p):
             parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
                           size_mod(self.p)))
+        # game text: "attacks made with throwing weapons"; a sling (group Thrown, but it shoots bullets) isn't tested
+        if self.has("Good Aim") and "Thrown" in w["groups"] and w["name"] != "Sling":
+            parts.append(("Good Aim", 1))
         # conditional bonuses the character sheet leaves out (user, 2026-11-25)
         if self.woc(w) and self.has("Ki Damage"):
             notes.append(f"Ki Damage: {self.classes.get('Weapon Master', 0)} a day, the next hit with your weapon of choice "
