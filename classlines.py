@@ -180,10 +180,15 @@ def draw(n, block, link=lambda what, text: None):
                "Pick your bloodline (-path) before level 2. 9+ levels must be kept on a relevel."])
         link("blood", ("Change bloodline..." if blood else "Pick your bloodline..."))
     if cls.get("Bard") or "Bard Song" in feats:
-        lvl, parts, _ = CA.song_level(cls, feats)
+        full, parts, _ = CA.song_level(cls, feats)
+        gear = getattr(n, "gear", None)
+        lvl = CA.armour_song_level(full, gear)
+        if lvl < full:
+            parts = parts + [(CA.HEAVY_SONG, lvl - full)]
+        sung = {s: CA.armour_song_level(CA.song_with_bonus(s, cls, feats)[0], gear) for s in CA.SONG_CLASS}
         rounds = CA.song_rounds(lvl, feats)
-        bonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats)[0]} ({c} levels count)"
-                 for s, c in CA.SONG_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats)[0] > lvl]
+        bonus = [f"{s}: level {sung[s]} ({c} levels count)"
+                 for s, c in CA.SONG_CLASS.items() if cls.get(c) and sung[s] > lvl]
         uses, uparts = CA.song_charges(cls, feats)
         use_txt = f"{uses} uses (" + ", ".join(f"{w} {v}" for w, v in uparts) + ")"
         block("Bard Song level", lvl, parts,
@@ -191,7 +196,8 @@ def draw(n, block, link=lambda what, text: None):
                f"One use comes back every {CA.mins(CA.song_cooldown(lvl, feats))}"
                + ("" if any(f in feats for f in CA.COOLDOWN_FEATS) else
                   " (Extra Music, Skill Focus (Perform) or Artist: 3 min less)")] + bonus
-              + (["Song of the Heart: every song one tier stronger (in the Buffs list)"] if "Song of the Heart" in feats else []))
+              + (["Song of the Heart: every song one tier stronger (in the Buffs list)"] if "Song of the Heart" in feats else [])
+              + (["Heavy armour or a tower shield: 3 levels lower (from the wiki, not checked in game yet)"] if lvl < full else []))
         clvl, cparts, _ = CA.song_level(cls, feats, curse=True)
         cbonus = [f"{s}: level {CA.song_with_bonus(s, cls, feats, True)[0]} ({c} levels count)"
                   for s, c in CA.CURSE_CLASS.items() if cls.get(c) and CA.song_with_bonus(s, cls, feats, True)[0] > clvl]

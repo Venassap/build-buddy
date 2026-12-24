@@ -415,12 +415,14 @@ def short_name(name):
 
 
 def song_level_for(nums, song):
-    """(level sung, why) for a Bard Song: the effective level (casting.py), limited by your Perform."""
+    """(level sung, why) for a Bard Song: the effective level (casting.py), 3 lower in heavy armour, then limited by
+    your Perform. That order isn't tested: if Perform came first, a low-Perform Bard would lose the 3 levels too."""
     import casting
-    lvl, _ = casting.song_with_bonus(song, nums.classes, nums.feats)
+    full, _ = casting.song_with_bonus(song, nums.classes, nums.feats)
+    lvl = casting.armour_song_level(full, getattr(nums, "gear", None))
     perform = nums.skill("Perform")[0] if "Perform" in nums.d.skill_by_name else 0
     used = SONGS.level_for_perform(lvl, perform)
-    why = f"level {lvl}" + (f", {used} with Perform {perform} (level {lvl} needs {SONGS.perform_needed(lvl)})"
+    why = f"level {lvl}" + (f" ({full}, less {full - lvl} for heavy armour or a tower shield)" if lvl < full else "") + (f", {used} with Perform {perform} (level {lvl} needs {SONGS.perform_needed(lvl)})"
                             if used < lvl else "")
     return used, why
 
@@ -430,7 +432,7 @@ def _song(it, nums, feats, song):
     if lvl <= 0:
         it.notes.append(f"no song: {why}")
         return
-    SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills))
+    SONGS.apply(it, song, lvl, feats, list(nums.d.skill_by_name), dict(nums.p.b.skills), nums.level)
     it.notes.insert(0, f"sung at {why}")
 
 

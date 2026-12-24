@@ -280,6 +280,19 @@ def song_with_bonus(song, classes, feats, curse=False):
     return base, parts
 
 
+HEAVY_SONG = "Heavy armour or a tower shield"
+
+
+def armour_song_level(level, gear):
+    """The Bard Song level in this gear: 3 lower in heavy armour and / or with a tower shield (wiki Bard page, "General
+    Song Customizations"; not tested in the PGCC, 2026-12-24). The page says Bard Song only, so Curse Song keeps its
+    level. Not known: whether it can go below 1 (kept at 1 here)."""
+    if level < 1 or gear is None:
+        return level
+    heavy = gear.worn("Armour") and (gear.armour_base() or 0) >= 6
+    return max(1, level - 3) if heavy or gear.shield() == "Tower Shield" else level
+
+
 def song_charges(classes, feats, curse=False):
     """(uses, [(why, amount)]) - Bard Song / Curse Song uses, from the Bard page's synergy table: each class's
     levels at its ratio, added up with the fractions and rounded down once at the end; at least 3, Extra Music

@@ -150,9 +150,15 @@ def _soak(v):
     return f"{num(a) + 1}/{b}" if b else v
 
 
-def apply(it, song, level, feats, skill_names, ranks):
-    """Fill buff item `it` with `song` at `level`. `ranks`: {skill: ranks} - a song's skill bonus needs ranks
-    in that skill (in game: Spot / Listen / Sail +0 with no ranks)."""
+def skill_bonus(n, ranks, pc_level):
+    """What a song's own skill bonus of `n` gives with these hard ranks: n x ranks / (character level + 3), rounded
+    down, and never more than the ranks (wiki Bard page, "Specific Songs Bonuses": +7 with 5 ranks at 30 gives 1).
+    In game no ranks gave +0. The Bardic Rhythm's "all skills" isn't scaled (PGCC: "+5 Universal")."""
+    return min(n, n * ranks // (pc_level + 3), ranks)
+
+
+def apply(it, song, level, feats, skill_names, ranks, pc_level=30):
+    """Fill buff item `it` with `song` at `level`. `ranks`: {skill: hard ranks}, for the song's own skill bonuses."""
     data = SONGS[song]
     soth = "Song of the Heart" in feats
     b = {k: num(at(v, level)) + (SOTH_BASELINE[k] if soth else 0) for k, v in BASELINE.items()}
@@ -196,10 +202,12 @@ def apply(it, song, level, feats, skill_names, ranks):
             it.saves_vs.append(f"+{n} vs {what}")
         elif kind == "skill" and n:
             for s in what.split(","):
-                if ranks.get(s, 0) > 0:
-                    it.skills[s] = it.skills.get(s, 0) + n
-                else:
-                    it.notes.append(f"+{n} {s} only with ranks in it")
+                have = ranks.get(s, 0)
+                got = skill_bonus(n, have, pc_level)
+                if got:
+                    it.skills[s] = it.skills.get(s, 0) + got
+                if got < n:
+                    it.notes.append(f"{s} +{got} of +{n}: it grows with your ranks ({have} of {pc_level + 3})")
         elif kind == "regen" and n:
             it.regen = max(it.regen, n)
         elif kind == "speed" and n:

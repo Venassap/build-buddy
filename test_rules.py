@@ -918,6 +918,35 @@ def song_note(active, perform=7):
     return [x for x in n.buff_items if x.name.startswith("Bard Song")][0].notes[0]
 
 
+def armoured_song(split, song, armour=None, off=None, perform=70, ranks=None):
+    """(the song's note, its skills, the Numbers tab's song level, rounds line) in this armour / shield."""
+    b = bardb(split)
+    b.base["Cha"] = 16
+    b.skills = dict({"Perform": perform}, **(ranks or {}))
+    if armour is not None:
+        b.gear["Armour"] = {"name": "Test armour", "base": armour, "text": ""}
+    if off:
+        b.gear["Off hand"] = {"name": "Test shield", "base": off, "text": ""}
+    n = N.Buffed(R.Planner(D, b), 30, state={"active": [f"Bard Song: {song}"]})
+    it = [x for x in n.buff_items if x.name.startswith("Bard Song")][0]
+    import classlines as _cl
+    got = {}
+    _cl.draw(n, lambda title, val, lines, notes=(): got.update({title: (val, list(notes))}))
+    lvl, notes = got["Bard Song level"]
+    return it.notes[0].split(",")[0], it.skills, lvl, notes[0]
+
+
+_heavy = [armoured_song([("Bard", 20), ("Fighter", 10)], "Classic Chorus", a, s) for a, s in
+          ((None, None), (5, None), (8, None), (None, "Tower Shield"), (8, "Tower Shield"), (None, "Large Shield"))]
+check("wiki Bard page: Bard Song is 3 levels lower in heavy armour and / or with a tower shield (once, not twice)",
+      [x[2] for x in _heavy], [20, 20, 17, 17, 17, 20])
+check("...and so a song above level 10 is shorter (17 rounds, not 20)", ("20 rounds" in _heavy[0][3], "17 rounds" in _heavy[2][3]), (True, True))
+check("...the song itself is sung at 17", _heavy[2][0], "sung at level 17 (20")
+_low = armoured_song([("Bard", 5), ("Fighter", 25)], "Classic Chorus", 8)
+check("...a low song keeps the 10 round minimum (Sythoril, 2026-12-24)", (_low[2], "10 rounds" in _low[3]), (2, True))
+_rr = {r: armoured_song([("Bard", 30)], "Ranger's Round", ranks={"Animal Empathy": r})[1]["Animal Empathy"] - 5 for r in (0, 5, 20, 33)}
+check("wiki Bard page: a song's own skill bonus grows with your ranks (Ranger's Round at 30: +7 Animal Empathy, +1 with 5 ranks)",
+      _rr, {0: 0, 5: 1, 20: 4, 33: 7})
 _a, _b = song_note([]), song_note(["Eagle's Splendor"])
 check("A Bard Song's level uses Perform with Eagle's Splendor's Cha (Sythoril: level 4 -> 6 after the potion)", int(_b.split(", ")[1].split()[0]) > int(_a.split(", ")[1].split()[0]),
       True)
@@ -926,7 +955,7 @@ x = sung([("Bard", 20), ("Knight", 10)], "Sentinel's Song")
 check("Sentinel's Song at 30 (Brando): AB 3, dodge 5, saves 2, bludgeoning 2, skills 5, DR 5/+5, See Invisibility",
       (x["ab"], x["dodge"], x["save"], x["dmg"], x["skills"], x["dr"], "See Invisibility" in x["notes"]),
       (3, [5], 2, ["2 Bludgeoning"], 5, ["5/+5"], True))
-check("...Spot / Listen need ranks (+0 in game with none)", any("Spot only with ranks" in n for n in x["notes"]), True)
+check("...Spot / Listen need ranks (+0 in game with none)", any(n.startswith("Spot +0 of +10") for n in x["notes"]), True)
 x = sung([("Bard", 20), ("Knight", 10)], "Classic Chorus")
 check("Classic Chorus at 20: AB 2, dodge 3, saves 3, bludgeoning 3, skills 3, +2 vs Mind / Death",
       (x["ab"], x["dodge"], x["save"], x["dmg"], x["skills"], x["save_vs"]), (2, [3], 3, ["3 Bludgeoning"], 3, ["+2 vs Mind", "+2 vs Death"]))
@@ -1147,7 +1176,7 @@ class _It:
 
 
 def _sung(song, feats, level=30):
-    return SG.apply(_It(), song, level, set(feats), [], {"Spot": 5, "Listen": 5})
+    return SG.apply(_It(), song, level, set(feats), [], {"Spot": 33, "Listen": 33})    # full ranks: the whole bonus
 
 
 a, h = _sung("Sentinel's Song", []), _sung("Sentinel's Song", ["Song of the Heart"])
