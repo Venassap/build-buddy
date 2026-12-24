@@ -143,14 +143,19 @@ class Phone:
                        "options": ["Free", "Slave", "Outcast"]})
         gifts = d.gifts.get("gifts", [])
         effect = {g["name"]: g["effect"] for g in gifts}
-        gopts = [["", "None"]] + [[g["name"], g["name"] + (f" ({R.gift_short(g)})" if R.gift_short(g) else "")]
-                                  for g in gifts]
+        gname = {g["name"]: g["name"] + (f" ({R.gift_short(g)})" if R.gift_short(g) else "") for g in gifts}
+
+        def gopts(i):       # what the race still has room for, and what's picked now
+            now = b.gifts[i] if i < len(b.gifts) else None
+            names = p.gifts_open(i)
+            return [["", "None"]] + [[g, gname.get(g, g)] for g in ([now] if now and now not in names else []) + names]
         dei = d.deities.get(b.deity) if b.deity else None
         start, end = p.start_abilities(), p.abilities(R.MAX_LEVEL)
         return {"fields": fields, "deity": {"name": b.deity or "", "info": self._deity_line(dei) if dei else ""},
                 "gifts": [{"key": f"gift{i}", "label": f"Gift {i + 1}", "value": b.gifts[i] if i < len(b.gifts) else "",
-                           "options": gopts, "info": [effect[b.gifts[i]]] if i < len(b.gifts) and b.gifts[i] in effect else []}
+                           "options": gopts(i), "info": [effect[b.gifts[i]]] if i < len(b.gifts) and b.gifts[i] in effect else []}
                           for i in range(3)],
+                "gift_warning": p.gift_warning(),
                 "points": [p.point_buy_used(), R.POINT_BUY],
                 "abilities": [{"name": a, "buy": b.base[a], "cost": R.POINT_COST.get(b.base[a], 0), "start": start[a],
                                "end": end[a], "mod": R.mod(end[a])} for a in SHOWN_ABILITIES],

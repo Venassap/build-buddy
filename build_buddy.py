@@ -386,14 +386,15 @@ class App:
         # the list shows what each gift gives: "Gift of Might   (+2 Str)"
         self.gift_shown = {g["name"]: f"{g['name']}   ({R.gift_short(g)})" if R.gift_short(g) else g["name"] for g in gifts}
         self.gift_from_shown = {v: k for k, v in self.gift_shown.items()}
-        self.gift_names = [""] + list(self.gift_shown.values())
-        self.gift_vars = []
+        self.gift_vars, self.gift_cbs = [], []
         for i in range(3):
             v = tk.StringVar()
-            g = ttk.Combobox(f, textvariable=v, values=self.gift_names, state="readonly", height=20)
+            g = ttk.Combobox(f, textvariable=v, state="readonly", height=20)
             g.pack(fill="x", pady=1, **pad)
             g.bind("<<ComboboxSelected>>", lambda e: self.set_gifts())
             self.gift_vars.append(v)
+            self.gift_cbs.append(g)
+        self.gift_warn = self.label(f, "", ERROR, self.small, justify="left", wraplength=S(250))
         self.gift_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.gift_info.pack(anchor="w", pady=(2, 8), **pad)
 
@@ -2175,6 +2176,14 @@ class App:
         self.faith_info.configure(text="\n".join(lines))
         for i, v in enumerate(self.gift_vars):
             v.set(self.gift_shown.get(b.gifts[i], b.gifts[i]) if i < len(b.gifts) else "")
+            # only the Gifts the race still has room for (user, PGCC 2026-12-24: an Orog could pick 2 Major here)
+            self.gift_cbs[i].configure(values=[""] + [self.gift_shown[g] for g in p.gifts_open(i)])
+        warn = p.gift_warning()
+        self.gift_warn.configure(text=warn)
+        if warn:
+            self.gift_warn.pack(anchor="w", before=self.gift_info, **self.blood_pad)
+        else:
+            self.gift_warn.pack_forget()
         info = {g["name"]: g for g in self.data.gifts.get("gifts", [])}
         self.gift_info.configure(text="\n".join(f"{g}: {info[g]['effect']}" for g in b.gifts if g in info))
         used = p.point_buy_used()

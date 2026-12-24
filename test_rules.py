@@ -3544,6 +3544,18 @@ _b = R.Build(); _b.race = D.race_by_name["Firbolg"]["id"]; _b.overrides["bloodli
 check("PGCC 2026-12-18: a Moon-Seer Firbolg still takes its 1 Minor Gift", [x.text for x in R.Planner(D, _b).problems() if "Gift" in x.text], [])
 _b = R.Build(); _b.race = D.race_by_name["Fire Half-Giant"]["id"]; _b.overrides["bloodline"] = "Priest"; _b.gifts = ["Gift of the Gab"]
 check("PGCC 2026-12-18: a Priest Fire Half-Giant takes 1 Minor Gift", (R.Planner(D, _b).gift_allowance(), [x.text for x in R.Planner(D, _b).problems() if "Gift" in x.text]), ((0, 1), []))
+# user, PGCC 2026-12-24: an Orog can take only 1 Major Gift; the boxes used to offer a second
+_b = R.Build(); _b.race = D.race_by_name["Orog"]["id"]
+_go = lambda *g: [setattr(_b, "gifts", list(g)), [len([x for x in R.Planner(D, _b).gifts_open(i) if x in _maj]) > 0 for i in range(3)],
+                  [len(R.Planner(D, _b).gifts_open(i)) > 0 for i in range(3)]][1:]
+_maj = {g["name"] for g in D.gifts["gifts"] if g.get("major")}
+check("Gift boxes, Orog: nothing picked, 1 Major, 1 Major + 1 Minor, 2 Minor ([Major offered], [anything offered] per box)",
+      [_go(), _go("Gift of Might"), _go("Gift of Might", "Gift of the Gab"), _go("Gift of Hiding", "Gift of the Gab")],
+      [[[True] * 3, [True] * 3], [[True, False, False], [True] * 3], [[True, False, False], [True, True, False]],
+       [[True, True, False], [True, True, False]]])
+_b.gifts = ["Gift of Might", "Gift of Endurance"]
+check("...a second Major (an old save, a change of race) is said beside the boxes", R.Planner(D, _b).gift_warning(),
+      "Too many Major Gifts: this race takes 1 Major and 1 Minor.")
 check("the Bloodlines aren't in the Gift list", [g["name"] for g in D.gifts["gifts"] if g["name"].startswith("Bloodline")], [])
 _b = R.Build.from_json({"race": D.race_by_name["Firbolg"]["id"], "gifts": ["Bloodline of the Moon Seer", "Gift of the Gab"]})
 check("an old build's Bloodline Gift becomes its Bloodline", (_b.gifts, R.Planner(D, _b).bloodline_name()), (["Gift of the Gab"], "Moon-Seer"))

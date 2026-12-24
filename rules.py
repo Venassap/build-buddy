@@ -1743,6 +1743,20 @@ class Planner:
                         return row["major"], row["minor"]
         return None
 
+    def gifts_open(self, i):
+        """Names of the Gifts that pick i (0-2) can be, next to the other picks; every Gift if the race isn't known."""
+        gifts = self.d.gifts.get("gifts", [])
+        allow = self.gift_allowance()
+        major = {g["name"] for g in gifts if g.get("major")}
+        others = [g for k, g in enumerate(self.b.gifts) if k != i]
+        room = allow is None or len(others) < sum(allow)
+        room_major = room and (allow is None or sum(g in major for g in others) < allow[0])
+        return [g["name"] for g in gifts if g["name"] not in others and (room_major if g.get("major") else room)]
+
+    def gift_warning(self):
+        """What's wrong with the Gifts picked, to show beside them ("" if nothing)."""
+        return " ".join(x.text for x in self.gift_problems() if x.where == "gifts" and x.kind == "error")
+
     def template_problems(self):
         out = []
         ov = getattr(self.b, "overrides", None) or {}
@@ -1789,9 +1803,9 @@ class Planner:
         if allow:
             mj, mn = allow
             if len(majors) > mj:
-                out.append(Problem(1, "error", f"This race may take {mj} Major Gift(s).", "gifts"))
+                out.append(Problem(1, "error", f"Too many Major Gifts: this race takes {mj} Major and {mn} Minor.", "gifts"))
             elif len(minors) > mn + (mj - len(majors)):
-                out.append(Problem(1, "error", f"This race may take {mj} Major and {mn} Minor Gift(s) "
+                out.append(Problem(1, "error", f"Too many Gifts: this race takes {mj} Major and {mn} Minor "
                                                "(a Minor may replace a Major).", "gifts"))
         return out
 

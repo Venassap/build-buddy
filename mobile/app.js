@@ -315,7 +315,7 @@ async function drawCharacter() {
       h("span", { class: "grow" }, h("b", {}, `${a.end} (${a.mod < 0 ? "" : "+"}${a.mod})`), h("small", {}, `starts at ${a.start}, costs ${a.cost}`)),
       stepper(a.buy, a.name, v => edit("bump", a.name, v - a.buy), 8, 18))),
     h("p", { class: "dim small" }, "The big number is at level 30, before gear and buffs."),
-    h("h2", {}, "Gifts"), c.gifts.map(field),
+    h("h2", {}, "Gifts"), c.gift_warning && h("p", { class: "error" }, c.gift_warning), c.gifts.map(field),
     h("h2", {}, "Notes"), notes];
 }
 
