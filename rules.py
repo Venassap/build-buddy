@@ -32,6 +32,24 @@ GREAT_ABILITY = ("Great ", "Legendary ")
 # (wiki Feat changes page)
 FREE_WITH = {f"{e}Skill Focus ({a})": f"{e}Skill Focus ({b})" for e in ("", "Epic ")
              for x, y in (("Hide", "Move Silently"), ("Listen", "Spot")) for a, b in ((x, y), (y, x))}
+# Warlock Pacts give feats (each Pact's own text in the game files, "The warlock gains the ... feats", read 2026-12-24).
+# Two more need something else as well: see Planner.pact_extras()
+PACT_FEATS = {
+    "Pact (Abyssal)": ["Darkvision"], "Greater Pact (Abyssal)": ["Devil's Sight"], "Epic Pact (Abyssal)": ["Devil's Sight"],
+    "Pact (Unseelie Fey)": ["Wild Shape"], "Greater Pact (Unseelie Fey)": ["Beguiling Influence", "Wild Shape"],
+    "Epic Pact (Unseelie Fey)": ["Beguiling Influence", "Wild Shape", "Woodland Stride"],
+    "Pact (Night Hag)": ["Darkvision"], "Greater Pact (Night Hag)": ["Deceive Item", "Darkvision"],
+    "Epic Pact (Night Hag)": ["Deceive Item", "Darkvision"],
+    "Pact (Infernal)": ["Darkvision"], "Greater Pact (Infernal)": ["Devil's Sight"], "Epic Pact (Infernal)": ["Devil's Sight"],
+    "Greater Pact (Star)": ["Hex", "See the Unseen"],
+    "Epic Pact (Star)": ["Hex", "Hex of Acedia", "Otherworldly Whispers", "See the Unseen"],
+}
+# Cleric level a domain's power needs: its spell's innate level x 2 (wiki domain pages); Death: Cleric 20
+DOMAIN_POWER_LEVEL = {
+    "Air": 2, "Animal": 12, "Chaos": 2, "Cold": 18, "Darkness": 4, "Death": 20, "Destruction": 14, "Earth": 16, "Fire": 18,
+    "Forge": 2, "Healing": 8, "Illusion": 6, "Knowledge": 6, "Luck": 8, "Magic": 10, "Mind": 6, "Moon": 6, "Ooze": 12,
+    "Pestilence": 10, "Plant": 10, "Storm": 12, "Strength": 12, "Suffering": 8, "Sun": 10, "Travel": 6, "Trickery": 4,
+    "Undeath": 6, "Vermin": 6, "War": 4, "Water": 12}
 SKILL_CAP_CLASS = MAX_LEVEL + 3          # 33
 SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
 
@@ -233,6 +251,7 @@ HARB_GRANTS = {
     "Knight of Dragon Down": {0: ["Mounted Combat"]},
     "Herald of the Grave": {0: ["Skill Focus (Perform)"], 21: ["Extra Music"]},
     "Mortality Undone": {23: ["Epic Toughness I"], 28: ["Epic Toughness II"]},
+    "Elusive Shadow": {0: ["Mobility"]},                     # the feat's own text in the game
     "Cursed Armaments": {0: ["Armor Proficiency (heavy)", "Weapon Proficiency (exotic)"]},
     "Misfortune Favor (Epic)": {0: ["Evasion"]},
 }
@@ -825,6 +844,10 @@ class Planner:
                 for at, name in ((10, "Keen Sense"), (14, "Sharp Alertness"), (24, "Wary Alertness")):
                     if now == at and name in self.d.feat_by_name:
                         out.append(self.d.feat_by_name[name]["id"])
+        now = self.pact_extras(level)
+        if now:
+            had = self.pact_extras(level - 1)
+            out += [self.d.feat_by_name[x]["id"] for x in now if x not in had and x in self.d.feat_by_name]
         if cid is not None and self.d.classes[cid]["name"] == "Harbinger":
             for lv in range(1, level + 1):                 # Curse Empowerments picked by now
                 for fid in self.b.levels[lv - 1]["feats"].values():
@@ -961,6 +984,20 @@ class Planner:
             out -= set(self.granted_at(level + 1)) - earlier
         return out
 
+    def pact_extras(self, level):
+        """What an Epic Pact gives only together with something else, by `level` (the Pacts' own texts): Undying with Pale
+        Master 10+: Deathless Mastery; Abyssal / Infernal with Eldritch Summon: Greater Eldritch Summon."""
+        if level < 1:
+            return []
+        picked = {self.d.feat_name(f) for lv in self.b.levels[:level] for f in lv["feats"].values()}
+        out = []
+        if "Epic Pact (Undying)" in picked and \
+                self.classes_up_to(level).get(self.d.class_by_name["Pale Master"]["id"], 0) >= 10:
+            out.append("Deathless Mastery")
+        if "Eldritch Summon" in picked and picked & {"Epic Pact (Abyssal)", "Epic Pact (Infernal)"}:
+            out.append("Greater Eldritch Summon")
+        return out
+
     def scripted_grants(self, fid, auto=True):
         """Feats a picked feat gives through Arelith's scripts once the level-up is done, read from
         its description ("Weapon Proficiency: Simple", "Armor Proficiency: Light, Medium, Shield").
@@ -990,6 +1027,7 @@ class Planner:
                 name = "Shield Proficiency" if it == "shield" else f"{kind} Proficiency ({it})"
                 if name in self.d.feat_by_name:
                     out.append(self.d.feat_by_name[name]["id"])
+        out += [self.d.feat_by_name[n]["id"] for n in PACT_FEATS.get(f["name"], ()) if n in self.d.feat_by_name]
         if auto:       # the wiki's feat triggers and the Monk discipline tiers
             for n in self.pick_grants(fid):
                 if n in self.d.feat_by_name:

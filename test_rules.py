@@ -2326,7 +2326,8 @@ check("Epic Pact (Any) and Dex 24: Precision Blast (wiki Warlock page)", _PB.che
 check("...Agonizing Blast still needs Cha 24", _PB.check_feat(_fid("Agonizing Blast"), 30), ["needs Cha 24 (you'd have 18 hard)"])
 check("Every pact, every tier, gives its Pacted Warlock feat",
       sorted({n for x in ("Abyssal", "Fathomless", "Infernal", "Night Hag", "Star", "Undying", "Unseelie Fey")
-              for t in ("Pact", "Greater Pact", "Epic Pact") for n in _PB.pick_grants(_fid(f"{t} ({x})"))}),
+              for t in ("Pact", "Greater Pact", "Epic Pact") for n in _PB.pick_grants(_fid(f"{t} ({x})"))
+              if "Pacted" in n}),
       ["Epic Pacted Warlock", "Greater Pacted Warlock", "Pacted Warlock"])
 _pb.levels[23]["feats"]["bonus"] = _fid("Precision Blast")
 check("Precision Blast taken at Warlock 24: no problems at that level",
@@ -3499,8 +3500,10 @@ for _l in ("Clerics  ·  Str Warpriest", "Clerics  ·  Ranged Seeker", "Bards  �
            "Rogues  ·  Vig", "Spellswords  ·  SD Abj Champ"):
     check(f"{_l}: no errors after the fixes", errors(R.Planner(D, _topb(_l))), [])
 _b = _topb("Warlocks  ·  Fiend Summoner")
-check("Fiend Summoner: Greater Eldritch Summon at 24", (_picks(_b, "Greater Eldritch Summon"),
-      [e for e in errors(R.Planner(D, _b)) if not e.startswith("Skills")]), ([24], []))
+# the Epic Pact gives Greater Eldritch Summon to who has Eldritch Summon (its text; three sheets skip it and take Epic at 28)
+check("Fiend Summoner: Greater Eldritch Summon is free, Epic at 28", (_picks(_b, "Greater Eldritch Summon"),
+      _picks(_b, "Epic Eldritch Summon"), _fid("Greater Eldritch Summon") in R.Planner(D, _b).owned_at(20),
+      [e for e in errors(R.Planner(D, _b)) if not e.startswith("Skills")]), ([], [28], True, []))
 check("Rogue Vig: Weapon Focus moved off level 1 (BAB 0)", 1 in _picks(_topb("Rogues  ·  Vig"), "Weapon Focus (One-Handed Edged)"), False)
 
 for _l in ("Sorcerers  ·  SD BG", "Wizards  ·  SD"):
@@ -4629,5 +4632,36 @@ for _key in ("top", "other"):
         except Exception as e:
             _bad.append((_x["name"], repr(e)))
 check("...every screen opens for Compendium builds", _bad, [])
+
+# Full reading of the class, domain, Skill changes and Feat changes pages, 2026-12-24: what the feats' own game texts promise
+_pn = lambda sp, *f, **k: _geared(sp, f, **k)
+_ps = [n for n, f in D.feat_by_name.items() if re.match(r"(Greater |Epic )?Pact \(", n)]
+check("Pacts give the feats their own texts name", [n for n in _ps for x in R.PACT_FEATS.get(n, [])
+      if x.replace("Wild Shape", "Wildshape") not in D.feat_by_name[n]["description"]] +
+      [n for n in _ps if re.search(r"gains the [^.]*\bfeats?\b", D.feat_by_name[n]["description"]) and n not in R.PACT_FEATS], [])
+check("Greater Pact (Unseelie Fey): Beguiling Influence's +5 Bluff, and Wild Shape opens Shifter",
+      (_pn([("Warlock", 30)], "Greater Pact (Unseelie Fey)").skill("Bluff")[0],
+       [x.text for x in _pn([("Warlock", 20), ("Shifter", 10)], "Pact (Unseelie Fey)", "Alertness").p.problems()
+        if "Wild Shape" in x.text]), (4, []))
+check("Epic Pact (Undying): Deathless Mastery with 10 Pale Master levels, not 9 (else it comes at 15)",
+      [_pn([("Warlock", 30 - n), ("Pale Master", n)], "Epic Pact (Undying)").has("Deathless Mastery") for n in (9, 10)], [False, True])
+check("Dragon Disciple 10: immune to paralysis; not at 9",
+      ["Immune to Paralysis (Dragon Disciple)" in _pn([("Sorcerer", 30 - n), ("Dragon Disciple", n)]).other_lines() for n in (10, 9)],
+      [True, False])
+_dc = _pn([("Cleric", 15), ("Fighter", 15)])
+_dc.p.b.domains = ["Death", "Darkness"]
+_dc = N.Buffed(R.Planner(D, _dc.p.b), 30)
+check("Cleric domains: the power and the Cleric level it needs, from the game's text",
+      ([x for x in _dc.domain_lines() if x[0].endswith("power")], "Immune to Darkness spells and effects (Darkness domain)" in _dc.other_lines()),
+      ([("Death: power", "Death's Touch (5-minute cooldown) - needs Cleric 20"), ("Darkness: power", "Darkness (3-minute cooldown)")], True))
+_every = _pn([("Cleric", 30)])
+_every.p.b.domains = list(D.domains)
+check("...all 34 domains have a power", len([x for x in _every.domain_lines() if x[0].endswith("power") and x[1] != "none"]), 34)
+_sp = lambda *a, **k: re.search(r"for (\d+) rounds \((\d+)", dict(_pn(*a, **k).sprint_lines())["Sprint"]).groups()
+check("Sprint: the wiki's own examples (Fighter / Weapon Master 13 rounds, Sorcerer / Paladin 4, mounted Commoner 5)",
+      [_sp([("Fighter", 25), ("Weapon Master", 5)], Con=16)[0], _sp([("Sorcerer", 27), ("Paladin", 3)], Con=16)[0],
+       _sp([("Commoner", 30)], Con=10)[1]], ["13", "4", "5"])
+check("Studied enemies: Ranger 30 has 8 slots, 11 with a Wis modifier of 3",
+      [dict(_pn([("Ranger", 30)], Wis=w).ranger_lines())["Studied enemies"].split()[0] for w in (8, 16)], ["8", "11"])
 
 print(f"\n{passed} passed, {failed} failed")

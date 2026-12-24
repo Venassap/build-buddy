@@ -102,6 +102,8 @@ def draw(n, block, link=lambda what, text: None):
         hard_mods = {a: R.mod(v) for a, v in n.hard.items()}
         block("Arcane Quiver level", aq, aq_parts, CA.arrows(aq, hard_mods) +
               [f"Arrow recharge: {5 * max(0, hard_mods['Int'])}% faster (5% per hard Int modifier)."])
+    if n.domain_lines():
+        block("Cleric domains", "", n.domain_lines(), ["Skill bonuses are in the skills."])
     if cls.get("Cavalier"):
         _cavalier(n, block, link)
     if cls.get("Knight"):
@@ -142,6 +144,7 @@ def draw(n, block, link=lambda what, text: None):
         block("Monk", cls.get("Monk", 0), n.monk_lines(),
               ["Ki Barrier, Ki Strike, Martial AB, soft saves, Spirit Shield SR, Bone / Skin / Flesh and Mental "
                "Fortress are in AC, attacks, saves and Other."])
+    block("Sprint and tricks", "", n.sprint_lines(), ["From the wiki's Feat changes page; Sprint's cooldown starts with the sprint."])
     if n.loremaster_lines():
         block("Loremaster", cls.get("Loremaster", 0), n.loremaster_lines(),
               ["Caster level +1 at Loremaster 3, 4 and 5 is in the caster level above (it counts vs dispels too)."])

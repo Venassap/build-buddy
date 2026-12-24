@@ -1014,3 +1014,18 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Wiki and game text disagree: Meridian Flow (wiki 4/11/20/25, text 4/10/18/22) - on the class PGCC sheet; Imbue Armor (wiki 10/15/20/25, text
   11/16/21/26): Build Buddy follows the game text for both weapon and armour.
 - Not worked out as a number: caster level vs dispels (many class rules; pinned).
+
+## Full reading (2026-12-24): the pages the second pass had only skimmed, read whole
+Pages: Wizard, Wild Mage, Shadow Mage, Pale Master, Sorcerer, Warlock, Druid, Shaman, Ranger, Shifter, Cavalier, Arcane Archer, Dragon
+Disciple, Loremaster, Specialist, Commoner, Harper, Zhentarim, 34 domains, Skill changes, Feat changes, Paths.
+- Warlock Pacts give feats (each Pact's game text): none were given. Unseelie Fey: Wild Shape (so Shifter is open), Greater:
+  Beguiling Influence, Epic: Woodland Stride; Night Hag: Darkvision, Greater: Deceive Item; Infernal / Abyssal: Darkvision,
+  then Devil's Sight; Star: Hex and See the Unseen, Epic: Hex of Acedia, Otherworldly Whispers. Epic Abyssal / Infernal +
+  Eldritch Summon: Greater Eldritch Summon free (three Compendium sheets skip it and take Epic at 28); Epic Undying + Pale
+  Master 10: Deathless Mastery.
+- Harbinger's Elusive Shadow gives Mobility (its game text).
+- Shown now: Cleric domains (game text; the power's Cleric level from the wiki), Darkness immunity, Dragon Disciple 10
+  paralysis immunity, Sprint and Dirty Fighting, Ranger studied enemy slots, companion training, climbing, wilderness speed.
+- Wiki and game files disagree on class skills: the wiki gives Dragon Disciple Search and Harper Mage Use Traps; the game files don't.
+  Build Buddy follows the files; on the class PGCC sheet.
+- Wiki and game text disagree on Healing / Suffering overheal (wiki: 1 per level; game: up to 30 / 60 / 90). The game text is shown.

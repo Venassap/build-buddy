@@ -1066,6 +1066,40 @@ class Numbers:
             return 0
         return min(4, 1 + self.fe_bonus() // 2)
 
+    def domain_lines(self):
+        """[(domain, what it gives)] of a Cleric: the domain feats' own text in the game; the Cleric level a power needs is
+        from the wiki's domain pages. Skill bonuses are in the skills already, so they're left out here."""
+        cl = self.classes.get("Cleric", 0)
+        out = []
+        for dn in (getattr(self.p.b, "domains", None) or []) if cl else []:
+            f = self.d.feat_by_name.get(f"Domain Power - {dn}")
+            if not f:
+                continue
+            text = f["description"]
+            m = re.search(r"Domain Power: (.+?)(?:Domain Spell List:|\n|$)", text)
+            need = R.DOMAIN_POWER_LEVEL.get(dn, 0)
+            power = m.group(1).strip() if m else "none"
+            out.append((f"{dn}: power", power + (f" - needs Cleric {need}" if need > cl else "")))
+            for x in re.findall(r"^- (.+)$", text, re.M):
+                if not x.startswith("Skill Bonuses"):
+                    what, _, rest = x.partition(": ")
+                    out.append((f"{dn}: {what}", rest) if rest else (dn, x))
+        return out
+
+    def sprint_lines(self):
+        """Sprint (everyone) and Dirty Fighting (with the feat): wiki Feat changes page."""
+        third = sum(n for c, n in self.classes.items()          # levels in classes with medium or high base attack
+                    if self.d.class_by_name[c]["bab"][9] >= 7) // 3
+        st, dx, con = (R.mod(self.hard[a]) for a in ("Str", "Dex", "Con"))
+        speed = 150 if creature_size(self.p) >= 4 else min(150, 105 + 5 * max(0, st) + 5 * max(0, dx))
+        out = [("Sprint", f"+{speed}% speed for {max(1, con) + third} rounds ({5 + third} mounted, at +150%), every 3 minutes")]
+        if self.has("Dirty Fighting"):
+            best, sk = max((self.skill(s)[0], s) for s in ("Bluff", "Sleight-of-hand", "Taunt", "Intimidate"))
+            out.append(("Dirty Fighting", f"DC {10 + self.level // 3 + max(0, best) // 6} (10 + level / 3 + {sk} {best} / 6), "
+                                          f"1d4 {self.mods['Dex']:+d} damage, at -4 AB, every 9 s: blind (Reflex), daze or stun "
+                                          "(Fortitude), slow or confuse (Will)"))
+        return out
+
     def ranger_lines(self):
         r = self.ranger_level()
         if not r:
@@ -1130,6 +1164,19 @@ class Numbers:
                                     f"{1 + r // 12} vampiric regeneration, and Predator on your companion too"}.get(
                 spec, "pick one at Ranger 12")
             out.append(("Specialization", f"{spec}: {text}" if spec else text))
+        rl = self.classes["Ranger"]
+        if rl >= 5:             # wiki Ranger page, Favored Enemies: a slot per 5 levels, one more at 27 and 30, and one for a
+            wis = self.mods["Wis"]          # Wis modifier of 1 at 10, 2 at 20 and 3 at 30
+            by_wis = sum(1 for lv, m in ((10, 1), (20, 2), (30, 3)) if rl >= lv and wis >= m)
+            out.append(("Studied enemies", f"{rl // 5 + (rl >= 27) + (rl >= 30) + by_wis} slots ({by_wis} from Wis): kill 100 "
+                                           "of a race, then -ranger study <race>"))
+        toks, etoks = sum(rl >= x for x in (7, 13, 19)), sum(rl >= x for x in (21, 24, 27, 30))
+        if toks:
+            out.append(("Companion training", f"{toks} feat{'s' * (toks > 1)} for your animal companion"
+                                              + (f" and {etoks} epic" if etoks else "")))
+        if rl >= 2:
+            out.append(("Wilderness", f"+{rl // 2} on climbing checks (not on the sheet)" +
+                        ("; +20% speed for your party out of combat" if rl >= 18 else "")))
         if self.classes.get("Druid"):        # KenC's patch: the companion's level adds Ranger and Druid levels
             out.append(("Animal companion", f"level {self.classes['Ranger'] + self.classes['Druid']} (Ranger + Druid)"))
         return out
@@ -1745,6 +1792,10 @@ class Geared(Numbers):
             out.append("Immune to Poison (Venom Immunity)")
         if self.has("Immunity To Sleep"):
             out.append("Immune to Sleep")
+        if self.classes.get("Dragon Disciple", 0) >= 10:        # wiki Dragon Disciple page (the half-dragon's powers)
+            out.append("Immune to Paralysis (Dragon Disciple)")
+        if self.has("Domain Power - Darkness"):                 # the feat's text: "Immunity: Darkness spells and spell-like effects"
+            out.append("Immune to Darkness spells and effects (Darkness domain)")
         if self.has("Perfect Health"):
             immune.add("Poison")
             out.append("Immune to Disease and Poison (Perfect Health)")
