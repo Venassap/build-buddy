@@ -18,11 +18,22 @@ SAVE_FEATS = {  # feat: (Fort, Ref, Will)
 RACE_SAVES = (("Fearless", 2, "Fear"), ("Hardiness vs. Enchantments", 2, "Mind-affecting"),
               ("Hardiness vs. Illusions", 2, "Mind-affecting"), ("Hardiness vs. Poisons", 2, "Poison"),
               ("Snake Blood", 2, "Poison"), ("Strong Soul", 1, "Death"))
+# class and general feats that only help against something (the game's own feat text): (feat, bonus, against)
+# (Hardiness vs. Spells isn't here: spell_save_bonus() counts it)
+FEAT_SAVES = (("Resist Nature's Lure", 2, "Fear"), ("Deneir's Eye", 2, "Traps"),
+              ("Lliira's Heart", 2, "Mind-affecting"), ("Defensive Awareness (3)", 1, "Traps, Reflex")) + tuple(
+    (f"Arcane Defense ({s})", 2, f"{s} spells") for s in ("Abjuration", "Conjuration", "Divination", "Enchantment",
+                                                          "Evocation", "Illusion", "Necromancy", "Transmutation"))
 RACE_TRAINING = (("Battle Training vs. Giants", "+1 dodge AC vs giants (Battle Training)"),
                  ("Battle Training vs. Goblins", "+1 attack vs goblinoids (Battle Training)"),
                  ("Battle Training vs. Orcs", "+1 attack vs orcs (Battle Training)"),
                  ("Battle Training vs. Reptilians", "+1 attack vs reptilians (Battle Training)"),
-                 ("Stonecunning", "+2 Search indoors (Stonecunning)"))
+                 ("Stonecunning", "+2 Search indoors (Stonecunning)"),
+                 ("Nature Sense", "+2 attack in the wilderness (Nature Sense)"),
+                 ("Mobility", "+4 dodge AC against attacks of opportunity (Mobility)"),
+                 ("Improved Parry", "+4 on parry attempts (Improved Parry)"),
+                 ("Barbarian Fast Movement", "+10% movement speed (Barbarian)"),
+                 ("Leaps and Bounds", "+10% movement speed (Leaps and Bounds)"))
 STATUS_SAVES = {"Slave": (1, 0, -1)}     # Andunor slave status (user's PGCC test)
 SKILL_ALIASES = {"disarm trap": "Disable Trap", "disable traps": "Disable Trap", "set trap": "Use Traps",
                  "set traps": "Use Traps", "persuade": "Leadership", "pick pocket": "Sleight-of-hand",
@@ -214,7 +225,9 @@ class Numbers:
                     parts.append(("Zhentarim Enforcer", 2 * sum(1 for x in (1, 3, 5) if ze >= x)))
             if self.has("Misfortune Favor (Epic)") and not (self.has("Divine Grace") or self.has("Dark Blessing")):
                 parts.append(("Misfortune's Favor", 2))      # Harbinger; not with Cha-to-saves effects
-            grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f)]
+            if self.invoker():                       # wiki Invoker page: no Charisma to saves, whatever class gives it
+                parts = [x for x in parts if "Divine Grace" not in x[0] and "Dark Blessing" not in x[0]]
+            grace = [f for f in ("Divine Grace", "Dark Blessing") if self.has(f) and not self.invoker()]
             if grace and self.mods["Cha"] > 0:       # the same bonus: having both counts once
                 parts.append((" / ".join(grace) + " (Cha)", self.mods["Cha"]))
             if "Gift of Fortune" in self.p.b.gifts:
@@ -425,6 +438,24 @@ class Numbers:
             it.notes.append(f"Movement speed +{speed}%")
         return [it]
 
+    def invoker(self):
+        """The Invoker class (Elementalist or Hemomancer) of this build, or "" (wiki Invoker page: no Charisma to saves, no
+        Divine Shield, no path dodge AC with Monk levels or a Vigilante's Cause of Vigilance)."""
+        return next((c for c in ("Elementalist", "Hemomancer") if self.classes.get(c)), "")
+
+    def no_invoker_dodge(self):
+        return bool(self.classes.get("Monk")) or self.has("Cause of Vigilance")
+
+    def divine_feat_off(self, feat):
+        """Why Divine Might / Divine Shield does nothing for this build, or ""."""
+        if self.classes.get("Favored Soul"):                      # wiki Favored Soul page
+            return "Favored Souls can't use Divine Might or Divine Shield"
+        if any(f.startswith("Epic Pact (") for f in self.feats):     # wiki Warlock page: "Prevents Divine Might/Shield"
+            return "a Warlock's Epic Pact turns Divine Might and Divine Shield off"
+        if feat == "Divine Shield" and self.invoker():
+            return f"{self.invoker()}s get nothing from Divine Shield"
+        return ""
+
     def class_items(self):
         """Pseudo-items for class passives (shown like gear in Numbers)."""
         out = list(self.race_items())
@@ -438,7 +469,7 @@ class Numbers:
             if tier < 3:
                 it.saves_vs.append(f"+{(2, 4)[tier - 1]} vs Fear")
             else:
-                it.notes.append("immune to fear; See Invisibility")
+                it.notes += ["immune to fear", "See Invisibility"]
             if tier >= 2:
                 it.regen = 1
                 it.notes.append("immune to disease")
@@ -459,7 +490,7 @@ class Numbers:
                 it.ac.append(("deflection", t["defl"]))
             if t.get("natural"):
                 it.ac.append(("natural", t["natural"]))
-            if t.get("dodge") and not self.classes.get("Monk"):
+            if t.get("dodge") and not self.no_invoker_dodge():
                 it.ac.append(("dodge", t["dodge"]))
             if t.get("dr"):
                 it.dr.append(t["dr"])
@@ -873,7 +904,7 @@ class Numbers:
         "Divination": ("Illusion", "True Seeing, Feeblemind", "True Seeing's truesight +1 round",
                        "Clairaudience / Clairvoyance turns per level", "4 min scrying, Premonition +7 DR"),
         "Enchantment": ("Illusion", "Good Hope, Crushing Despair", "dominated creatures scale like summons",
-                        "Dominate hours per level", "stronger Crushing Despair / Good Hope"),
+                        "Dominate hours per level", "stronger Crushing Despair; Good Hope +1 per 15 base Leadership (counted in Buffs)"),
         "Evocation": ("Conjuration", "Isaac's Greater Missile Storm, Bigby's Forceful Hand", "11 missiles from the missile storms",
                       "+1 Evocation DC", "Evocation needs no spell components"),
         "Illusion": ("Enchantment", "Phantasmal Killer, Illusory Fall", "Bluff and Perform + Wizard level / 3",
@@ -1326,7 +1357,8 @@ class Numbers:
                                              f"{max(0, hard_con) + soft_con // 3} rounds (hard Con + soft Con / 3)"))
         for f, kind, t in (("Meridian Flow: Yang", "Divine", st), ("Meridian Flow: Yin", "Arcane", mt)):
             if self.has(f) and t >= 2:
-                out.append((f, f"+{(4, 11, 20, 25)[t - 2]} {kind} caster level vs dispels"))
+                out.append((f, f"+{(4, 11, 20, 25)[t - 2]} {kind} caster level vs dispels "
+                                f"(wiki, 2026-11-25; the game's feat text says +{(4, 10, 18, 22)[t - 2]})"))
         tech = [f[11:] for f in sorted(self.feats) if f.startswith("Technique: ") and f != "Technique: Drunken Fist"]
         if tech:
             out.append(("Techniques", ", ".join(tech) + " (Beggar's Staff, Eight Trigram Spear, Night Fang, Nine Sword: "
@@ -1699,7 +1731,7 @@ class Geared(Numbers):
             out.insert(0, f"+{self.uncanny_traps()} Reflex vs Traps (" +
                        ("Barbarian" if self.uncanny_traps() == self.barbarian_traps() else "Uncanny Dodge") + ")")
         fear = ("Paladin", "Blackguard", "Cavalier", "Liberator")
-        who = " / ".join(c for c in fear if self.classes.get(c, 0) >= 2)
+        who = " / ".join(c for c in fear if self.classes.get(c, 0) >= 2) or "Harbinger"      # Eternal Hunter
         if self.has("Aura of Courage") and any(self.classes.get(c, 0) >= 9 for c in fear):
             out.insert(0, f"Immune to Fear ({who} Fearless)")
         else:
@@ -1713,12 +1745,32 @@ class Geared(Numbers):
             out.append("Immune to Poison (Venom Immunity)")
         if self.has("Immunity To Sleep"):
             out.append("Immune to Sleep")
-        out += [f"+{v} vs {w} ({f})" for f, v, w in RACE_SAVES if self.has(f) and w not in immune]
+        if self.has("Perfect Health"):
+            immune.add("Poison")
+            out.append("Immune to Disease and Poison (Perfect Health)")
+        elif self.has("Divine Health"):
+            out.append("Immune to Disease (Divine Health)")
+        out += [f"+{v} vs {w} ({f})" for f, v, w in RACE_SAVES + FEAT_SAVES if self.has(f) and w not in immune]
         return out
+
+    def stunning_fist(self):
+        """Stunning Fist's Fortitude DC (feat text): 10 + half the character level + Wis, +2 per Improved Stunning Fist."""
+        if not self.has("Stunning Fist"):
+            return 0
+        return 10 + self.level // 2 + self.mods["Wis"] + 2 * sum(1 for f in self.feats if f.startswith("Improved Stunning Fist "))
 
     def race_training(self):
         """Race feats that only count against some enemies or in some places (the game's own text)."""
-        return [text for f, text in RACE_TRAINING if self.has(f)]
+        out = [text for f, text in RACE_TRAINING if self.has(f)]
+        if self.has("Ill Tidings"):
+            out.append(f"+{16 if self.classes.get('Harbinger', 0) >= 15 else 8}% movement speed (Ill Tidings)")
+        if self.stunning_fist():
+            out.append(f"Stunning Fist: Fortitude DC {self.stunning_fist()} (feat text; not compared in game yet)")
+        if self.has("Terrifying Rage"):          # feat text: Intimidate / 5 + level / 2 + base Con modifier + 5
+            dc = self.skill("Intimidate")[0] // 5 + self.level // 2 + R.mod(self.hard["Con"]) + 5
+            out.append(f"Terrifying Rage: Will DC {dc} while raging; failed: fear, -1 AB and saves and 5% spell failure "
+                       "per 7 Barbarian levels")
+        return out
 
     # one-handed weapons Arelith lets you hold in both hands (wiki Weapons page "Weapon Changes"): on by default
     # with an empty off hand, 1.5 x Str damage, no +1 AB. Seen in game: Cavalry Hammer +12 at Str +8 (+8 with
@@ -1925,6 +1977,9 @@ class Geared(Numbers):
 
     def concealment(self):
         lurk = [(30, "Lurker in Darkness")] if self.has("Lurker in Darkness") else []
+        own = max([n for n, r in enumerate(("I", "II", "III", "IV", "V"), 1) if self.has(f"Self-Concealment {r}")] or [0])
+        if own:                                  # feat text: 10% a feat, up to 50%; concealment never adds up
+            lurk.append((10 * own, "Self-Concealment"))
         return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + lurk + [(0, "")])
 
     def feat_resistances(self):
@@ -1996,11 +2051,13 @@ class Geared(Numbers):
         resist += [f"Damage {'resistance' if '/-' in x else 'reduction'} {x} ({w})" for x, w in self.monk_dr()]
         resist += [f"{x} ({it.name})" for it in self.gear.all_items() if it.slot == "Buff" for x in it.notes
                    if "movement speed" in x or x in ("Ultravision", "See Invisibility")]
+        # what a class's path or pact gives in words ("immune to fear", "+30% movement speed")
+        resist += [f"{x[0].upper()}{x[1:]} ({it.name})" for it in self.gear.all_items() if it.slot == "Class" for x in it.notes]
         resist += [f"Vulnerable: {x} ({it.name or it.slot})" for it in self.gear.all_items() for x in it.vulnerable]
         return ([f"Spell resistance {sr[0]} ({sr[1]})"] if sr[0] else []) + regen + resist + \
             ([f"Concealment {cc[0]}% ({cc[1]})"] if cc[0] else []) + self.saves_vs() + self.race_training() + \
             ["Immunity: " + x for x in self.immunities()] +                 [f"Immunity total: " + ", ".join(f"{k} {v}%" for k, v in sorted(self.immunity_totals().items()))
-             for _ in [0] if len(self.immunities()) > len(self.immunity_totals())]
+             for _ in [0] if self.immunity_totals() and len(self.immunities()) > len(self.immunity_totals())]
 
     def fighter_item_bonus(self, kind):
         """Fighter's temporary AC on worn items (wiki table): armour 5/26/28, shield 10/24/28, helmet 15/25/28."""
@@ -2010,22 +2067,31 @@ class Geared(Numbers):
 
     def parry_ac(self):
         """Parry: hard ranks / 5 as shield AC, with a one-handed melee weapon and an empty off-hand
-        (Swordbreaker / Main Gauche in the off-hand: half). Returns (value, why)."""
+        (Swordbreaker / Main Gauche in the off-hand: half). Base attack limits it: +1 per 5, and +5 / +6 from base
+        attack 21 (the game's Parry text and the wiki's Skill changes page agree). Not for Monks, nor with a weapon
+        you aren't proficient with. Returns (value, why)."""
         ranks = self.p.b.skills.get("Parry", 0)
-        if ranks < 5:
+        if ranks < 5 or self.classes.get("Monk"):
             return 0, ""
+        bab = self.p.bab(self.level)
+        val = min(ranks // 5, 6 if bab >= 21 else bab // 5)
+        if not val:
+            return 0, "Parry's shield AC needs base attack 5"
+        how = f"{ranks} ranks / 5" + (f", at most {val} with base attack {bab}" if val < ranks // 5 else "")
         w = self.gear.weapon("Main hand")
         if not w or set(w["groups"]) <= {"Missile", "Thrown"}:
             return 0, "Parry needs a melee weapon in the main hand"
         if w["size"] > self.size or w["double"]:
             return 0, "Parry needs a one-handed weapon"
+        if not self.proficient(w):
+            return 0, f"Parry's shield AC needs proficiency with the {w['name']}"
         off = self.gear.items["Off hand"]
         if self.gear.worn("Off hand"):
             if any(x.lower() in (off.name + " " + str(off.base)).lower() for x in self.G.SPECIAL_OFFHAND):
-                return ranks // 10, "Parry (half, special off-hand)"
+                return val // 2, "Parry (half, special off-hand)"
             return 0, "Parry needs an empty off-hand"
         fb = self.fighter_item_bonus("shield")   # Fighter levels add their shield AC to Parry (PGCC: 33 ranks, Fighter 30: +9)
-        return ranks // 5 + fb, f"Parry ({ranks} ranks / 5" + (f" + Fighter {fb})" if fb else ")")
+        return val + fb, f"Parry ({how}" + (f" + Fighter {fb})" if fb else ")")
 
     def ac(self):
         g, items = self.gear, self.gear.all_items()
@@ -2094,6 +2160,8 @@ class Geared(Numbers):
                              + "; Divine Shield's dodge AC is cut by it.")
         elif pv > shield_total:
             parts.append((pwhy, pv))
+            if self.twohand_mode(g.weapon("Main hand")):       # wiki Skill changes page
+                notes.append("Parry's shield AC doesn't count while -twohand is on.")
         elif shield_total:
             parts.append((f"Shield ({shield_what})", shield_total))
         if kwhy and not kb:
@@ -2130,6 +2198,8 @@ class Geared(Numbers):
             dodge.append((wa, "Weave Affinity (Dex)"))
         if self.swash_dodge():
             dodge.append((self.swash_dodge(), "Swashbuckler Dodge"))
+        if kb > max(pv, shield_total) and kwhy.startswith("Ki Barrier"):    # feat text: Divine Shield is cut by Ki Barrier's AC
+            dodge = [(max(0, v - kb), w + f", less Ki Barrier's {kb}") if w == "Divine Shield" else (v, w) for v, w in dodge]
         for v, w in dodge:
             parts.append((f"Dodge ({w})", v))
         total_dodge = sum(v for v, _ in dodge)
@@ -2449,6 +2519,9 @@ class Geared(Numbers):
             parts.append(("Two-weapon fighting" + (" (double weapon)" if w["double"] else ""), pen))
             if self.has("Dual Wield Mastery"):
                 parts.append(("Dual Wield Mastery", 1))
+            # wiki Feat changes page: +1 while dual-wielding, but not with 9+ Ranger levels (PGCC: Ranger 30 had none)
+            if self.has("Improved Two-Weapon Fighting") and self.classes.get("Ranger", 0) < 9:
+                parts.append(("Improved Two-Weapon Fighting (dual-wielding)", 1))
             if not twf:
                 notes.append("Two-Weapon Fighting would cut the penalty" + (" (a Ranger's Dual-Wield needs the Skirmisher path)"
                                                                             if self.has("Dual-Wield") else "") + ".")
@@ -2565,11 +2638,17 @@ class Geared(Numbers):
                                                [x.name for x in allit if x.slot == "Buff"])
         own_damage = [d for d in it.damage if d not in ess_drop] + ess_add
         notes += ess_warn
+        # wiki Feat changes page: Divine Might x1.5 with a two-handed weapon or -twohand, not with bows
+        both_hands = not ranged and (two_handed or (slot == "Main hand" and self.twohand_mode(w)))
+
+        def buff_dmg(x, d):
+            m = re.match(r"(\d+) Divine \(Cha", d) if both_hands and x.name == "Divine Might" else None
+            return f"{int(int(m.group(1)) * 1.5)} Divine (Cha x 1.5, two-handed)" if m else d
         # the game's sheet lists the enhancement and the Fighter's bonus as their own damage lines
         extra = ([f"{enh} physical (enhancement)"] if enh else []) \
             + ([f"{fab} physical (Fighter levels)"] if fab else []) \
             + ([rage_line] if rage_line else []) \
-            + own_damage + [d if d.endswith(f"({x.name})") else f"{d} ({x.name})" for x in allit for d in x.dmg_bonus] \
+            + own_damage + [d if d.endswith(f"({x.name})") else f"{buff_dmg(x, d)} ({x.name})" for x in allit for d in x.dmg_bonus] \
             + [f"only {v} ({x.name})" for x in allit if x.slot == "Buff" for v in x.vs]
         if self.has("Spirited Charge") and self.classes.get("Cavalier"):
             extra += self.spirited_charge(w, two_handed)

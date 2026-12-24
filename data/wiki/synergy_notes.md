@@ -996,3 +996,21 @@ Fighter, Dex 10; bronze Cavalry Hammer 2d4 x3, Cavalry Sword 2d3 x2; logs in "Bu
 - Ashwood Longbow: Dex +2 16, AB +3 8, massive criticals 2d10 22, Mighty +4 8, materials 0 = 54, cap 8 (so it must be
   naturally runic T3 and readable: the rune isn't in the screenshots). Confirms AB = 2 x bonus + 2 on a new value.
 - Players can only add +1 enhancement; the user found no weapons with built-in +2, +3 or +5, so the formula stands.
+
+## Second class pass: do the numbers change? (2026-12-24; every class, domain, Skill changes and Feat changes page)
+- Feats that now count: Resist Nature's Lure, Deneir's Eye, Lliira's Heart, Defensive Awareness (3), the eight Arcane
+  Defenses, Perfect Health / Divine Health, Self-Concealment I-V, Spell Penetration (a caster level note), Stunning Fist
+  and Terrifying Rage DCs, movement and situational lines.
+- Invokers (Elementalist, Hemomancer): no Charisma to saves, no Divine Shield, no path dodge AC with Monk levels or Cause
+  of Vigilance. Favored Souls and Warlocks with an Epic Pact: no Divine Might / Shield.
+- Parry's shield AC is limited by base attack (+1 per 5, +5 / +6 from 21) and needs proficiency; none for Monks (game
+  text and wiki agree). It doesn't count with -twohand on: shown as a note.
+- Divine Might x1.5 two-handed (not bows); Epic Oath of Vengeance +2 / +3. Divine Shield: half with Epic Dodge, cut by Ki
+  Barrier's AC, Epic Oath of Reckoning +2 with a shield.
+- Improved Two-Weapon Fighting: +1 AB dual-wielding, not with 9+ Ranger levels (wiki only; the game's text doesn't say).
+- Skill Focus and Epic Skill Focus: Hide / Move Silently and Listen / Spot come in pairs (was only Epic Hide / MS).
+- Wizard specialists in Buffs: Good Hope (new buff), Improved Invisibility up to 55%, Protection from Spells +10,
+  Tenser's AB / Str / Dex.
+- Wiki and game text disagree: Meridian Flow (wiki 4/11/20/25, text 4/10/18/22) - on the class PGCC sheet; Imbue Armor (wiki 10/15/20/25, text
+  11/16/21/26): Build Buddy follows the game text for both weapon and armour.
+- Not worked out as a number: caster level vs dispels (many class rules; pinned).

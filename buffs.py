@@ -107,6 +107,7 @@ BUFFS = {
     "Aid": ("Divine", None, None),
     "War Cry": ("Divine", "war cry", None),
     "Battletide": ("Divine", "war cry", None),
+    "Good Hope": ("Arcane", None, None),
     "Protection from Spells": ("Divine", None, None),
     "Blood Frenzy": ("Divine", None, None),
     "Blade Thirst": ("Weapon", "weapon enhancement", None),
@@ -201,6 +202,11 @@ def zoo_max(feats, nums=None, spell=None):
     if nums is not None and spell == "Bull's Strength" and _domain(nums, "Strength"):
         cap = cap * 3 // 2
     return cap
+
+
+def _specialist(nums, feats, school, focus):
+    """Is this a Wizard specialist of `school` with its Greater / Epic Spell Focus?"""
+    return bool(nums.classes.get("Wizard")) and (nums.p.b.school or "") == school and f"{focus} Spell Focus ({school})" in feats
 
 
 def _domain(nums, name):
@@ -312,7 +318,7 @@ def describe(name, cl, level, feats=()):
             "Displacement": "50% concealment", "Tenser's Transformation": "fighter BAB, +5 Fort",
             "Barkskin (wand, +4)": "+4 natural AC", "Barkskin (potion, +3)": "+3 natural AC",
             "Bless": "+1 AB", "Prayer": "+1 AB, damage, saves, skills", "Aid": "+1 AB, +1d8 HP",
-            "War Cry": "+2 AB and damage", "Battletide": "+2 AB, damage, saves",
+            "War Cry": "+2 AB and damage", "Battletide": "+2 AB, damage, saves", "Good Hope": "+2 saves and skills",
             "Protection from Spells": "+8 saves vs spells", "Magic Weapon": "weapon +1 (non-magical)",
             "Bless Weapon (scroll, +3)": "weapon +3", "Bless Weapon (Sun domain)": "1d8 fire, 1d8 divine vs undead",
             "Bless Weapon (Moon domain)": "2d6 divine vs undead, shapechangers", "Divine Shield": "Cha bonus to AC",
@@ -759,9 +765,15 @@ def items(state, nums):
                 it.dr.append("10/+5")
         elif n in ("Improved Invisibility", "Displacement"):
             it.concealment = 50
+            if n == "Improved Invisibility" and _specialist(nums, feats, "Illusion", "Epic"):
+                it.concealment = 50 + max(0, min(5, cl - 25))      # wiki Wizard page: +1% per caster level past 25
         elif n == "Tenser's Transformation":
             it.bab_fighter = True
             it.saves["Fort"] += 5
+            if _specialist(nums, feats, "Transmutation", "Epic"):       # wiki Wizard page
+                it.ab_bonus = nums.classes["Wizard"] // 10
+                it.abilities.update({"Str": 1, "Dex": 1})
+                it.notes.append("Transmutation specialist: +1 AB per 10 Wizard levels, +1 Str and Dex, full bonus HP")
         elif n == "Barkskin (spell)":
             it.ac.append(("natural", _barkskin(cl)))
         elif n == "Barkskin (wand, +4)":
@@ -819,7 +831,17 @@ def items(state, nums):
             for s in it.saves:
                 it.saves[s] += 2
         elif n == "Protection from Spells":
-            it.saves_vs.append("+8 vs Spells")
+            it.saves_vs.append("+10 vs Spells" if _specialist(nums, feats, "Abjuration", "Greater") else "+8 vs Spells")
+        elif n == "Good Hope":      # the spell's text; Enchantment specialist: wiki Wizard page
+            v = 2
+            if _specialist(nums, feats, "Enchantment", "Epic"):
+                lead = nums.p.b.skills.get("Leadership", 0) // 15
+                v += min(2, lead)
+                it.ab_bonus = min(2, lead)
+                it.dmg_bonus = [f"{min(2, lead)} physical"] if lead else []
+            for s in it.saves:
+                it.saves[s] += v
+            it.skills = {s: v for s in G.SKILLS}
         elif n == "Blood Frenzy":
             if "Ranger" in nums.classes:
                 it.dmg_bonus = ["1d4 Bleeding"]
@@ -937,8 +959,18 @@ def items(state, nums):
             it.concealment = {3: 50, 4: 50, 5: 57}.get(bt, 30)
             if bt >= 4:
                 it.notes.append("80% concealment vs ranged attacks")
+        elif n in ("Divine Shield", "Divine Might") and nums.divine_feat_off(n):
+            it.notes.append(nums.divine_feat_off(n))
         elif n == "Divine Shield":
-            it.ac.append(("dodge", max(0, nums.mods["Cha"])))
+            # wiki Feat changes: half with Epic Dodge; Epic Oath of Reckoning: +2 with a shield (feat text)
+            v = max(0, nums.mods["Cha"])
+            if "Epic Oath of Reckoning" in feats and nums.gear.shield():
+                v += 2
+                it.notes.append("+2 from the Epic Oath of Reckoning with a shield")
+            if "Epic Dodge" in feats:
+                v //= 2
+                it.notes.append("halved: you have Epic Dodge")
+            it.ac.append(("dodge", v))
         elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
             _shape(it, nums, n)
         elif n == "Red Harvest empowerment (10 Blood Stacks)":
@@ -951,7 +983,7 @@ def items(state, nums):
                 it.notes.append("needs hard Cha 16")
             else:
                 d, r, p = row
-                if not nums.classes.get("Monk"):
+                if not nums.no_invoker_dodge():
                     it.ac.append(("dodge", d))
                 it.regen = max(it.regen, r)
                 if p:
@@ -981,7 +1013,8 @@ def items(state, nums):
         elif n == "Divine Wrath":
             _wrath(it, nums, feats)
         elif n == "Divine Might":
-            it.dmg_bonus = [f"{max(0, nums.mods['Cha'])} Divine (Cha)"]
+            oath = 2 if "Epic Oath of Vengeance" in feats else 0         # feat text: +2 (+3 two-handed)
+            it.dmg_bonus = [f"{max(0, nums.mods['Cha']) + oath} Divine (Cha{' + 2, oath' if oath else ''})"]
         elif n == "Power Attack":
             it.ab_bonus, it.dmg_bonus = -5, ["5 physical"]
         elif n == "Improved Power Attack":

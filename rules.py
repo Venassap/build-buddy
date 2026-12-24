@@ -28,9 +28,10 @@ ABILITY_GIFTS = {"Gift of Might": "Str", "Gift of Grace": "Dex", "Gift of Endura
                  "Gift of Learning": "Int", "Gift of Insight": "Wis", "Gift of Confidence": "Cha"}
 # Great and Legendary Ability: +1 hard each (Arelith allows only these two)
 GREAT_ABILITY = ("Great ", "Legendary ")
-# Epic Skill Focus Hide / Move Silently: taking one grants the other (Arelith wiki)
-FREE_WITH = {"Epic Skill Focus (Hide)": "Epic Skill Focus (Move Silently)",
-             "Epic Skill Focus (Move Silently)": "Epic Skill Focus (Hide)"}
+# Skill Focus and Epic Skill Focus in Hide / Move Silently and Listen / Spot: taking one grants the other
+# (wiki Feat changes page)
+FREE_WITH = {f"{e}Skill Focus ({a})": f"{e}Skill Focus ({b})" for e in ("", "Epic ")
+             for x, y in (("Hide", "Move Silently"), ("Listen", "Spot")) for a, b in ((x, y), (y, x))}
 SKILL_CAP_CLASS = MAX_LEVEL + 3          # 33
 SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
 

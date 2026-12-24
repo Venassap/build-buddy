@@ -187,6 +187,10 @@ def caster_level(cls, classes, feats):
             notes.append("Bard and Ranger levels add 1/3 to caster level vs dispels (Shaman majority).")
         else:
             notes.append("Shaman levels aren't the majority: other classes add no caster levels.")
+    sp = next((v for f, v in (("Epic Spell Penetration", 6), ("Greater Spell Penetration", 4), ("Spell Penetration", 2))
+               if f in feats), 0)
+    if sp:                                       # the game's feat text
+        notes.append(f"+{sp} caster level against spell resistance (Spell Penetration feats).")
     total = sum(v for _, v in parts)
     if total > CL_CAP:
         parts.append((f"Cap {CL_CAP}", CL_CAP - total))

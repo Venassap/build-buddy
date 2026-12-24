@@ -2102,6 +2102,95 @@ _b.gear["Main hand"] = {"name": "w", "base": "Longbow", "text": ""}
 check("Marksman Ranger 28+: +1 critical range (longbow 19-20)",
       [N.Geared(R.Planner(D, _b), k).weapon_attack("Main hand")["crit"].split(" ")[0] for k in (27, 28)], ["20", "19-20"])
 
+# Feats whose text promises a bonus Build Buddy never showed (every feat tried in turn, 2026-12-24)
+def _with(split, *feats, race="Human", **base):
+    b = bardb(split)
+    b.race = D.race_by_name[race]["id"]
+    b.base.update(base)
+    for k, f in enumerate(feats):
+        b.levels[k]["feats"][f"x{k}"] = D.feat_by_name[f]["id"]
+    return N.Geared(R.Planner(D, b), 30)
+
+# Class pass, 2026-12-24: Skill changes / Feat changes / Wizard pages and the game's own Parry and oath texts
+def _geared(split, feats=(), gear=None, skills=None, buffs=(), school=None, **base):
+    b = bardb(split)
+    b.base.update(base)
+    for k, f in enumerate(feats):
+        b.levels[k]["feats"][f"x{k}"] = D.feat_by_name[f]["id"]
+    b.gear = {s: {"name": s, "base": t, "text": ""} for s, t in (gear or {}).items()}
+    b.skills, b.school = dict(skills or {}), school
+    b.buffs = {"active": list(buffs)}
+    return N.Buffed(R.Planner(D, b), 30)
+
+_ax = {"Main hand": "Battleaxe"}
+check("Parry AC: base attack limits it (Fighter 30: 6 + 3; Rogue 30, base attack 20: 4; Wizard 30, 15: 3), none for Monks",
+      [_geared(sp, ["Weapon Proficiency (martial)"], _ax, {"Parry": 33}).parry_ac()[0] for sp in
+       ([("Fighter", 30)], [("Rogue", 30)], [("Wizard", 30)], [("Fighter", 24), ("Monk", 6)])], [9, 4, 3, 0])
+_dmg = lambda gear, *f: [x for x in _geared([("Paladin", 30)], ("Divine Might",) + f, gear, buffs=["Divine Might"], Cha=18)
+                         .weapon_attack("Main hand")["extra"] if "Divine Might" in x]
+check("Divine Might: x1.5 two-handed, plain with a shield; Epic Oath of Vengeance +2 / +3",
+      [_dmg({"Main hand": "Greatsword"})[0][:2], _dmg({"Main hand": "Longsword", "Off hand": "Small Shield"})[0][:2],
+       _dmg({"Main hand": "Greatsword"}, "Epic Oath of Vengeance")[0][:2],
+       _dmg({"Main hand": "Longsword", "Off hand": "Small Shield"}, "Epic Oath of Vengeance")[0][:2]], ["6 ", "4 ", "9 ", "6 "])
+_dsh = lambda gear, *f: [i.ac for i in _geared([("Paladin", 30)], ("Divine Shield",) + f, gear, buffs=["Divine Shield"], Cha=18)
+                         .buff_items if i.name == "Divine Shield"][0][0][1]
+check("Divine Shield: half with Epic Dodge; Epic Oath of Reckoning +2 with a shield",
+      [_dsh({}), _dsh({}, "Epic Dodge"), _dsh({}, "Epic Oath of Reckoning"),
+       _dsh({"Off hand": "Small Shield"}, "Epic Oath of Reckoning")], [4, 2, 4, 6])
+_two = lambda sp: [v for w, v in _geared(sp, ["Improved Two-Weapon Fighting"], {"Main hand": "Dagger", "Off hand": "Dagger"})
+                   .weapon_attack("Main hand")["parts"] if w.startswith("Improved Two-Weapon")]
+check("Improved Two-Weapon Fighting: +1 AB dual-wielding, not with 9 Ranger levels",
+      [_two([("Fighter", 30)]), _two([("Fighter", 22), ("Ranger", 8)]), _two([("Fighter", 21), ("Ranger", 9)])], [[1], [1], []])
+_sfb = bardb([("Rogue", 30)])
+_sfb.levels[0]["feats"]["general"] = D.feat_by_name["Skill Focus (Listen)"]["id"]
+check("Skill Focus (Listen) gives Spot too", D.feat_by_name["Skill Focus (Spot)"]["id"] in R.Planner(D, _sfb).owned_at(1), True)
+_wz = lambda school, feat, buff: next(i for i in _geared([("Wizard", 30)], [feat], buffs=[buff], school=school,
+                                                          skills={"Leadership": 30}).buff_items if i.name == buff)
+_gh = _wz("Enchantment", "Epic Spell Focus (Enchantment)", "Good Hope")
+_te = _wz("Transmutation", "Epic Spell Focus (Transmutation)", "Tenser's Transformation")
+check("Wizard specialists: Good Hope, Improved Invisibility, Protection from Spells, Tenser's",
+      (_gh.saves["Will"], _gh.skills["Lore"], _gh.ab_bonus,
+       _wz("Illusion", "Epic Spell Focus (Illusion)", "Improved Invisibility").concealment,
+       _wz("Abjuration", "Greater Spell Focus (Abjuration)", "Protection from Spells").saves_vs, _te.ab_bonus, _te.abilities["Str"]),
+      (4, 4, 2, 55, ["+10 vs Spells"], 3, 1))
+check("...and Good Hope for anyone else: +2, no AB", (_wz("Evocation", "Skill Focus (Lore)", "Good Hope").saves["Will"],
+      _wz("Evocation", "Skill Focus (Lore)", "Good Hope").ab_bonus), (2, 0))
+
+check("Arcane Defense (Illusion): +2 vs Illusion spells",
+      "+2 vs Illusion spells (Arcane Defense (Illusion))" in _with([("Wizard", 30)], "Arcane Defense (Illusion)").saves_vs(), True)
+check("Druid 4: Resist Nature's Lure +2 vs Fear", "+2 vs Fear (Resist Nature's Lure)" in _with([("Druid", 30)]).saves_vs(), True)
+check("Paladin: immune to disease; Perfect Health: poison too",
+      ([x for x in _with([("Paladin", 30)]).saves_vs() if "Disease" in x],
+       [x for x in _with([("Paladin", 30)], "Perfect Health").saves_vs() if "Disease" in x]),
+      (["Immune to Disease (Divine Health)"], ["Immune to Disease and Poison (Perfect Health)"]))
+check("Self-Concealment III: 30%", _with([("Rogue", 30)], *[f"Self-Concealment {r}" for r in ("I", "II", "III")]).concealment(),
+      (30, "Self-Concealment"))
+check("Stunning Fist DC: 10 + 15 + Wis 3, +2 per Improved Stunning Fist",
+      (_with([("Fighter", 30)], "Stunning Fist", Wis=16).stunning_fist(),
+       _with([("Fighter", 30)], "Stunning Fist", "Improved Stunning Fist I", "Improved Stunning Fist II", Wis=16).stunning_fist()),
+      (28, 32))
+check("Terrifying Rage DC: Intimidate / 5 + 15 + hard Con mod + 5", any("Will DC 23 " in x for x in
+      _with([("Barbarian", 30)], "Terrifying Rage", Con=16, Cha=10).race_training()), True)
+check("Epic Spell Penetration: +6 against spell resistance", any("+6 caster level against spell resistance" in x
+      for x in CA.caster_level("Wizard", {"Wizard": 30}, {"Spell Penetration", "Epic Spell Penetration"})[2]), True)
+
+# wiki Invoker, Warlock and Favored Soul pages (2026-12-24): what these classes switch off, and path notes that never showed
+_inv = _with([("Elementalist", 20), ("Paladin", 10)], "Invoker Path: Air", Cha=20)
+check("Elementalist / Paladin: no Charisma to saves", [s[1] for s in _inv.saves() if any("Grace" in w for w, _ in s[2])], [])
+check("Paladin / Fighter: Charisma to saves", len([1 for s in _with([("Paladin", 10), ("Fighter", 20)], Cha=20).saves()
+                                                   if ("Divine Grace (Cha)", 5) in s[2]]), 3)
+check("Divine Shield: off for Invokers, Favored Souls and Epic Pacts; Divine Might on for Invokers",
+      [bool(_with(s, *f).divine_feat_off(d)) for s, f, d in (
+          ([("Hemomancer", 30)], (), "Divine Shield"), ([("Hemomancer", 30)], (), "Divine Might"),
+          ([("Favored Soul", 30)], (), "Divine Might"), ([("Warlock", 30)], ("Epic Pact (Star)",), "Divine Shield"),
+          ([("Warlock", 30)], ("Greater Pact (Star)",), "Divine Shield"), ([("Paladin", 30)], (), "Divine Shield"))],
+      [True, False, True, True, False, False])
+check("the Air path's speed and ranged concealment are shown", [x for x in _inv.other_lines() if "Air path" in x and
+      ("speed" in x or "concealment" in x)], ["50% concealment vs ranged attacks (Elementalist Air path IV)",
+                                              "+30% movement speed (Elementalist Air path IV)"])
+check("Hemomancer 30: immune to fear is shown", any(x.startswith("Immune to fear") for x in
+                                                    _with([("Hemomancer", 30)]).other_lines()), True)
+
 # Shifter page pass (2026-11-27)
 shb = bardb([("Druid", 10), ("Shifter", 20)])
 check("Shifter: a DM token note", any("Prestige Class token" in p.text for p in R.Planner(D, shb).problems()), True)
