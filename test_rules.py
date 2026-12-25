@@ -4941,4 +4941,14 @@ check("Katas: Deflect +2 dodge AC (+3 with Improved Katas), -2 AB",
 check("Tymora's Smile: +2 to all saves", _ni(_nb([("Harper Scout", 5)], [], {}, ["Tymora's Smile"], 5), "Tymora's Smile").saves,
       {"Fort": 2, "Ref": 2, "Will": 2})
 
+# PGCC (user, 2026-12-25): Sun Elf Ranger 28 Highlander, Str 10 Dex 23 Con 12 Wis 14, Bronze Greatsword: sheet AB 26, with Improved
+# Power Attack 18 (the two-handed +1 isn't on the sheet beside an AB buff); physical immunity 12%, 14% at Ranger 30
+_hi = lambda buffs, lv=28: _nb([("Ranger", 30)], _hl + ["Epic Prowess"], _held("Greatsword"), buffs, lv, Str=10)
+_hs = lambda n, hidden: sum(v for w, v in n.weapon_attack()["parts"] if hidden or "not on the sheet" not in w)
+check("PGCC: Highlander 28, greatsword: AB 26, 18 with Improved Power Attack", (_hs(_hi([]), True), _hs(_hi(["Improved Power Attack"]), False)), (26, 18))
+check("PGCC: ...physical immunity 12% at Ranger 28, 14% at 30",
+      [_ni(_hi(["Improved Power Attack"], lv), "Improved Power Attack").immunities for lv in (28, 30)],
+      [[f"{t} {v}%" for t in ("Bludgeoning", "Piercing", "Slashing")] for v in (12, 14)])
+check("PGCC: a Highlander has Dual-Wield in the feat list", _hi([]).has("Dual-Wield"), True)
+
 print(f"\n{passed} passed, {failed} failed")

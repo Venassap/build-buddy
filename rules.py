@@ -744,11 +744,11 @@ class Planner:
     @_kept
     def granted_at(self, level):
         """Feats this character level grants: class feats at that class level, race feats at 1."""
-        # the class table gives every Ranger Dual-Wield at 1, but only the Skirmisher path has it (wiki Ranger page; PGCC, user,
-        # 2026-12-25: not in a Marksman's feat list)
+        # the class table gives every Ranger Dual-Wield at 1. PGCC (user, 2026-12-25): it's in a Ranger 28 Highlander's feat list
+        # but not in a Marksman's. (It only works for Skirmishers: wiki Ranger page, see bb_numbers.)
         out, dual = self._granted_at(level), self.d.feat_by_name.get("Dual-Wield")
-        if dual and dual["id"] in out and not any(self.d.feat_name(f) == "Ranger Path: Skirmisher"
-                                                  for lv in self.b.levels[:level] for f in lv["feats"].values()):
+        if dual and dual["id"] in out and any(self.d.feat_name(f) == "Ranger Path: Marksman"
+                                              for lv in self.b.levels for f in lv["feats"].values()):
             out = [f for f in out if f != dual["id"]]
         return out
 
