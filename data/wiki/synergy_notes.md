@@ -1117,3 +1117,4 @@ Every feat was added to a build to see whether any number moved, and every note 
   Magical damage (was physical here: fixed). The +4 / +2 at 30 ranks not seen (a pure Wizard stops at 16).
 - 23 Warlock 9 with Pact (Unseelie Fey): Wild Shape in the feat list; at 10 with the Greater Pact Beguiling Influence too: match, as do
   the whole feat lists, HP, saves, AC and AB. (The Greater Pact replaces the first one in the list.)
+- 24 Search is NOT a class skill for a Dragon Disciple (level-up screen): the game files are right, the wiki isn't: match.

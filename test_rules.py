@@ -4995,4 +4995,7 @@ check("PGCC test 23: Unseelie Fey Warlock 9 / 10: Wild Shape with the Pact, Begu
        for n in (N.Geared(R.Planner(D, _t23), lv) for lv in (9, 10))],
       [(True, False, 72, [5, 8, 5], 12, "+8/+3"), (True, True, 80, [5, 9, 6], 12, "+9/+4")])
 
+# PGCC test 24 (user, 2026-12-25): Search isn't a class skill for a Dragon Disciple (the wiki says it is)
+check("PGCC test 24: Dragon Disciple: no Search class skill", "Search" in D.class_by_name["Dragon Disciple"]["class_skills"], False)
+
 print(f"\n{passed} passed, {failed} failed")
