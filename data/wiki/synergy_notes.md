@@ -1146,4 +1146,4 @@ Every feat was added to a build to see whether any number moved, and every note 
   (Whip), but it wields a whip without a penalty (at 30: +18 = 15 + 1 + 2), as the wiki says: match.
   Goblin Wizard 2 with a spear: no penalty; Aquatic Elf Wizard 2 with a longsword: -8: match, as do HP, saves and both feat lists. The
   Goblin's list also shows Weapon Proficiency (Maca), which its Primitive one covers. Its sheet AC is 10 with Dex 10: Small's +1 AC is
-  hidden like Large's -1 (label fixed). It has Greater Skill Affinity (Move Silently): test 33's Goblin is +4 by feat (files), not +2.
+  hidden like Large's -1 (label fixed); a Dire Rat's total of 10 missed it twice, so it counts in combat. It has Greater Skill Affinity (Move Silently): test 33's Goblin is +4 by feat (files), not +2.
