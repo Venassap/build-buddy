@@ -4783,8 +4783,22 @@ _m7.gear = {"Gloves": {"name": "Gauntlet", "base": "Gauntlet", "text": ""}}
 _m7 = N.Geared(R.Planner(D, _m7), 7)
 _mu = _m7.unarmed_damage()
 check("PGCC: Lawful Evil Monk 7's whole sheet: HP, AC, saves, AB, 2-8 damage, Thousand Hand 1 Divine and 1 Negative",
-      (_m7.hp()[0], _m7.ac()[0], [s[1] for s in _m7.saves()], _mu["ab"], _mu["damage"][:3],
+      (_m7.hp()[0], _m7.ac()[0], [s[1] for s in _m7.saves()], _mu["ab"], _mu["damage"],
        [x.split(" (")[0] for x in _mu["extra"] if "Thousand" in x and "only" not in x]),
-      (77, 13, [6, 8, 6], 8, "2d4", ["1 Divine", "1 Negative"]))
+      (77, 13, [6, 8, 6], 8, "2d4 +1", ["1 Divine", "1 Negative"]))
+
+
+def _mfist(lv, *feats):
+    b = bardb([("Monk", 30)])
+    b.base.update({"Str": 10})
+    for k, f in feats:
+        b.levels[k]["feats"][f] = D.feat_by_name[f"Discipline: {f}"]["id"]
+    return N.Geared(R.Planner(D, b), lv).unarmed_damage()["damage"]
+
+
+_bm = ((1, "Body (Novice)"), (2, "Martial (Novice)"), (6, "Body (Practitioner)"), (8, "Martial (Practitioner)"))
+check("PGCC: +1 unarmed from Ki Strike at Monk 7, still +1 with Martial Practitioner at 9; +1 from Martial alone, none at Novice",
+      [_mfist(7, *_bm)[-2:], _mfist(9, *_bm)[-2:], _mfist(7, (1, "Martial (Novice)"), (6, "Martial (Practitioner)"))[-2:],
+       _mfist(6, (1, "Martial (Novice)"))[-2:]], ["+1", "+1", "+1", "+0"])
 
 print(f"\n{passed} passed, {failed} failed")

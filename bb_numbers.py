@@ -2304,10 +2304,17 @@ class Geared(Numbers):
         dparts = [("Str x 1.5 (Pugilist)", int(1.5 * sm))] if self.has("Pugilist") and sm > 0 else [("Str", sm)]
         if self.ki_strike():                                   # PGCC: "+3 Physical" at Body Master
             dparts.append(("Ki Strike (its own line on the character sheet)", self.ki_strike()))
+        elif self.monk_tier("Martial") >= 2:
+            # PGCC (user, 2026-12-25), Monk 7 without Ki Strike: "+1 Physical Damage" from Martial Practitioner on, gloves or
+            # not. With Ki Strike's +1 as well it stays +1: they don't add up. Higher tiers without Ki Strike: not tested
+            dparts.append(("Martial discipline (its own line on the character sheet)", 1))
         for f, v in (("Weapon Specialization (Unarmed)", 2), ("Epic Weapon Specialization (Unarmed)", 4)):
             if self.has(f):
                 dparts.append((f[:-10], v))
         extra, notes = [], []
+        if self.monk_tier("Martial") >= 3 and not self.ki_strike():
+            notes.append("Martial discipline's unarmed damage is +1 at Practitioner. It may be more at your tier: not checked "
+                         "in game yet, so only 1 is counted.")
         gl = self.gloves()
         if gl:
             import essences as ES
