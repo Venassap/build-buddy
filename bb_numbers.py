@@ -2307,7 +2307,7 @@ class Geared(Numbers):
         elif self.monk_tier("Martial") >= 2:
             # PGCC (user, 2026-12-25), Monk 7 without Ki Strike: "+1 Physical Damage" from Martial Practitioner on, gloves or
             # not. With Ki Strike's +1 as well it stays +1: they don't add up. Martial Adept adds
-            # nothing more, Body Adept does. Not told apart yet from a +1 every Monk gets at 7
+            # nothing more, Body Adept does. A Monk 7 with neither discipline has no +1
             dparts.append(("Martial discipline (its own line on the character sheet)", 1))
         for f, v in (("Weapon Specialization (Unarmed)", 2), ("Epic Weapon Specialization (Unarmed)", 4)):
             if self.has(f):
