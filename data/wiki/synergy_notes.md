@@ -1067,3 +1067,5 @@ spell and class feature that has a wiki-sourced rule in the code.
 - 12 Elemental Weapon, Fighter 14 / Wizard 6: +3 attack, 8 fire: by character level, so the spell's text (caster level) is out of date.
 - 13 Paladin's Bless Weapon: at 13 undead and outsiders; at 18 also dragons, Imps, Gloamings and Giths (added; the short summary said
   dragons from 13, fixed).
+- 14 Banner I (Fighter / Earthkin Defender): Discipline 4 -> 5, +1 magical damage, +1 AB, +1 saves, +10% speed: the wiki is right, the
+  feat's text (+2 / +2) isn't. The damage was shown as physical and the skills weren't in the totals: both fixed. II and III not tested.

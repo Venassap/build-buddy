@@ -4760,4 +4760,14 @@ check("PGCC: Paladin's Bless Weapon also hits Imps, Gloamings and Giths at 18, n
       [any("Giths" in t for i in N.Buffed(R.Planner(D, bardb([("Paladin", 30)])), 30, state={
           "active": ["Bless Weapon (Paladin)"], "cl": c}).buff_items for t in i.notes) for c in (13, 18)], [False, True])
 
+_bn = bardb([("Fighter", 7), ("Earthkin Defender", 1)])
+_bn.race = D.race_by_name["Shield Dwarf"]["id"]
+_bn.levels[7]["feats"]["x"] = D.feat_by_name["Banner"]["id"]
+_bn.gear = {"Main hand": {"name": "d", "base": "Dagger", "text": ""}}
+_bno, _bnn = (N.Buffed(R.Planner(D, _bn), 8, state={"active": a}) for a in (["Banner (Earthkin Defender)"], []))
+check("PGCC: Earthkin Defender's Banner I: +1 AB, saves and skills, 1 Magical damage",
+      (sum(v for w, v in _bno.weapon_attack("Main hand")["parts"]) - sum(v for w, v in _bnn.weapon_attack("Main hand")["parts"]),
+       _bno.buff_items[0].saves["Will"], _bno.skill("Discipline")[0] - _bnn.skill("Discipline")[0], _bno.buff_items[0].dmg_bonus),
+      (1, 1, 1, ["1 Magical"]))
+
 print(f"\n{passed} passed, {failed} failed")

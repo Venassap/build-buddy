@@ -519,8 +519,11 @@ def _earthkin(n, it, nums, feats):
         for k in ("Fort", "Ref", "Will"):
             it.saves[k] += t
         it.sr = (10, 16, 26)[t - 1]
-        it.dmg_bonus = [f"{t} physical"]
-        it.notes.append(f"+{t} to all skills, +{(10, 20, 40)[t - 1]}% movement speed, while near the banner (60 s)")
+        # PGCC (user, 2026-12-25), Banner I: Discipline 4 -> 5, 1 Magical damage, +1 AB and saves, +10% speed: the wiki is
+        # right and the feat's text (+2 damage, +2 skills) isn't. II and III follow the wiki, not tested.
+        it.dmg_bonus = [f"{t} Magical"]
+        it.skills = {s: t for s in G.SKILLS}
+        it.notes.append(f"+{(10, 20, 40)[t - 1]}% movement speed; all of it only near the banner (60 s)")
     elif n == "Safeguard":
         t = tier("Safeguard") or 1
         it.immunities += [f"{x} {(10, 15, 20)[t - 1]}%" for x in ("Bludgeoning", "Piercing", "Slashing")]
