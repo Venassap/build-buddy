@@ -4759,9 +4759,24 @@ _ew20.buffs = {"active": ["Elemental Weapon"]}
 _ew20 = N.Buffed(R.Planner(D, _ew20), 20).buff_items[0]
 check("PGCC: Fighter 14 / Wizard 6, Elemental Weapon goes by character level: +3 attack, 8 fire",
       (_ew20.weapon_attack, _ew20.dmg_bonus), (3, ["8 Fire"]))
-check("PGCC: Paladin's Bless Weapon also hits Imps, Gloamings and Giths at 18, not at 13",
-      [any("Giths" in t for i in N.Buffed(R.Planner(D, bardb([("Paladin", 30)])), 30, state={
-          "active": ["Bless Weapon (Paladin)"], "cl": c}).buff_items for t in i.notes) for c in (13, 18)], [False, True])
+
+
+def _bless(lv, oath):
+    b = bardb([("Paladin", 30)])
+    b.gear = {"Main hand": {"name": "d", "base": "Dagger", "text": ""}}
+    b.levels[5]["feats"]["x"] = D.feat_by_name[f"Oath of {oath}"]["id"]
+    if lv >= 16:
+        b.levels[15]["feats"]["x"] = D.feat_by_name[f"Greater Oath of {oath}"]["id"]
+    i = next(i for i in N.Buffed(R.Planner(D, b), lv, state={"active": ["Bless Weapon (Paladin)"], "cl": lv}).buff_items
+             if i.name == "Bless Weapon (Paladin)")
+    return i.weapon_enh, [x.replace(" Divine vs", "").split(" (")[0] for x in i.vs], any("Giths" in x for x in i.vs)
+
+
+check("PGCC: Bless Weapon with the Oath of Inquisition, Paladin 12, 13, 17, 18: what it hits, and 2d10 from the Greater Oath",
+      [_bless(lv, "Inquisition") for lv in (12, 13, 17, 18)],
+      [(2, ["2d6 Undead"], False), (2, ["2d6 Undead", "2d6 Outsiders"], True), (3, ["2d10 Undead", "2d10 Outsiders"], True),
+       (3, ["2d10 Undead", "2d10 Outsiders", "2d10 Dragons"], True)])
+check("...2d6 with another Oath", _bless(18, "Vengeance")[1][0], "2d6 Undead")
 
 _bn = bardb([("Fighter", 7), ("Earthkin Defender", 1)])
 _bn.race = D.race_by_name["Shield Dwarf"]["id"]

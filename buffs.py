@@ -75,6 +75,11 @@ def _keen_table(level):
     return (1, "1d4") if level <= 6 else (2, "1d8") if level <= 11 else (3, "2d6") if level <= 17 else (4, "2d8")
 
 
+def _bless_dice(feats):
+    """Bless Weapon's Divine damage: 2d10 from the Greater Oath of Inquisition (feat text; PGCC, user, 2026-12-25: Paladin 16)."""
+    return "2d10" if {"Greater Oath of Inquisition", "Epic Oath of Inquisition"} & set(feats) else "2d6"
+
+
 def _bless_paladin(cl):
     return 1 if cl <= 10 else 2 if cl <= 15 else 3 if cl <= 20 else 4 if cl <= 25 else 5
 
@@ -241,8 +246,8 @@ def describe(name, cl, level, feats=()):
     if name == "Greater Magic Weapon":
         return f"weapon +{min(5, max(1, (cl + 3) // 4))} (non-magical weapon)"
     if name == "Bless Weapon (Paladin)":
-        return f"weapon +{_bless_paladin(cl)}, 2d6 vs undead" + (
-            ", outsiders" if cl >= 13 else "") + (", dragons, imps, gloamings, giths" if cl >= 18 else "")
+        return f"weapon +{_bless_paladin(cl)}, {_bless_dice(feats)} vs undead" + (
+            ", outsiders" if cl >= 13 else "") + (", dragons" if cl >= 18 else "")
     if name == "Keen Edge":
         ab, mc = _keen_table(level)
         return f"keen, +{ab} AB, {mc} massive (non-magical)"
@@ -876,10 +881,11 @@ def items(state, nums):
             it.weapon_enh = 1
         elif n == "Bless Weapon (Paladin)":
             it.weapon_enh = _bless_paladin(cl)
-            it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders"] if cl >= 13 else []) + \
-                (["2d6 Divine vs Dragons"] if cl >= 18 else [])      # the spell's text: outsiders at 13, dragons at 18
-            if cl >= 18:            # PGCC (user, 2026-12-25): the sword lists them at 18, only undead and outsiders at 13
-                it.notes.append("also 2d6 Divine vs Imps, Gloamings and Giths")
+            # the spell's text and PGCC (user, 2026-12-25, Paladin 12, 13, 16, 17, 18): undead, outsiders at 13, dragons at 18
+            bd = _bless_dice(feats)
+            it.vs = [f"{bd} Divine vs Undead"] + \
+                ([f"{bd} Divine vs Outsiders (Imps, Gloamings, Giths too)"] if cl >= 13 else []) + \
+                ([f"{bd} Divine vs Dragons"] if cl >= 18 else [])
         elif n == "Bless Weapon (scroll, +3)":
             it.weapon_enh = 3
         elif n == "Bless Weapon (Sun domain)":

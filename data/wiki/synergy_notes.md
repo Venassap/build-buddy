@@ -1065,8 +1065,9 @@ spell and class feature that has a wiki-sourced rule in the code.
   HP 48 -> 92 at 12 and 60 -> 123 at 15 (Wizard level d6), 84 -> 210 at 21 and 120 -> 300 at 30 (all of it: 6 a level; was shown as
   dice, fixed). AB 12 -> 26 at 21, 15 -> 30 at 30: match.
 - 12 Elemental Weapon, Fighter 14 / Wizard 6: +3 attack, 8 fire: by character level, so the spell's text (caster level) is out of date.
-- 13 Paladin's Bless Weapon: at 13 undead and outsiders; at 18 also dragons, Imps, Gloamings and Giths (added; the short summary said
-  dragons from 13, fixed).
+- 13 Paladin's Bless Weapon, sheet and dagger: 12 undead (+2); 13 outsiders too, which on the sheet are Outsiders, Imps, Gloamings and
+  Giths; 18 dragons too. From 16 (+3) it was 2d10, not 2d6: the Greater Oath of Inquisition's feat text. Added; the short summary said
+  dragons from 13, fixed.
 - 14 Banner I (Fighter / Earthkin Defender): Discipline 4 -> 5, +1 magical damage, +1 AB, +1 saves, +10% speed: the wiki is right, the
   feat's text (+2 / +2) isn't. The damage was shown as physical and the skills weren't in the totals: both fixed. II and III not tested.
 - 11 again: with no focus Tenser's still gives the HP (44 -> 90 at Wizard 11).
@@ -1078,7 +1079,6 @@ spell and class feature that has a wiki-sourced rule in the code.
   Kell Bross (Fighter / Liberator) had it without the line. Another Monk: Body Practitioner (Ki Strike) at 7: +1; Martial Practitioner too
   at 9: still +1. So they don't add up, and Roman Floud's +3 (both Master) fits. At Monk 13 Body Adept made it +2, Martial Adept left it at +1.
   A Monk 7 with no Body or Martial has no +1, so it isn't the level.
-- "vs Outsider" on an item shows on the sheet as Outsiders, Imps, Gloamings and Giths (and Fey as Fey, Feys, Firbolgs), so Bless Weapon at 13
-  may cover them too: to ask.
+- "vs Outsider" on an item shows on the sheet as Outsiders, Imps, Gloamings and Giths (and Fey as Fey, Feys, Firbolgs).
 - 17 Meridian Flow: skipped; the numbers are caster level against dispels, not levels.
 - 18 Stunning Fist (log): DC 17 at Monk 11 with Wis 14, DC 21 at Monk 15 with Wis 18 = 10 + half the level + Wis: match.
