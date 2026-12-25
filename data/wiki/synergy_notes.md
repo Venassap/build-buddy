@@ -1076,7 +1076,8 @@ spell and class feature that has a wiki-sourced rule in the code.
   AB +8, 2-8). It needs gloves (user). With one technique it's always on; with more, only the one you activate.
 - The "+1 Physical Damage" on that Monk 7's sheet (gloves off too) first shows at Martial Practitioner; no feat text says so. Not Pugilist:
   Kell Bross (Fighter / Liberator) had it without the line. Another Monk: Body Practitioner (Ki Strike) at 7: +1; Martial Practitioner too
-  at 9: still +1. So they don't add up, and Roman Floud's +3 (both Master) fits. Martial Adept and up without Ki Strike: not tested.
+  at 9: still +1. So they don't add up, and Roman Floud's +3 (both Master) fits. At Monk 13 Body Adept made it +2, Martial Adept left it at +1.
+  Open: both Monks got it at level 7, so a Monk 7 with neither Practitioner tier (Mind or Spiritual instead) would tell if it's just the level.
 - "vs Outsider" on an item shows on the sheet as Outsiders, Imps, Gloamings and Giths (and Fey as Fey, Feys, Firbolgs), so Bless Weapon at 13
   may cover them too: to ask.
 - 17 Meridian Flow: skipped; the numbers are caster level against dispels, not levels.

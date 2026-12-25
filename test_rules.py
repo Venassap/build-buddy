@@ -4796,6 +4796,9 @@ def _mfist(lv, *feats):
     return N.Geared(R.Planner(D, b), lv).unarmed_damage()["damage"]
 
 
+_b13 = ((1, "Body (Novice)"), (2, "Martial (Novice)"), (6, "Body (Practitioner)"), (8, "Martial (Practitioner)"))
+check("PGCC: at Monk 13 Body Adept makes it +2, Martial Adept leaves it at +1",
+      [_mfist(13, *_b13, (12, x))[-2:] for x in ("Body (Adept)", "Martial (Adept)")], ["+2", "+1"])
 _bm = ((1, "Body (Novice)"), (2, "Martial (Novice)"), (6, "Body (Practitioner)"), (8, "Martial (Practitioner)"))
 check("PGCC: +1 unarmed from Ki Strike at Monk 7, still +1 with Martial Practitioner at 9; +1 from Martial alone, none at Novice",
       [_mfist(7, *_bm)[-2:], _mfist(9, *_bm)[-2:], _mfist(7, (1, "Martial (Novice)"), (6, "Martial (Practitioner)"))[-2:],
