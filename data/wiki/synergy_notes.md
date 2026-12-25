@@ -1121,3 +1121,8 @@ Every feat was added to a build to see whether any number moved, and every note 
   Use Traps is NOT a class skill for a Harper Mage either: the same.
 - 25 Maca: the sheet says 1-8: 1d8, as baseitems.2da: match. Its item window says 2d4 (so does the wiki): the window's "Base Damage" is
   written text, not the table: don't trust it for dice. Dire Maca 2d6 x3 in the window, as here. Not proficient: -8 on the sheet too.
+- 26 / 30 Ogre Fighter 1-2, Str 14 Dex 16: sheet AC 15 = 10 + Dex 3 + tough hide 2; Barkskin +3 on top: 18. A wolf's critical confirmed with
+  14 against the flat-footed Ogre (18 - 3 = 15 on the sheet): Large's -1 AC counts but isn't on the sheet (label fixed), like its -1 AB.
+  Katana with Weapon Finesse: Dex: match. Physical immunity: 1 of 8 absorbed, in the log only, not in the effects list: fits 5% (at least 1).
+  Open: the katana's damage was Str x 1, Build Buddy has x 1.5 (two-handed mode with an empty off hand): was -twohand off, or can't a Large
+  creature two-hand a Medium weapon? The Maca's window says "Additional Property: Two-hand Medium -...", and the Maca isn't on our list.

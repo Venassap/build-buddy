@@ -5007,4 +5007,20 @@ check("PGCC test 25: Maca 1d8, not proficient -8 AB; HP 49, saves 5 / 1 / 6, AC 
       (_t25w["damage"], _t25w["crit"], sum(v for _, v in _t25w["parts"]), _t25.hp()[0], [x[1] for x in _t25.saves()], _t25.ac()[0]),
       ("1d8 +1", "20 / x3", -4, 49, [5, 1, 6], 9))
 
+# PGCC tests 26 and 30 (user, 2026-12-25): Ogre Fighter 1 and 2, Str 14 Dex 16 Con 17, Toughness: sheet AC 15, 18 with a Barkskin potion
+# (the racial +2 stays), katana -3 (Dex, -8 not proficient), unarmed +4; the wolf's hit: "Damage Immunity absorbs 1 point(s)"
+def _t26(lv, gear=None, buffs=()):
+    b = _nb([("Fighter", 2)], ["Toughness"], gear, buffs, lv).p.b
+    b.race, m = D.race_by_name["Ogre"]["id"], D.race_by_name["Ogre"]["abilities"]
+    b.levels[0]["feats"], b.levels[1]["feats"] = b.levels[1]["feats"], {}
+    b.base = {a: v - m[a] for a, v in dict(Str=14, Dex=16, Con=17, Int=12, Wis=8, Cha=4).items()}
+    return N.Buffed(R.Planner(D, b), lv)
+_shown = lambda parts: sum(v for w, v in parts if "not on the character sheet" not in w)
+check("PGCC test 26: Ogre: AC 15, with a Barkskin potion 18, unarmed +4, katana -3 with Dex (as the sheet shows them); HP 14, saves 5 / 3 / -1",
+      (_shown(_t26(1).ac()[1]), _shown(_t26(1, buffs=["Barkskin (potion, +3)"]).ac()[1]), _shown(_t26(1).attack_unarmed()[1]),
+       _shown(_t26(2, _held("Katana")).weapon_attack()["parts"]), _t26(1).hp()[0], [x[1] for x in _t26(1).saves()]),
+      (15, 18, 4, -3, 14, [5, 3, -1]))
+check("PGCC test 26: in combat the Ogre's AC is 1 lower", _t26(1).ac()[0], 14)
+check("PGCC test 30: Ogre: physical immunity", _t26(1).immunities()[:1], ["Bludgeoning 5% (Ogre)"])
+
 print(f"\n{passed} passed, {failed} failed")
