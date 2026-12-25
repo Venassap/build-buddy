@@ -2336,7 +2336,8 @@ class Geared(Numbers):
             extra.append(f"{self.signature_bonus()} physical (Signature Weapon, if you picked gloves: +{self.signature_bonus()} "
                          "AB too)")
         # Arelith news "The Way of the Monk" (2026-12-17): a Spiritual technique (the game files ask for Spiritual Novice
-        # too; only the in-game text says Martial)
+        # too; only the in-game text says Martial). PGCC (user, 2026-12-25): Lawful Evil Monk 7, Spiritual Novice, Martial
+        # Practitioner: 1 Divine and 1 Negative, so Spiritual's tier it is
         st = self.monk_tier("Spiritual")
         if self.has("Technique: Thousand Hand Godly Fist") and st:
             v = ("1", "2", "1d4", "1d6", "1d8")[st - 1]

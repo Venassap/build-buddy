@@ -4770,4 +4770,18 @@ check("PGCC: Earthkin Defender's Banner I: +1 AB, saves and skills, 1 Magical da
        _bno.buff_items[0].saves["Will"], _bno.skill("Discipline")[0] - _bnn.skill("Discipline")[0], _bno.buff_items[0].dmg_bonus),
       (1, 1, 1, ["1 Magical"]))
 
+_m7 = bardb([("Monk", 30)])
+_m7.race, _m7.alignment = D.race_by_name["Human"]["id"], "LE"
+_m7.base.update({"Str": 10, "Dex": 17, "Con": 14, "Int": 14, "Wis": 14, "Cha": 8})
+for _k, _f in ((0, "Weapon Finesse"), (0, "Toughness"), (1, "Discipline: Martial (Novice)"), (2, "Discipline: Spiritual (Novice)"),
+               (4, "Technique: Thousand Hand Godly Fist"), (6, "Discipline: Martial (Practitioner)")):
+    _m7.levels[_k]["feats"][_f] = D.feat_by_name[_f]["id"]
+_m7.gear = {"Gloves": {"name": "Gauntlet", "base": "Gauntlet", "text": ""}}
+_m7 = N.Geared(R.Planner(D, _m7), 7)
+_mu = _m7.unarmed_damage()
+check("PGCC: Lawful Evil Monk 7's whole sheet: HP, AC, saves, AB, 2-8 damage, Thousand Hand 1 Divine and 1 Negative",
+      (_m7.hp()[0], _m7.ac()[0], [s[1] for s in _m7.saves()], _mu["ab"], _mu["damage"][:3],
+       [x.split(" (")[0] for x in _mu["extra"] if "Thousand" in x and "only" not in x]),
+      (77, 13, [6, 8, 6], 8, "2d4", ["1 Divine", "1 Negative"]))
+
 print(f"\n{passed} passed, {failed} failed")

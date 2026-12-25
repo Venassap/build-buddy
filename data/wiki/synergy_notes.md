@@ -1069,3 +1069,11 @@ spell and class feature that has a wiki-sourced rule in the code.
   dragons from 13, fixed).
 - 14 Banner I (Fighter / Earthkin Defender): Discipline 4 -> 5, +1 magical damage, +1 AB, +1 saves, +10% speed: the wiki is right, the
   feat's text (+2 / +2) isn't. The damage was shown as physical and the skills weren't in the totals: both fixed. II and III not tested.
+- 11 again: with no focus Tenser's still gives the HP (44 -> 90 at Wizard 11).
+- 15 Epic Second Wind: +1 AB under half HP, +2 under a quarter: match.
+- 16 Thousand Hand Godly Fist, Lawful Evil Monk 7 (Spiritual Novice, Martial Practitioner): 1 Divine and 1 Negative on the gauntlets and in
+  the log, 1 Magical vs Aberration, Fey, Outsider, Undead: Spiritual's tier sets it. The whole sheet matches (HP 77, AC 13, saves 6 / 8 / 6,
+  AB +8, 2-8). Open: a "+1 Physical Damage" line on the sheet that nothing explains (no Body discipline, so not Ki Strike).
+- "vs Outsider" on an item shows on the sheet as Outsiders, Imps, Gloamings and Giths (and Fey as Fey, Feys, Firbolgs), so Bless Weapon at 13
+  may cover them too: to ask.
+- 17 Meridian Flow: skipped; the numbers are caster level against dispels, not levels.
