@@ -4734,4 +4734,30 @@ check("PGCC: Divine Might two-handed, Cha +9: 13; Paladin 29 with the Epic Oath 
       [_dv([("Paladin", 10), ("Fighter", 20)]), _dv([("Paladin", 29), ("Fighter", 1)], "Epic Oath of Vengeance")],
       [["13 Divine"], ["16 Divine", "2 Divine"]])
 
+# PGCC tests, part B (user, 2026-12-25)
+def _tw(lv, n, on):
+    b = bardb([("Wizard", 30)])
+    for k, x in enumerate(("", "Greater ", "Epic ")[:n]):
+        b.levels[k]["feats"][f"x{k}"] = D.feat_by_name[f"{x}Spell Focus (Transmutation)"]["id"]
+    b.school, b.buffs = "Transmutation", {"active": ["Tenser's Transformation"] if on else []}
+    b.gear = {"Main hand": {"name": "d", "base": "Dagger", "text": ""}}
+    return N.Buffed(R.Planner(D, b), lv)
+
+
+_tg = lambda lv, n: (_tw(lv, n, 1).ab["Str"] - _tw(lv, n, 0).ab["Str"], _tw(lv, n, 1).ab["Dex"] - _tw(lv, n, 0).ab["Dex"],
+                     _tw(lv, n, 1).buff_items[0].temp_hp)
+check("PGCC: Tenser's for a Transmutation Wizard, 0 to 3 focuses at 12, 12, 15, 21, 30: Str, Dex, HP (all of it with the Epic one)",
+      [_tg(*x) for x in ((12, 0), (12, 1), (15, 2), (21, 3), (30, 3))],
+      [(0, 0, "12d6"), (1, 1, "12d6"), (2, 2, "15d6"), (4, 4, "126"), (4, 4, "180")])
+_ta = lambda lv, on: sum(v for w, v in _tw(lv, 3, on).weapon_attack("Main hand")["parts"])
+check("PGCC: ...and its AB with a melee weapon: +14 at Wizard 21, +15 at 30", [_ta(lv, 1) - _ta(lv, 0) for lv in (21, 30)], [14, 15])
+_ew20 = bardb([("Fighter", 14), ("Wizard", 6), ("Fighter", 10)])
+_ew20.buffs = {"active": ["Elemental Weapon"]}
+_ew20 = N.Buffed(R.Planner(D, _ew20), 20).buff_items[0]
+check("PGCC: Fighter 14 / Wizard 6, Elemental Weapon goes by character level: +3 attack, 8 fire",
+      (_ew20.weapon_attack, _ew20.dmg_bonus), (3, ["8 Fire"]))
+check("PGCC: Paladin's Bless Weapon also hits Imps, Gloamings and Giths at 18, not at 13",
+      [any("Giths" in t for i in N.Buffed(R.Planner(D, bardb([("Paladin", 30)])), 30, state={
+          "active": ["Bless Weapon (Paladin)"], "cl": c}).buff_items for t in i.notes) for c in (13, 18)], [False, True])
+
 print(f"\n{passed} passed, {failed} failed")

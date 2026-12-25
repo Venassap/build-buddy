@@ -1059,3 +1059,11 @@ spell and class feature that has a wiki-sourced rule in the code.
   out of date); its 5/+3 part not seen. The game's character sheet doesn't list it.
 - Vigilante Ki Strike: listed at 7 but does nothing; +1 AB unarmed at 8, one more at 14.
 - Cause of Vigilance gives Zen Archery and Ki Barrier, and Ki Barrier works (it was missing from the feat list earlier).
+
+## PGCC tests, part B (user, 2026-12-25)
+- 11 Tenser's, Transmutation Wizard: no focus: no Str / Dex; Spell Focus +1, Greater +2, Epic +4 (3 focuses + the specialist's 1).
+  HP 48 -> 92 at 12 and 60 -> 123 at 15 (Wizard level d6), 84 -> 210 at 21 and 120 -> 300 at 30 (all of it: 6 a level; was shown as
+  dice, fixed). AB 12 -> 26 at 21, 15 -> 30 at 30: match.
+- 12 Elemental Weapon, Fighter 14 / Wizard 6: +3 attack, 8 fire: by character level, so the spell's text (caster level) is out of date.
+- 13 Paladin's Bless Weapon: at 13 undead and outsiders; at 18 also dragons, Imps, Gloamings and Giths (added; the short summary said
+  dragons from 13, fixed).

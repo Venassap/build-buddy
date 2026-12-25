@@ -241,7 +241,8 @@ def describe(name, cl, level, feats=()):
     if name == "Greater Magic Weapon":
         return f"weapon +{min(5, max(1, (cl + 3) // 4))} (non-magical weapon)"
     if name == "Bless Weapon (Paladin)":
-        return f"weapon +{_bless_paladin(cl)}, 2d6 vs undead" + (", outsiders, dragons" if cl >= 13 else "")
+        return f"weapon +{_bless_paladin(cl)}, 2d6 vs undead" + (
+            ", outsiders" if cl >= 13 else "") + (", dragons, imps, gloamings, giths" if cl >= 18 else "")
     if name == "Keen Edge":
         ab, mc = _keen_table(level)
         return f"keen, +{ab} AB, {mc} massive (non-magical)"
@@ -779,6 +780,7 @@ def items(state, nums):
             if _specialist(nums, feats, "Transmutation", "Epic"):       # wiki Wizard page
                 it.ab_bonus = nums.classes["Wizard"] // 10
                 it.abilities.update({"Str": foci + 1, "Dex": foci + 1})
+                it.temp_hp = str(6 * nums.classes["Wizard"])        # PGCC (user, 2026-12-25): 84 -> 210 at 21, 120 -> 300 at 30
                 it.notes.append("Transmutation specialist: +1 AB per 10 Wizard levels, +1 Str and Dex, full bonus HP")
         elif n == "Barkskin (spell)":
             it.ac.append(("natural", _barkskin(cl)))
@@ -873,6 +875,8 @@ def items(state, nums):
             it.weapon_enh = _bless_paladin(cl)
             it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders"] if cl >= 13 else []) + \
                 (["2d6 Divine vs Dragons"] if cl >= 18 else [])      # the spell's text: outsiders at 13, dragons at 18
+            if cl >= 18:            # PGCC (user, 2026-12-25): the sword lists them at 18, only undead and outsiders at 13
+                it.notes.append("also 2d6 Divine vs Imps, Gloamings and Giths")
         elif n == "Bless Weapon (scroll, +3)":
             it.weapon_enh = 3
         elif n == "Bless Weapon (Sun domain)":
