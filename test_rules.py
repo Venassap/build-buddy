@@ -4840,4 +4840,16 @@ def _inv5(lv):
 check("PGCC: Elementalist 3 / Paladin 1 and 2, Cha 18: no Charisma in the saves; the whole sheet matches",
       [_inv5(4), _inv5(5)], [(36, 9, [5, 0, 2], 3), (48, 9, [6, 0, 2], 4)])
 
+_m28 = {lv: N.Geared(R.Planner(D, rgr("Marksman", gear={"Main hand": {"name": "c", "base": "Light Crossbow", "text": ""}})), lv)
+        for lv in (20, 21, 27, 28)}
+check("PGCC: Marksman with a light crossbow: 19-20 at Ranger 27, 18-20 at 28; base attack 24",
+      [(_m28[lv].weapon_attack()["crit"], dict(_m28[lv].weapon_attack()["parts"])["Base attack bonus"]) for lv in (27, 28)],
+      [("19-20 / x2", 24), ("18-20 / x2", 24)])
+check("PGCC: Marksman gets Manyshot (21) and no Dual-Wield; Skirmisher has Dual-Wield",
+      ([_m28[lv].has("Manyshot") for lv in (20, 21)], _m28[28].has("Dual-Wield"), N.Geared(R.Planner(D, rgr("Skirmisher")), 30).has("Dual-Wield")), ([False, True], False, True))
+_mb = rgr("Marksman", gear={"Main hand": {"name": "b", "base": "Longbow", "text": ""}})
+check("...and Manyshot is in a Marksman's damage per round with a longbow",
+      any("Manyshot" in a.what for a in DM.per_round(_mb, N.Geared(R.Planner(D, _mb), 30), 30).attacks),
+      True)
+
 print(f"\n{passed} passed, {failed} failed")

@@ -1084,3 +1084,6 @@ spell and class feature that has a wiki-sourced rule in the code.
 - 18 Stunning Fist (log): DC 17 at Monk 11 with Wis 14, DC 21 at Monk 15 with Wis 18 = 10 + half the level + Wis: match.
 - 19 Elementalist 3 / Paladin 1 and 2, Cha 18: saves 5 / 0 / 2 and 6 / 0 / 2, no Charisma: match, as do HP, AC and AB. Hemomancer and
   Blackguard levels not tested (same rule on the wiki).
+- 20 Marksman Ranger with a light crossbow (19-20): 19-20 at 27, 18-20 at 28: 1 wider: match, and the +2 damage. The feat list at 28 has
+  Manyshot (was never granted here: fixed, from 21) and no Dual-Wield (the class table gives it to all; only the Skirmisher's, wiki: fixed).
+  Open: does Manyshot work with a crossbow? Its text says arrows, the wiki any ranged attack. Counted for bows only.

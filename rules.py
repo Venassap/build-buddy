@@ -193,8 +193,9 @@ OATH_CLASSES = ("Paladin", "Harper Priest", "Harper Paragon")
 
 # Ranger Paths (the Great Ranger Migration news post, 2026-11-05): feats by Ranger level
 RANGER_PATH_GRANTS = {
-    "Ranger Path: Marksman": {2: ["Rapid Shot", "Rapid Reload", "Point Blank Shot"], 9: ["Called Shot"]},
-    "Ranger Path: Skirmisher": {9: ["Improved Two-Weapon Fighting"], 16: ["Greater Two-Weapon Fighting"],
+    "Ranger Path: Marksman": {2: ["Rapid Shot", "Rapid Reload", "Point Blank Shot"], 9: ["Called Shot"],
+                              21: ["Manyshot"]},         # PGCC (user, 2026-12-25): in a Ranger 28 Marksman's feat list
+    "Ranger Path: Skirmisher": {2: ["Dual-Wield"], 9: ["Improved Two-Weapon Fighting"], 16: ["Greater Two-Weapon Fighting"],
                                 28: ["Dual Wield Mastery"]},
     "Ranger Path: Highlander": {2: ["Power Attack"], 9: ["Improved Power Attack"]},
     "Ranger Path: Warden": {9: ["Alertness"]},
@@ -743,6 +744,15 @@ class Planner:
     @_kept
     def granted_at(self, level):
         """Feats this character level grants: class feats at that class level, race feats at 1."""
+        # the class table gives every Ranger Dual-Wield at 1, but only the Skirmisher path has it (wiki Ranger page; PGCC, user,
+        # 2026-12-25: not in a Marksman's feat list)
+        out, dual = self._granted_at(level), self.d.feat_by_name.get("Dual-Wield")
+        if dual and dual["id"] in out and not any(self.d.feat_name(f) == "Ranger Path: Skirmisher"
+                                                  for lv in self.b.levels[:level] for f in lv["feats"].values()):
+            out = [f for f in out if f != dual["id"]]
+        return out
+
+    def _granted_at(self, level):
         out = []
         cid, n = self.class_level_at(level)
         if cid is not None and self.d.classes[cid]["name"] == "Wizard":

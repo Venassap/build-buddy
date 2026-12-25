@@ -2590,7 +2590,7 @@ class Geared(Numbers):
                 parts.append(("Improved Two-Weapon Fighting (dual-wielding)", 1))
             if not twf:
                 notes.append("Two-Weapon Fighting would cut the penalty" + (" (a Ranger's Dual-Wield needs the Skirmisher path)"
-                                                                            if self.has("Dual-Wield") else "") + ".")
+                                                                            if self.classes.get("Ranger") else "") + ".")
         if self.mounted() and w["name"] in ("Longbow", "Heavy Crossbow"):
             parts.append((f"{w['name']} while mounted", -8))
         if size_mod(self.p):
