@@ -180,7 +180,7 @@ OATH_GRANTS = {
                             26: ["Epic Oath of Inquisition"]},
     "Oath of Perseverance": {16: ["Greater Oath of Perseverance", ("Divine Might", "Divine Shield"),
                                   ("Divine Shield", "Divine Might")],
-                             26: ["Epic Oath of Perseverance"]},
+                             26: ["Epic Oath of Perseverance", "Inspire Courage"]},
     "Oath of Reckoning": {6: ["Heroic Shield"], 16: ["Greater Oath of Reckoning", ("Divine Shield", "Power Attack")],
                           26: ["Epic Oath of Reckoning"]},
     "Oath of Vengeance": {6: ["Extra Smiting"],

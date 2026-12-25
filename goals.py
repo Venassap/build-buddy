@@ -256,6 +256,8 @@ class Search:
         if buffs:
             names = {self.d.feat_name(f) for f in p.owned_at(self.last)}
             for buff, (grp, kind, need) in BF.BUFFS.items():
+                if buff in BF.MOMENTARY:
+                    continue
                 if need and need in names and need not in self.feat_names and grp != "Combat modes":
                     was = dict(b.buffs)
                     b.buffs = dict(was, active=list(was.get("active") or []) + [buff])
@@ -519,7 +521,7 @@ class Search:
         nums = N.Buffed(self.p, self.last)
         umd = SP.umd(nums)
         for name, (grp, kind, need) in BF.BUFFS.items():
-            if name in on or (need and need not in self.feat_names):
+            if name in on or name in BF.MOMENTARY or (need and need not in self.feat_names):
                 continue
             b = clone(self.start)
             b.buffs = dict(b.buffs, active=list(b.buffs.get("active") or []) + [name])

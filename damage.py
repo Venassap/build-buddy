@@ -155,6 +155,8 @@ def extra_attacks(n):
         out.append("Selfish Solo")
     if n.classes.get("Spellsword", 0) >= 27 and not n.classes.get("Monk"):
         out.append("Spellsword 27")                        # wiki Spellsword page
+    if "True Strike" in names and n.true_strike_attack():
+        out.append("True Strike")
     return out
 
 
@@ -177,6 +179,7 @@ def per_round(build, n, ac, on=()):
     if not held or held[0].slot == "Unarmed":
         unarmed(out, n, ac, less, extras, held[0] if held else None)
         return out
+    missed = {}                                            # the chance that every attack of a hand misses
     for w in held:
         wa = w.wa
         ab = wa["ab"] + less + (1 if w.point_blank else 0)
@@ -192,11 +195,17 @@ def per_round(build, n, ac, on=()):
         steps = [(label, i) for i in range(count)] + [(f"{label}: {x}", i) for i, x in enumerate(more)]
         for what, i in steps:
             out.attacks.append(Attack(what, ab - 5 * i, ac, wa["threat"], w.round_hit, w.round_crit))
+            missed[w.slot] = missed.get(w.slot, 1) * (1 - out.attacks[-1].hits)
         if main and n.has("Manyshot") and w.name in ("Longbow", "Shortbow"):
             # Ranger rework post: the second arrow at -5 AB, every 2nd round; feat text: no criticals, no sneak attack
             out.attacks.append(Attack(f"{label}: Manyshot (every 2nd round)", ab - 5, ac, 21, w.plain_hit, 0, 0.5, False))
         if any(is_single(name) for _, name in w.lines):
             out.notes.append(SINGLE_NOTE)
+        if not main and n.has("Greater Two-Weapon Fighting"):
+            # feat text and wiki Ranger page: once both hands have hit in the round, an off-hand attack at -10 (-5 from Ranger 24)
+            out.attacks.append(Attack(f"{label}: Greater Two-Weapon Fighting (if both hands hit)",
+                                      ab - (5 if n.ranger_level() >= 24 else 10), ac, wa["threat"], w.round_hit, w.round_crit,
+                                      (1 - missed["Main hand"]) * (1 - missed[w.slot])))
     return out
 
 

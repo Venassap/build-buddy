@@ -1087,3 +1087,19 @@ spell and class feature that has a wiki-sourced rule in the code.
 - 20 Marksman Ranger with a light crossbow (19-20): 19-20 at 27, 18-20 at 28: 1 wider: match, and the +2 damage. The feat list at 28 has
   Manyshot (was never granted here: fixed, from 21) and no Dual-Wield (the class table gives it to all; only the Skirmisher's, wiki: fixed).
   Open: does Manyshot work with a crossbow? Its text says arrows, the wiki any ranged attack. Counted for bows only.
+
+## Numbers that were only in a note (audit asked for by the user, 2026-12-25)
+Every feat was added to a build to see whether any number moved, and every note in the class lines and buffs was read.
+- Now counted, from feat texts and the wiki, NOT tested in game: Highlander's Power Attack Mastery and Blade Thirst's massive criticals;
+  Blade Thirst's healing on a hit; Bane of Enemies; Greater Two-Weapon Fighting in the damage a round; Relentless Motion (Sprint buff); the
+  Wild-Stalker's Predator dice; polymorph's +10 Bluff / Perform and no Ki Barrier; Inspire Courage's and Epic Second Wind's regeneration;
+  Hex of Acedia's skills; Knight of Dragon Down's 1d6; an Abjuration specialist's Shield below Epic focus.
+- Tested before, but only a note until now: Favored Enemy damage (+7 at Ranger 30), Hunter's Mark (+2 at 30).
+- New ticks in Buffs: Holy Sword, True Strike, Predator, Imbue Shield (Abjurant Champion), Sprint (Skirmisher 21), Deflect (Martial Katas),
+  Remove Disease (Oath of the Ancients), Tymora's Smile. The Epic Oath of Perseverance now gives Inspire Courage.
+- Fixed: Dirge of Harvest is vampiric regeneration (feat text), was plain regeneration. Foe-Slayer's bleeding is half the Favored
+  Enemy bonus (feat text and wiki), the note said all of it.
+- Still notes: anything on a cooldown or on the enemy, DCs, movement speed; Open Hand of Deliverance above Spiritual Novice (unknown); the
+  Horde-Breaker's free attack (on another enemy); bleeding over time; Empty Body's 80% against ranged attacks; Divination's Premonition +7
+  (Premonition isn't a buff here); what a Druid shape does with item AC.
+- The wiki has the Abjurant Champion's shield at 5/+(hard Int modifier + 1), the feat text without the + 1: the wiki's is used.

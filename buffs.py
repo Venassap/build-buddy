@@ -99,6 +99,8 @@ BUFFS = {
     "Improved Invisibility": ("Arcane", "concealment", None),
     "Displacement": ("Arcane", "concealment", None),
     "Tenser's Transformation": ("Arcane", None, None),
+    "True Strike": ("Arcane", None, None),
+    "Predator": ("Arcane", None, None),
     "Barkskin (spell)": ("Divine", "barkskin", None),
     "Barkskin (wand, +4)": ("Divine", "barkskin", None),
     "Barkskin (potion, +3)": ("Divine", "barkskin", None),
@@ -122,6 +124,7 @@ BUFFS = {
     "Bless Weapon (scroll, +3)": ("Weapon", "weapon enhancement", None),
     "Bless Weapon (Sun domain)": ("Weapon", "temporary essence", None),
     "Bless Weapon (Moon domain)": ("Weapon", None, None),
+    "Holy Sword": ("Weapon", "weapon enhancement", None),
     "Keen Edge": ("Weapon", None, None),
     "Elemental Weapon": ("Weapon", "temporary essence", None),
     "Darkfire": ("Weapon", "temporary essence", None),
@@ -150,6 +153,15 @@ BUFFS = {
     "Imbue Armor: Acid": ("Class and feats", "imbue armor", "Imbue Armor"),
     "Imbue Armor: Electrical": ("Class and feats", "imbue armor", "Imbue Armor"),
     "Imbue Armor: Negative": ("Class and feats", "imbue armor", "Imbue Armor"),
+    "Imbue Shield: Fire": ("Class and feats", "imbue shield", "Path of the Abjurant Champion"),
+    "Imbue Shield: Cold": ("Class and feats", "imbue shield", "Path of the Abjurant Champion"),
+    "Imbue Shield: Acid": ("Class and feats", "imbue shield", "Path of the Abjurant Champion"),
+    "Imbue Shield: Electrical": ("Class and feats", "imbue shield", "Path of the Abjurant Champion"),
+    "Imbue Shield: Negative": ("Class and feats", "imbue shield", "Path of the Abjurant Champion"),
+    "Sprint (Skirmisher 21)": ("Class and feats", None, "Ranger Path: Skirmisher"),
+    "Deflect (Martial Katas)": ("Class and feats", None, "Martial Katas"),
+    "Remove Disease (Oath of the Ancients)": ("Class and feats", "barkskin", "Greater Oath of the Ancients"),
+    "Tymora's Smile": ("Class and feats", None, "Tymora's Smile"),
     "Final Stand (Knight 10 path bonus)": ("Class and feats", None, "Final Stand"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
@@ -172,6 +184,8 @@ BUFFS = {
     "One-handed (-twohand off)": ("Combat modes", None, None),
     "Improved Expertise": ("Combat modes", "expertise", "Improved Expertise"),
 }
+# over in a few seconds: "What could raise this?" doesn't suggest them (goals.py)
+MOMENTARY = ("True Strike", "Sprint (Skirmisher 21)", "Deflect (Martial Katas)")
 ABILITY_SPELLS = {"Bull's Strength": "Str", "Cat's Grace": "Dex", "Endurance": "Con", "Fox's Cunning": "Int",
                   "Owl's Wisdom": "Wis", "Eagle's Splendor": "Cha"}
 for _n in ABILITY_SPELLS:
@@ -298,6 +312,10 @@ def describe(name, cl, level, feats=()):
             if b not in bits:
                 bits.append(b)
         return "baseline + " + ", ".join(bits[:4]) + (f"; {k} levels count" if k else "")
+    if name.startswith("Imbue Shield: "):
+        return "Abjurant Champion: shield AC, 5/+ damage reduction, half of Imbue Armor's immunity and resistance"
+    if name == "Remove Disease (Oath of the Ancients)":
+        return f"+{5 if 'Epic Oath of the Ancients' in feats else 4} natural AC (barkskin)"
     if name == "Barbarian Rage":
         return "Arelith's rage: AB, weapon damage, Will, physical immunity, 3 temp HP per Barbarian level"
     if name == "Blinding Speed":
@@ -330,7 +348,12 @@ def describe(name, cl, level, feats=()):
             "Bless Weapon (Moon domain)": "2d6 divine vs undead, shapechangers", "Divine Shield": "Cha bonus to AC",
             "Divine Might": "Cha bonus to damage", "Power Attack": "-5 AB, +5 damage",
             "Improved Power Attack": "-10 AB, +10 damage", "Expertise": "+5 AC, -5 AB",
-            "Improved Expertise": "+10 AC, -10 AB"}.get(name, "")
+            "Improved Expertise": "+10 AC, -10 AB", "True Strike": "+20 AB for 9 seconds",
+            "Holy Sword": "Paladin: weapon +5, spell resistance 16 (more with some Epic Oaths)",
+            "Predator": "20% concealment, speed; Wild-Stalker: Improved Sneak Attack",
+            "Sprint (Skirmisher 21)": "dodge AC while sprinting: 1 + Favored Enemy bonus / 3",
+            "Deflect (Martial Katas)": "+2 dodge AC (+3 with Improved Katas), -2 AB for 1 round",
+            "Tymora's Smile": "+2 to all saves for 5 turns"}.get(name, "")
 
 
 def active(state):
@@ -470,7 +493,7 @@ def _harbinger(n, it, nums, feats):
                 it.sr = 26
         it.dmg_bonus = dmg
         if "Knight of Dragon Down" in feats and epic:
-            it.notes.append("1d6 magical vs dragons, outsiders, aberrations, giants")
+            it.vs.append("1d6 Magical vs Dragons, Outsiders, Aberrations and Giants")        # feat text
         it.notes.append("the path's energy doesn't stack with a temporary essence")
     elif n == "Dark Claim on your target (Hex bonuses)":
         v = 2 if epic else 1
@@ -481,6 +504,7 @@ def _harbinger(n, it, nums, feats):
         if "Hex of Acedia" in feats:
             for k in ("Fort", "Ref", "Will"):
                 it.saves[k] += v
+            it.skills = {s: v for s in G.SKILLS}            # wiki Harbinger page: "+1 (+2 on 21+) to saves and skills"
         it.notes.append(f"while your Dark Claim is up (Hex of Rust AC, Hallucination AB, Acedia saves and skills: +{v})")
     elif n == "Death Knell (Improved Dark Claim kill)":
         it.ab_bonus = 2
@@ -544,6 +568,7 @@ def _shape(it, nums, n):
     """Druid shapes (wiki Druid page): Str / Dex / Con replaced, dodge AC, the shape's attack and defences."""
     dr = nums.classes.get("Druid", 0)
     it.notes.append("polymorphed: +10 Bluff / Perform; Ki Barrier off; no epic spells; armour / helmet / shield merged")
+    it.skills = {"Bluff": 10, "Perform": 10}       # wiki Druid and Shifter pages: any polymorph
     if n == "Totem shape":
         ts = SHAPES.totem_shape(dr)
         if not ts:
@@ -653,8 +678,9 @@ def _knight(n, it, nums, feats):
         v = 4 if path == "Protector" and kn >= 7 else 2
         for s in it.saves:
             it.saves[s] += v
-        regen = 6 if path == "Protector" and kn >= 10 else 4 if path == "Protector" and kn >= 7 else 2
-        it.notes.append(f"+{regen} regeneration; removes fear")
+        if kn:       # wiki Paladin page: the Epic Oath of Perseverance's gives +2 saves; it says nothing of regeneration
+            it.regen = max(it.regen, 6 if path == "Protector" and kn >= 10 else 4 if path == "Protector" and kn >= 7 else 2)
+        it.notes.append("removes fear" if kn else "removes negative effects, as Restoration")
     elif n == "Heroic Shield (you're a Knight 10's Ward)":
         for t in WARD_TYPES:
             it.immunities.append(f"{t} 10%")
@@ -720,6 +746,25 @@ def best_caster_level(nums):
 READS_BUFFED = ("Bard Song: ", "Divine Might", "Divine Shield", "Rallying Cry", "Divine Wrath", "Epic Second Wind", "Ioun stone (")
 
 
+def _two_handed(nums):
+    """Is the main hand's weapon two-handed for the character's size?"""
+    w = nums.gear.weapon("Main hand")
+    return bool(w) and w["size"] > nums.size and not w["double"] and not set(w["groups"]) <= {"Missile", "Thrown"}
+
+
+def _power_mastery(it, nums):
+    """Highlander's Power Attack Mastery (feat text and wiki Ranger page): with a two-handed weapon in either Power Attack,
+    Favored Enemy bonus / 3 less AB penalty and 1% physical immunity a point; from Ranger 28 bonus / 2 and 2%. Not tested in game;
+    one-handed weapons held in both hands (-twohand) aren't counted."""
+    lv = nums.ranger_level()
+    if nums.ranger_path() != "Highlander" or lv < 16 or not _two_handed(nums):
+        return
+    fe, best = nums.fe_bonus(), lv >= 28
+    it.ab_bonus = min(0, it.ab_bonus + fe // (2 if best else 3))
+    it.immunities += [f"{t} {fe * (2 if best else 1)}%" for t in ("Bludgeoning", "Piercing", "Slashing")]
+    it.notes.append("Highlander's Power Attack Mastery: less AB penalty, physical immunity")
+
+
 def items(state, nums):
     """Pseudo-items for the active buffs. `nums` is the Geared numbers (class levels, feats, Cha, gear...)."""
     cl = state.get("cl") or best_caster_level(nums)
@@ -756,13 +801,10 @@ def items(state, nums):
             it.ac.append(("deflection", 4))
             # Force damage reduction (wiki Shield page): 1/-, Spell Focus (Abjuration) 3/-, Greater 6/-, Epic 12/-,
             # Epic as an Abjuration specialist 16/-; the Protection domain raises the minimum to 3/-
-            f = 1
-            if "Spell Focus (Abjuration)" in feats:
-                f = 3
-            if "Greater Spell Focus (Abjuration)" in feats:
-                f = 6
-            if "Epic Spell Focus (Abjuration)" in feats:
-                f = 16 if getattr(nums.p.b, "school", None) == "Abjuration" and nums.classes.get("Wizard") else 12
+            tier = next((t for t, x in ((3, "Epic "), (2, "Greater "), (1, "")) if f"{x}Spell Focus (Abjuration)" in feats), 0)
+            if getattr(nums.p.b, "school", None) == "Abjuration" and nums.classes.get("Wizard"):
+                tier += 1            # wiki Wizard page: the specialist counts as having the next feat, with any focus or none
+            f = (1, 3, 6, 12, 16)[tier]
             if _domain(nums, "Protection"):
                 f = max(f, 3)
             it.resist.append(f"Force {f}/-")
@@ -875,6 +917,14 @@ def items(state, nums):
                 it.ac.append(("dodge", -2))
         elif n == "Blade Thirst":
             it.weapon_enh = min(5, 2 + max(0, cl - 11) // 5)
+            if nums.classes.get("Ranger"):       # spell text: in a Ranger's hands, as much regeneration on every hit
+                v = it.weapon_enh
+                if nums.ranger_path() == "Highlander":           # feat text: x1.5 at 21, wiki: 2d8 massive criticals at 24
+                    if nums.ranger_level() >= 21 and _two_handed(nums) and {"Power Attack", "Improved Power Attack"} & set(names):
+                        v = v * 3 // 2
+                    if nums.ranger_level() >= 24:
+                        it.weapon_massive = "2d8"
+                it.vampiric = v
         elif n == "Greater Magic Weapon":
             it.weapon_enh = min(5, max(1, (cl + 3) // 4))
         elif n == "Magic Weapon":
@@ -886,6 +936,18 @@ def items(state, nums):
             it.vs = [f"{bd} Divine vs Undead"] + \
                 ([f"{bd} Divine vs Outsiders (Imps, Gloamings, Giths too)"] if cl >= 13 else []) + \
                 ([f"{bd} Divine vs Dragons"] if cl >= 18 else [])
+        elif n == "Holy Sword":
+            # spell text: "when wielded by a Paladin, acts like a +5 holy weapon ... spell resistance of 16"; the Oaths' parts:
+            # wiki Paladin page and feat texts. Not tested in game
+            if not nums.classes.get("Paladin"):
+                it.notes.append("only works in a Paladin's hands")
+                continue
+            it.weapon_enh, it.sr = 5, 16
+            if "Epic Oath of Vengeance" in feats:
+                it.vs = ["1d6 Divine vs Evil"]
+            if "Epic Oath of Reckoning" in feats:
+                it.regen = max(it.regen, 5)
+            it.notes.append("melee weapons; dispels magic on hit; a round a level")
         elif n == "Bless Weapon (scroll, +3)":
             it.weapon_enh = 3
         elif n == "Bless Weapon (Sun domain)":
@@ -966,6 +1028,45 @@ def items(state, nums):
                     it.notes.append("+20% movement speed")
                 elif el == "Negative":
                     it.regen = max(it.regen, min(5, m))
+        elif n.startswith("Imbue Shield: ") and hasattr(nums, "imbue_tier"):
+            # wiki Spellsword page, Abjurant Champion: +1 +1 per 8 levels, DR 5/+(hard Int mod + 1, at most 4; the feat text
+            # leaves the + 1 out), half of Imbue Armor's immunity and resistance. Not tested; halves are rounded down
+            ss, el, hi = nums.classes.get("Spellsword", 0), n[14:], nums.hard["Int"]
+            if not nums.gear.shield():
+                it.notes.append("no shield worn")
+                continue
+            it.ac.append(("shield", 1 + ss // 8))
+            it.dr.append(f"5/+{max(1, min(4, (hi - 10) // 2 + 1))}")
+            t = min((ss >= 10) + (ss >= 15) + (ss >= 20) + (ss >= 25), sum(1 for x in (15, 16, 17, 18) if hi >= x))
+            if t:
+                it.immunities.append(f"{el} {(2, 5, 10, 15)[t - 1]}%")
+                it.resist.append(f"{el} {(1, 2, 5, 7)[t - 1]}/-")
+            it.notes.append("uses an Imbue Weapon charge")
+        elif n == "Sprint (Skirmisher 21)":        # feat text, Relentless Motion: 1 + FE bonus / 3 dodge AC while sprinting
+            if nums.ranger_level() >= 21:
+                it.ac.append(("dodge", 1 + nums.fe_bonus() // 3))
+                it.notes.append("only while you sprint")
+            else:
+                it.notes.append("Relentless Motion needs Ranger 21")
+        elif n == "Deflect (Martial Katas)":       # feat texts: +2 dodge AC and -2 AB for 1 round; Improved Katas +1 AC
+            it.ac.append(("dodge", 2 + ("Improved Katas" in feats)))
+            it.ab_bonus = -2
+            it.notes.append("1 round")
+        elif n == "Remove Disease (Oath of the Ancients)":
+            it.ac.append(("natural", 5 if "Epic Oath of the Ancients" in feats else 4))          # feat texts
+        elif n == "Tymora's Smile":                # feat text: +2 to all saves for 5 turns, on you or a target
+            for k in it.saves:
+                it.saves[k] += 2
+        elif n == "True Strike":                   # spell text: +20 attack for 9 seconds
+            it.ab_bonus = 20
+            it.notes.append("9 seconds" + ("; +1 attack a round (80% Spellsword)" if nums.true_strike_attack() else ""))
+        elif n == "Predator":                      # spell text; the Wild-Stalker's dice: feat text
+            foci = [x for x in ("", "Greater ", "Epic ") if f"{x}Spell Focus (Necromancy)" in feats]
+            big = 2 if {"Greater ", "Epic "} & set(foci) else len(foci)
+            it.concealment = 20 + 5 * big
+            it.notes.append(f"+{30 + 5 * big + (10 if 'Epic ' in foci else 0)}% movement speed")
+            if "Ranger Spec: Wild-Stalker" in feats and nums.ranger_level() >= 12:
+                it.properties = [f"Sneak Attack {nums.ranger_level() // 10}d6"]
         elif n == "Shadow Evade":
             ev = nums.shadow_evade() if hasattr(nums, "shadow_evade") else None
             if ev:
@@ -1017,8 +1118,8 @@ def items(state, nums):
             v = 2 if "under 25%" in n else 1
             it.ab_bonus, it.dmg_bonus = v, [f"{v} physical"]
             fi, con = nums.classes.get("Fighter", 0), max(0, nums.mods["Con"])
-            it.notes.append(f"heals {'100' if v == 2 else '75'}% of Second Wind ({fi * con} HP), regeneration "
-                            f"{5 if v == 2 else 10} for 5 rounds")
+            it.regen = 5 if v == 2 else 10
+            it.notes.append(f"heals {'100' if v == 2 else '75'}% of Second Wind ({fi * con} HP); the regeneration lasts 5 rounds")
         elif n in ("Weapon Hex: Mortality", "Dark Claim on your target (Hex bonuses)", "Death Knell (Improved Dark Claim kill)",
                    "Atrocity kill bonus (Harbinger path)"):
             _harbinger(n, it, nums, feats)
@@ -1026,9 +1127,9 @@ def items(state, nums):
             _earthkin(n, it, nums, feats)
         elif n == "Dirge of Harvest":          # Dirgesinger page / the feat text
             dg = nums.classes.get("Dirgesinger", 0)
-            it.regen = max(it.regen, dg // 2)
+            it.vampiric = dg // 2                 # feat text: "1 point of Vampiric Regen per 2 Dirgesinger levels"
             it.dmg_bonus = [f"{1 + dg // 5} Magical"]
-            it.notes.append(f"vampiric regeneration {dg // 2}; on cast {1 + 2 * dg}d6 Entropy to enemies, part healed back")
+            it.notes.append(f"on cast {1 + 2 * dg}d6 Entropy to enemies, part healed back")
         elif n == "Dirge of Reprisal":
             dg = nums.classes.get("Dirgesinger", 0)
             it.notes.append(f"attackers take 1d4 + {dg} magic damage; absorbs the next spell cast on you within 3 rounds")
@@ -1039,8 +1140,10 @@ def items(state, nums):
             it.dmg_bonus = [f"{max(0, nums.mods['Cha']) + oath} Divine (Cha{' + 2, oath' if oath else ''})"]
         elif n == "Power Attack":
             it.ab_bonus, it.dmg_bonus = -5, ["5 physical"]
+            _power_mastery(it, nums)
         elif n == "Improved Power Attack":
             it.ab_bonus, it.dmg_bonus = -10, ["10 physical"]
+            _power_mastery(it, nums)
         elif n == "Expertise":
             it.ab_bonus = -5
             it.ac.append(("dodge", 5))

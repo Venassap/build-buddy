@@ -867,11 +867,11 @@ class Numbers:
                                  (28, "breaches take 1 fewer ward")) if ss >= lv]
         if extra:
             out.append(("Epic", "; ".join(extra)))
-        if 5 * ss >= 4 * self.level:
-            out.append(("80% Spellsword", "True Strike from your spellbook: +1 attack a round; Blackstaff DC as Elemental "
+        if self.true_strike_attack():
+            out.append(("80% Spellsword", "True Strike from your spellbook: +1 attack a round (in Buffs); Blackstaff DC as Elemental "
                                          "Strike; Mordenkainen's Disjunction weaker"))
         if path == "Abjurant Champion":
-            out.append(("Abjurant Champion", f"imbue a shield: +{1 + ss // 8} shield AC, DR 5/+{min(4, hi + 1)}; no Maelstrom; "
+            out.append(("Abjurant Champion", f"imbue a shield: +{1 + ss // 8} shield AC, DR 5/+{min(4, hi + 1)} (in Buffs); no Maelstrom; "
                                              "Elemental Strike has spell failure"))
         elif path == "Arcane Marauder":
             out.append(("Arcane Marauder", f"physical resistance {min(5, max(0, hi))}/-; Weapon Specialization at 14, Epic at "
@@ -1055,6 +1055,27 @@ class Numbers:
         r = self.classes.get("Ranger", 0)
         return 1 + r // 5 if r else 0
 
+    def favored_lines(self):
+        """What a weapon (or your fists) adds against favored enemies: lines to tick. +1 + Ranger / 5 damage (feat text; PGCC, user,
+        2026-11-27: +7 at Ranger 30; a Harper's stays +1), Bane of Enemies +2 AB and 2d6 (feat text), and Hunter's Mark on an
+        enemy that's favored already (PGCC log, user, 2026-12-22: +2 at Ranger 30; see ranger_lines)."""
+        fe = self.fe_bonus() or (1 if any(f.startswith("Favored Enemy") for f in self.feats) else 0)
+        if not fe:
+            return []
+        out = [f"only {fe} physical vs your favored enemies (Favored Enemy)"]
+        if self.has("Bane of Enemies"):
+            out += ["only 2d6 damage vs your favored enemies (Bane of Enemies)",
+                    "only Attack +2 vs your favored enemies (Bane of Enemies)"]
+        r = self.ranger_level()
+        if r >= 6 and self.classes.get("Ranger"):
+            out.append(f"only {2 if r >= 21 else 1} physical vs a favored enemy you marked (Hunter's Mark)")
+        return out
+
+    def true_strike_attack(self):
+        """Does True Strike give an attack a round? At 80% Spellsword levels (wiki Spellsword page)."""
+        ss = self.classes.get("Spellsword", 0)
+        return bool(ss) and 5 * ss >= 4 * self.level
+
     def skirmisher_shield(self):
         """Skirmisher, dual-wielding in light or no armour: +1 shield AC + 1 per (FE bonus / 2), at most 4."""
         if self.ranger_path() != "Skirmisher" or not hasattr(self, "gear"):
@@ -1106,7 +1127,8 @@ class Numbers:
             return []
         path, fe = self.ranger_path(), self.fe_bonus()
         spec = next((f[13:] for f in sorted(self.feats) if f.startswith("Ranger Spec: ")), None)
-        out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {self.classes['Ranger']} / 5)")]
+        out = [("Favored Enemy bonus", f"+{fe} (1 + Ranger {self.classes['Ranger']} / 5) damage, Listen, Spot and Taunt against them "
+                                       "(tick the damage under your weapon)")]
         if r > self.classes["Ranger"] and self.cleric_path_level("Seeker", "Warpriest"):
             out.append(("Cleric path synergy", f"path features and feats at Ranger level {r} (+ 2/3 of Cleric levels; from the "
                                                "wiki, not tested in game yet)"))
@@ -1134,11 +1156,11 @@ class Numbers:
             "Skirmisher": [(2, f"dual-wielding (light / no armour): +{min(4, 1 + fe // 2)} shield AC (1 + FE / 2, max 4)"),
                            (16, "Greater Two-Weapon Fighting: an off-hand attack at " + ("-5" if r >= 24 else "-10") +
                             " after both hands hit (double weapons too)"),
-                           (21, f"Relentless Motion: +{1 + fe // 3} dodge AC while sprinting")],
+                           (21, f"Relentless Motion: +{1 + fe // 3} dodge AC while sprinting (in Buffs)")],
             "Highlander": [(16, f"Power Attack Mastery (two-handed, Power Attack): AB penalty -{fe // (2 if r >= 28 else 3)}"
-                                f" less, {(2 if r >= 28 else 1) * fe}% physical immunity"),
+                                f" less, {(2 if r >= 28 else 1) * fe}% physical immunity (counted)"),
                            (21, "two-handed Power Attack: Blade Thirst heals x1.5"),
-                           (24, "Blade Thirst applies Massive Criticals (2d8)")],
+                           (24, "Blade Thirst applies Massive Criticals (2d8, counted)")],
             "Warden": [(2, f"Field Equipment (one-handed + off-hand item): shield -{1 + fe // 3 + (1 if r >= 24 else 0)} AC "
                            f"on the first enemy struck; torch fire counterattack {r // (2 if r >= 24 else 3)} + Con + FE, "
                            f"-{1 + fe // 3} AB; lantern -{2 + fe // 2} stealth nearby; a main-hand torch with a shield "
@@ -1152,9 +1174,10 @@ class Numbers:
         if r >= 12:
             wis = max(0, R.mod(self.hard["Wis"]))
             text = {"Wild-Stalker": "Hunter's Patience (up to FE stacks of d6 Brutal Attack on the marked target); "
-                                    f"Predator +{r // 10}d6 Improved Sneak Attack; poison DC +{(r - 12) // 3} "
+                                    f"Predator +{r // 10}d6 Improved Sneak Attack (in Buffs); poison DC +{(r - 12) // 3} "
                                     "(+1 per 3 Ranger levels after 12)",
-                    "Foe-Slayer": f"bleeding {fe} vs the marked target (x1.5 at 4 Hunter's Focus stacks); Predator "
+                    # feat text and wiki: half the bonus (the first announcement had all of it)
+                    "Foe-Slayer": f"bleeding {fe // 2} vs the marked target (x1.5 at 4 Hunter's Focus stacks); Predator "
                                   f"{fe // 2} + d4 bleeding biteback; Foe-Slaying: hitting a target under 25% HP with 6+ "
                                   f"Hunter's Mark stacks adds {wis} bleeding and heals you {wis} (base Wis mod); a kill "
                                   f"regenerates {wis} every 3 s for 3 rounds; 12 s cooldown",
@@ -1216,7 +1239,7 @@ class Numbers:
         if pal >= 3:
             out.append(("Remove Disease", "3 min cooldown" + {
                 "Perseverance": "; also cures most negative effects (ability / AC / AB decrease, curse, charm, stun...)",
-                "the Ancients": f"; +{5 if t >= 3 else 4} AC barkskin" if t >= 2 else ""}.get(k, "")))
+                "the Ancients": f"; +{5 if t >= 3 else 4} AC barkskin (in Buffs)" if t >= 2 else ""}.get(k, "")))
         extra = {"Inquisition": ["+1d2 turn checks per tier", "Bless Weapon 2d10 on your own weapon" if t >= 2 else "",
                                  "Eldritch Blasts 20% less on you, 50% to bypass crit immunity" if t >= 3 else ""],
                  "Perseverance": ["Heal spells empowered; Bless Weapon heals you 2 a hit (+1 at 16, 21, 26)" if t >= 2 else "",
@@ -2200,7 +2223,8 @@ class Geared(Numbers):
         elif by_type["shield"]:
             shield_total, shield_what = max(by_type["shield"])
         pv, pwhy = self.parry_ac()
-        kb, kwhy = self.ki_barrier(g.armour_base() or 0 if g.worn("Armour") else 0, bool(sh))
+        shaped = any(getattr(x, "shape_abil", None) for x in items)          # feat text: no Ki Barrier while polymorphed
+        kb, kwhy = self.ki_barrier(g.armour_base() or 0 if g.worn("Armour") else 0, bool(sh), shaped)
         sk = self.skirmisher_shield()
         if sk > max(kb, pv, shield_total):
             kb, kwhy = sk, f"Skirmisher dual-wielding (1 + FE {self.fe_bonus()} / 2, max 4)"
@@ -2376,7 +2400,8 @@ class Geared(Numbers):
         if asn and gl and self.has("Assassinate"):             # wiki Assassin page: unarmed, it needs gloves
             extra.append(f"{asn + max(0, min(self.mods['Int'], asn // 2))} Assassinate (bleeding / positive / magic), "
                          "only vs your marked target; not multiplied on crits")
-        sd, sparts = self.sneak_dice([x for x in items if x.slot != "Buff"])
+        extra += self.favored_lines()
+        sd, sparts = self.sneak_dice([x for x in items if x.slot != "Buff" or x.name == "Predator"])
         if sd:
             extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets; not multiplied on "
                          "crits, not vs immune (" + ", ".join(f"{w} {v}d6" for w, v in sparts) + ")")
@@ -2762,7 +2787,8 @@ class Geared(Numbers):
                     notes.append(f"Ammo on hit: Bleeding Wound, DC {wound.group(1)}.")
         elif kind and not re.search(r"unlimited ammo", it.text, re.I):
             notes.append(f"No ammo set: add your {kind}s in the Gear tab's Ammo slot to count their damage.")
-        sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff"])
+        extra += self.favored_lines()
+        sd, sparts = self.sneak_dice([x for x in allit if x.slot != "Buff" or x.name == "Predator"])
         if sd:
             extra.append(f"{sd}d6 sneak attack: only vs flat-footed, flanked or can't-see-you targets"
                          + (" within 30 ft" if ranged else "") + "; not multiplied on crits, not vs immune ("

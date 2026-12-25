@@ -1485,7 +1485,8 @@ check("Macabre Eulogy III (Dirgesinger 9+): Bard Song +3 AC and AB vs undead, +3
       (("Undead", "dodge", 3) in me.ac_vs, "Attack +3 vs Undead (Macabre Eulogy)" in me.vs, "+3 vs Death (Macabre Eulogy)" in me.saves_vs),
       (True, True, True))
 hv = buff(dgb, "Dirge of Harvest")
-check("Dirge of Harvest at Dirgesinger 10: regeneration 5, +3 magic damage", (hv.regen, hv.dmg_bonus), (5, ["3 Magical"]))
+check("Dirge of Harvest at Dirgesinger 10: vampiric regeneration 5 (feat text), +3 magic damage",
+      (hv.regen, hv.vampiric, hv.dmg_bonus), (0, 5, ["3 Magical"]))
 
 # Dragon Disciple (wiki page, 2026-11-26)
 ddb = bardb([("Sorcerer", 10), ("Dragon Disciple", 20)])
@@ -4851,5 +4852,93 @@ _mb = rgr("Marksman", gear={"Main hand": {"name": "b", "base": "Longbow", "text"
 check("...and Manyshot is in a Marksman's damage per round with a longbow",
       any("Manyshot" in a.what for a in DM.per_round(_mb, N.Geared(R.Planner(D, _mb), 30), 30).attacks),
       True)
+
+# numbers that were only described in a note (the user, 2026-12-25: "find any more notes that don't actually add anything")
+def _nb(split, feats=(), gear=None, buffs=(), level=30, **base):
+    b = bardb(split)
+    b.base.update(base)
+    for i, f in enumerate(feats):
+        b.levels[1 + i]["feats"][f"n{i}"] = D.feat_by_name[f]["id"]
+    b.gear = gear or {}
+    b.buffs = {"active": list(buffs)}
+    return N.Buffed(R.Planner(D, b), level)
+def _ni(n, name):
+    return next(x for x in n.buff_items if x.name == name)
+_held = lambda main, off=None: dict({"Main hand": {"name": "m", "base": main, "text": ""}},
+                                    **({"Off hand": {"name": "o", "base": off, "text": ""}} if off else {}))
+_hl = ["Ranger Path: Highlander"]
+_pa = lambda weapon, buff, lv: _ni(_nb([("Ranger", 30)], _hl, _held(weapon), [buff], lv), buff)
+check("Highlander, two-handed Power Attack: FE / 3 less penalty and 1% immunity a point at 16, FE / 2 and 2% at 28 (feat text)",
+      [(x.ab_bonus, x.immunities[:1]) for x in (_pa("Greatsword", "Power Attack", 15), _pa("Greatsword", "Power Attack", 16),
+                                                _pa("Greatsword", "Improved Power Attack", 30), _pa("Longsword", "Power Attack", 30))],
+      [(-5, []), (-4, ["Bludgeoning 4%"]), (-7, ["Bludgeoning 14%"]), (-5, [])])
+_bt = lambda feats, buffs: _ni(_nb([("Ranger", 30)], feats, _held("Greatsword"), ["Blade Thirst"] + buffs), "Blade Thirst")
+check("Blade Thirst heals a Ranger its bonus on every hit; Highlander: x1.5 with Power Attack, 2d8 massive criticals",
+      [(x.vampiric, x.weapon_massive) for x in (_bt([], []), _bt(_hl, []), _bt(_hl, ["Power Attack"]))],
+      [(5, ""), (5, "2d8"), (7, "2d8")])
+_fe = [x for x in _nb([("Ranger", 30)], ["Bane of Enemies"], _held("Greatsword")).weapon_attack()["extra"] if "favored" in x]
+check("Favored Enemy +7 (PGCC), Bane of Enemies and Hunter's Mark are damage lines to tick", _fe,
+      ["only 7 physical vs your favored enemies (Favored Enemy)", "only 2d6 damage vs your favored enemies (Bane of Enemies)",
+       "only Attack +2 vs your favored enemies (Bane of Enemies)", "only 2 physical vs a favored enemy you marked (Hunter's Mark)"])
+check("...and a Fighter has none", [x for x in _nb([("Fighter", 30)], [], _held("Greatsword")).weapon_attack()["extra"]
+                                    if "favored" in x], [])
+def _gt(path, lv):
+    n = _nb([("Ranger", 30)], [f"Ranger Path: {path}"], _held("Longsword", "Short Sword"), level=lv)
+    a = DM.per_round(n.p.b, n, 20).attacks
+    off = [x for x in a if "off hand" in x.what]
+    return [(x.ab - off[0].ab, 0 < x.share <= 1) for x in a if "Greater Two-Weapon" in x.what]
+check("Greater Two-Weapon Fighting is in the damage a round: -10 at 16, -5 at 24, Skirmishers only",
+      [_gt("Skirmisher", 15), _gt("Skirmisher", 16), _gt("Skirmisher", 24), _gt("Marksman", 30)], [[], [(-10, True)], [(-5, True)], []])
+check("Sprint: a Skirmisher 21's dodge AC is 1 + FE / 3",
+      [_ni(_nb([("Ranger", 30)], ["Ranger Path: Skirmisher"], {}, ["Sprint (Skirmisher 21)"], lv), "Sprint (Skirmisher 21)").ac
+       for lv in (20, 21, 30)], [[], [("dodge", 2)], [("dodge", 3)]])
+_ws = _nb([("Ranger", 30)], ["Ranger Spec: Wild-Stalker"], _held("Longsword"), ["Predator"])
+check("Predator: 20% concealment, a Wild-Stalker 30's 3d6 Improved Sneak Attack",
+      (_ws.concealment()[0], [x[:16] for x in _ws.weapon_attack()["extra"] if "sneak" in x]), (20, ["3d6 sneak attack"]))
+check("...only for the Wild-Stalker", [x for x in _nb([("Ranger", 30)], [], _held("Longsword"), ["Predator"]).weapon_attack()["extra"]
+                                       if "sneak" in x], [])
+_shp = lambda buffs: _nb([("Druid", 28), ("Monk", 2)], ["Ki Barrier"], {}, buffs, Wis=20)
+check("Polymorphed: +10 Bluff and Perform, no Ki Barrier",
+      [_shp(["Totem shape"]).skill(s)[0] - _shp([]).skill(s)[0] for s in ("Bluff", "Perform", "Heal")] +
+      [any("Ki Barrier" in w for w, _ in _shp(x).ac()[1]) for x in ([], ["Totem shape"])], [10, 10, 0, True, False])
+check("Inspire Courage's regeneration (Knight Protector 10: 6, Valiant: 2) and Epic Second Wind's (10, or 5 under 25% HP)",
+      [kbuff(knight(p), "Inspire Courage (Knight)").regen for p in ("Protector", "Valiant")] +
+      [_ni(_nb([("Fighter", 30)], [], {}, [x]), x).regen for x in ("Epic Second Wind (HP 25-50%)", "Epic Second Wind (HP under 25%)")],
+      [6, 2, 10, 5])
+_ps = _nb([("Paladin", 30)], ["Oath of Perseverance"], {}, ["Inspire Courage (Knight)"])
+check("The Epic Oath of Perseverance gives Inspire Courage: +2 saves, no regeneration (wiki Paladin page)",
+      (_ps.has("Inspire Courage"), _ps.buff_items[0].saves["Will"], _ps.buff_items[0].regen), (True, 2, 0))
+_hs = lambda split, feats: _ni(_nb(split, feats, _held("Longsword"), ["Holy Sword"]), "Holy Sword")
+check("Holy Sword: +5 and SR 16 for a Paladin, 1d6 vs evil (Vengeance), 5 regeneration (Reckoning), nothing for a Fighter",
+      [(x.weapon_enh, x.sr, x.vs, x.regen) for x in (_hs([("Paladin", 30)], ["Oath of Vengeance"]),
+                                                     _hs([("Paladin", 30)], ["Oath of Reckoning"]), _hs([("Fighter", 30)], []))],
+      [(5, 16, ["1d6 Divine vs Evil"], 0), (5, 16, [], 5), (0, 0, [], 0)])
+_oa = "Remove Disease (Oath of the Ancients)"
+check("Oath of the Ancients: Remove Disease's barkskin +4, +5 at 26",
+      [_ni(_nb([("Paladin", 30)], ["Oath of the Ancients"], {}, [_oa], lv), _oa).ac for lv in (16, 26)],
+      [[("natural", 4)], [("natural", 5)]])
+_ac = _nb([("Spellsword", 30)], ["Path of the Abjurant Champion"], _held("Longsword", "Small Shield"), ["Imbue Shield: Fire"], Int=18)
+_ai = _ni(_ac, "Imbue Shield: Fire")
+check("Abjurant Champion 30, Int 18: shield +4, 5/+4, half of Imbue Armor (wiki Spellsword page)",
+      (_ai.ac, _ai.dr, _ai.immunities, _ai.resist), ([("shield", 4)], ["5/+4"], ["Fire 15%"], ["Fire 7/-"]))
+_ts = lambda split: DM.extra_attacks(_nb(split, [], _held("Longsword"), ["True Strike"]))
+check("True Strike: +1 attack a round at 80% Spellsword only",
+      ["True Strike" in _ts(x) for x in ([("Spellsword", 24), ("Fighter", 6)], [("Spellsword", 23), ("Fighter", 7)])], [True, False])
+def _fs(school, feats):
+    n = _nb([("Wizard", 30)], feats)
+    n.p.b.school = school
+    return BFI.items({"active": ["Shield"]}, n)[0].resist
+check("Shield's force resistance: an Abjuration specialist counts as having the next focus (wiki Wizard page)",
+      [_fs(s, f) for s, f in (("General", []), ("Abjuration", []), ("Abjuration", ["Greater Spell Focus (Abjuration)"]),
+                              ("Abjuration", ["Epic Spell Focus (Abjuration)"]))],
+      [["Force 1/-"], ["Force 3/-"], ["Force 12/-"], ["Force 16/-"]])
+_dc = _ni(_nb([("Harbinger", 30)], ["Hex of Acedia"], {}, ["Dark Claim on your target (Hex bonuses)"]), "Dark Claim on your target (Hex bonuses)")
+check("Hex of Acedia: +2 skills as well as saves (Harbinger 21+)", (_dc.saves["Will"], _dc.skills.get("Discipline")), (2, 2))
+_kd = "Deflect (Martial Katas)"
+check("Katas: Deflect +2 dodge AC (+3 with Improved Katas), -2 AB",
+      [(x.ac, x.ab_bonus) for x in (_ni(_nb([("Monk", 30)], f, {}, [_kd]), _kd) for f in (["Martial Katas"], ["Martial Katas", "Improved Katas"]))],
+      [([("dodge", 2)], -2), ([("dodge", 3)], -2)])
+check("Tymora's Smile: +2 to all saves", _ni(_nb([("Harper Scout", 5)], [], {}, ["Tymora's Smile"], 5), "Tymora's Smile").saves,
+      {"Fort": 2, "Ref": 2, "Will": 2})
 
 print(f"\n{passed} passed, {failed} failed")
