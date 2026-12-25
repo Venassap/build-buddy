@@ -5121,4 +5121,22 @@ check("Githyanki: not Good; Githzerai: Neutral on one side (wiki; PGCC: Lawful E
 
 check("Githzerai: Still Mind counts, +2 vs mind spells (feat text)", [x for x in _t29z.saves_vs() if "ind" in x and "+2" in x] != [], True)
 
+# Every race's and award subrace's alignment rule, against the wiki race pages (2026-12-25); Fey'ri's was missing
+def _aligns(race, template=None):
+    out = []
+    for al in ("LG", "NG", "CG", "LN", "TN", "CN", "LE", "NE", "CE"):
+        b = R.Build()
+        b.race, b.alignment, b.overrides = D.race_by_name[race]["id"], al, ({"template": template} if template else {})
+        if not any(x.where == "alignment" and x.kind == "error" for x in R.Planner(D, b).problems()):
+            out.append(al)
+    return " ".join(out)
+_any, _nong, _evil = "LG NG CG LN TN CN LE NE CE", "LN TN CN LE NE CE", "LE NE CE"
+_want = {**dict.fromkeys(("Duergar", "Goblin", "Kobold", "Gnoll", "Orog", "Drow", "Hobgoblin", "Troglodyte", "Minotaur", "Shadovar",
+                          "Snow Goblin", "Bugbear"), _nong), **dict.fromkeys(("Ogre", "Yuan-ti Pureblood", "Green Hag"), _evil),
+         "Fey": "NG CG TN CN NE CE", "Avariel": "NG CG TN CN NE CE", "Imp": "LE", "Derro": "TN CN NE CE", "Grodd Goblin": "LN TN LE NE"}
+check("Race alignments match the wiki", {n: _aligns(n) for n in D.race_by_name if _aligns(n) != _want.get(n, _any)}, {})
+check("Award subrace alignments match the wiki (Fey'ri: non-good)",
+      {n: _aligns(D.templates["templates"][n].get("bases", ["Human"])[0], n) for n in D.templates["templates"]},
+      {**dict.fromkeys(D.templates["templates"], _any), "Fey'ri": _nong, "Durzagon": "LE NE", "Rakshasa": "LE", "Vampire": _evil})
+
 print(f"\n{passed} passed, {failed} failed")

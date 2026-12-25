@@ -1139,3 +1139,5 @@ Every feat was added to a build to see whether any number moved, and every note 
   at level 1, but nobody plays Arelith at level 1: you level to 2 before entering, user). Githzerai wasn't offered to a Lawful Evil character (wiki: any Neutral).
   Githzerai Wizard 1-2, Lawful Neutral: feats, HP, saves, AC, AB, Wis +2, spell resistance 13: match. The list also shows Weapon
   Proficiency (Katana) and (Katar) from level 2: both are usable here through (monk). Alignment by Heritage is checked now.
+- Race alignments, all wiki race pages against Build Buddy (2026-12-25): the only gap was Fey'ri (non-good), now checked. Heritage limits
+  (Archon, Eladrin, Abyssal, Infernal, Rakshasa) were right.

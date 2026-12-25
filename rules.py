@@ -1817,8 +1817,11 @@ class Planner:
                                            f"{', '.join(self.template_bases(name))}.", "race"))
         al = self.b.alignment
         if t.get("alignment") and al and al not in t["alignment"]:
-            out.append(Problem(1, "error", f"{name} must be " +
-                               " or ".join(ALIGNMENT_NAMES[a] for a in t["alignment"]) + ".", "alignment"))
+            if len(t["alignment"]) == 6:        # Fey'ri: non-good (wiki)
+                out.append(Problem(1, "error", f"A {name} can't be Good, so not {ALIGNMENT_NAMES[al]}.", "alignment"))
+            else:
+                out.append(Problem(1, "error", f"{name} must be " +
+                                   " or ".join(ALIGNMENT_NAMES[a] for a in t["alignment"]) + ".", "alignment"))
         if t.get("heritages"):
             h = self.heritage()
             if not h:
