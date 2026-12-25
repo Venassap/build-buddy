@@ -755,8 +755,8 @@ def _two_handed(nums):
 def _power_mastery(it, nums):
     """Highlander's Power Attack Mastery (feat text and wiki Ranger page): with a two-handed weapon in either Power Attack,
     Favored Enemy bonus / 3 less AB penalty and 1% physical immunity a point; from Ranger 28 bonus / 2 and 2%. PGCC (user,
-    2026-12-25): immunity 12% at Ranger 28, 14% at 30; sheet AB 26 -> 18 at 28 (the sheet drops the two-handed +1 beside an AB
-    buff, so -7 fits; an attack roll in the log hasn't been seen yet);
+    2026-12-25): immunity 12% at Ranger 28, 14% at 30; AB -7 at 28 (sheet 26 -> 18, log +19: the sheet drops the two-handed +1
+    beside an AB buff);
     one-handed weapons held in both hands (-twohand) aren't counted."""
     lv = nums.ranger_level()
     if nums.ranger_path() != "Highlander" or lv < 16 or not _two_handed(nums):

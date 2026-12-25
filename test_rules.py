@@ -4946,6 +4946,7 @@ check("Tymora's Smile: +2 to all saves", _ni(_nb([("Harper Scout", 5)], [], {}, 
 _hi = lambda buffs, lv=28: _nb([("Ranger", 30)], _hl + ["Epic Prowess"], _held("Greatsword"), buffs, lv, Str=10)
 _hs = lambda n, hidden: sum(v for w, v in n.weapon_attack()["parts"] if hidden or "not on the sheet" not in w)
 check("PGCC: Highlander 28, greatsword: AB 26, 18 with Improved Power Attack", (_hs(_hi([]), True), _hs(_hi(["Improved Power Attack"]), False)), (26, 18))
+check("PGCC: ...and +19 in the combat log", _hs(_hi(["Improved Power Attack"]), True), 19)
 check("PGCC: ...physical immunity 12% at Ranger 28, 14% at 30",
       [_ni(_hi(["Improved Power Attack"], lv), "Improved Power Attack").immunities for lv in (28, 30)],
       [[f"{t} {v}%" for t in ("Bludgeoning", "Piercing", "Slashing")] for v in (12, 14)])

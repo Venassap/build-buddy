@@ -1104,7 +1104,7 @@ Every feat was added to a build to see whether any number moved, and every note 
   (Premonition isn't a buff here); what a Druid shape does with item AC.
 - The wiki has the Abjurant Champion's shield at 5/+(hard Int modifier + 1), the feat text without the + 1: the wiki's is used.
 - PGCC (user, 2026-12-25), Sun Elf Ranger 28 Highlander, greatsword: HP 376, saves 17 / 16 / 12, AC 18, AB 26: match. Improved Power
-  Attack: immunity 12% (14% at Ranger 30): match. Sheet AB 18: fits -7 if the sheet drops the two-handed +1 beside an AB buff, as it did
-  with Aid and Blade Thirst (2026-11-26); an attack roll in the log would settle it (+19 = -7, +18 = -8).
+  Attack: immunity 12% (14% at Ranger 30): match. Sheet AB 18, combat log +19: -7, match. The sheet drops the two-handed +1 beside an AB
+  buff, as it did with Aid and Blade Thirst (2026-11-26).
 - Same Ranger has Dual-Wield; the Marksman of 2026-12-25 didn't. So: all Rangers but Marksmen list it (Warden not seen), only Skirmishers
   get its effect.
