@@ -4998,4 +4998,6 @@ check("PGCC test 23: Unseelie Fey Warlock 9 / 10: Wild Shape with the Pact, Begu
 # PGCC test 24 (user, 2026-12-25): Search isn't a class skill for a Dragon Disciple (the wiki says it is)
 check("PGCC test 24: Dragon Disciple: no Search class skill", "Search" in D.class_by_name["Dragon Disciple"]["class_skills"], False)
 
+check("PGCC test 24: Harper Mage: no Use Traps class skill", "Use Traps" in D.class_by_name["Harper Mage"]["class_skills"], False)
+
 print(f"\n{passed} passed, {failed} failed")

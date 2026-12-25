@@ -1118,3 +1118,4 @@ Every feat was added to a build to see whether any number moved, and every note 
 - 23 Warlock 9 with Pact (Unseelie Fey): Wild Shape in the feat list; at 10 with the Greater Pact Beguiling Influence too: match, as do
   the whole feat lists, HP, saves, AC and AB. (The Greater Pact replaces the first one in the list.)
 - 24 Search is NOT a class skill for a Dragon Disciple (level-up screen): the game files are right, the wiki isn't: match.
+  Use Traps is NOT a class skill for a Harper Mage either: the same.
