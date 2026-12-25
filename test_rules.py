@@ -5099,4 +5099,8 @@ check("PGCC test 29: Githyanki: Str 15; HP 5, AC 11, saves 1 / 1 / 3, AB +2; Mar
        [_t29.has(f) for f in ("Weapon Proficiency (martial)", "Improved Combat Casting", "Skill Affinity (Intimidate)", "Darkvision")]),
       (15, 5, 11, [1, 1, 3], "+2", [True] * 4))
 
+_t29b = _t29.p.b
+_t29b.levels[1]["class"] = D.class_by_name["Wizard"]["id"]
+check("PGCC test 29: Githyanki: spell resistance 13 at level 2", N.Geared(R.Planner(D, _t29b), 2).spell_resistance()[0], 13)
+
 print(f"\n{passed} passed, {failed} failed")

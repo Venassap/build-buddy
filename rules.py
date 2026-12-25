@@ -56,7 +56,7 @@ SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
 
 # Award races made from a Human that lose the Human's extras once picked in game, after level 1: level 1 keeps the extra feat
 # and skill points, later levels get none. PGCC (user, 2026-12-25): Firbolg, Fighter: no Quick To Master, 4 points at 2 and 3.
-# (The other races made from Humans have the extras of their own: racialtypes.2da.)
+# Legal on the game servers too (user, 2026-12-25). (The other races made from Humans have the extras of their own: racialtypes.2da.)
 HUMAN_AT_1 = {"Firbolg"}
 # The race each award race is made from (wiki race pages, "Base Race"). Level 1 is picked as that race, so the PGCC lets a Firbolg with
 # Dex 11 have Dodge (Dex 13), taken as a Human with 13 (user, 2026-12-25). It isn't legal: on the game servers such a character gets
