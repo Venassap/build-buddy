@@ -5119,4 +5119,6 @@ check("Githyanki: not Good; Githzerai: Neutral on one side (wiki; PGCC: Lawful E
       [[al for al in ("LG", "NG", "CG", "LN", "TN", "CN", "LE", "NE", "CE") if _gith(bl, al)] for bl in ("Githyanki", "Githzerai")],
       [["LG", "NG", "CG"], ["LG", "CG", "LE", "CE"]])
 
+check("Githzerai: Still Mind counts, +2 vs mind spells (feat text)", [x for x in _t29z.saves_vs() if "ind" in x and "+2" in x] != [], True)
+
 print(f"\n{passed} passed, {failed} failed")

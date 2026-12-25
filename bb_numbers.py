@@ -1789,7 +1789,7 @@ class Geared(Numbers):
             out.append(f"+{min(2, sp - 1)} vs Death (Spiritual discipline)")
         if self.has("Perfect Self"):
             out.insert(0, "Immune to Mind-affecting (Perfect Self)")
-        elif self.has("Still Mind"):
+        elif self.has("Still Mind") or self.has("Still Mind (Githzerai)"):      # both +2 competence (feat texts)
             out.append("+2 vs Mind-affecting (Still Mind)")
         if self.has("Diamond Body"):
             out.append("Immune to Poison (Diamond Body)")
