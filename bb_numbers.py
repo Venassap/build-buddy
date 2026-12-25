@@ -2681,8 +2681,8 @@ class Geared(Numbers):
         if size_mod(self.p):
             parts.append((size_name(self.p) + " stature (not on the character sheet)",
                           size_mod(self.p)))
-        # game text: "attacks made with throwing weapons"; a sling (group Thrown, but it shoots bullets) isn't tested
-        if self.has("Good Aim") and "Thrown" in w["groups"] and w["name"] != "Sling":
+        # game text: "attacks made with throwing weapons"; slings too: PGCC (user, 2026-12-26), Halfling Fighter 2: unarmed +2, sling +3
+        if self.has("Good Aim") and "Thrown" in w["groups"]:
             parts.append(("Good Aim", 1))
         # conditional bonuses the character sheet leaves out (user, 2026-11-25)
         if self.woc(w) and self.has("Ki Damage"):
@@ -2692,6 +2692,10 @@ class Geared(Numbers):
             notes.append("Opportunist: +4 AB on attacks of opportunity.")
         if ranged and self.has("Point Blank Shot"):
             notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
+        elif ranged:
+            # Point Blank Shot's text says -4. PGCC (user, 2026-12-26): a sling's +4 in the log fell to +2 once the enemy came close
+            notes.append("Shooting at an enemy right next to you costs AB: -4 in the game's text, -2 in one test. "
+                         "Point Blank Shot removes it (not on the character sheet).")
         # Rogue page: at combined level 24, +2 AB for 1 round after leaving stealth (5-round cooldown); only Rogue,
         # Harper Scout and Zhentarim Operative levels count, and Rogue levels are needed (Assassin page)
         stealth = self.rogue_combined(("Rogue", "Harper Scout", "Zhentarim Operative"))

@@ -3677,9 +3677,9 @@ def _thrown(race, base):
     return dict(N.Geared(n.p, 30).weapon_attack("Main hand")["parts"]).get("Good Aim")
 
 
-check("game text: a halfling's Good Aim, +1 attack with throwing weapons only",
+check("a halfling's Good Aim: +1 attack with throwing weapons (game text) and slings (PGCC, user, 2026-12-26)",
       [_thrown("Lightfoot Halfling", x) for x in ("Dart", "Throwing Axe", "Sling", "Dagger")] + [_thrown("Human", "Dart")],
-      [1, 1, None, None, None])
+      [1, 1, 1, None, None])
 check("game text: race feats against fear, poison, mind spells and some enemies are listed",
       [[x for x in _raced(r).other_lines() if "Immune: " not in x] for r in ("Lightfoot Halfling", "Shield Dwarf", "Moon Elf")],
       [["+2 vs Fear (Fearless)"],
@@ -5201,5 +5201,23 @@ check("PGCC tests 35, 36: damage reduction, resistance, regeneration; the Hag's 
       ([any(w in x for x in n.other_lines()) for n, w in ((_t35h[0], "Damage reduction 5/+2"), (_t35i[0], "Damage reduction 5/+1"),
                                                           (_t35i[0], "Fire 20/-"), (_t35i[0], "Regeneration +2"))],
        _t35h[0].has("Greater Skill Affinity (Bluff)")), ([True] * 4, False))
+
+# PGCC test 37 (user, 2026-12-26): Lightfoot Halfling Fighter 2 with Toughness, all bonuses 0 but Int, Wis 2, Cha 3: unarmed +2, sling +3 on
+# the sheet and +4 in the log (Small)
+_t37 = _nb([("Fighter", 2)], ["Toughness"], level=2, Str=12, Dex=8, Con=10, Int=15, Wis=14, Cha=16).p.b
+_t37.race, _t37.gear = D.race_by_name["Lightfoot Halfling"]["id"], {"Main hand": {"name": "Sling", "base": "Sling", "text": ""}}
+_t37 = N.Geared(R.Planner(D, _t37), 2)
+_t37w = _t37.weapon_attack()
+check("PGCC test 37: Halfling Fighter 2: abilities, HP, AC, saves, unarmed and sling AB, the log's AB",
+      ([_t37.p.start_abilities()[a] for a in ("Str", "Dex", "Con", "Int", "Wis", "Cha")], _t37.hp()[0], _shown(_t37.ac()[1]),
+       [x[1] for x in _t37.saves()], _shown(_t37.attack_unarmed()[1]), _shown(_t37w["parts"]), _t37w["ab"], _t37w["damage"]),
+      ([10, 10, 10, 15, 14, 16], 22, 10, [4, 1, 3], 2, 3, 4, "1d4 +0"))
+check("PGCC test 37: its skills", [_shown(dict(_t37.all_skills())[s][1]) for s in _t33s],
+      [2, 3, 0, 0, 2, 0, 2, 0, 3, 3, 2, 4, 2, 2, 0, 3, 0, 2, 2, 2, 3])
+def _close(*feats):
+    b = _nb([("Fighter", 2)], list(feats), level=2).p.b
+    b.gear = {"Main hand": {"name": "Sling", "base": "Sling", "text": ""}}
+    return any("right next to you" in x for x in N.Geared(R.Planner(D, b), 2).weapon_attack()["notes"])
+check("...and shooting at someone close is noted, unless you have Point Blank Shot", (_close(), _close("Point Blank Shot")), (True, False))
 
 print(f"\n{passed} passed, {failed} failed")

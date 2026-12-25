@@ -1159,3 +1159,6 @@ Every feat was added to a build to see whether any number moved, and every note 
   the attacker's size (was +1: fixed, AB too by the base game's rule, not seen). Open: both show an effect "Damage
   Immunity Increased" on the sheet; UNTESTED, probably Venom Immunity, as immunity to poison
   damage (the user's guess too; no way known to take poison damage in the PGCC). Not physical, fire or entropy: no "absorbs" line in the logs.
+- 37 Lightfoot Halfling Fighter 2, sling: sheet +3 = base attack 2 + Good Aim 1, so Good Aim counts for slings (fixed); log +4 with Small's
+  +1. Darts not tried. When the enemy came close the log said +2. Point Blank Shot's text: -4 for missile weapons in melee, so -2 is open
+  (another +2, or a smaller penalty on Arelith?). HP, saves, AC, skills and feats: match.
