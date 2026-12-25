@@ -1862,6 +1862,8 @@ class Geared(Numbers):
         large = self.size == 4 and w["size"] == 4            # large races may -twohand large weapons (no AB)
         if w["name"] not in self.TWOHAND_WEAPONS and not large:
             return False
+        if self.size == 4 and not large:      # PGCC (user, 2026-12-25): an Ogre's katana stays at Str x 1, -twohand on or off
+            return False
         if self.gear.worn("Off hand"):
             return False
         if w["name"] == "Dwarven Waraxe":

@@ -5023,4 +5023,8 @@ check("PGCC test 26: Ogre: AC 15, with a Barkskin potion 18, unarmed +4, katana 
 check("PGCC test 26: in combat the Ogre's AC is 1 lower", _t26(1).ac()[0], 14)
 check("PGCC test 30: Ogre: physical immunity", _t26(1).immunities()[:1], ["Bludgeoning 5% (Ogre)"])
 
+check("PGCC: an Ogre can't two-hand a katana: 1-10 + 2 at Str 14, with -twohand on or off; a Human can (Str x 1.5)",
+      (_t26(2, _held("Katana")).weapon_attack()["damage"], _nb([("Fighter", 2)], [], _held("Katana"), level=2, Str=14).weapon_attack()["damage"]),
+      ("1d10 +2", "1d10 +3"))
+
 print(f"\n{passed} passed, {failed} failed")

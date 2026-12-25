@@ -1124,5 +1124,5 @@ Every feat was added to a build to see whether any number moved, and every note 
 - 26 / 30 Ogre Fighter 1-2, Str 14 Dex 16: sheet AC 15 = 10 + Dex 3 + tough hide 2; Barkskin +3 on top: 18. A wolf's critical confirmed with
   14 against the flat-footed Ogre (18 - 3 = 15 on the sheet): Large's -1 AC counts but isn't on the sheet (label fixed), like its -1 AB.
   Katana with Weapon Finesse: Dex: match. Physical immunity: 1 of 8 absorbed, in the log only, not in the effects list: fits 5% (at least 1).
-  Open: the katana's damage was Str x 1, Build Buddy has x 1.5 (two-handed mode with an empty off hand): was -twohand off, or can't a Large
-  creature two-hand a Medium weapon? The Maca's window says "Additional Property: Two-hand Medium -...", and the Maca isn't on our list.
+  The katana's damage is Str x 1 with -twohand on or off: a Large creature can't two-hand a Medium weapon (fixed; tested with the katana,
+  applied to the other Medium -twohand weapons too). Open: the Maca's window says "Additional Property: Two-hand Medium -...", and the Maca isn't on our list.
