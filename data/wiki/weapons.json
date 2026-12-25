@@ -1,5 +1,5 @@
 {
- "source": "wiki.nwnarelith.com/Weapons (read 2026-11-21)",
+ "source": "wiki.nwnarelith.com/Weapons (read 2026-11-21); finesse sizes (a smallest size, no largest) and the Maca's 1d8 from the game files (baseitems.2da, 2026-12-25)",
  "weapons": [
   {
    "name": "Cavalry Hammer",
@@ -20,7 +20,6 @@
   {
    "name": "Light Flail",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -57,7 +56,6 @@
   {
    "name": "Mace (Light Mace)",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -117,7 +115,6 @@
   {
    "name": "Light Hammer",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -193,7 +190,7 @@
    "name": "Maca",
    "finesse": [],
    "size": 3,
-   "damage": "2d4",
+   "damage": "1d8",
    "threat": 20,
    "mult": 3,
    "proficiency": [
@@ -209,7 +206,6 @@
   {
    "name": "Whip",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -302,7 +298,6 @@
   {
    "name": "Short Sword",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -324,8 +319,6 @@
   {
    "name": "Longsword",
    "finesse": [
-    1,
-    2,
     3,
     4,
     5
@@ -387,7 +380,6 @@
   {
    "name": "Handaxe",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -454,8 +446,6 @@
   {
    "name": "Rapier",
    "finesse": [
-    1,
-    2,
     3,
     4,
     5
@@ -477,8 +467,6 @@
   {
    "name": "Scimitar",
    "finesse": [
-    1,
-    2,
     3,
     4,
     5
@@ -500,7 +488,6 @@
   {
    "name": "Sickle",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -609,7 +596,9 @@
    "name": "Katana",
    "finesse": [
     2,
-    3
+    3,
+    4,
+    5
    ],
    "size": 3,
    "damage": "1d10",
@@ -629,7 +618,9 @@
   {
    "name": "Bastard Sword",
    "finesse": [
-    3
+    3,
+    4,
+    5
    ],
    "size": 3,
    "damage": "1d10",
@@ -649,7 +640,8 @@
    "name": "Nodachi",
    "finesse": [
     3,
-    4
+    4,
+    5
    ],
    "size": 4,
    "damage": "3d4",
@@ -698,7 +690,8 @@
   {
    "name": "Falchion",
    "finesse": [
-    4
+    4,
+    5
    ],
    "size": 4,
    "damage": "2d4",
@@ -857,8 +850,6 @@
   {
    "name": "Quarterstaff",
    "finesse": [
-    1,
-    2,
     3,
     4,
     5
@@ -884,7 +875,8 @@
    "name": "Two-Bladed Sword",
    "finesse": [
     3,
-    4
+    4,
+    5
    ],
    "size": 4,
    "damage": "1d6/1d6",
@@ -903,7 +895,9 @@
    "name": "Cane",
    "finesse": [
     2,
-    3
+    3,
+    4,
+    5
    ],
    "size": 3,
    "damage": "1d4/1d4",
@@ -925,7 +919,9 @@
    "name": "Hookhammer",
    "finesse": [
     2,
-    3
+    3,
+    4,
+    5
    ],
    "size": 3,
    "damage": "1d8/1d8",
@@ -975,7 +971,6 @@
   {
    "name": "Spear",
    "finesse": [
-    1,
     2,
     3,
     4,
@@ -1065,7 +1060,8 @@
    "name": "Naginata",
    "finesse": [
     3,
-    4
+    4,
+    5
    ],
    "size": 4,
    "damage": "1d10",
@@ -1100,7 +1096,9 @@
    "name": "Yari",
    "finesse": [
     2,
-    3
+    3,
+    4,
+    5
    ],
    "size": 3,
    "damage": "1d10",
@@ -1278,7 +1276,8 @@
   {
    "name": "Estoc",
    "finesse": [
-    4
+    4,
+    5
    ],
    "size": 4,
    "damage": "2d4",

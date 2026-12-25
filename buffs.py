@@ -23,7 +23,7 @@ user's PGCC tests.
   (Battletide +2 saves); casting one removes the other (user's PGCC test).
 - Bull's Strength etc.: stack to +5; +6 with Greater Spell Focus (Transmutation), +7 with Epic (user).
 - Blade Thirst +2, +1 per 5 CL beyond 11 (max 5). Greater Magic Weapon (CL+3)/4 (max 5). Magic Weapon +1.
-  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: vs outsiders, dragons);
+  Bless Weapon: Paladin +1..+5 by CL (1-10/11-15/16-20/21-25/26+) and 2d6 divine vs undead (13+: vs outsiders, 18+: vs dragons);
   scroll +3 (user); Sun domain 1d8 fire (+1d8 vs undead); Moon domain 2d6 vs undead, shapechangers. All the "vs" damage
   is divine (user, 2026-12-22). Keen Edge by hit dice: +1/+2/+3/+4 AB, keen, massive criticals 1d4/1d8/2d6/2d8.
   Elemental Weapon (was Flame Weapon) / Darkfire by hit dice: +1/+2/+2/+3 AB, 2/4/6/8 fire. Deafening Clang sonic
@@ -770,9 +770,15 @@ def items(state, nums):
         elif n == "Tenser's Transformation":
             it.bab_fighter = True
             it.saves["Fort"] += 5
+            # the spell's text (game files, 2026-12-25): +1 Str and Dex per Transmutation focus, Wizard level d6 HP
+            foci = sum(f"{x}Spell Focus (Transmutation)" in feats for x in ("", "Greater ", "Epic "))
+            if foci:
+                it.abilities.update({"Str": foci, "Dex": foci})
+            if nums.classes.get("Wizard"):
+                it.temp_hp = f"{nums.classes['Wizard']}d6"
             if _specialist(nums, feats, "Transmutation", "Epic"):       # wiki Wizard page
                 it.ab_bonus = nums.classes["Wizard"] // 10
-                it.abilities.update({"Str": 1, "Dex": 1})
+                it.abilities.update({"Str": foci + 1, "Dex": foci + 1})
                 it.notes.append("Transmutation specialist: +1 AB per 10 Wizard levels, +1 Str and Dex, full bonus HP")
         elif n == "Barkskin (spell)":
             it.ac.append(("natural", _barkskin(cl)))
@@ -814,8 +820,9 @@ def items(state, nums):
             it.raise_abil = (abil, mode)
             if path == "Healer":
                 it.resist.append(f"Physical {max(1, cl // 6)}/-")
-        elif n == "Bless":
+        elif n == "Bless":         # the spells' texts: Bless also +1 Will vs fear, Aid +1 to all saves vs fear
             it.ab_bonus = 1
+            it.saves_vs.append("+1 Will vs Fear")
         elif n == "Prayer":
             it.ab_bonus, it.dmg_bonus = 1, ["1 physical"]
             for s in it.saves:
@@ -824,6 +831,7 @@ def items(state, nums):
             it.skills = {s: 1 for s in G.SKILLS}
         elif n == "Aid":
             it.ab_bonus, it.temp_hp = 1, "1d8"
+            it.saves_vs.append("+1 vs Fear")
         elif n == "War Cry":
             it.ab_bonus, it.dmg_bonus = 2, ["2 physical"]
         elif n == "Battletide":
@@ -863,7 +871,8 @@ def items(state, nums):
             it.weapon_enh = 1
         elif n == "Bless Weapon (Paladin)":
             it.weapon_enh = _bless_paladin(cl)
-            it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders", "2d6 Divine vs Dragons"] if cl >= 13 else [])
+            it.vs = ["2d6 Divine vs Undead"] + (["2d6 Divine vs Outsiders"] if cl >= 13 else []) + \
+                (["2d6 Divine vs Dragons"] if cl >= 18 else [])      # the spell's text: outsiders at 13, dragons at 18
         elif n == "Bless Weapon (scroll, +3)":
             it.weapon_enh = 3
         elif n == "Bless Weapon (Sun domain)":

@@ -1029,3 +1029,20 @@ Disciple, Loremaster, Specialist, Commoner, Harper, Zhentarim, 34 domains, Skill
 - Wiki and game files disagree on class skills: the wiki gives Dragon Disciple Search and Harper Mage Use Traps; the game files don't.
   Build Buddy follows the files; on the class PGCC sheet.
 - Wiki and game text disagree on Healing / Suffering overheal (wiki: 1 per level; game: up to 30 / 60 / 90). The game text is shown.
+
+## Wiki audit (2026-12-25): every wiki-sourced number against the current game files
+Compared: bloodlines, subraces, racial types, domains, deities, award tiers, enchanting, weapons, and the game's text of every feat,
+spell and class feature that has a wiki-sourced rule in the code.
+- Fixed from the tables: Orog Seer also Str -2, Con -2; Fire Praetor also Wis +2; Minotaur Mystic +1 ECL; Vampire also Venom Immunity
+  and Keen Sense; Maca 1d8 (wiki 2d4); finesse needs a smallest size (a Small character can't finesse a longsword, rapier, scimitar or
+  quarterstaff; an examined longsword reads "Finesse Size: Medium") and there's no largest size.
+- The game's Monk data was newer than ours: Circle Kick at Martial Practitioner; Vigilantes are given Ki Strike at 8 (+1, +2 at 14);
+  Improved Ki Strike needs Ki Strike, and with it Ki Strike counts against damage reduction.
+- Fixed from spell texts: Tenser's +1 Str and Dex per Transmutation focus and Wizard level d6 HP; Bless Weapon vs dragons at caster
+  level 18 (was 13); Bless and Aid's +1 vs fear.
+- Feat texts can be out of date, the class tables less so: Iron Stance (+2 AB, +4 saves in game, the text says +1 / +2), Swashbuckler
+  Dodge (granted at 10 / 20 / 30, the text says every 5 levels), Corrupt Weapon. So these stay as the wiki has them until tested:
+  Banner damage and skills, Epic Second Wind, Flesh of Steel Novice (text 5/+1, 5/+3; here 10/+1, 5/+3).
+- Same in both: deities, award tiers, domain spells, enchanting costs, all other weapons and bloodlines, and the other feats and spells.
+- Not in the files at all (scripted): caster level rules, song tables, mounts, domain powers' Cleric levels.
+- Lythari (Wood Elf, DM only) is in the files but not in Build Buddy.

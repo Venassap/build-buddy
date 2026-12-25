@@ -119,16 +119,16 @@ def _bl(ecl=0, **ab):
 RACE_BLOODLINES = {
     "Firbolg": {"Moon-Seer": _bl(1, Str=-2, Wis=2)},
     "Cloud Half-Giant": {"Fog": _bl(1, Dex=2, Cha=-2)},
-    "Fire Half-Giant": {"Priest": _bl(1, Wis=2, Str=-2), "Fire Praetor": _bl(1, Cha=4, Str=-2, Dex=-2)},
+    "Fire Half-Giant": {"Priest": _bl(1, Wis=2, Str=-2), "Fire Praetor": _bl(1, Cha=4, Wis=2, Str=-2, Dex=-2)},
     "Frost Half-Giant": {"Shaman": _bl(1, Wis=2, Con=-2), "Frost Skald": _bl(1, Cha=4, Dex=-2, Con=-2)},
     "Stone Half-Giant": {"Stone Augur": _bl(1, Con=-2, Wis=2)},
     "Storm Half-Giant": {"Sage": _bl(1, Wis=2, Cha=-2)},
     "Bugbear": {"Skirmisher": _bl(Dex=2, Con=-2)},
     "Grodd Goblin": {"Adept": _bl(Wis=2, Int=-2)},
     "Snow Goblin": {"Warlord": _bl(Cha=2, Con=-2)},
-    "Orog": {"Pact": _bl(Cha=2, Str=-2), "Seer": _bl(Int=2, Wis=6, Dex=-2)},
+    "Orog": {"Pact": _bl(Cha=2, Str=-2), "Seer": _bl(Int=2, Wis=6, Str=-2, Dex=-2, Con=-2)},
     "Ogre": {"Pact": _bl(1, Cha=6, Str=-4, Dex=-2)},
-    "Minotaur": {"Mystic": _bl(Wis=4, Str=-2, Dex=-2)},
+    "Minotaur": {"Mystic": _bl(1, Wis=4, Str=-2, Dex=-2)},
     "Gith": {"Githyanki": _bl(Str=2), "Githzerai": _bl(Wis=2)},
 }
 RACE_MUST_CHOOSE = {"Gith": "Githyanki or Githzerai"}       # no "none" for these

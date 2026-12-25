@@ -8365,8 +8365,8 @@
     {
      "feat": "Cleave",
      "id": 6,
-     "how": "granted",
-     "level": 99,
+     "how": "general or bonus",
+     "level": null,
      "menu": "0"
     },
     {
@@ -9305,6 +9305,20 @@
      "id": 2644,
      "how": "general or bonus",
      "level": null,
+     "menu": "0"
+    },
+    {
+     "feat": "Circle Kick",
+     "id": 409,
+     "how": "granted",
+     "level": 99,
+     "menu": "0"
+    },
+    {
+     "feat": "Circle Kick",
+     "id": 1123,
+     "how": "granted",
+     "level": 99,
      "menu": "0"
     }
    ],
@@ -60130,6 +60144,13 @@
      "id": 2673,
      "how": "general or bonus",
      "level": 16,
+     "menu": "0"
+    },
+    {
+     "feat": "Ki Strike",
+     "id": 2672,
+     "how": "granted",
+     "level": 8,
      "menu": "0"
     }
    ],

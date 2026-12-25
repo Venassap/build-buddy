@@ -1868,7 +1868,8 @@ mkb.levels[1]["feats"]["bonus"] = D.feat_by_name["Discipline: Body (Novice)"]["i
 _mk = N.Geared(R.Planner(D, mkb), 30)
 check("Discipline: Body (Novice) grants Ki Barrier; naked = Wis mod as shield AC",
       [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"]])
-check("Circle Kick now comes with Martial Novice (Kenji)", "Circle Kick" in D.auto["disciplines"]["Martial"]["Novice"], True)
+check("Circle Kick comes with Martial Practitioner (the discipline's game text, 2026-12-25)",
+      ["Circle Kick" in D.auto["disciplines"]["Martial"][t] for t in ("Novice", "Practitioner")], [False, True])
 mkb.gear = {"Armour": {"name": "a", "base": "", "text": "Base Armor Class: 3"}}
 _mk = N.Geared(R.Planner(D, mkb), 30)
 check("...in light armour: 2/3 of it", [v for w, v in _mk.ac()[1] if w.startswith("Ki Barrier")], [_mk.mods["Wis"] * 2 // 3])
@@ -2152,7 +2153,7 @@ check("Wizard specialists: Good Hope, Improved Invisibility, Protection from Spe
       (_gh.saves["Will"], _gh.skills["Lore"], _gh.ab_bonus,
        _wz("Illusion", "Epic Spell Focus (Illusion)", "Improved Invisibility").concealment,
        _wz("Abjuration", "Greater Spell Focus (Abjuration)", "Protection from Spells").saves_vs, _te.ab_bonus, _te.abilities["Str"]),
-      (4, 4, 2, 55, ["+10 vs Spells"], 3, 1))
+      (4, 4, 2, 55, ["+10 vs Spells"], 3, 2))     # Str: 1 for the one focus here + the specialist's 1
 check("...and Good Hope for anyone else: +2, no AB", (_wz("Evocation", "Skill Focus (Lore)", "Good Hope").saves["Will"],
       _wz("Evocation", "Skill Focus (Lore)", "Good Hope").ab_bonus), (2, 0))
 
@@ -2285,8 +2286,8 @@ check("Cause of Vigilance at Vigilante 3: +3 Spot and +3 Listen (PGCC)", ([v for
       [v for w, v in _vv.skill("Listen")[1] if w.startswith("Cause")]), ([3], [3]))
 _ar = bardb([("Fighter", 30)]); _ar.levels[0]["feats"]["general"] = D.feat_by_name["Artist"]["id"]
 check("Artist: +2 Leadership too (PGCC)", [v for w, v in N.Numbers(R.Planner(D, _ar), 30).skill("Leadership")[1] if w == "Artist"], [2])
-check("Vindication 20: +6 Bluff / Intimidate, 10d6 Brutal Attack, no Ki Strike (PGCC: none up to Vigilante 14)",
-      ([v for w, v in _vn.skill("Bluff")[1] if w.startswith("Cause")], _vn.sneak_dice()[0], _vn.ki_strike()), ([6], 10, 0))
+check("Vindication 20: +6 Bluff / Intimidate, 10d6 Brutal Attack, +2 Ki Strike (game files, 2026-12-25)",
+      ([v for w, v in _vn.skill("Bluff")[1] if w.startswith("Cause")], _vn.sneak_dice()[0], _vn.ki_strike()), ([6], 10, 2))
 
 # Warlock page pass (2026-11-28)
 wlb = bardb([("Warlock", 30)])
@@ -2410,13 +2411,13 @@ _og.race = D.race_by_name["Human"]["id"]
 check("...a Bloodline means nothing for a race without one", R.Planner(D, _og).start_abilities()["Cha"], 10)
 _og.overrides = {"bloodline": "Seer"}
 _og.race = D.race_by_name["Orog"]["id"]
-check("Orog Seer: Str +2, Dex -2, Con +2, Int +2, Wis +2 (-4 + 6)", R.Planner(D, _og).race_abilities(),
-      {"Str": 2, "Dex": -2, "Con": 2, "Int": 2, "Wis": 2, "Cha": 0})
+check("Orog Seer: Str 0, Dex -2, Con 0, Int +2, Wis +2 (bloodlines.2da, 2026-12-25)", R.Planner(D, _og).race_abilities(),
+      {"Str": 0, "Dex": -2, "Con": 0, "Int": 2, "Wis": 2, "Cha": 0})
 check("...and it's saved with the build", R.Build.from_json(_og.to_json()).overrides.get("bloodline"), "Seer")
 _og.overrides = {"bloodline": "Fire Praetor"}
 _og.race = D.race_by_name["Fire Half-Giant"]["id"]
-check("Fire Half-Giant Fire Praetor: Str +2, Dex -4, Con +2, Cha +2", R.Planner(D, _og).race_abilities(),
-      {"Str": 2, "Dex": -4, "Con": 2, "Int": 0, "Wis": 0, "Cha": 2})
+check("Fire Half-Giant Fire Praetor: Str +2, Dex -4, Con +2, Wis +2, Cha +2 (bloodlines.2da)", R.Planner(D, _og).race_abilities(),
+      {"Str": 2, "Dex": -4, "Con": 2, "Int": 0, "Wis": 2, "Cha": 2})
 _og.race, _og.overrides = D.race_by_name["Gith"]["id"], {}
 check("Gith with no -yanki / -zerai: a reminder", [p.text for p in R.Planner(D, _og).problems() if "Gith" in p.text],
       ["Gith: pick Githyanki or Githzerai (under Race)."])
@@ -4675,5 +4676,47 @@ check("Sprint: the wiki's own examples (Fighter / Weapon Master 13 rounds, Sorce
        _sp([("Commoner", 30)], Con=10)[1]], ["13", "4", "5"])
 check("Studied enemies: Ranger 30 has 8 slots, 11 with a Wis modifier of 3",
       [dict(_pn([("Ranger", 30)], Wis=w).ranger_lines())["Studied enemies"].split()[0] for w in (8, 16)], ["8", "11"])
+
+# Wiki audit (2026-12-25): what the game files said otherwise
+_au = R.Build()
+_au.race, _au.overrides = D.race_by_name["Minotaur"]["id"], {"bloodline": "Mystic"}
+check("Minotaur Mystic: 1 more ECL (bloodlines.2da)", R.Planner(D, _au).bloodline()["ecl"], 1)
+check("Vampire: also Venom Immunity and Keen Sense (subraces.2da)",
+      {"Venom Immunity", "Keen Sense"} <= set(D.templates["templates"]["Vampire"]["feats"]), True)
+_vk = {lv: N.Numbers(R.Planner(D, vig("Cause of Vindication")), lv) for lv in (17, 18, 24)}
+check("Vigilante 7 / 8 / 14 (after Fighter 10): Ki Strike 0 / 1 / 2, named so in the unarmed attack",
+      ([_vk[lv].ki_strike() for lv in (17, 18, 24)],
+       [w for w, v in _vk[18].attack_unarmed()[1] if w.startswith("Ki Strike")]),
+      ([0, 1, 2], ["Ki Strike (Vigilante 8 and 14)"]))
+
+
+def _finn(race, base):
+    b = bardb([("Fighter", 30)])
+    b.race = D.race_by_name[race]["id"]
+    b.base.update({"Dex": 18, "Str": 8})
+    b.levels[0]["feats"]["general"] = D.feat_by_name["Weapon Finesse"]["id"]
+    b.gear = {"Main hand": {"name": "w", "base": base, "text": ""}}
+    return N.Geared(R.Planner(D, b), 30).weapon_attack()
+
+
+def _fin(race, base):
+    return any(w == "Dex (Weapon Finesse)" for w, v in _finn(race, base)["parts"])
+
+
+check("Weapon Finesse: a Halfling not with a rapier, longsword, scimitar or quarterstaff, yes with a short sword; a Human "
+      "with a rapier (baseitems.2da; the item window: 'Finesse Size: Medium')",
+      ([_fin("Lightfoot Halfling", x) for x in ("Rapier", "Longsword", "Scimitar", "Quarterstaff", "Short Sword", "Dagger")],
+       _fin("Human", "Rapier")), ([False] * 4 + [True] * 2, True))
+check("...and the Halfling's rapier says why",
+      any("too big for you to finesse" in x for x in _finn("Lightfoot Halfling", "Rapier")["notes"]), True)
+check("...a Large creature too with a katana (a smallest size, no largest)", _fin("Ogre", "Katana"), True)
+check("Maca: 1d8 (baseitems.2da)", G.weapons()["Maca"]["damage"], "1d8")
+_bw = [[x for x in _x.buff_items if x.name.startswith("Bless Weapon")][0].vs for _x in
+       (N.Buffed(R.Planner(D, bardb([("Paladin", 30)])), 30, state={"active": ["Bless Weapon (Paladin)"], "cl": c}) for c in (12, 13, 18))]
+check("Bless Weapon (Paladin): vs outsiders at caster level 13, dragons at 18 (the spell's text)", [len(x) for x in _bw], [1, 2, 3])
+_t0 = next(i for i in _geared([("Wizard", 30)], ["Skill Focus (Lore)"], buffs=["Tenser's Transformation"]).buff_items
+           if i.name == "Tenser's Transformation")
+check("Tenser's without Transmutation foci: no Str or Dex, Wizard level d6 HP (the spell's text)",
+      ([_t0.abilities.get(a, 0) for a in ("Str", "Dex")], _t0.temp_hp), ([0, 0], "30d6"))
 
 print(f"\n{passed} passed, {failed} failed")

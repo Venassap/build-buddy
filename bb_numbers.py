@@ -1305,10 +1305,10 @@ class Numbers:
         return v, why
 
     def ki_strike(self):
-        """Ki Strike: unarmed AB and damage +(Body tier - 1) for Monks; Vigilante +1 at 8, +2 at 14 (wiki; the feat text
-        says 7 / 13, the game data grants an old "Ki Strike +1" at 4 - to check); Improved Ki Strike +1 more."""
-        # PGCC (user, 2026-11-28, Fighter 10 / Vigilante 2-14, unarmed): AB = BAB + Str at every level, damage 1d3 + Str
-        # + Pugilist only - no Vigilante Ki Strike at all, whatever the wiki says; only the Monk's "Ki Strike" feat counts
+        """Ki Strike: unarmed AB and damage +(Body tier - 1) for Monks; Vigilante +1 at 8, +2 at 14; Improved Ki Strike
+        +1 more (the feat texts)."""
+        # game files, 2026-12-25: a Vigilante is now given this feat at 8 (cls_feat). Before that update there was none
+        # (PGCC, user, 2026-11-28, Vigilante 2-14 unarmed: BAB + Str only). The new one isn't tested in game yet
         vig = self.classes.get("Vigilante", 0)
         if not self.has("Ki Strike"):
             return 0
@@ -1460,7 +1460,9 @@ class Numbers:
                 out.append(f"Unarmed critical {f'{lo}-20' if lo < 20 else '20'} / x2" + (" (keen)" if gl.keen else "") +
                            (f" (+{gl.massive} massive)" if gl.massive else ""))
         if self.ki_strike():
-            out.append("Against damage reduction only your gloves' bonus counts, not Ki Strike's (feat text)")
+            out.append("Against damage reduction your gloves' bonus and Ki Strike's both count (Improved Ki Strike's text)"
+                       if self.has("Improved Ki Strike") else
+                       "Against damage reduction only your gloves' bonus counts, not Ki Strike's (feat text)")
         if self.has("Brawler"):
             n, why = self.brawler_attacks()
             # combat logs (user, 2026-11-27, BAB 25, +31 unarmed): naked and leather 31/26/21/16/31/26, full plate
@@ -1526,7 +1528,8 @@ class Numbers:
         if self.elegant_strike(None):
             parts.append(("Elegant Strike (Swashbuckler, at most Dex mod)", self.elegant_strike(None)))
         if self.ki_strike():
-            parts.append(("Ki Strike (Body tier - 1" + (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
+            parts.append(("Ki Strike (" + ("Body tier - 1" if self.monk_tier("Body") > 1 else "Vigilante 8 and 14") +
+                          (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
                           self.ki_strike()))
         if self.martial_ab():
             parts.append(("Martial discipline (Adept / Master; in the combat log, not on the character sheet)",
@@ -2443,6 +2446,8 @@ class Geared(Numbers):
         else:
             fin = self.has("Weapon Finesse") and self.size in w["finesse"] and self.mods["Dex"] > self.mods["Str"]
             parts.append(("Dex (Weapon Finesse)" if fin else "Str", self.mods["Dex"] if fin else self.mods["Str"]))
+            if self.has("Weapon Finesse") and w["finesse"] and self.size < min(w["finesse"]):
+                notes.append(f"A {w['name']} is too big for you to finesse: it uses Strength (the game's item table).")
         # the weapon's own bonus to hit: the highest of its Enhancement and Attack Bonus, including what buffs put
         # on the weapon (enhancement: Blade Thirst, GMW...; attack: Keen Edge, Elemental Weapon, Darkfire).
         # Only the enhancement adds damage. They don't stack with each other.
