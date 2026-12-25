@@ -1142,5 +1142,8 @@ Every feat was added to a build to see whether any number moved, and every note 
 - Race alignments, all wiki race pages against Build Buddy (2026-12-25): the only gap was Fey'ri (non-good), now checked. Heritage limits
   (Archon, Eladrin, Abyssal, Infernal, Rakshasa) were right.
 - 31 Drow Wizard: spell resistance 13 at 2, 15 at 4, then +1 a level up to 26, and 26 at 30: match.
-- 32 the same Drow with a longsword: no penalty (Weapon Proficiency (Elf)): match. Open: its list at level 2 has no Weapon Proficiency
-  (Whip), though the race table (race_feats.json) gives it and the wiki says Drow wield whips without a penalty.
+- 32 the same Drow with a longsword: no penalty (Weapon Proficiency (Elf)): match. Its list at level 2 has no Weapon Proficiency
+  (Whip), but it wields a whip without a penalty (at 30: +18 = 15 + 1 + 2), as the wiki says: match.
+  Goblin Wizard 2 with a spear: no penalty; Aquatic Elf Wizard 2 with a longsword: -8: match, as do HP, saves and both feat lists. The
+  Goblin's list also shows Weapon Proficiency (Maca), which its Primitive one covers. Its sheet AC is 10 with Dex 10: Small's +1 AC is
+  hidden like Large's -1 (label fixed). It has Greater Skill Affinity (Move Silently): test 33's Goblin is +4 by feat (files), not +2.

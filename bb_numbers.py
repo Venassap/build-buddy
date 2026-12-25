@@ -2221,9 +2221,10 @@ class Geared(Numbers):
         md = g.max_dex()
         parts.append((f"Dex (armour max {md})", md) if dex > md else ("Dex", dex))
         # PGCC (user, 2026-12-25), Ogre, Dex 16, Barkskin +3: sheet 18, but a wolf's critical was confirmed with 14 while the Ogre
-        # was flat-footed (18 - Dex 3 = 15): the Large -1 counts in combat and isn't on the sheet, like its -1 AB. Small: not seen.
+        # was flat-footed (18 - Dex 3 = 15): the Large -1 counts in combat and isn't on the sheet, like its -1 AB.
+        # Small is hidden too: a Goblin with Dex 10 shows AC 10 (user, PGCC 2026-12-25).
         if size_mod(self.p):
-            parts.append(("Small stature" if size_mod(self.p) > 0 else "Large stature (not on the character sheet)", size_mod(self.p)))
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)", size_mod(self.p)))
         for t in self.p.race_traits():          # Ogre, Troglodyte: "+2 Armor Bonus (Other)" (wiki; PGCC, user, 2026-12-25: Ogre)
             if t.get("ac"):
                 parts.append((f"{self.p.race()['name']} (tough hide)", t["ac"]))

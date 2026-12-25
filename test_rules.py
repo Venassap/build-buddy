@@ -5148,4 +5148,20 @@ check("PGCC tests 31, 32: Drow Wizard 2 / 4 / 30, longsword: AB, saves and spell
       [(_shown(n.weapon_attack()["parts"]), [x[1] for x in n.saves()], n.spell_resistance()[0]) for n in _t32.values()],
       [(2, [2, 0, 2], 13), (3, [3, 1, 3], 15), (16, [13, 11, 16], 26)])
 
+# PGCC test 32 (user, 2026-12-25): Wizard 2 Goblin with a spear (no penalty; sheet AC 10, so Small's +1 is hidden) and Aquatic Elf with a
+# longsword (-8); the Drow at 30 with a whip (Attack Bonus +2, 4 slashing): no penalty
+def _t32w(race, weapon, lv, text="", **base):
+    b = _nb([("Wizard", lv)], [], level=lv, **base).p.b
+    b.race, b.gear = D.race_by_name[race]["id"], {"Main hand": {"name": weapon, "base": weapon, "text": text}}
+    n = N.Geared(R.Planner(D, b), lv)
+    w = n.weapon_attack()
+    return n.hp()[0], _shown(n.ac()[1]), [x[1] for x in n.saves()], _shown(w["parts"]), w["damage"], bool(w["notes"] and "Not prof" in w["notes"][0])
+check("PGCC test 32: Goblin with a spear, as the sheet shows it", _t32w("Goblin", "Spear", 2, Str=12, Dex=8, Con=16, Int=18, Wis=8, Cha=8),
+      (14, 10, [3, 0, 2], 1, "1d6 +0", False))
+check("PGCC test 32: Aquatic Elf with a longsword: -8", _t32w("Aquatic Elf", "Longsword", 2, Str=12, Dex=8, Con=16, Int=18, Wis=8, Cha=8),
+      (16, 9, [4, -1, 2], -6, "1d8 +1", True))
+check("PGCC test 32: Drow with a whip: no penalty",
+      _t32w("Drow", "Whip", 30, "Attack Bonus: +2\nDamage Bonus: Slashing 4 Damage", Str=12, Dex=8, Con=16, Int=18, Wis=8, Cha=8)[3:],
+      (18, "1d2 +1", False))
+
 print(f"\n{passed} passed, {failed} failed")
