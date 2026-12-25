@@ -571,7 +571,7 @@ class Numbers:
     def ac(self):
         parts = [("Base", 10), ("Dex", self.mods["Dex"])]
         if size_mod(self.p):
-            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", size_mod(self.p)))
+            parts.append((size_name(self.p) + " stature (not on the character sheet)", size_mod(self.p)))
         if self.has("Armor Skin"):
             parts.append(("Armor Skin (natural)", 2))
         if R.rdd_natural_ac(self.classes.get("Dragon Disciple", 0)):
@@ -1522,7 +1522,7 @@ class Numbers:
             bab = max(bab, self.fighter_bab())
         parts = [("Base attack bonus", bab)]
         if size_mod(self.p):
-            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
+            parts.append((size_name(self.p) + " stature (not on the character sheet)",
                           size_mod(self.p)))
         for x in items:
             if getattr(x, "ab_bonus", 0):
@@ -1611,7 +1611,7 @@ class Numbers:
             parts.append(("Improved Keen Sense (Keen Senses from race and class)", 2))
         if name in SIZE_SKILLS and size_mod(self.p):
             # not on the sheet: PGCC (user, 2026-12-25), Gloaming, Dex 10, Wis 6: Hide 0, Listen -2, Move Silently 4 (its feat)
-            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)", 4 * size_mod(self.p)))
+            parts.append((size_name(self.p) + " stature (not on the character sheet)", 4 if size_mod(self.p) > 0 else -4))
         replaced = {REPLACES[f] for f in self.feats if f in REPLACES}
         for f in sorted(self.feats):
             if f in replaced:
@@ -1713,8 +1713,19 @@ def creature_size(planner):
     return 3
 
 
+def is_tiny(planner):
+    """An Imp: its feat says Small Stature, but its hidden size bonus is Tiny's +2 (base game; the wiki says Tiny Stature). PGCC (user,
+    2026-12-25): Dex 10, sheet AC 10; a rat's 11 missed and its 12 hit, so AC 12. The AB is the base game's same +2, not seen. Its
+    weapons and unarmed 1d2 go by Small here (the sheet's 1d2; weapons not seen)."""
+    return (planner.race() or {}).get("name") == "Imp"
+
+
 def size_mod(planner):
-    return {2: 1, 4: -1}.get(creature_size(planner), 0)
+    return 2 if is_tiny(planner) else {2: 1, 4: -1}.get(creature_size(planner), 0)
+
+
+def size_name(planner):
+    return "Tiny" if is_tiny(planner) else "Small" if size_mod(planner) > 0 else "Large"
 
 
 WOUND = r"(?:bleeding wound|wounding)\s+DC\s*=?\s*(\d+)"      # in game: "On Hit: Bleeding Wound DC=22"
@@ -2225,7 +2236,7 @@ class Geared(Numbers):
         # was flat-footed (18 - Dex 3 = 15): the Large -1 counts in combat and isn't on the sheet, like its -1 AB.
         # Small is hidden too: a Goblin with Dex 10 shows AC 10, but a rat's 10 missed it twice (user, PGCC 2026-12-25).
         if size_mod(self.p):
-            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)", size_mod(self.p)))
+            parts.append((size_name(self.p) + " stature (not on the character sheet)", size_mod(self.p)))
         for t in self.p.race_traits():          # Ogre, Troglodyte: "+2 Armor Bonus (Other)" (wiki; PGCC, user, 2026-12-25: Ogre)
             if t.get("ac"):
                 parts.append((f"{self.p.race()['name']} (tough hide)", t["ac"]))
@@ -2667,7 +2678,7 @@ class Geared(Numbers):
         if self.mounted() and w["name"] in ("Longbow", "Heavy Crossbow"):
             parts.append((f"{w['name']} while mounted", -8))
         if size_mod(self.p):
-            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)",
+            parts.append((size_name(self.p) + " stature (not on the character sheet)",
                           size_mod(self.p)))
         # game text: "attacks made with throwing weapons"; a sling (group Thrown, but it shoots bullets) isn't tested
         if self.has("Good Aim") and "Thrown" in w["groups"] and w["name"] != "Sling":

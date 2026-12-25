@@ -1153,3 +1153,7 @@ Every feat was added to a build to see whether any number moved, and every note 
   Damage Vulnerability (Bludgeoning) 10%: added. Kenku's feats, skills and sheet match.
   Small's +4 Hide / Listen / Spot / Move Silently (wiki) isn't on the Gloaming's sheet: labelled so. That it counts in the rolls, like the
   hidden AC and AB, hasn't been seen in game.
+- 35 Green Hag Wizard 2: sheet, skills (Bluff and Leadership +4, not feats: fixed), SR 16, 5 damage absorbed; dialog 5/+2: match.
+- 36 Imp Wizard 2: sheet, skills, SR 10, 20 fire absorbed, dialog 5/+1 and regeneration 2: match. The feat is Small Stature, but a rat's 11
+  missed and 12 hit: AC 12, Tiny's +2 (was +1: fixed, AB too by the base game's rule, not seen). Open: both show an effect "Damage
+  Immunity Increased" on the sheet; which kind isn't known (both have Venom Immunity).

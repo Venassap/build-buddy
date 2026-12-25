@@ -3656,7 +3656,7 @@ check("wiki: Githyanki and Githzerai get their own feats",
                           "Skill Affinity (Concentration)") if _raced("Gith", blood=x).has(f)) for x in ("Githyanki", "Githzerai")],
       [["Improved Combat Casting", "Skill Affinity (Intimidate)"], ["Skill Affinity (Concentration)", "Still Mind (Githzerai)"]])
 check("wiki: Green Hag +4 Bluff and Leadership",
-      (dict(_raced("Green Hag").skill("Bluff")[1]).get("Greater Skill Affinity (Bluff)"),
+      (dict(_raced("Green Hag").skill("Bluff")[1]).get("Green Hag"),
        dict(_raced("Green Hag").skill("Leadership")[1]).get("Green Hag")), (4, 4))
 check("wiki: a Shadovar can't be a Druid (a Wizard is fine)",
       [any("Shadovar can't be a Druid" in x.text for x in _raced("Shadovar", c).p.problems()) for c in ("Druid", "Wizard")], [True, False])
@@ -5183,5 +5183,23 @@ check("PGCC tests 33, 34: their skills (Gloaming's screenshot stops at Move Sile
 check("PGCC tests 33, 34: a Gloaming isn't immune to sleep, an Avariel is; Hollow Bones: 10% more bludgeoning damage",
       ([x[0].has("Immunity To Sleep") for x in (_t33g, _t33a)],
        [any("Vulnerable: Bludgeoning 10%" in y for y in x[0].other_lines()) for x in (_t33g, _t33a, _t33k)]), ([False, True], [False, True, True]))
+
+# PGCC tests 35 and 36 (user, 2026-12-25): Wizard 2 Green Hag and Imp: sheets, skills, and the Imp's AC 12 in combat (a 11 missed, a 12 hit)
+def _t35(race, *scores):
+    b = _nb([("Wizard", 2)], [], level=2, **dict(zip(("Str", "Dex", "Con", "Int", "Wis", "Cha"), scores))).p.b
+    b.race = D.race_by_name[race]["id"]
+    n = N.Geared(R.Planner(D, b), 2)
+    return n, (n.hp()[0], _shown(n.ac()[1]), [x[1] for x in n.saves()], _shown(n.attack_unarmed()[1]), n.spell_resistance()[0]), \
+        [_shown(dict(n.all_skills())[s][1]) for s in _t33s]
+_t35h, _t35i = _t35("Green Hag", 12, 8, 16, 18, 8, 8), _t35("Imp", 12, 8, 16, 18, 8, 8)
+check("PGCC test 35: Green Hag's sheet", _t35h[1:], ((14, 8, [3, -2, 3], 2, 16),
+      [4, 4, 1, 3, 4, 1, 0, -2, 0, 4, 4, 0, 4, -2, -2, 0, -2, 0, 4, 0, 0]))
+check("PGCC test 36: Imp's sheet", _t35i[1:], ((14, 10, [3, 0, 2], 0, 10),
+      [4, 1, -1, 3, 4, -1, -1, 0, 1, 1, 4, -1, 4, 0, 0, 1, 0, -1, 4, -1, 1]))
+check("PGCC test 36: the Imp's AC in combat is 12: Tiny's +2", _t35i[0].ac()[0], 12)
+check("PGCC tests 35, 36: damage reduction, resistance, regeneration; the Hag's Bluff isn't a feat",
+      ([any(w in x for x in n.other_lines()) for n, w in ((_t35h[0], "Damage reduction 5/+2"), (_t35i[0], "Damage reduction 5/+1"),
+                                                          (_t35i[0], "Fire 20/-"), (_t35i[0], "Regeneration +2"))],
+       _t35h[0].has("Greater Skill Affinity (Bluff)")), ([True] * 4, False))
 
 print(f"\n{passed} passed, {failed} failed")
