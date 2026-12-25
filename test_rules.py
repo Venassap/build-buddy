@@ -4986,4 +4986,13 @@ check("PGCC test 22: Good Hope: saves 16 / 12 / 18, AB +16/+11; with 16 Leadersh
       [([x[1] for x in n.saves()], n.attack_unarmed()[2], g.skills["Lore"], g.dmg_bonus) for n, g in _t22x],
       [([16, 12, 18], "+16/+11", 2, []), ([17, 13, 19], "+17/+12", 3, ["1 Magical"])])
 
+# PGCC test 23 (user, 2026-12-25): Human Warlock 9 with Pact (Unseelie Fey), then 10 with the Greater Pact: sheets and feat lists
+_t23 = _nb([("Warlock", 10)], [], level=10, Str=10, Dex=14, Con=14, Int=14, Wis=8, Cha=18).p.b
+for _lv, _f in ((5, "Pact (Unseelie Fey)"), (10, "Greater Pact (Unseelie Fey)")):
+    _t23.levels[_lv - 1]["feats"]["bonus"] = D.feat_by_name[_f]["id"]
+check("PGCC test 23: Unseelie Fey Warlock 9 / 10: Wild Shape with the Pact, Beguiling Influence with the Greater; HP, saves, AC, AB",
+      [(n.has("Wild Shape"), n.has("Beguiling Influence"), n.hp()[0], [x[1] for x in n.saves()], n.ac()[0], n.attack_unarmed()[2])
+       for n in (N.Geared(R.Planner(D, _t23), lv) for lv in (9, 10))],
+      [(True, False, 72, [5, 8, 5], 12, "+8/+3"), (True, True, 80, [5, 9, 6], 12, "+9/+4")])
+
 print(f"\n{passed} passed, {failed} failed")

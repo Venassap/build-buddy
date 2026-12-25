@@ -1115,3 +1115,5 @@ Every feat was added to a build to see whether any number moved, and every note 
   AC, AB. Its lasting "Skill Increased" effect fits the specialist's +10 Bluff and Perform (skill totals not seen).
 - 22 Enchantment Wizard 30, Epic Spell Focus, Good Hope: +2 saves and skills with little Leadership; with 16 ranks +3, and +1 AB and +1
   Magical damage (was physical here: fixed). The +4 / +2 at 30 ranks not seen (a pure Wizard stops at 16).
+- 23 Warlock 9 with Pact (Unseelie Fey): Wild Shape in the feat list; at 10 with the Greater Pact Beguiling Influence too: match, as do
+  the whole feat lists, HP, saves, AC and AB. (The Greater Pact replaces the first one in the list.)
