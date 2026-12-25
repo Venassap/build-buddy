@@ -2144,6 +2144,8 @@ class Geared(Numbers):
             if any(x.lower() in (off.name + " " + str(off.base)).lower() for x in self.G.SPECIAL_OFFHAND):
                 return val // 2, "Parry (half, special off-hand)"
             return 0, "Parry needs an empty off-hand"
+        if self.twohand_mode(w):    # PGCC (user, 2026-12-25): katana with -twohand on, the Parry AC drops
+            return 0, "Parry's shield AC is off while -twohand is on: tick One-handed (-twohand off) in Buffs to get it"
         fb = self.fighter_item_bonus("shield")   # Fighter levels add their shield AC to Parry (PGCC: 33 ranks, Fighter 30: +9)
         return val + fb, f"Parry ({how}" + (f" + Fighter {fb})" if fb else ")")
 
@@ -2214,8 +2216,6 @@ class Geared(Numbers):
                              + "; Divine Shield's dodge AC is cut by it.")
         elif pv > shield_total:
             parts.append((pwhy, pv))
-            if self.twohand_mode(g.weapon("Main hand")):       # wiki Skill changes page; a club kept it in game
-                notes.append("Parry's shield AC doesn't count while -twohand is on (the wiki; not checked in game yet).")
         elif shield_total:
             parts.append((f"Shield ({shield_what})", shield_total))
         if kwhy and not kb:

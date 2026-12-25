@@ -4723,6 +4723,11 @@ check("Tenser's without Transmutation foci: no Str or Dex, Wizard level d6 HP (t
 _pk = lambda base, *f: _geared([("Rogue", 30)], f, {"Main hand": base}, {"Parry": 30}).parry_ac()[0]
 check("PGCC: Rogue 30, Parry 30: +4 with a dagger or a club, none with a battleaxe without the proficiency",
       [_pk("Dagger"), _pk("Club"), _pk("Battleaxe")], [4, 4, 0])
+_pt = lambda *on: _geared([("Rogue", 30)], ["Weapon Proficiency (exotic)"], {"Main hand": "Katana"}, {"Parry": 30}, on)
+check("PGCC: a katana with -twohand on has no Parry AC and says why; +4 and 4 more AC with it off",
+      ([_pt(*on).parry_ac()[0] for on in ((), ("One-handed (-twohand off)",))],
+       _pt("One-handed (-twohand off)").ac()[0] - _pt().ac()[0], any("-twohand is on" in str(x) for x in _pt().ac())),
+      ([0, 4], 4, True))
 _dv = lambda split, *f: [x.split(" (")[0] for x in _geared(split, ("Divine Might",) + f, {"Main hand": "Greatsword"},
                          buffs=["Divine Might"], Cha=28).weapon_attack("Main hand")["extra"] if "Divine (" in x]
 check("PGCC: Divine Might two-handed, Cha +9: 13; Paladin 29 with the Epic Oath of Vengeance 16, and 2 always",
