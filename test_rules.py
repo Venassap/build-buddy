@@ -4952,4 +4952,16 @@ check("PGCC: ...physical immunity 12% at Ranger 28, 14% at 30",
       [[f"{t} {v}%" for t in ("Bludgeoning", "Piercing", "Slashing")] for v in (12, 14)])
 check("PGCC: a Highlander has Dual-Wield in the feat list", _hi([]).has("Dual-Wield"), True)
 
+# PGCC test 21 (user, 2026-12-25): Human Cleric 6 / Rogue 1, Seeker: "Sneak Attack (+1d6)" and "Improved Sneak Attack II" in the feat
+# list; Human Barbarian 10 / Cleric 3, Warpriest: no damage reduction in the log, AC 10 with +1 dodge (Barbarian Dodge)
+_t21 = _nb([("Rogue", 1), ("Cleric", 6)], ["Path of the Seeker"], level=7, Str=15, Dex=10, Con=12, Int=14, Wis=17)
+check("PGCC test 21: Seeker Cleric 6 / Rogue 1: 3d6 sneak, HP 63, saves 6 / 4 / 8, AC 10",
+      (_t21.sneak_dice()[0], _t21.hp()[0], [x[1] for x in _t21.saves()], _t21.ac()[0]), (3, 63, [6, 4, 8], 10))
+_t21 = _nb([("Barbarian", 10), ("Cleric", 3)], ["Toughness"], level=13, Str=19, Dex=9, Con=16, Wis=15)
+_t21.p.b.levels[10]["feats"]["path"] = D.feat_by_name["Path of the Warpriest"]["id"]
+_t21 = N.Buffed(R.Planner(D, _t21.p.b), 13)
+check("PGCC test 21: Warpriest Cleric 3 / Barbarian 10: HP 196, saves 13 / 3 / 8, AC 10, no damage reduction",
+      (_t21.hp()[0], [x[1] for x in _t21.saves()], _t21.ac()[0], [f for f in _t21.feats if f.startswith("Damage Reduction")]),
+      (196, [13, 3, 8], 10, []))
+
 print(f"\n{passed} passed, {failed} failed")

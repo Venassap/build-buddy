@@ -1108,3 +1108,6 @@ Every feat was added to a build to see whether any number moved, and every note 
   buff, as it did with Aid and Blade Thirst (2026-11-26).
 - Same Ranger has Dual-Wield; the Marksman of 2026-12-25 didn't. So: all Rangers but Marksmen list it (Warden not seen), only Skirmishers
   get its effect.
+- 21 Seeker Cleric 6 / Rogue 1: Sneak Attack (+1d6) and Improved Sneak Attack II (1 per 3 Cleric levels): match. Warpriest Cleric 3 /
+  Barbarian 10: no damage reduction in the log: match. HP, saves, AC, AB of both: match. Their lists also show Weapon Proficiency (Whip)
+  (Rogue) and (Heavy Flail) (Barbarian; the Highlander Ranger too), free: Build Buddy counts both weapons as usable already.
