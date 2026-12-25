@@ -4964,4 +4964,15 @@ check("PGCC test 21: Warpriest Cleric 3 / Barbarian 10: HP 196, saves 13 / 3 / 8
       (_t21.hp()[0], [x[1] for x in _t21.saves()], _t21.ac()[0], [f for f in _t21.feats if f.startswith("Damage Reduction")]),
       (196, [13, 3, 8], 10, []))
 
+# PGCC test 22 (user, 2026-12-25): Human Wizard 30, Illusion with Epic Spell Focus: "Improved Invisibility [55%]" in the log
+_t22 = _nb([("Wizard", 30)], [], level=30, Str=12, Dex=8, Con=16, Int=25, Wis=8, Cha=8).p.b
+_t22.school = "Illusion"
+for _i, _f in enumerate(("Epic Spell Focus (Illusion)", "Armor Skin")):
+    _t22.levels[20 + 3 * _i]["feats"]["x"] = D.feat_by_name[_f]["id"]
+_t22.buffs = {"active": ["Improved Invisibility"]}
+_t22 = N.Buffed(R.Planner(D, _t22), 30)
+check("PGCC test 22: Illusion Wizard 30: Improved Invisibility 55%, HP 210, saves 14 / 10 / 16, AC 11, AB +16/+11",
+      (_ni(_t22, "Improved Invisibility").concealment, _t22.hp()[0], [x[1] for x in _t22.saves()], _t22.ac()[0], _t22.attack_unarmed()[2]),
+      (55, 210, [14, 10, 16], 11, "+16/+11"))
+
 print(f"\n{passed} passed, {failed} failed")

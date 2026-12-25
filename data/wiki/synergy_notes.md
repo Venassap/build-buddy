@@ -1111,3 +1111,5 @@ Every feat was added to a build to see whether any number moved, and every note 
 - 21 Seeker Cleric 6 / Rogue 1: Sneak Attack (+1d6) and Improved Sneak Attack II (1 per 3 Cleric levels): match. Warpriest Cleric 3 /
   Barbarian 10: no damage reduction in the log: match. HP, saves, AC, AB of both: match. Their lists also show Weapon Proficiency (Whip)
   (Rogue) and (Heavy Flail) (Barbarian; the Highlander Ranger too), free: Build Buddy counts both weapons as usable already.
+- 22 Illusion Wizard 30, Epic Spell Focus: Improved Invisibility 55% (log; concealment 59 min, invisibility 29 min): match, as do HP, saves,
+  AC, AB. Its lasting "Skill Increased" effect fits the specialist's +10 Bluff and Perform (skill totals not seen).
