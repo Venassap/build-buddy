@@ -2641,10 +2641,11 @@ class Geared(Numbers):
         if not self.proficient(w):
             # wiki Weapons page and the combat log (user, 2026-11-28): "Weapon Proficiency Penalty [-8]"; a Damask Cavalry
             # Hammer rolled +22 / +17 / +12 against a Damask Warhammer's +30 / +25 / +20 - -8 in all, replacing the
-            # base game's -4 (which is what the character sheet shows: Vrigdish's double axe, 2026-11-22)
-            parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + "; Arelith: the sheet shows -4)", -8))
+            # base game's -4. The sheet shows the whole -8 (PGCC, user, 2026-12-25: Wizard 7 with a Maca, 3 + 1 - 8 = -4); on
+            # 2026-11-22 it was 4 higher for Vrigdish's enchanted double axe, why isn't known
+            parts.append(("Not proficient (" + ", ".join(w.get("proficiency", [])[:1]) + "; Arelith)", -8))
             notes.append(f"Not proficient with the {w['name']}: " + ", ".join(w.get("proficiency", [])) +
-                         " - -8 AB in combat (the sheet shows -4) and no special abilities.")
+                         ": -8 AB and no special abilities.")
         dr = it.sure_strike if it.sure_strike > bypass else 0
         if dr:
             notes.append(f"Beats damage reduction up to +{dr}" + (" (Sure Striking)" if it.sure_strike > weapon_ab else "")

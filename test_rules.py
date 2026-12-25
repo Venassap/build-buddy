@@ -5000,4 +5000,11 @@ check("PGCC test 24: Dragon Disciple: no Search class skill", "Search" in D.clas
 
 check("PGCC test 24: Harper Mage: no Use Traps class skill", "Use Traps" in D.class_by_name["Harper Mage"]["class_skills"], False)
 
+# PGCC test 25 (user, 2026-12-25): Human Wizard 7, Str 12, Maca, not proficient: sheet "1-8 + 1 (Critical: 20 / x3)" and AB -4
+_t25 = _nb([("Wizard", 7)], ["Iron Will"], _held("Maca"), level=7, Str=12, Dex=8, Con=16, Int=19, Wis=8, Cha=8)
+_t25w = _t25.weapon_attack()
+check("PGCC test 25: Maca 1d8, not proficient -8 AB; HP 49, saves 5 / 1 / 6, AC 9",
+      (_t25w["damage"], _t25w["crit"], sum(v for _, v in _t25w["parts"]), _t25.hp()[0], [x[1] for x in _t25.saves()], _t25.ac()[0]),
+      ("1d8 +1", "20 / x3", -4, 49, [5, 1, 6], 9))
+
 print(f"\n{passed} passed, {failed} failed")
