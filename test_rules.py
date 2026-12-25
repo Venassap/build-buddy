@@ -5027,4 +5027,29 @@ check("PGCC: an Ogre can't two-hand a katana: 1-10 + 2 at Str 14, with -twohand 
       (_t26(2, _held("Katana")).weapon_attack()["damage"], _nb([("Fighter", 2)], [], _held("Katana"), level=2, Str=14).weapon_attack()["damage"]),
       ("1d10 +2", "1d10 +3"))
 
+# weapons a race can't hold, or not together (the user, 2026-12-25: warn beginners; sizes as the user explained them; Monkey Grip: feat text)
+def _hold(race, main, off=None, feats=()):
+    b = _nb([("Fighter", 30)], feats, _held(main, off)).p.b
+    b.race = D.race_by_name[race]["id"]
+    return N.Buffed(R.Planner(D, b), 30)
+_bad = lambda *a: len(_hold(*a).hand_problems())
+check("Hands: fine: Human greatsword; longsword and shield; two short swords; sling and shield; spear and shield; Ogre greatsword and shield; "
+      "Ogre Colossal Sword; Halfling longsword, shortbow",
+      [_bad("Human", "Greatsword"), _bad("Human", "Longsword", "Large Shield"), _bad("Human", "Short Sword", "Short Sword"),
+       _bad("Human", "Sling", "Small Shield"), _bad("Human", "Spear", "Large Shield"), _bad("Ogre", "Greatsword", "Large Shield"),
+       _bad("Ogre", "Colossal Sword"), _bad("Lightfoot Halfling", "Longsword"), _bad("Lightfoot Halfling", "Shortbow")], [0] * 9)
+check("Hands: warned: Human greatsword and shield, Colossal Sword, longbow and shield, double axe and dagger; Ogre Colossal Sword and shield; "
+      "Halfling greatsword, longsword and shield, tower shield",
+      [_bad("Human", "Greatsword", "Large Shield"), _bad("Human", "Colossal Sword"), _bad("Human", "Longbow", "Small Shield"),
+       _bad("Human", "Double Axe", "Dagger"), _bad("Ogre", "Colossal Sword", "Large Shield"), _bad("Lightfoot Halfling", "Greatsword"),
+       _bad("Lightfoot Halfling", "Longsword", "Small Shield"), _bad("Lightfoot Halfling", "Dagger", "Tower Shield")], [1] * 8)
+_mg = lambda *a: [v for w, v in _hold(*a, ["Monkey Grip"]).weapon_attack()["parts"] if w == "Monkey Grip"]
+check("Monkey Grip: greatsword and shield, or a Colossal Sword, at -2 AB; nothing for a longsword; still no bow with a shield",
+      ([_bad(*a, ["Monkey Grip"]) for a in (("Human", "Greatsword", "Large Shield"), ("Human", "Colossal Sword", None),
+                                            ("Human", "Longbow", "Small Shield"), ("Human", "Greatsword", "Dagger"))],
+       _mg("Human", "Greatsword", "Large Shield"), _mg("Human", "Colossal Sword", None), _mg("Human", "Longsword", "Large Shield")),
+      ([0, 0, 1, 1], [-2], [-2], []))
+check("Hands: the warning is in the build's Problems, also for a weapon with only a type picked",
+      any("needs both hands" in x.text for x in _hold("Human", "Greatsword", "Large Shield").p.problems()), True)
+
 print(f"\n{passed} passed, {failed} failed")

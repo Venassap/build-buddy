@@ -1496,7 +1496,7 @@ class Planner:
         if used > total:
             out.append(Problem(MAX_LEVEL, "error", f"Skills use {used} points; the build has {total}.", "skills"))
         out.extend(self.skill_requirement_problems())
-        if any((v or {}).get("text") or (v or {}).get("name") for v in (b.gear or {}).values()) and last:
+        if any((v or {}).get("text") or (v or {}).get("name") or (v or {}).get("base") for v in (b.gear or {}).values()) and last:
             import bb_numbers as N                      # gear: restrictions and Use Magic Device
             for kind, text in N.Geared(self, MAX_LEVEL).gear_problems():
                 out.append(Problem(MAX_LEVEL, kind, text, "gear"))

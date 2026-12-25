@@ -1126,3 +1126,6 @@ Every feat was added to a build to see whether any number moved, and every note 
   Katana with Weapon Finesse: Dex: match. Physical immunity: 1 of 8 absorbed, in the log only, not in the effects list: fits 5% (at least 1).
   The katana's damage is Str x 1 with -twohand on or off: a Large creature can't two-hand a Medium weapon (fixed; tested with the katana,
   applied to the other Medium -twohand weapons too). Open: the Maca's window says "Additional Property: Two-hand Medium -...", and the Maca isn't on our list.
+- Warnings for weapons a race can't hold (asked for by the user, 2026-12-25): `hand_problems()`. Not warned about, for want of a source: the
+  Magic Staff, Lance and spears with a shield. Monkey Grip (feat text, not tested): -2 AB when it's what lets you hold the weapon, and the
+  off-hand weapon counts as light. Its -1 dodge AC with a tower shield for small races isn't counted.

@@ -1972,9 +1972,48 @@ class Geared(Numbers):
             mb.append((self.spirit_shield_sr(), "Spirit Shield"))
         return max([(it.sr, it.name or it.slot) for it in self.gear.all_items()] + mb + [(0, "")])
 
+    # bows and crossbows need both hands (slings and thrown weapons don't)
+    BOTH_HANDS_RANGED = {"Longbow", "Shortbow", "Heavy Crossbow", "Light Crossbow"}
+
+    def monkey_grip(self, w):
+        """Is Monkey Grip what lets the character hold this main-hand weapon? Feat text: melee weapons two sizes larger
+        than you, or a two-handed weapon with a shield, at -2 AB."""
+        if not self.has("Monkey Grip") or set(w["groups"]) <= {"Missile", "Thrown"}:
+            return False
+        return w["size"] == self.size + 2 or (w["size"] == self.size + 1 and not w["double"] and bool(self.gear.shield()))
+
+    def hand_problems(self):
+        """Weapons this creature can't hold, or can't hold together. A weapon of your own size or smaller fits in one hand, one
+        size larger needs both, more is too big (base game; the user, 2026-12-25: an Ogre's greatsword is a Human's longsword, a
+        Colossal Sword its greatsword); double weapons, bows and crossbows need both. Monkey Grip: its feat text."""
+        out, g = [], self.gear
+        main, off = g.weapon("Main hand"), g.weapon("Off hand")
+        who = (self.p.race() or {}).get("name", "your race")
+        big = {2: "small", 3: "medium-sized", 4: "large"}[self.size]
+        if main:
+            ranged = set(main["groups"]) <= {"Missile", "Thrown"}
+            name = main["name"]
+            if main["size"] > self.size + 1 and not self.monkey_grip(main):
+                out.append(("error", f"{name}: too big for {who} ({big}) to hold" +
+                            (". The Monkey Grip feat would allow it, at -2 AB." if main["size"] == self.size + 2 and not ranged else ".")))
+            elif g.worn("Off hand"):
+                both = main["double"] or name in self.BOTH_HANDS_RANGED or (main["size"] > self.size and not ranged)
+                if both and not (self.monkey_grip(main) and main["size"] == self.size + 1):
+                    held = g.shield() or (off or {}).get("name") or g.items["Off hand"].name or "off-hand item"
+                    why = "it's a double weapon" if main["double"] else "it's a bow or crossbow" if ranged else \
+                        f"it's two-handed for {who} ({big})"
+                    grip = " The Monkey Grip feat would allow the shield, at -2 AB." if g.shield() and not ranged and \
+                        not main["double"] and main["size"] == self.size + 1 else ""
+                    out.append(("error", f"{name} needs both hands ({why}), so you can't hold the {held} too.{grip}"))
+        if off and (off["size"] > self.size or off["double"] or off["name"] in self.BOTH_HANDS_RANGED):
+            out.append(("error", f"{off['name']} in the off hand: it needs both hands for {who} ({big})."))
+        if g.shield() == "Tower Shield" and self.size == 2 and not self.has("Monkey Grip"):
+            out.append(("error", f"Tower Shield: too big for {who} (small). The Monkey Grip feat would allow it, at -1 dodge AC."))
+        return out
+
     def gear_problems(self):
         """[(kind, text)] for items this build can't use, and the UMD it would need."""
-        out = []
+        out = self.hand_problems()
         umd = None
         asf, _ = self.spell_failure()
         arcane = [n for n in self.classes if any(k["name"] == n and k["arcane"] and k["caster"] for k in self.d.classes.values())]
@@ -2595,6 +2634,8 @@ class Geared(Numbers):
         two_handed = w["size"] > self.size and not w["double"] and not set(w["groups"]) <= {"Missile", "Thrown"}
         if two_handed:      # Arelith (wiki Weapons page; user: on the sheet and in the combat rolls). Not for
             parts.append(("Two-handed weapon (Arelith; always in the combat log, often not on the sheet)", 1))
+        if slot == "Main hand" and self.monkey_grip(w):       # feat text, not tested in game
+            parts.append(("Monkey Grip", -2))
         if w["double"]:
             other, dual = w, True
         else:
@@ -2602,7 +2643,8 @@ class Geared(Numbers):
             dual = other is not None and self.gear.worn("Off hand") and not self.gear.shield()
         if dual:
             # a double weapon's other end isn't light (PGCC: Vrigdish's double axe, -6 with no feats)
-            light = other["size"] < self.size and not other["double"]
+            light = other["size"] < self.size and not other["double"] or \
+                (self.has("Monkey Grip") and not w["double"])       # feat text: the off-hand weapon counts as light
             twf, amb = self.two_weapon_feats()
             pen = -6 if slot == "Main hand" else -10
             if light:
