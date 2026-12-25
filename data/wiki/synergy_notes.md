@@ -1113,3 +1113,5 @@ Every feat was added to a build to see whether any number moved, and every note 
   (Rogue) and (Heavy Flail) (Barbarian; the Highlander Ranger too), free: Build Buddy counts both weapons as usable already.
 - 22 Illusion Wizard 30, Epic Spell Focus: Improved Invisibility 55% (log; concealment 59 min, invisibility 29 min): match, as do HP, saves,
   AC, AB. Its lasting "Skill Increased" effect fits the specialist's +10 Bluff and Perform (skill totals not seen).
+- 22 Enchantment Wizard 30, Epic Spell Focus, Good Hope: +2 saves and skills with little Leadership; with 16 ranks +3, and +1 AB and +1
+  Magical damage (was physical here: fixed). The +4 / +2 at 30 ranks not seen (a pure Wizard stops at 16).

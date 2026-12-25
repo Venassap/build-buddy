@@ -894,13 +894,14 @@ def items(state, nums):
                 it.saves[s] += 2
         elif n == "Protection from Spells":
             it.saves_vs.append("+10 vs Spells" if _specialist(nums, feats, "Abjuration", "Greater") else "+8 vs Spells")
-        elif n == "Good Hope":      # the spell's text; Enchantment specialist: wiki Wizard page
+        elif n == "Good Hope":      # the spell's text; Enchantment specialist: wiki Wizard page, and
+            # PGCC (user, 2026-12-25): 16 Leadership ranks: +3 saves and skills, +1 AB, +1 Magical damage; without: +2, no AB
             v = 2
             if _specialist(nums, feats, "Enchantment", "Epic"):
                 lead = nums.p.b.skills.get("Leadership", 0) // 15
                 v += min(2, lead)
                 it.ab_bonus = min(2, lead)
-                it.dmg_bonus = [f"{min(2, lead)} physical"] if lead else []
+                it.dmg_bonus = [f"{min(2, lead)} Magical"] if lead else []
             for s in it.saves:
                 it.saves[s] += v
             it.skills = {s: v for s in G.SKILLS}

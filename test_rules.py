@@ -4975,4 +4975,15 @@ check("PGCC test 22: Illusion Wizard 30: Improved Invisibility 55%, HP 210, save
       (_ni(_t22, "Improved Invisibility").concealment, _t22.hp()[0], [x[1] for x in _t22.saves()], _t22.ac()[0], _t22.attack_unarmed()[2]),
       (55, 210, [14, 10, 16], 11, "+16/+11"))
 
+# PGCC test 22 (user, 2026-12-25): Human Wizard 30, Enchantment with Epic Spell Focus: Good Hope with 0 and 16 Leadership ranks
+def _t22e(lead, buffs):
+    b = _nb([("Wizard", 30)], [], level=30, Str=12, Dex=8, Con=16, Int=25, Wis=8, Cha=8).p.b
+    b.school, b.skills, b.buffs = "Enchantment", {"Leadership": lead}, {"active": buffs}
+    b.levels[20]["feats"]["x"] = D.feat_by_name["Epic Spell Focus (Enchantment)"]["id"]
+    return N.Buffed(R.Planner(D, b), 30)
+_t22x = [(n, _ni(n, "Good Hope")) for n in (_t22e(0, ["Good Hope"]), _t22e(16, ["Good Hope"]))]
+check("PGCC test 22: Good Hope: saves 16 / 12 / 18, AB +16/+11; with 16 Leadership 17 / 13 / 19, +17/+12, +3 skills, +1 Magical",
+      [([x[1] for x in n.saves()], n.attack_unarmed()[2], g.skills["Lore"], g.dmg_bonus) for n, g in _t22x],
+      [([16, 12, 18], "+16/+11", 2, []), ([17, 13, 19], "+17/+12", 3, ["1 Magical"])])
+
 print(f"\n{passed} passed, {failed} failed")
