@@ -4719,4 +4719,14 @@ _t0 = next(i for i in _geared([("Wizard", 30)], ["Skill Focus (Lore)"], buffs=["
 check("Tenser's without Transmutation foci: no Str or Dex, Wizard level d6 HP (the spell's text)",
       ([_t0.abilities.get(a, 0) for a in ("Str", "Dex")], _t0.temp_hp), ([0, 0], "30d6"))
 
+# PGCC tests, part A (user, 2026-12-25)
+_pk = lambda base, *f: _geared([("Rogue", 30)], f, {"Main hand": base}, {"Parry": 30}).parry_ac()[0]
+check("PGCC: Rogue 30, Parry 30: +4 with a dagger or a club, none with a battleaxe without the proficiency",
+      [_pk("Dagger"), _pk("Club"), _pk("Battleaxe")], [4, 4, 0])
+_dv = lambda split, *f: [x.split(" (")[0] for x in _geared(split, ("Divine Might",) + f, {"Main hand": "Greatsword"},
+                         buffs=["Divine Might"], Cha=28).weapon_attack("Main hand")["extra"] if "Divine (" in x]
+check("PGCC: Divine Might two-handed, Cha +9: 13; Paladin 29 with the Epic Oath of Vengeance 16, and 2 always",
+      [_dv([("Paladin", 10), ("Fighter", 20)]), _dv([("Paladin", 29), ("Fighter", 1)], "Epic Oath of Vengeance")],
+      [["13 Divine"], ["16 Divine", "2 Divine"]])
+
 print(f"\n{passed} passed, {failed} failed")

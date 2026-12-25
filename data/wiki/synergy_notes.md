@@ -1046,3 +1046,15 @@ spell and class feature that has a wiki-sourced rule in the code.
 - Same in both: deities, award tiers, domain spells, enchanting costs, all other weapons and bloodlines, and the other feats and spells.
 - Not in the files at all (scripted): caster level rules, song tables, mounts, domain powers' Cleric levels.
 - Lythari (Wood Elf, DM only) is in the files but not in Build Buddy.
+
+## PGCC tests, part A (user, 2026-12-25): all ten match Build Buddy
+- Halfling Fighter with Weapon Finesse: rapier and longsword use Str, short sword uses Dex (the files are right, the wiki wrong).
+- Improved Two-Weapon Fighting: +1 AB with two daggers (12 -> 13).
+- Rogue 30, Parry 30: +4 shield AC with a dagger or a club, with or without -twohand; none with a battleaxe, most likely for want of
+  the proficiency. A club isn't a -twohand weapon on the wiki's list, so a Katana or Bastard Sword is still to test.
+- Divine Might two-handed, Cha +9: 13; Paladin 29 with the Oath of Vengeance: 16, plus its permanent 2 divine.
+- Divine Shield with Epic Dodge: half of Cha (+4 -> AC +2). Listen / Spot and Hide / Move Silently: the focus raises both.
+- Circle Kick at Martial Practitioner. Flesh of Steel, Body Novice: 10 off each hit from a bear, so 10/+1 (the feat's text, 5/+1, is
+  out of date); its 5/+3 part not seen. The game's character sheet doesn't list it.
+- Vigilante Ki Strike: listed at 7 but does nothing; +1 AB unarmed at 8, one more at 14.
+- Cause of Vigilance gives Zen Archery and Ki Barrier, and Ki Barrier works (it was missing from the feat list earlier).

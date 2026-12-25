@@ -2214,8 +2214,8 @@ class Geared(Numbers):
                              + "; Divine Shield's dodge AC is cut by it.")
         elif pv > shield_total:
             parts.append((pwhy, pv))
-            if self.twohand_mode(g.weapon("Main hand")):       # wiki Skill changes page
-                notes.append("Parry's shield AC doesn't count while -twohand is on.")
+            if self.twohand_mode(g.weapon("Main hand")):       # wiki Skill changes page; a club kept it in game
+                notes.append("Parry's shield AC doesn't count while -twohand is on (the wiki; not checked in game yet).")
         elif shield_total:
             parts.append((f"Shield ({shield_what})", shield_total))
         if kwhy and not kb:
