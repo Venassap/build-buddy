@@ -1129,3 +1129,5 @@ Every feat was added to a build to see whether any number moved, and every note 
 - Warnings for weapons a race can't hold (asked for by the user, 2026-12-25): `hand_problems()`. Not warned about, for want of a source: the
   Magic Staff, Lance and spears with a shield. Monkey Grip (feat text, not tested): -2 AB when it's what lets you hold the weapon, and the
   off-hand weapon counts as light. Its -1 dodge AC with a tower shield for small races isn't counted.
+- 27 Firbolg (made from a Human in the award dialog, no relevel): keeps the Human's extra feat and skill points of level 1; then 4 points a
+  level as a Fighter and no Quick To Master (the wiki lists both, the files neither; fixed: `HUMAN_AT_1`).

@@ -54,6 +54,12 @@ SKILL_CAP_CLASS = MAX_LEVEL + 3          # 33
 SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
 
 
+# Award races made from a Human that lose the Human's extras once picked in game, after level 1: level 1 keeps the extra feat
+# and skill points, later levels get none. PGCC (user, 2026-12-25): Firbolg, Fighter: no Quick To Master, 4 points at 2 and 3.
+# (The other races made from Humans have the extras of their own: racialtypes.2da.)
+HUMAN_AT_1 = {"Firbolg"}
+
+
 def mod(score):
     return (score - 10) // 2
 
@@ -956,8 +962,9 @@ class Planner:
         if level in GENERAL_FEAT_LEVELS:
             out.append(("general", "general", None))
         r = self.race()
-        if level == 1 and r and r.get("extra_feat_at_1"):
-            for i in range(r["extra_feat_at_1"]):
+        extra = r and (r.get("extra_feat_at_1") or (r["name"] in HUMAN_AT_1))
+        if level == 1 and extra:
+            for i in range(int(extra)):
                 out.append((f"race{i + 1}", "general", None))
         cid, n = self.class_level_at(level)
         if cid is not None and n in self.d.classes[cid]["bonus_feat_levels"]:
@@ -1285,6 +1292,8 @@ class Planner:
         k = self.d.classes[cid]
         r = self.race() or {}
         per = max(1, k["skill_points"] + mod(self.abilities(level)["Int"])) + (r.get("extra_skill_points") or 0)
+        if level == 1 and r.get("name") in HUMAN_AT_1:
+            per += 1
         if k["name"] == "Cleric":
             # Paths: Seeker +2, Cloistered +1 skill points per Cleric level. PGCC (user, 2026-11-26), Cloistered,
             # Int +0: levels 1-3 16 / 20 / 24 (the Path is picked after the skill window at 3), 4: 33 (+9), 5: 38

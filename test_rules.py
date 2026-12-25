@@ -5052,4 +5052,13 @@ check("Monkey Grip: greatsword and shield, or a Colossal Sword, at -2 AB; nothin
 check("Hands: the warning is in the build's Problems, also for a weapon with only a type picked",
       any("needs both hands" in x.text for x in _hold("Human", "Greatsword", "Large Shield").p.problems()), True)
 
+# PGCC test 27 (user, 2026-12-25): a Firbolg is made from a Human in game: level 1 keeps the Human's extra feat and skill points, levels 2
+# and 3 (Fighter) give 4 points, and Quick To Master is gone
+_t27 = _nb([("Fighter", 3)], [], level=3, Int=10).p.b
+_t27.race = D.race_by_name["Firbolg"]["id"]
+_t27 = R.Planner(D, _t27)
+check("PGCC test 27: Firbolg: 2 general feats at 1, 1 at 3; skill points 20 / 4 / 4; no Quick To Master",
+      ([sum(k == "general" for _, k, _c in _t27.slots_at(lv)) for lv in (1, 3)], [_t27.skill_points_at(lv) for lv in (1, 2, 3)],
+       D.feat_by_name["Quick To Master"]["id"] in _t27.owned_at(3)), ([2, 1], [20, 4, 4], False))
+
 print(f"\n{passed} passed, {failed} failed")
