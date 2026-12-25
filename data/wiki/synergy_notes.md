@@ -1131,3 +1131,5 @@ Every feat was added to a build to see whether any number moved, and every note 
   off-hand weapon counts as light. Its -1 dodge AC with a tower shield for small races isn't counted.
 - 27 Firbolg (made from a Human in the award dialog, no relevel): keeps the Human's extra feat and skill points of level 1; then 4 points a
   level as a Fighter and no Quick To Master (the wiki lists both, the files neither; fixed: `HUMAN_AT_1`).
+  Its level 1 feats go by the Human's ability scores (Dodge with Dex 13, 11 as a Firbolg): `MADE_FROM`, for every award race's base race
+  (wiki). Not seen in game: a feat that only the award race's scores allow at level 1 (an Ogre's Str): still allowed here.

@@ -58,6 +58,15 @@ SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
 # and skill points, later levels get none. PGCC (user, 2026-12-25): Firbolg, Fighter: no Quick To Master, 4 points at 2 and 3.
 # (The other races made from Humans have the extras of their own: racialtypes.2da.)
 HUMAN_AT_1 = {"Firbolg"}
+# The race each award race is made from (wiki race pages, "Base Race"). Level 1 is picked as that race, with its ability scores: PGCC
+# (user, 2026-12-25), a Firbolg with Dex 11 has Dodge (Dex 13), taken at level 1 as a Human with 13.
+MADE_FROM = {
+    "Aquatic Elf": "Moon Elf", "Avariel": "Moon Elf", "Wild Elf": "Moon Elf", "Arctic Dwarf": "Shield Dwarf", "Derro": "Shield Dwarf",
+    "Wild Dwarf": "Shield Dwarf", "Forest Gnome": "Rock Gnome", "Ghostwise Halfling": "Lightfoot Halfling", "Fey": "Lightfoot Halfling",
+    "Imp": "Lightfoot Halfling", "Gith": "Half-Elf", "Gloaming": "Half-Elf", "Green Hag": "Half-Elf",
+    "Kenku": "Half-Elf", "Gnoll": "Half-Orc", "Minotaur": "Half-Orc", "Ogre": "Half-Orc", "Troglodyte": "Half-Orc",
+    "Grodd Goblin": "Goblin", "Snow Goblin": "Goblin", "Firbolg": "Human", "Shadovar": "Human", "Deep Imaskari": "Human",
+    **{f"{x} Half-Giant": "Human" for x in ("Cloud", "Fire", "Frost", "Stone", "Storm")}}
 
 
 def mod(score):
@@ -595,6 +604,13 @@ class Planner:
         return RACE_BLOODLINES[self.race()["name"]][name] if name else None
 
     @_kept
+    def made_from(self):
+        """The race the character is at level 1, before an award race or subrace is picked in game; None if it's the same."""
+        r = self.race()
+        if self.template():
+            return r
+        return self.d.race_by_name.get(MADE_FROM.get((r or {}).get("name")))
+
     def race_abilities(self):
         """The race's ability changes, its Bloodline Pact and award subrace (Rakshasa...) included."""
         r = self.race()
@@ -1206,6 +1222,10 @@ class Planner:
         if req.get("bab") and self.bab(level) < req["bab"]:
             why.append(f"needs BAB {req['bab']} (you'd have {self.bab(level)})")
         ab = self.abilities(level)
+        first = self.made_from() if level == 1 else None
+        if first:         # either race's scores will do: only this way round has been seen in game
+            now = self.race_abilities()
+            ab = {a: max(v, v - now[a] + first["abilities"].get(a, 0)) for a, v in ab.items()}
         for a, v in req.get("abilities", {}).items():
             if ab[a] < v:
                 why.append(f"needs {a} {v} (you'd have {ab[a]} hard)")
