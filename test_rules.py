@@ -4829,4 +4829,15 @@ def _sfd(lv, wis):
 
 check("PGCC: Stunning Fist DC 17 at Monk 11 with Wis 14, 21 at Monk 15 with Wis 18 (the log)", [_sfd(11, 14), _sfd(15, 18)], [17, 21])
 
+def _inv5(lv):
+    b = bardb([("Elementalist", 3), ("Paladin", 27)])
+    b.race, b.alignment = D.race_by_name["Human"]["id"], "LG"
+    b.base.update({"Str": 13, "Dex": 8, "Con": 14, "Int": 14, "Wis": 8, "Cha": 18})
+    n = N.Geared(R.Planner(D, b), lv)
+    return n.hp()[0], n.ac()[0], [s[1] for s in n.saves()], n.unarmed_damage()["ab"]
+
+
+check("PGCC: Elementalist 3 / Paladin 1 and 2, Cha 18: no Charisma in the saves; the whole sheet matches",
+      [_inv5(4), _inv5(5)], [(36, 9, [5, 0, 2], 3), (48, 9, [6, 0, 2], 4)])
+
 print(f"\n{passed} passed, {failed} failed")

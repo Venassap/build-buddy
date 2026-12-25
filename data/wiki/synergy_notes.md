@@ -1082,3 +1082,5 @@ spell and class feature that has a wiki-sourced rule in the code.
 - "vs Outsider" on an item shows on the sheet as Outsiders, Imps, Gloamings and Giths (and Fey as Fey, Feys, Firbolgs).
 - 17 Meridian Flow: skipped; the numbers are caster level against dispels, not levels.
 - 18 Stunning Fist (log): DC 17 at Monk 11 with Wis 14, DC 21 at Monk 15 with Wis 18 = 10 + half the level + Wis: match.
+- 19 Elementalist 3 / Paladin 1 and 2, Cha 18: saves 5 / 0 / 2 and 6 / 0 / 2, no Charisma: match, as do HP, AC and AB. Hemomancer and
+  Blackguard levels not tested (same rule on the wiki).
