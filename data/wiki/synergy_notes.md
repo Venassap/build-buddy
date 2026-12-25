@@ -1135,3 +1135,5 @@ Every feat was added to a build to see whether any number moved, and every note 
   (wiki). Not seen in game: a feat that only the award race's scores allow at level 1 (an Ogre's Str): still allowed here.
 - 28 Orog Seer (Str -2, Dex -2, Con -2, Int +2, Wis +6) and Fire Half-Giant Fire Praetor (Str -2, Dex -2, Wis +2, Cha +4): match
   bloodlines.2da. The wiki's Orog Seer lacks the Str and Con.
+- 29 Githyanki Wizard 1: feats, HP, saves, AC, AB, Str +2: match. Open: the sheet's Spell Resistance was 0 right after picking the race
+  (wiki 11 + level = 12): after a rest, a relog or a level? Githzerai wasn't offered to a Lawful Evil character (wiki: any Neutral).

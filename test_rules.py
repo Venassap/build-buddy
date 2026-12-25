@@ -5088,4 +5088,13 @@ check("PGCC test 28: Fire Half-Giant, before and after Fire Praetor",
       [_t28("Fire Half-Giant", x, 14, 14, 14, 12, 12, 12) for x in (None, "Fire Praetor")],
       [([18, 12, 16, 12, 12, 10], 30), ([16, 10, 16, 12, 14, 14], 30)])
 
+# PGCC test 29 (user, 2026-12-25): Githyanki Wizard 1 (made from a Half-Elf, all scores bought at 13): sheet and whole feat list
+_t29 = _nb([("Wizard", 1)], [], level=1, **{a: 13 for a in R.ABILITIES}).p.b
+_t29.race, _t29.overrides = D.race_by_name["Gith"]["id"], {"bloodline": "Githyanki"}
+_t29 = N.Geared(R.Planner(D, _t29), 1)
+check("PGCC test 29: Githyanki: Str 15; HP 5, AC 11, saves 1 / 1 / 3, AB +2; Martial weapons, Improved Combat Casting, Intimidate affinity",
+      (_t29.p.start_abilities()["Str"], _t29.hp()[0], _t29.ac()[0], [x[1] for x in _t29.saves()], _t29.attack_unarmed()[2],
+       [_t29.has(f) for f in ("Weapon Proficiency (martial)", "Improved Combat Casting", "Skill Affinity (Intimidate)", "Darkvision")]),
+      (15, 5, 11, [1, 1, 3], "+2", [True] * 4))
+
 print(f"\n{passed} passed, {failed} failed")
