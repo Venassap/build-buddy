@@ -5075,4 +5075,17 @@ check("PGCC test 27: Firbolg Fighter 3: HP 42, saves 6 / 1 / 0; AC 10 and AB +8 
       (_t27n.hp()[0], [x[1] for x in _t27n.saves()], _shown(_t27n.ac()[1]), _shown(_t27n.attack_unarmed()[1])), (42, [6, 1, 0], 10, 8))
 check("Every race in MADE_FROM is a race here", [x for kv in R.MADE_FROM.items() for x in kv if x not in D.race_by_name], [])
 
+# PGCC test 28 (user, 2026-12-25): sheets after picking the bloodline, from the scores bought (30 points each)
+def _t28(race, bloodline, *bought):
+    b = R.Build()
+    b.race, b.base = D.race_by_name[race]["id"], dict(zip(R.ABILITIES, bought))
+    b.overrides = {"bloodline": bloodline} if bloodline else {}
+    p = R.Planner(D, b)
+    return [p.start_abilities()[a] for a in ("Str", "Dex", "Con", "Int", "Wis", "Cha")], p.point_buy_used()
+check("PGCC test 28: Orog, before and after Seer (the wiki leaves out Str -2 and Con -2)",
+      [_t28("Orog", x, 12, 14, 10, 12, 16, 12) for x in (None, "Seer")], [([14, 14, 12, 12, 12, 12], 30), ([12, 12, 10, 14, 18, 12], 30)])
+check("PGCC test 28: Fire Half-Giant, before and after Fire Praetor",
+      [_t28("Fire Half-Giant", x, 14, 14, 14, 12, 12, 12) for x in (None, "Fire Praetor")],
+      [([18, 12, 16, 12, 12, 10], 30), ([16, 10, 16, 12, 14, 14], 30)])
+
 print(f"\n{passed} passed, {failed} failed")
