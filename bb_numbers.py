@@ -2337,9 +2337,12 @@ class Geared(Numbers):
                          "AB too)")
         # Arelith news "The Way of the Monk" (2026-12-17): a Spiritual technique (the game files ask for Spiritual Novice
         # too; only the in-game text says Martial). PGCC (user, 2026-12-25): Lawful Evil Monk 7, Spiritual Novice, Martial
-        # Practitioner: 1 Divine and 1 Negative, so Spiritual's tier it is
+        # Practitioner: 1 Divine and 1 Negative, so Spiritual's tier it is. It goes on the gloves: without them there's none.
+        # With only one technique it's always on; with more, only the one you activate
         st = self.monk_tier("Spiritual")
-        if self.has("Technique: Thousand Hand Godly Fist") and st:
+        if self.has("Technique: Thousand Hand Godly Fist") and st and not gl:
+            notes.append("Thousand Hand Godly Fist's damage needs gloves: it goes on them as a temporary property.")
+        elif self.has("Technique: Thousand Hand Godly Fist") and st:
             v = ("1", "2", "1d4", "1d6", "1d8")[st - 1]
             kinds = {"G": ("Divine", "Positive"), "E": ("Divine", "Negative")}.get((self.p.b.alignment or "TN")[1],
                                                                                    ("Positive", "Negative"))

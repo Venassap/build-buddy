@@ -1073,7 +1073,10 @@ spell and class feature that has a wiki-sourced rule in the code.
 - 15 Epic Second Wind: +1 AB under half HP, +2 under a quarter: match.
 - 16 Thousand Hand Godly Fist, Lawful Evil Monk 7 (Spiritual Novice, Martial Practitioner): 1 Divine and 1 Negative on the gauntlets and in
   the log, 1 Magical vs Aberration, Fey, Outsider, Undead: Spiritual's tier sets it. The whole sheet matches (HP 77, AC 13, saves 6 / 8 / 6,
-  AB +8, 2-8). Open: a "+1 Physical Damage" line on the sheet that nothing explains (no Body discipline, so not Ki Strike).
+  AB +8, 2-8). It needs gloves (user). With one technique it's always on; with more, only the one you activate.
+- Open: "+1 Physical Damage" on that Monk 7's sheet, gloves off too. Feats: Martial Practitioner, Spiritual Novice, Pugilist, no Ki Strike,
+  Str 10. Not simply Martial's tier - 1: Roman Floud (Monk 30, Body and Martial Master) had only +3 Physical, which is Ki Strike's. To see:
+  the level it first appears at.
 - "vs Outsider" on an item shows on the sheet as Outsiders, Imps, Gloamings and Giths (and Fey as Fey, Feys, Firbolgs), so Bless Weapon at 13
   may cover them too: to ask.
 - 17 Meridian Flow: skipped; the numbers are caster level against dispels, not levels.

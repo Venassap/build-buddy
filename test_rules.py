@@ -4244,9 +4244,11 @@ check("Imbue Weapon isn't for fists, and a weapon spell only counts if you say i
       ["8 Fire (Darkfire, if it's on your gloves)"])
 
 
-def thousand(al):
+def thousand(al, gloves=True):
     b = bardb([("Monk", 30)])
     b.alignment = al
+    if gloves:
+        b.gear = {"Gloves": {"name": "Gauntlet", "base": "Gauntlet", "text": ""}}
     n = N.Geared(R.Planner(D, b), 30)
     n.feats = set(n.feats) | {"Technique: Thousand Hand Godly Fist", "Discipline: Martial (Novice)"} | {
         f"Discipline: Spiritual ({t})" for t in ("Novice", "Practitioner", "Adept")}
@@ -4256,6 +4258,7 @@ def thousand(al):
 check("Thousand Hand Godly Fist: by Spiritual tier (Adept 1d4) and alignment (news: The Way of the Monk)",
       [thousand(a) for a in ("LG", "LN", "LE")],
       [["1d4 Divine", "1d4 Positive"], ["1d4 Positive", "1d4 Negative"], ["1d4 Divine", "1d4 Negative"]])
+check("...nothing without gloves (PGCC, user, 2026-12-25)", thousand("LE", gloves=False), [])
 
 
 def open_hand(tiers, gloves=True):
