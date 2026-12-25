@@ -1141,3 +1141,6 @@ Every feat was added to a build to see whether any number moved, and every note 
   Proficiency (Katana) and (Katar) from level 2: both are usable here through (monk). Alignment by Heritage is checked now.
 - Race alignments, all wiki race pages against Build Buddy (2026-12-25): the only gap was Fey'ri (non-good), now checked. Heritage limits
   (Archon, Eladrin, Abyssal, Infernal, Rakshasa) were right.
+- 31 Drow Wizard: spell resistance 13 at 2, 15 at 4, then +1 a level up to 26, and 26 at 30: match.
+- 32 the same Drow with a longsword: no penalty (Weapon Proficiency (Elf)): match. Open: its list at level 2 has no Weapon Proficiency
+  (Whip), though the race table (race_feats.json) gives it and the wiki says Drow wield whips without a penalty.

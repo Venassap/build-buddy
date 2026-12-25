@@ -5139,4 +5139,13 @@ check("Award subrace alignments match the wiki (Fey'ri: non-good)",
       {n: _aligns(D.templates["templates"][n].get("bases", ["Human"])[0], n) for n in D.templates["templates"]},
       {**dict.fromkeys(D.templates["templates"], _any), "Fey'ri": _nong, "Durzagon": "LE NE", "Rakshasa": "LE", "Vampire": _evil})
 
+# PGCC tests 31 and 32 (user, 2026-12-25): Drow Wizard with a longsword at 2, 4 and 30: no proficiency penalty; spell resistance stops at 26
+_t32 = _nb([("Wizard", 30)], [], level=30, Str=12, Dex=8, Con=16, Int=18, Wis=8, Cha=8).p.b
+_t32.race = D.race_by_name["Drow"]["id"]
+_t32.gear = {"Main hand": {"name": "Longsword", "base": "Longsword", "text": ""}}
+_t32 = {lv: N.Geared(R.Planner(D, _t32), lv) for lv in (2, 4, 30)}
+check("PGCC tests 31, 32: Drow Wizard 2 / 4 / 30, longsword: AB, saves and spell resistance",
+      [(_shown(n.weapon_attack()["parts"]), [x[1] for x in n.saves()], n.spell_resistance()[0]) for n in _t32.values()],
+      [(2, [2, 0, 2], 13), (3, [3, 1, 3], 15), (16, [13, 11, 16], 26)])
+
 print(f"\n{passed} passed, {failed} failed")
