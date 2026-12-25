@@ -58,8 +58,9 @@ SKILL_CAP_CROSS = (MAX_LEVEL + 3) // 2   # 16
 # and skill points, later levels get none. PGCC (user, 2026-12-25): Firbolg, Fighter: no Quick To Master, 4 points at 2 and 3.
 # (The other races made from Humans have the extras of their own: racialtypes.2da.)
 HUMAN_AT_1 = {"Firbolg"}
-# The race each award race is made from (wiki race pages, "Base Race"). Level 1 is picked as that race, with its ability scores: PGCC
-# (user, 2026-12-25), a Firbolg with Dex 11 has Dodge (Dex 13), taken at level 1 as a Human with 13.
+# The race each award race is made from (wiki race pages, "Base Race"). Level 1 is picked as that race, so the PGCC lets a Firbolg with
+# Dex 11 have Dodge (Dex 13), taken as a Human with 13 (user, 2026-12-25). It isn't legal: on the game servers such a character gets
+# deleted (an experienced builder, through the user, the same day). So it's an error here, and the error says why.
 MADE_FROM = {
     "Aquatic Elf": "Moon Elf", "Avariel": "Moon Elf", "Wild Elf": "Moon Elf", "Arctic Dwarf": "Shield Dwarf", "Derro": "Shield Dwarf",
     "Wild Dwarf": "Shield Dwarf", "Forest Gnome": "Rock Gnome", "Ghostwise Halfling": "Lightfoot Halfling", "Fey": "Lightfoot Halfling",
@@ -1223,12 +1224,13 @@ class Planner:
             why.append(f"needs BAB {req['bab']} (you'd have {self.bab(level)})")
         ab = self.abilities(level)
         first = self.made_from() if level == 1 else None
-        if first:         # either race's scores will do: only this way round has been seen in game
-            now = self.race_abilities()
-            ab = {a: max(v, v - now[a] + first["abilities"].get(a, 0)) for a, v in ab.items()}
+        now = self.race_abilities()
         for a, v in req.get("abilities", {}).items():
             if ab[a] < v:
                 why.append(f"needs {a} {v} (you'd have {ab[a]} hard)")
+                if first and ab[a] - now[a] + first["abilities"].get(a, 0) >= v:
+                    why[-1] += (f". The PGCC lets you take it at level 1, while you're still a {first['name']}, but on the game "
+                                "servers it's illegal and the character can be deleted")
         for sid, rk in req.get("skills", []):
             if rk and self.reachable_ranks(sid, level) < rk:
                 sk = self.d.skills.get(sid, {}).get("name", f"skill {sid}")

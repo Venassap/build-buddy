@@ -5061,15 +5061,17 @@ check("PGCC test 27: Firbolg: 2 general feats at 1, 1 at 3; skill points 20 / 4 
       ([sum(k == "general" for _, k, _c in _t27.slots_at(lv)) for lv in (1, 3)], [_t27.skill_points_at(lv) for lv in (1, 2, 3)],
        D.feat_by_name["Quick To Master"]["id"] in _t27.owned_at(3)), ([2, 1], [20, 4, 4], False))
 
-# PGCC (user, 2026-12-25): that Firbolg at Fighter 3: Str 21 Dex 11 Con 16 Wis 8, Toughness, and Dodge (Dex 13): taken at 1 as a Human
+# PGCC (user, 2026-12-25): that Firbolg at Fighter 3: Str 21 Dex 11 Con 16 Wis 8, Toughness, and Dodge (Dex 13): taken at 1 as a Human. Not legal
+# on the game servers (an experienced builder, 2026-12-25)
 def _t27b(dodge_at):
     b = _nb([("Fighter", 3)], [], level=3, Str=17, Dex=13, Con=14, Int=10, Wis=8, Cha=12).p.b
     b.race = D.race_by_name["Firbolg"]["id"]
     b.levels[0]["feats"]["general"] = D.feat_by_name["Toughness"]["id"]
     b.levels[dodge_at - 1]["feats"]["race1" if dodge_at == 1 else "general"] = D.feat_by_name["Dodge"]["id"]
     return R.Planner(D, b)
-check("PGCC test 27: a Firbolg takes Dodge at 1 with a Human's Dex 13, not at 3 with 11",
-      [any("Dodge" in x.text for x in _t27b(lv).problems()) for lv in (1, 3)], [False, True])
+check("A Firbolg with Dex 11 can't have Dodge, also not at 1 as a Human with 13: the PGCC allows it, the game servers delete the character",
+      [[(x.kind, "deleted" in x.text) for x in _t27b(lv).problems() if "Dodge" in x.text] for lv in (1, 3)],
+      [[("error", True)], [("error", False)]])
 _t27n = N.Geared(_t27b(1), 3)
 check("PGCC test 27: Firbolg Fighter 3: HP 42, saves 6 / 1 / 0; AC 10 and AB +8 as the sheet shows them",
       (_t27n.hp()[0], [x[1] for x in _t27n.saves()], _shown(_t27n.ac()[1]), _shown(_t27n.attack_unarmed()[1])), (42, [6, 1, 0], 10, 8))
