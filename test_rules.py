@@ -4805,4 +4805,13 @@ check("PGCC: +1 unarmed from Ki Strike at Monk 7, still +1 with Martial Practiti
       [_mfist(7, *_bm)[-2:], _mfist(9, *_bm)[-2:], _mfist(7, (1, "Martial (Novice)"), (6, "Martial (Practitioner)"))[-2:],
        _mfist(6, (1, "Martial (Novice)"))[-2:]], ["+1", "+1", "+1", "+0"])
 
+def _sfd(lv, wis):
+    b = bardb([("Monk", 30)])
+    b.base.update({"Wis": wis})
+    b.levels[0]["feats"]["x"] = D.feat_by_name["Stunning Fist"]["id"]
+    return N.Geared(R.Planner(D, b), lv).stunning_fist()
+
+
+check("PGCC: Stunning Fist DC 17 at Monk 11 with Wis 14, 21 at Monk 15 with Wis 18 (the log)", [_sfd(11, 14), _sfd(15, 18)], [17, 21])
+
 print(f"\n{passed} passed, {failed} failed")

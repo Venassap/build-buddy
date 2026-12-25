@@ -1808,7 +1808,8 @@ class Geared(Numbers):
         return out
 
     def stunning_fist(self):
-        """Stunning Fist's Fortitude DC (feat text): 10 + half the character level + Wis, +2 per Improved Stunning Fist."""
+        """Stunning Fist's Fortitude DC (feat text): 10 + half the character level + Wis, +2 per Improved Stunning Fist.
+        PGCC (user, 2026-12-25): Monk 11, Wis 14: DC 17; Monk 15, Wis 18: DC 21 (the Improved feats aren't tested)."""
         if not self.has("Stunning Fist"):
             return 0
         return 10 + self.level // 2 + self.mods["Wis"] + 2 * sum(1 for f in self.feats if f.startswith("Improved Stunning Fist "))
@@ -1819,7 +1820,7 @@ class Geared(Numbers):
         if self.has("Ill Tidings"):
             out.append(f"+{16 if self.classes.get('Harbinger', 0) >= 15 else 8}% movement speed (Ill Tidings)")
         if self.stunning_fist():
-            out.append(f"Stunning Fist: Fortitude DC {self.stunning_fist()} (feat text; not compared in game yet)")
+            out.append(f"Stunning Fist: Fortitude DC {self.stunning_fist()}")
         if self.has("Terrifying Rage"):          # feat text: Intimidate / 5 + level / 2 + base Con modifier + 5
             dc = self.skill("Intimidate")[0] // 5 + self.level // 2 + R.mod(self.hard["Con"]) + 5
             out.append(f"Terrifying Rage: Will DC {dc} while raging; failed: fear, -1 AB and saves and 5% spell failure "
