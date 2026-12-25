@@ -5164,4 +5164,24 @@ check("PGCC test 32: Drow with a whip: no penalty",
       _t32w("Drow", "Whip", 30, "Attack Bonus: +2\nDamage Bonus: Slashing 4 Damage", Str=12, Dex=8, Con=16, Int=18, Wis=8, Cha=8)[3:],
       (18, "1d2 +1", False))
 
+# PGCC tests 33 and 34 (user, 2026-12-25): Wizard 1 Gloaming, Avariel and Kenku: sheets, skills (no ranks) and feats
+def _t33(race, *scores):
+    b = _nb([("Wizard", 1)], [], level=1, **dict(zip(("Str", "Dex", "Con", "Int", "Wis", "Cha"), scores))).p.b
+    b.race = D.race_by_name[race]["id"]
+    n = N.Geared(R.Planner(D, b), 1)
+    return n, (n.hp()[0], _shown(n.ac()[1]), [x[1] for x in n.saves()], _shown(n.attack_unarmed()[1]))
+_t33g, _t33a, _t33k = _t33("Gloaming", 12, 8, 16, 18, 8, 8), _t33("Avariel", 12, 8, 16, 18, 8, 8), _t33("Kenku", 12, 8, 16, 18, 8, 8)
+check("PGCC tests 33, 34: Gloaming, Avariel, Kenku: HP, AC, saves and AB", [x[1] for x in (_t33g, _t33a, _t33k)],
+      [(7, 10, [3, 0, 0], 0), (6, 10, [2, 0, 2], 1), (7, 10, [3, 0, 1], 0)])
+_t33s = ("Appraise", "Bluff", "Climb", "Concentration", "Craft Mastery", "Discipline", "Heal", "Hide", "Intimidate", "Leadership", "Linguistics",
+         "Listen", "Lore", "Move Silently", "Parry", "Perform", "Ride", "Sail", "Search", "Spot", "Taunt")
+check("PGCC tests 33, 34: their skills (Gloaming's screenshot stops at Move Silently)",
+      [[_shown(dict(x[0].all_skills())[s][1]) for s in _t33s[:k]] for x, k in ((_t33g, 14), (_t33a, 21), (_t33k, 21))],
+      [[4, 0, 0, 3, 4, 0, -2, 0, 0, 0, 4, -2, 4, 4],
+       [4, -1, 1, 2, 4, 1, 0, 0, -1, -1, 4, 4, 4, 0, 0, -1, 0, 0, 6, 4, -1],
+       [4, 3, 0, 3, 4, 0, -1, 2, -1, -1, 4, -1, 4, 2, 0, 4, 0, -1, 6, -1, -1]])
+check("PGCC tests 33, 34: a Gloaming isn't immune to sleep, an Avariel is; Hollow Bones: 10% more bludgeoning damage",
+      ([x[0].has("Immunity To Sleep") for x in (_t33g, _t33a)],
+       [any("Vulnerable: Bludgeoning 10%" in y for y in x[0].other_lines()) for x in (_t33g, _t33a, _t33k)]), ([False, True], [False, True, True]))
+
 print(f"\n{passed} passed, {failed} failed")

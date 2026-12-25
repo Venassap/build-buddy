@@ -1147,3 +1147,9 @@ Every feat was added to a build to see whether any number moved, and every note 
   Goblin Wizard 2 with a spear: no penalty; Aquatic Elf Wizard 2 with a longsword: -8: match, as do HP, saves and both feat lists. The
   Goblin's list also shows Weapon Proficiency (Maca), which its Primitive one covers. Its sheet AC is 10 with Dex 10: Small's +1 AC is
   hidden like Large's -1 (label fixed); a Dire Rat's total of 10 missed it twice, so it counts in combat. It has Greater Skill Affinity (Move Silently): test 33's Goblin is +4 by feat (files), not +2.
+- 33 Gloaming Wizard 1: Move Silently +4 (files right, wiki +1); no Immunity To Sleep in its list or the race dialog (the wiki lists it):
+  removed. The dialog says Psychic 20% and 5/-, Sunlight Sensitivity, Shadow Affinity: match.
+- 34 Avariel Wizard 1: Listen +4, Search +2, Spot +4 (files right, wiki wrong). Hollow Bones (Avariel, Kenku) isn't a feat: the dialog says
+  Damage Vulnerability (Bludgeoning) 10%: added. Kenku's feats, skills and sheet match.
+  Small's +4 Hide / Listen / Spot / Move Silently (wiki) isn't on the Gloaming's sheet: labelled so. That it counts in the rolls, like the
+  hidden AC and AB, hasn't been seen in game.

@@ -1610,7 +1610,8 @@ class Numbers:
         if name in ("Spot", "Listen") and self.improved_keen_sense():
             parts.append(("Improved Keen Sense (Keen Senses from race and class)", 2))
         if name in SIZE_SKILLS and size_mod(self.p):
-            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature", 4 * size_mod(self.p)))
+            # not on the sheet: PGCC (user, 2026-12-25), Gloaming, Dex 10, Wis 6: Hide 0, Listen -2, Move Silently 4 (its feat)
+            parts.append((("Small" if size_mod(self.p) > 0 else "Large") + " stature (not on the character sheet)", 4 * size_mod(self.p)))
         replaced = {REPLACES[f] for f in self.feats if f in REPLACES}
         for f in sorted(self.feats):
             if f in replaced:
