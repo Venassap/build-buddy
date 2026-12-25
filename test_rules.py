@@ -5103,4 +5103,20 @@ _t29b = _t29.p.b
 _t29b.levels[1]["class"] = D.class_by_name["Wizard"]["id"]
 check("PGCC test 29: Githyanki: spell resistance 13 at level 2", N.Geared(R.Planner(D, _t29b), 2).spell_resistance()[0], 13)
 
+# PGCC test 29 (user, 2026-12-25): Githzerai Wizard 1 and 2, Lawful Neutral, all scores bought at 13
+_t29z = _nb([("Wizard", 2)], [], level=2, **{a: 13 for a in R.ABILITIES}).p.b
+_t29z.race, _t29z.overrides = D.race_by_name["Gith"]["id"], {"bloodline": "Githzerai"}
+_t29z = N.Geared(R.Planner(D, _t29z), 2)
+check("PGCC test 29: Githzerai: Wis 15; HP 10, AC 11, saves 1 / 1 / 5, AB +2, spell resistance 13; its three feats",
+      (_t29z.p.start_abilities()["Wis"], _t29z.hp()[0], _t29z.ac()[0], [x[1] for x in _t29z.saves()], _t29z.attack_unarmed()[2],
+       _t29z.spell_resistance()[0], [_t29z.has(f) for f in ("Weapon Proficiency (monk)", "Still Mind (Githzerai)", "Skill Affinity (Concentration)")]),
+      (15, 10, 11, [1, 1, 5], "+2", 13, [True] * 3))
+def _gith(bl, al):
+    b = R.Build()
+    b.race, b.overrides, b.alignment = D.race_by_name["Gith"]["id"], {"bloodline": bl}, al
+    return any(x.where == "alignment" for x in R.Planner(D, b).race_alignment_problems())
+check("Githyanki: not Good; Githzerai: Neutral on one side (wiki; PGCC: Lawful Evil isn't offered Githzerai)",
+      [[al for al in ("LG", "NG", "CG", "LN", "TN", "CN", "LE", "NE", "CE") if _gith(bl, al)] for bl in ("Githyanki", "Githzerai")],
+      [["LG", "NG", "CG"], ["LG", "CG", "LE", "CE"]])
+
 print(f"\n{passed} passed, {failed} failed")

@@ -1672,6 +1672,10 @@ class Planner:
                 note = f" ({rule['note']})" if rule.get("note") else ""
                 out.append(Problem(1, "error", f"{r['name']} can't be {ALIGNMENT_NAMES[al]}: the wiki says "
                                                f"{rule['wiki']}{note}.", "alignment"))
+        # Gith by their Heritage (wiki). PGCC (user, 2026-12-25): a Lawful Evil one was offered only Githyanki; Lawful Neutral took Githzerai
+        gith = {"Githyanki": ("can't be Good", "G"), "Githzerai": ("must be Neutral on at least one side", "N")}.get(self.bloodline_name())
+        if gith and al and ((gith[1] in al) if gith[1] == "G" else ("N" not in al)):
+            out.append(Problem(1, "error", f"A {self.bloodline_name()} {gith[0]}, so not {ALIGNMENT_NAMES[al]}.", "alignment"))
         status = self.b.status or "Free"
         if rule and status in ("Slave", "Outcast") and not rule[status.lower()]:
             who = ", ".join(k for k, v in self.d.race_rules.items() if v[status.lower()])

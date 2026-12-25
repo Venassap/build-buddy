@@ -1137,3 +1137,5 @@ Every feat was added to a build to see whether any number moved, and every note 
   bloodlines.2da. The wiki's Orog Seer lacks the Str and Con.
 - 29 Githyanki Wizard 1: feats, HP, saves, AC, AB, Str +2: match. Spell resistance 13 at level 2 = 11 + level: match (the sheet had 0
   at level 1, but nobody plays Arelith at level 1: you level to 2 before entering, user). Githzerai wasn't offered to a Lawful Evil character (wiki: any Neutral).
+  Githzerai Wizard 1-2, Lawful Neutral: feats, HP, saves, AC, AB, Wis +2, spell resistance 13: match. The list also shows Weapon
+  Proficiency (Katana) and (Katar) from level 2: both are usable here through (monk). Alignment by Heritage is checked now.
