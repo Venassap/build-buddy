@@ -1155,6 +1155,7 @@ Every feat was added to a build to see whether any number moved, and every note 
   hidden AC and AB, hasn't been seen in game.
 - 35 Green Hag Wizard 2: sheet, skills (Bluff and Leadership +4, not feats: fixed), SR 16, 5 damage absorbed; dialog 5/+2: match.
 - 36 Imp Wizard 2: sheet, skills, SR 10, 20 fire absorbed, dialog 5/+1 and regeneration 2: match. The feat is Small Stature, but a rat's 11
-  missed and 12 hit: AC 12, Tiny's +2 (was +1: fixed, AB too by the base game's rule, not seen). Open: both show an effect "Damage
+  missed and 12 hit: AC 12, Tiny's +2, and also 12 against a Goblin, a Bugbear and a Minotaur (user), so it's flat, not by
+  the attacker's size (was +1: fixed, AB too by the base game's rule, not seen). Open: both show an effect "Damage
   Immunity Increased" on the sheet; UNTESTED, probably Venom Immunity, as immunity to poison
   damage (the user's guess too; no way known to take poison damage in the PGCC). Not physical, fire or entropy: no "absorbs" line in the logs.

@@ -1715,7 +1715,8 @@ def creature_size(planner):
 
 def is_tiny(planner):
     """An Imp: its feat says Small Stature, but its hidden size bonus is Tiny's +2 (base game; the wiki says Tiny Stature). PGCC (user,
-    2026-12-25): Dex 10, sheet AC 10; a rat's 11 missed and its 12 hit, so AC 12. The AB is the base game's same +2, not seen. Its
+    2026-12-25): Dex 10, sheet AC 10; a rat's 11 missed and its 12 hit, so AC 12; also 12 against a Goblin, a Bugbear and a
+    Minotaur, so the bonus is flat, whatever the attacker's size. The AB is the base game's same +2, not seen. Its
     weapons and unarmed 1d2 go by Small here (the sheet's 1d2; weapons not seen)."""
     return (planner.race() or {}).get("name") == "Imp"
 
