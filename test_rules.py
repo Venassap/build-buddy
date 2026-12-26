@@ -4669,7 +4669,7 @@ check("extra summon streams and the Yuan-ti's forms show with the race",
 import themes as THM
 check("Themes: Dark is the default, with Build Buddy's own colours",
       (THM.DEFAULT, THM.theme("Nope") is THM.THEMES["Dark"], [THM.THEMES["Dark"][k] for k in ("BG", "PANEL", "TEXT", "DIM", "ACCENT")]),
-      ("Dark", True, ["#1b1c1e", "#26282b", "#dcdde0", "#8c9099", "#4fd0c4"]))      # teal instead of orange (user, 2026-12-26)
+      ("Dark", True, ["#1b1c1e", "#26282b", "#dcdde0", "#8c9099", "#6cc5bc"]))      # teal instead of orange (user, 2026-12-26)
 check("...the web page's own colours are Dark's, and Ember keeps the orange",
       ("--accent: " + THM.THEMES["Dark"]["ACCENT"] in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mobile", "style.css"), encoding="utf-8").read(),
        THM.THEMES["Ember"]["ACCENT"]), (True, "#f2a541"))
