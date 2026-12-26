@@ -1746,9 +1746,9 @@ class Planner:
         if (self.race() or {}).get("name") == "Arctic Dwarf" and deity and race_family(deity.get("Race")) == "dwarf" and \
                 any(c in DIVINE_CLASSES for c in names):
             # wiki Arctic Dwarf page: "Cannot worship the Mordinsamman if Divine Classes are present". The PGCC allows it (user,
-            # 2026-12-26: a Shield Dwarf Cleric of Moradin was offered Arctic Dwarf), but it allows illegal characters too: still an error
-            out.append(Problem(1, "error", "An Arctic Dwarf with a divine class can't follow the dwarven gods (the Mordinsamman), says "
-                                           "the wiki. The PGCC lets you, but it may be illegal on the game servers: ask first.", "deity"))
+            # 2026-12-26: a Shield Dwarf Cleric of Moradin was offered Arctic Dwarf), but the live servers are stricter about gods: a warning, so it can be picked (the user's choice)
+            out.append(Problem(1, "warning", "An Arctic Dwarf with a divine class can't follow the dwarven gods (the Mordinsamman), says "
+                                             "the wiki. The PGCC lets you, but the game servers may refuse it.", "deity"))
         if (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
             # wiki Shadow Mage page: a Wizard (not an Evoker) or Sorcerer path; non-good; no Druid; a Shadow Weave deity
             if not ({"Wizard", "Sorcerer"} & set(names)):

@@ -3662,6 +3662,8 @@ check("wiki: a Shadovar can't be a Druid (a Wizard is fine)",
       [any("Shadovar can't be a Druid" in x.text for x in _raced("Shadovar", c).p.problems()) for c in ("Druid", "Wizard")], [True, False])
 _ad = _raced("Arctic Dwarf", "Cleric").p
 _ad.b.deity = "Moradin"
+check("...as a warning, not an error: the PGCC allows it (user, 2026-12-26)",
+      [x.kind for x in R.Planner(D, _ad.b).problems() if "Arctic Dwarf with a divine" in x.text], ["warning"])
 check("wiki: an Arctic Dwarf Cleric can't follow the dwarven gods (a Fighter can)",
       (any("Arctic Dwarf with a divine" in x.text for x in R.Planner(D, _ad.b).problems()),
        (lambda b: (setattr(b, "deity", "Moradin"), any("Arctic Dwarf with a divine" in x.text for x in R.Planner(D, b).problems()))[1])(
