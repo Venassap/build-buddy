@@ -1173,3 +1173,10 @@ Every feat was added to a build to see whether any number moved, and every note 
   the wiki says "Cannot worship the Mordinsamman if Divine Classes are present": a warning that the game servers may
   refuse it (they are stricter about gods than the PGCC: user). Not checked on a game server. The Arctic Dwarf dialog (Dex -2, Con +2, Small Stature, Primitive, Climb +4,
   Cold 25%, 10/-, +2 saves): match.
+
+## Sizes: Small Stature or the race's look? (2026-12-26)
+- In the files, Arctic Dwarf, Wild Dwarf, Derro and Gloaming have Small Stature but a Medium look. PGCC (user), Wild Dwarf with Dex 10: a rat's
+  10 missed (4 times) and its 11 hit (4 times): AC 11, so the feat gives the +1. The other three have the same feat, not tested.
+- Open: Green Hag has no size feat, but its look in the files is Large (Medium here). If a total of 9 hits it at Dex 10, it's Large.
+- All fairy and pixie looks are Small, as is the Fey here (not tested). The Imp's look is Tiny, which fits its +2.
+- The Wild Dwarf Hemomancer 2's list also shows Invoker's Element, which the class table only gives Elementalists; it changes no number.

@@ -5251,6 +5251,17 @@ check("PGCC test 38: Vampire: HP, AC, saves, AB; Venom Immunity, Keen Sense, Dar
 check("PGCC test 38: the Vampire's skills", [_shown(dict(_t38v.all_skills())[s][1]) for s in _t33s],
       [2, -1, 4, 2, 2, 4, -1, 2, -1, -1, 2, -1, 2, 2, 2, -1, 2, -1, 2, -1, -1])
 
+# PGCC (user, 2026-12-26): Wild Dwarf Hemomancer 2, Dex 10: sheet AC 10 and AB +2; a rat's 10 missed 4 times and its 11 hit 4 times, so
+# Small's hidden +1 AC comes with the Small Stature feat, though the race's look in the files is Medium
+_wd = R.Build()
+_wd.race, _wd.alignment = D.race_by_name["Wild Dwarf"]["id"], "NE"
+for _lv in _wd.levels[:2]:
+    _lv["class"] = D.class_by_name["Hemomancer"]["id"]
+_wd.base.update(Str=13, Dex=10, Con=12, Int=14, Wis=8, Cha=17)
+_wd = N.Geared(R.Planner(D, _wd), 2)
+check("PGCC: Wild Dwarf Hemomancer 2: HP 16, real AC 11, saves 5 / 0 / 2, +4 vs disease (the log's 9)",
+      (_wd.hp()[0], _wd.ac()[0], [x[1] for x in _wd.saves()], "+4 vs Disease (Wild Dwarf)" in _wd.saves_vs()), (16, 11, [5, 0, 2], True))
+
 # tools/arelith_snapshot.py: comparing two snapshots of Arelith's files, on made-up ones (no game files needed)
 _tools = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "tools")
 if os.path.exists(os.path.join(_tools, "arelith_snapshot.py")):
