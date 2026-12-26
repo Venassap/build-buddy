@@ -37,7 +37,6 @@ OUTDATED = [
     (r"\(old\)", "out of date: made before the Ranger update"),
     (r"not new monk", "out of date: the old Monk class"),
     (r"^clerics  ·  unarmed seeker", "out of date: the old Monk class"),
-    (r"^sorcerers  ·  normal sorc", "out of date: made before the Ranger update"),
 ]
 
 

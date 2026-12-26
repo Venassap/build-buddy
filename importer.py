@@ -252,6 +252,9 @@ SHEET_FIXES = [
      "set": [(21, "general", "Epic Reputation"), (23, "bonus", "Lasting Inspiration"), (30, "general", "Epic Skill Focus (Perform)")],
      "note": "Lasting Inspiration needs 25 Perform and Song of the Heart needs Epic Reputation: Epic Reputation at 21, "
              "Lasting Inspiration at 23 and Epic Skill Focus: Perform at 30 (instead of the free pick there)."},
+    {"title": "Sorcerer (27), Ranger (3)", "tabs": ("Normal Sorc",),       # its builder asked, 2026-12-26: still legal
+     "note": "Level 28: Ranger 2 now picks a Ranger Path (new since this build was made). Take the one you like; the "
+             "rest of the build works as it is."},
     {"title": "Spellsword (26), Shadowdancer (4)", "tabs": ("SD Abj Champ",),      # the builder's own fix, 2026-12-26
      "swap": [("Weapon Focus (One-Handed Edged)", "Spell Focus (Abjuration)")],
      "note": "Weapon Focus needs 1 base attack, so it can't come at 1. The builder's fix: Spell Focus: Abjuration at 1 "

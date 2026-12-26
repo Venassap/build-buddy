@@ -3518,8 +3518,11 @@ for _l in ("Sorcerers  ·  SD BG", "Wizards  ·  SD"):
     check(f"{_l}: the Shadow Mage path opens Shadowdancer (wiki Shadowdancer page), the sheet's feats kept",
           (_b.overrides.get("arcane_path"), bool(_picks(_b, "Empower Spell")), errors(R.Planner(D, _b))), ("Shadow Mage", True, []))
 
-check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
-      any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")), True)
+_b = _topb("Sorcerers  ·  Normal Sorc")
+_b.levels[27]["feats"]["bonus"] = D.feat_by_name["Ranger Path: Marksman"]["id"]
+check("Sorcerers · Normal Sorc isn't out of date: it only needs a Ranger Path at 28 (its builder, 2026-12-26)",
+      (any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")),
+       "Ranger 2 now picks a Ranger Path" in _b.notes, errors(R.Planner(D, _b))), (False, True, []))
 check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
       (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
 _b = _topb("Spellswords  ·  SD Abj Champ")
