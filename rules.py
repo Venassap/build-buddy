@@ -1738,15 +1738,17 @@ class Planner:
                 if x in banned:
                     out.append(Problem(1, "error", f"{deity['Name']} bans the {x} domain: the game replaces it "
                                                    "with a random one.", "domains"))
-        for t in self.race_traits():               # wiki Category:Race: a Shadovar can't be a Druid or a Wild Mage
+        # wiki Category:Race: a Shadovar can't be a Druid or a Wild Mage (PGCC, user, 2026-12-26: a True Neutral Human Druid isn't offered it)
+        for t in self.race_traits():
             path = (getattr(self.b, "overrides", None) or {}).get("arcane_path")
             for x in [c for c in t.get("no_class", []) if c in names] + [c for c in t.get("no_path", []) if c == path]:
                 out.append(Problem(1, "error", f"A {self.race()['name']} can't be a {x}.", "class"))
         if (self.race() or {}).get("name") == "Arctic Dwarf" and deity and race_family(deity.get("Race")) == "dwarf" and \
                 any(c in DIVINE_CLASSES for c in names):
-            # wiki Category:Race: "Cannot worship the Mordinsamman if Divine Classes are present"
-            out.append(Problem(1, "error", "An Arctic Dwarf with a divine class can't follow the dwarven gods "
-                                           "(the Mordinsamman).", "deity"))
+            # wiki Arctic Dwarf page: "Cannot worship the Mordinsamman if Divine Classes are present". The PGCC allows it (user,
+            # 2026-12-26: a Shield Dwarf Cleric of Moradin was offered Arctic Dwarf), but it allows illegal characters too: still an error
+            out.append(Problem(1, "error", "An Arctic Dwarf with a divine class can't follow the dwarven gods (the Mordinsamman), says "
+                                           "the wiki. The PGCC lets you, but it may be illegal on the game servers: ask first.", "deity"))
         if (getattr(self.b, "overrides", None) or {}).get("arcane_path") == "Shadow Mage":
             # wiki Shadow Mage page: a Wizard (not an Evoker) or Sorcerer path; non-good; no Druid; a Shadow Weave deity
             if not ({"Wizard", "Sorcerer"} & set(names)):

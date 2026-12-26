@@ -1169,3 +1169,7 @@ Every feat was added to a build to see whether any number moved, and every note 
 - 38 Vampire from a Human, Fighter 2, rested: Str and Dex +1, sheet, all skills, feats (Venom Immunity, Keen Sense, Quick To Master kept)
   and the race dialog: match. Its effects list has Damage Immunity Increased beside the negative one. All three races seen with it (Green
   Hag, Imp, Vampire) have Venom Immunity; the Rakshasa, with damage reduction but no Venom Immunity, doesn't. What it does is untested.
+- 39 A True Neutral Human Druid isn't offered Shadovar: match. A Lawful Good Shield Dwarf Cleric of Moradin is offered Arctic Dwarf, though
+  the wiki says "Cannot worship the Mordinsamman if Divine Classes are present": still an error, and it says the PGCC allows it. OPEN:
+  legal on the game servers? (ask the user's builder friend). The Arctic Dwarf dialog (Dex -2, Con +2, Small Stature, Primitive, Climb +4,
+  Cold 25%, 10/-, +2 saves): match.
