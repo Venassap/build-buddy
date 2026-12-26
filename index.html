@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1c1e">
-<meta name="description" content="Plan Arelith builds on your phone: levels, feats, gear, buffs and the numbers.">
+<meta name="description" content="Plan Arelith builds in your browser, on a computer or a phone: levels, feats, gear, buffs and the numbers.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://docs.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Build Buddy</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=3d733b284b9f">
+<link rel="stylesheet" href="style.css?v=7797cd339379">
 </head>
 <body>
 <header>
@@ -19,11 +19,12 @@
   <button id="undo" class="icon" aria-label="Undo" disabled>↶</button>
   <button id="redo" class="icon" aria-label="Redo" disabled>↷</button>
 </header>
-<main id="main"></main>
 <nav id="nav"></nav>
+<main id="main"></main>
+<aside id="side" aria-label="Problems and numbers" hidden></aside>
 <div id="sheets"></div>
 <div id="toast" role="status" hidden></div>
 <noscript>Build Buddy needs JavaScript.</noscript>
-<script type="module" src="app.js?v=3d733b284b9f"></script>
+<script type="module" src="app.js?v=7797cd339379"></script>
 </body>
 </html>

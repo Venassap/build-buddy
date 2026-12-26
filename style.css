@@ -38,7 +38,7 @@ main { touch-action: pan-y pinch-zoom; }                              /* sideway
 main .scroll { touch-action: auto; }
 main :disabled { pointer-events: none; }                              /* a swipe can start on them while Python starts */
 main > *, .body > * { max-width: 720px; margin-left: auto; margin-right: auto; }
-nav { display: flex; background: var(--panel); flex: none; border-top: 1px solid var(--edge);
+nav { order: 1; display: flex; background: var(--panel); flex: none; border-top: 1px solid var(--edge);
   padding-bottom: env(safe-area-inset-bottom); }
 nav button { flex: 1 1 auto; min-width: 0; min-height: 52px; background: none; padding: 4px 0; font-size: 12.5px; color: var(--dim);
   border-radius: 0; border-top: 2px solid transparent; }
@@ -129,3 +129,59 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); 
 .starting ~ * button:disabled, .starting ~ button:disabled { opacity: 1; }
 @keyframes go { from { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .wait i, .busy i, .starting i { animation: none; } }
+
+.cols > div + div > h2:first-child { margin-top: 20px; }
+@media (hover: hover) {
+  button:not(:disabled):hover { background: var(--on); }
+  button.main:not(:disabled):hover { background: var(--accent); filter: brightness(1.12); }
+  button.plain:not(:disabled):hover, button.link:not(:disabled):hover { background: none; text-decoration: underline; }
+  nav button:not(:disabled):hover { background: none; color: var(--text); }
+}
+
+/* A wide window (app.js has the same width): tabs on top, the list, what you opened from it, and the numbers. */
+@media (min-width: 1000px) {
+  body { display: grid; grid-template: "head head" auto "nav nav" auto "main side" minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 27vw, 440px); }
+  header { grid-area: head; padding: 6px 16px; }
+  header #builds { flex: 0 1 auto; margin-right: auto; }
+  nav { grid-area: nav; border-top: 0; border-bottom: 1px solid var(--edge); padding: 0 8px; }
+  nav button { flex: none; min-height: 42px; padding: 4px 18px; font-size: 15px; border-top: 0; border-bottom: 2px solid transparent; }
+  main { grid-area: main; padding: 14px 20px 28px; touch-action: auto; }
+  main > *, .body > * { max-width: none; }
+  main > .cols, main > .field, main > input[type=search] { max-width: 1200px; margin-left: 0; }
+  #side { grid-area: side; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 28px; border-left: 1px solid var(--edge); }
+  .problems { max-height: 32vh; overflow-y: auto; }
+  .problems .row { background: none; min-height: 36px; margin: 0; padding: 5px 0; font-size: 14px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 28px; }
+  .cols > div + div > h2:first-child { margin-top: 4px; }
+
+  /* what you open: over the list on a narrower window, beside it on a wider one */
+  #sheets { grid-area: main; position: relative; pointer-events: none; }
+  .sheet { position: absolute; pointer-events: auto; border-left: 1px solid var(--edge); }
+  #toast { bottom: 20px; }
+  .row.on { box-shadow: inset 3px 0 0 var(--accent); background: var(--edge); }
+}
+@media (min-width: 1280px) {
+  #sheets { justify-self: end; width: 50%; }
+  .sheet { box-shadow: -8px 0 24px #0005; }
+  body:is([data-tab=levels], [data-tab=gear], [data-tab=spells]) main { margin-right: calc((100vw - clamp(340px, 27vw, 440px)) / 2); }
+  body:is([data-tab=levels], [data-tab=gear], [data-tab=spells]) .sheet { box-shadow: none; }
+  body:is([data-tab=levels], [data-tab=gear], [data-tab=spells]) #sheets:empty { border-left: 1px solid var(--edge); display: grid; place-items: center; color: var(--dim); }
+  [data-tab=levels] #sheets:empty::before { content: "Pick a level on the left: it opens here."; }
+  [data-tab=gear] #sheets:empty::before { content: "Pick a gear slot on the left: it opens here."; }
+  [data-tab=spells] #sheets:empty::before { content: "Pick a spell on the left: it opens here."; }
+}
+/* a mouse needs less room than a finger */
+@media (min-width: 1000px) and (pointer: fine) {
+  body { font-size: 15px; }
+  button, input, select, textarea, .icon, .chip { min-height: 34px; }
+  button { padding: 5px 12px; }
+  button.plain { padding: 0; }
+  nav button { min-height: 42px; padding: 4px 18px; }
+  input, select, textarea { padding: 5px 9px; }
+  input[type=checkbox] { width: 18px; height: 18px; min-height: 18px; }
+  .row { min-height: 40px; padding: 5px 10px; margin: 3px 0; }
+  .step button { width: 34px; }
+  summary { min-height: 38px; padding: 7px 12px; }
+  .tick { min-height: 32px; padding: 6px 0; }
+  .spell .grow { min-height: 38px; padding: 4px 0; }
+}
