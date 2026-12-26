@@ -5212,6 +5212,12 @@ check("PGCC test 37: Halfling Fighter 2: abilities, HP, AC, saves, unarmed and s
       ([_t37.p.start_abilities()[a] for a in ("Str", "Dex", "Con", "Int", "Wis", "Cha")], _t37.hp()[0], _shown(_t37.ac()[1]),
        [x[1] for x in _t37.saves()], _shown(_t37.attack_unarmed()[1]), _shown(_t37w["parts"]), _t37w["ab"], _t37w["damage"]),
       ([10, 10, 10, 15, 14, 16], 22, 10, [4, 1, 3], 2, 3, 4, "1d4 +0"))
+def _t37x(base):
+    b = _t37.p.b
+    b.gear = {"Main hand": {"name": base, "base": base, "text": ""}}
+    w = N.Geared(R.Planner(D, b), 2).weapon_attack()
+    return _shown(w["parts"]), w["ab"]
+check("PGCC test 37: sling, darts and throwing axes: +3 on the sheet, +4 in the log", [_t37x(x) for x in ("Sling", "Dart", "Throwing Axe")], [(3, 4)] * 3)
 check("PGCC test 37: its skills", [_shown(dict(_t37.all_skills())[s][1]) for s in _t33s],
       [2, 3, 0, 0, 2, 0, 2, 0, 3, 3, 2, 4, 2, 2, 0, 3, 0, 2, 2, 2, 3])
 def _close(*feats):

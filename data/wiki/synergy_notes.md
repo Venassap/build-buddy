@@ -1160,6 +1160,6 @@ Every feat was added to a build to see whether any number moved, and every note 
   Immunity Increased" on the sheet; UNTESTED, probably Venom Immunity, as immunity to poison
   damage (the user's guess too; no way known to take poison damage in the PGCC). Not physical, fire or entropy: no "absorbs" line in the logs.
 - 37 Lightfoot Halfling Fighter 2, sling: sheet +3 = base attack 2 + Good Aim 1, so Good Aim counts for slings (fixed); log +4 with Small's
-  +1. Darts not tried. The log said +2 against an enemy running closer: the base game's
+  +1. Darts and throwing axes: the same +3 and +4. The log said +2 against an enemy running closer: the base game's
   -2 at a running target (NWN:EE wiki, found by the user): match. In melee range -4 (not with Point Blank Shot), at a prone target -4:
   noted under ranged weapons, not seen. HP, saves, AC, skills and feats: match.
