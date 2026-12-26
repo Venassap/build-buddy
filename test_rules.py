@@ -5238,4 +5238,15 @@ check("PGCC test 38: Rakshasa: abilities, HP, AC, saves, AB, spell resistance; L
 check("PGCC test 38: the Rakshasa's skills", [_shown(dict(_t38.all_skills())[s][1]) for s in _t33s],
       [2, 7, 3, 3, 2, 3, -1, 2, -1, -1, 2, 1, 4, 2, 2, -1, 2, -1, 4, 1, -1])
 
+# PGCC test 38 (user, 2026-12-26): Vampire made from a Human, Fighter 2 with Toughness, no skill ranks: Str and Dex +1 (Vampire Abilities)
+_t38v = _nb([("Fighter", 2)], ["Toughness"], level=2, Str=17, Dex=13, Con=14, Int=14, Wis=8, Cha=8).p.b
+_t38v.race, _t38v.overrides, _t38v.alignment = D.race_by_name["Human"]["id"], {"template": "Vampire"}, "LE"
+_t38v = N.Geared(R.Planner(D, _t38v), 2)
+check("PGCC test 38: Vampire: HP, AC, saves, AB; Venom Immunity, Keen Sense, Darkvision and a Human's Quick To Master",
+      (_t38v.hp()[0], _t38v.ac()[0], [x[1] for x in _t38v.saves()], _t38v.attack_unarmed()[2],
+       [_t38v.has(f) for f in ("Venom Immunity", "Keen Sense", "Darkvision", "Vampire Menu", "Quick To Master")]),
+      (26, 12, [5, 2, -1], "+6", [True] * 5))
+check("PGCC test 38: the Vampire's skills", [_shown(dict(_t38v.all_skills())[s][1]) for s in _t33s],
+      [2, -1, 4, 2, 2, 4, -1, 2, -1, -1, 2, -1, 2, 2, 2, -1, 2, -1, 2, -1, -1])
+
 print(f"\n{passed} passed, {failed} failed")

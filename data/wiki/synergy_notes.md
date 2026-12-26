@@ -1166,3 +1166,6 @@ Every feat was added to a build to see whether any number moved, and every note 
 - 38 Rakshasa from a Shield Dwarf, Fighter 2: sheet, all skills, feats (Listen and Spot affinity, Keen Sense) and the race dialog: match.
   Its effects list says Damage Reduction and Spell Resistance Increased, not Damage Immunity Increased: that one isn't damage reduction
   (tests 35, 36), so Venom Immunity stays the best guess.
+- 38 Vampire from a Human, Fighter 2, rested: Str and Dex +1, sheet, all skills, feats (Venom Immunity, Keen Sense, Quick To Master kept)
+  and the race dialog: match. Its effects list has Damage Immunity Increased beside the negative one. All three races seen with it (Green
+  Hag, Imp, Vampire) have Venom Immunity; the Rakshasa, with damage reduction but no Venom Immunity, doesn't. What it does is untested.
