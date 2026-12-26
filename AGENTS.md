@@ -43,6 +43,9 @@ Only the window files import tkinter. Everything else works headless, for bots, 
   need them unless the game files change: the JSON is committed.
 - `tools/spells_known.py` writes how many spells each class knows (`known` in `data/spells.json`) from the saved wiki
   pages; it needs no game files.
+- After an Arelith update, `py -B tools/arelith_snapshot.py` saves a snapshot of Arelith's game files in `Arelith snapshots/` and
+  writes what changed since the last one, announced or not. NWN must have joined Arelith once (to download the update) and be
+  closed again. The snapshots stay on this PC: they're Arelith's and BioWare's files, so never put them on GitHub.
 - Wiki data (`data/wiki/`) was read from wiki.nwnarelith.com.
 - Recipes come from Arelith Buddy's crafting data (`tools/recipe_data.py`).
 

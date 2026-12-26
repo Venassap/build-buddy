@@ -5251,4 +5251,42 @@ check("PGCC test 38: Vampire: HP, AC, saves, AB; Venom Immunity, Keen Sense, Dar
 check("PGCC test 38: the Vampire's skills", [_shown(dict(_t38v.all_skills())[s][1]) for s in _t33s],
       [2, -1, 4, 2, 2, 4, -1, 2, -1, -1, 2, -1, 2, 2, 2, -1, 2, -1, 2, -1, -1])
 
+# tools/arelith_snapshot.py: comparing two snapshots of Arelith's files, on made-up ones (no game files needed)
+_tools = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "tools")
+if os.path.exists(os.path.join(_tools, "arelith_snapshot.py")):
+    import struct
+    sys.path.insert(0, _tools)
+    import arelith_snapshot as AS
+
+    def _tlk(*texts):
+        out, body = b"", b""
+        for x in texts:
+            x = x.encode("cp1252")
+            out, body = out + struct.pack("<I16sIIIIf", 1, b"", 0, 0, len(body), len(x), 0.0), body + x
+        return b"TLK V3.0" + struct.pack("<III", 0, len(texts), 20 + len(out)) + out + body
+
+    def _2da(*lines):
+        return "\r\n".join(("2DA V2.0", "") + lines).encode()
+
+    _c = AS.g.CUSTOM_TLK
+    _feat = ("   LABEL FEAT DESCRIPTION ICON MINDEX", f"0 Dodge {_c} {_c + 1} i1 13", f"1 Aim {_c + 2} {_c + 3} i2 ****", "2 **** **** **** **** ****")
+    _monk = ("   FeatLabel FeatIndex List GrantedOnLevel", "0 a 0 3 1", "1 b 1 3 2")
+    _snap = lambda feat, monk, tlk, **more: AS.Snapshot({"arelith/feat.2da": _2da(*feat), "arelith/cls_feat_monk.2da": _2da(*monk),
+                                                         "arelith.tlk": _tlk(*tlk), **more})
+    _txt = ("Dodge", "Gives +1 AC.", "Good Aim", "Gives +1 attack.", "A menu text")
+    _s1 = _snap(_feat, _monk, _txt)
+    check("snapshots: the same files give no changes", [t for _, t in AS.compare(_s1, _snap(_feat, _monk, _txt))[0]], [[], []])
+    _s2 = _snap((_feat[0], f"0 Dodge {_c} {_c + 1} i9 15", _feat[2], f"2 New {_c + 5} {_c + 6} i3 11"), (_monk[0], "0 b 1 3 4"),
+                ("Dodge", "Gives +1 AC.", "Good Aim", "Gives +2 attack.", "Another menu text", "Lucky Shot", "Hits more."),
+                **{"arelith/placeables.2da": _2da("  Label", "0 x")})
+    _out, _looks, _visual = AS.compare(_s1, _s2)
+    check("snapshots: a changed number, a text changed in place, a new feat, a feat taken from a class and one moved to another level",
+          dict(_out[0][1]),
+          {"cls_feat_monk": ["CHANGED: Good Aim, at level 4", "    GrantedOnLevel: 2 -> 4", "REMOVED: Dodge, at level 1"],
+           "Feats (feat)": ["CHANGED: Dodge (row 0)", "    MINDEX: 13 -> 15", "CHANGED: Good Aim (row 1)",
+                            '    DESCRIPTION: "Gives +1 attack." -> "Gives +2 attack."', "NEW: Lucky Shot (row 2)", "    Hits more.",
+                            "    MINDEX: 11"]})
+    check("snapshots: other texts are listed too; looks are only counted", (_out[2][1][0][1], _looks, _visual),
+          (["Text 4:", "    - A menu text", "    + Another menu text"], 1, ["placeables"]))
+
 print(f"\n{passed} passed, {failed} failed")

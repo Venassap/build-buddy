@@ -5,7 +5,6 @@ import re
 import sqlite3
 import struct
 import sys
-from compression import zstd
 
 GAME = r"C:\Program Files (x86)\Steam\steamapps\common\Neverwinter Nights"
 DOCS = [os.path.expanduser(r"~\OneDrive\Documents\Neverwinter Nights"),
@@ -83,10 +82,16 @@ class Arelith:
         base = base or nwsync_dir()
         self.m = sqlite3.connect("file:" + os.path.join(base, "nwsyncmeta.sqlite3") + "?mode=ro&immutable=1", uri=True)
         self.d = sqlite3.connect("file:" + os.path.join(base, "nwsyncdata_0.sqlite3") + "?mode=ro&immutable=1", uri=True)
+        # after an update the old files can still be there beside the new: use the newest Arelith list only
+        r = self.m.execute("select sha1, created_at from manifests where origin_url like '%nwnarelith%' "
+                           "order by created_at desc limit 1").fetchone()
+        if not r:
+            sys.exit("Arelith's files aren't in the nwsync folder: join the server once with NWN first.")
+        self.manifest, self.manifest_time = r
 
     def get(self, ref, rtype=T_2DA):
-        r = self.m.execute("select resref_sha1 from manifest_resrefs where resref=? and restype=?",
-                           (ref.lower(), rtype)).fetchone()
+        r = self.m.execute("select resref_sha1 from manifest_resrefs where manifest_sha1=? and resref=? and "
+                           "restype=?", (self.manifest, ref.lower(), rtype)).fetchone()
         if not r:
             return None
         row = self.d.execute("select data from resrefs where sha1=?", (r[0],)).fetchone()
@@ -94,11 +99,14 @@ class Arelith:
             return None
         blob = row[0]
         magic, ver, algo, size = struct.unpack("<4sIII", blob[:16])
-        return zstd.decompress(blob[24:]) if algo == 2 else blob[16:]
+        if algo == 2:
+            from compression import zstd            # Python 3.14+ (only for reading the game's files)
+            return zstd.decompress(blob[24:])
+        return blob[16:]
 
     def names(self, rtype=T_2DA):
         return sorted(r[0] for r in self.m.execute(
-            "select distinct resref from manifest_resrefs where restype=?", (rtype,)))
+            "select distinct resref from manifest_resrefs where manifest_sha1=? and restype=?", (self.manifest, rtype)))
 
 
 # ---------------------------------------------------------------- formats
