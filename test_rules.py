@@ -4665,11 +4665,14 @@ check("extra summon streams and the Yuan-ti's forms show with the race",
        "Extra summon stream: Planar, Devil" in _race_block(N.Geared(R.Planner(D, _tmpl("Human", "Tiefling", "Infernal", "LE")), 30))[0][2],
        any("Gold Cobra" in x for x in _race_block(_raced("Yuan-ti Pureblood"))[0][2])), (True, True, True))
 
-# themes (the user, 2026-12-22): Dark stays the default and looks as before; every theme stays readable
+# themes (the user, 2026-12-22): Dark stays the default; every theme stays readable
 import themes as THM
 check("Themes: Dark is the default, with Build Buddy's own colours",
       (THM.DEFAULT, THM.theme("Nope") is THM.THEMES["Dark"], [THM.THEMES["Dark"][k] for k in ("BG", "PANEL", "TEXT", "DIM", "ACCENT")]),
-      ("Dark", True, ["#1b1c1e", "#26282b", "#dcdde0", "#8c9099", "#f2a541"]))
+      ("Dark", True, ["#1b1c1e", "#26282b", "#dcdde0", "#8c9099", "#4fd0c4"]))      # teal instead of orange (user, 2026-12-26)
+check("...the web page's own colours are Dark's, and Ember keeps the orange",
+      ("--accent: " + THM.THEMES["Dark"]["ACCENT"] in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mobile", "style.css"), encoding="utf-8").read(),
+       THM.THEMES["Ember"]["ACCENT"]), (True, "#f2a541"))
 check("...in every theme, text, hints and problem colours read well on the page and panels (4.5:1), and on buttons",
       [(n, k, s) for n, t in THM.THEMES.items() for k in ("TEXT", "DIM", "ERROR", "WARN", "OK", "INFO", "ACCENT", "READ_OK")
        for s in ("BG", "PANEL") if THM.contrast(t[k], t[s]) < 4.5] +

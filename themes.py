@@ -4,7 +4,11 @@ problem colours readable on its page and panel colours (test_rules.py checks the
 
 DEFAULT = "Dark"
 THEMES = {
-    "Dark": {"about": "Build Buddy's own: charcoal with orange.",
+    "Dark": {"about": "Build Buddy's own: charcoal with teal.",          # teal since 2026-12-26 (the user's pick)
+             "BG": "#1b1c1e", "PANEL": "#26282b", "TEXT": "#dcdde0", "DIM": "#8c9099", "HOVER_BG": "#373a3f",
+             "SELECTED_BG": "#454950", "ERROR": "#ff5c8a", "WARN": "#ffd166", "OK": "#7bd88f", "INFO": "#6fb3ff",
+             "ACCENT": "#4fd0c4", "ON_ACCENT": "#1b1c1e", "READ_OK": "#7fbf7f", "LIGHT": False},
+    "Ember": {"about": "Charcoal with orange, Build Buddy's first look.",
              "BG": "#1b1c1e", "PANEL": "#26282b", "TEXT": "#dcdde0", "DIM": "#8c9099", "HOVER_BG": "#373a3f",
              "SELECTED_BG": "#454950", "ERROR": "#ff5c8a", "WARN": "#ffd166", "OK": "#7bd88f", "INFO": "#6fb3ff",
              "ACCENT": "#f2a541", "ON_ACCENT": "#1b1c1e", "READ_OK": "#7fbf7f", "LIGHT": False},
