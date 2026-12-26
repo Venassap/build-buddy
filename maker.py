@@ -32,9 +32,10 @@ MAIN = {"Rogue": ("dual", "twohand", "ranged"), "Warlock": ("blast",), "Fighter"
 STYLES = {"dual": "two weapons", "twohand": "a two-handed weapon", "shield": "a weapon and shield", "ranged": "a bow or crossbow",
           "blast": "Eldritch Blast"}
 MAIN_LEVELS = 16                       # "mostly" that class: at least this many levels
+# the first of each is used unless another is asked for (Falchion and Scimitar did best on a Weapon Master, 2026-12-26)
 WEAPONS = {"dual": (("Short Sword", "Short Sword"), ("Dagger", "Dagger"), ("Kukri", "Kukri")),
-           "twohand": (("Greatsword", None), ("Falchion", None), ("Halberd", None), ("Scythe", None)),
-           "shield": (("Longsword", "Tower Shield"), ("Scimitar", "Tower Shield"), ("Battleaxe", "Tower Shield")),
+           "twohand": (("Falchion", None), ("Greatsword", None), ("Halberd", None), ("Scythe", None)),
+           "shield": (("Scimitar", "Tower Shield"), ("Longsword", "Tower Shield"), ("Battleaxe", "Tower Shield")),
            "ranged": (("Light Crossbow", None), ("Longbow", None), ("Shortbow", None)), "blast": ((None, None),)}
 PACTS = ("Abyssal", "Unseelie Fey", "Night Hag", "Infernal", "Fathomless", "Star", "Undying")
 MAIN_ABILITY = {"dual": ("Dex",), "twohand": ("Str",), "shield": ("Str",), "ranged": ("Dex",), "blast": ("Cha", "Dex")}
@@ -47,6 +48,8 @@ ENEMY_AB = (50, 45, 40, 35, 50)        # a fighter's attacks with Haste
 TOUCH_AC = (38, 48)
 SAVE_DC, SAVE_GEAR = 38, 8             # +8: universal saves from gear, Spellcraft and buffs
 W_PRIOR, W_PARTNER, W_SAVES, W_SKILL = 0.10, 0.10, 0.35, 0.50
+W_AC = 0.006                           # a little for every AC, also where the attacker above hits nearly always anyway
+W_CLASS = 0.04                         # each extra class has to earn its place
 DISCIPLINE = 55                       # enough against Knockdown for most builds
 SNEAKS = 0.5                           # the share of attacks that are sneak attacks
 SPLITS = (3, 4, 5, 6, 7, 8, 10, 12, 14)
@@ -214,6 +217,7 @@ class Judge:
         s += W_SKILL * min(1.0, m["Discipline"] / DISCIPLINE)
         s += W_PRIOR * sum(self.likes.get(f, 0) for f in picked)
         s += W_PARTNER * sum(self.partners.get(c, 0) for c in cl if c != self.main)
+        s += W_AC * m["AC"] - W_CLASS * (len(cl) - 1)
         if self.style == "blast":
             s += 0.03 * m["mods"]["Cha"]                    # the Pact's spells: their DC
         return (s, m) if detail else s
@@ -322,7 +326,7 @@ class Maker:
             if not sk or want[s] < 6 or s in b.skills:
                 continue
             own = p.is_class_skill(sk["id"])
-            if not own and s != "Discipline":
+            if not own and s not in ("Discipline", "Tumble"):      # Tumble: 1 AC for every 5 ranks
                 continue
             top = min(p.reachable_ranks(sk["id"], 30), 30 if s == "Tumble" else 33 if own else 16)
             ranks = min(top, left // (1 if own else 2))
@@ -703,7 +707,9 @@ def start_stats(style):
     if style == "blast":
         gifts = ["Gift of Grace", "Gift of Confidence"]
         return [("Human", dict(Str=8, Dex=15, Con=14, Int=12, Wis=8, Cha=16), gifts, inc("Dex")),
-                ("Human", dict(Str=8, Dex=16, Con=14, Int=10, Wis=8, Cha=16), gifts, inc("Cha"))]
+                ("Human", dict(Str=8, Dex=16, Con=14, Int=10, Wis=8, Cha=16), gifts, inc("Cha")),
+                ("Human", dict(Str=13, Dex=14, Con=12, Int=8, Wis=8, Cha=16), gifts, inc("Dex")),      # Str 13: Divine Shield
+                ("Human", dict(Str=13, Dex=14, Con=12, Int=8, Wis=8, Cha=16), gifts, inc("Cha"))]
     main = a[0]
     other = "Str" if main == "Dex" else "Dex"
     gift = next(g for g, x in R.ABILITY_GIFTS.items() if x == main)
@@ -757,11 +763,14 @@ def _start_worker(judge):
 
 def _whole(job):
     order, all_stats, deep = job
-    for stats in all_stats:                                # the first ones that the classes' feats can live with
-        got = _worker.whole(order, stats, deep)
-        if got:
-            return got
-    return None
+    got = []
+    for stats in all_stats:
+        g = _worker.whole(order, stats, deep)
+        if g:
+            got.append(g)
+            if _worker.j.style != "blast":                 # a Warlock's differ (Str 13 for Divine Shield): try them all
+                break
+    return max(got, key=lambda g: g[0]) if got else None
 
 
 def _bare(job):
@@ -790,11 +799,12 @@ def make(data, main, style, habits=None, weapon=None, progress=None, count=3, wo
             return sorted(((s, sp, o) for sp, r in zip(all_splits, got) for s, o in r[:each]), key=lambda x: -x[0])
 
         def attempts(jobs):
-            """Whole builds for the best few of each set of classes."""
-            some, seen = [], collections.Counter()
+            """Whole builds for the best few splits of each set of classes, one order each."""
+            some, seen, splits_seen = [], collections.Counter(), set()
             for s, sp, o in jobs:
                 key = frozenset(c for c, _ in sp)
-                if seen[key] < 2:
+                if tuple(sp) not in splits_seen and seen[key] < 5:
+                    splits_seen.add(tuple(sp))
                     seen[key] += 1
                     some.append((sp, o))
             return [(g[0], sp, o) for (sp, o), g in zip(some, pool.map(_whole, [(o, stats, False) for _, o in some])) if g]
@@ -844,7 +854,10 @@ def finish(data, judge, b, style):
     cl = sorted(p.classes_up_to(30).items(), key=lambda x: -x[1])
     classes = " / ".join(f"{data.classes[c]['name']} {k}" for c, k in cl)
     c = GO.clone(b)
-    c.gear, c.buffs = {}, {}
+    c.gear, c.buffs = {}, {}                               # only the bare weapons it's made for
+    for slot, name in zip(("Main hand", "Off hand"), judge.weapon):
+        if name:
+            c.gear[slot] = {"name": "", "base": name, "text": ""}
     c.name = f"Made: {classes} ({STYLES[style]})"
     likes = sum(judge.likes.get(data.feat_name(f), 0) >= 0.3 for x in c.levels for f in x["feats"].values())
     return Made(c, score, numbers, classes, style, likes)

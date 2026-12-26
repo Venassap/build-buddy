@@ -5328,8 +5328,9 @@ check("...it learns two-weapon fighting and what Fighter 4 is for", {"Two-Weapon
 check("...sneak attacks count in its damage", _mm["sneak"] > _mm["plain"] + 50, True)
 _mb, _mm, _me, _mf = _made("Fighter", "twohand", (("Fighter", 12), ("Weapon Master", 7), ("Fighter", 11)), 1)
 check("maker: Weapon Master's entry feats and skill, and its Weapon of Choice for the weapon in hand",
-      (_me, {"Whirlwind Attack", "Weapon of Choice (greatsword)"} <= _mf, _mb.skills["Intimidate"] >= 4), ([], True, True))
+      (_me, {"Whirlwind Attack", "Weapon of Choice (Falchion)"} <= _mf, _mb.skills["Intimidate"] >= 4), ([], True, True))
 check("...no feats for other weapons", [f for f in _mf if f.startswith(("Weapon Specialization", "Epic Weapon Focus")) and "Two-Handed" not in f], [])
+check("...and it wears the heaviest armour, even where that barely matters", _mb.gear["Armour"]["base"], 8)
 check("maker: Dex 10 can't become a Weapon Master", _made("Fighter", "twohand", (("Fighter", 12), ("Weapon Master", 7), ("Fighter", 11))), None)
 _mb, _mm, _me, _mf = _made("Warlock", "blast", (("Warlock", 30),), pact="Star")
 check("maker: a Warlock finds room for an Epic Pact and Precision Blast, with one pact only",
