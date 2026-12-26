@@ -3445,8 +3445,8 @@ check("No builder's own text ('Honest Assessment') in imported notes",
 
 def _picks(b, name):
     return [i + 1 for i, lv in enumerate(b.levels) for f in lv["feats"].values() if D.feat_name(f) == name]
-check("Doubled-up builds are listed once", (len(_top), "Weapon Masters  ·  5 Sin" in _top,
-      any("WM 5 Sin  (also in Weapon Masters)" in l for l, r, k in CMP.load("top"))), (len(_top), False, True))
+check("Doubled-up builds are listed once", (len(_top), "Weapon Masters  ·  16 Sin" in _top,
+      any("WM 16 Sin  (also in Weapon Masters)" in l for l, r, k in CMP.load("top"))), (len(_top), False, True))
 _b = _topb("Bards  ·  LM Dirge")
 check("'Epic Command' twice: two different command Secrets",
       (_picks(_b, "Secret Knowledge of Warding"), _picks(_b, "Secret Knowledge of Summoning")), ([16], [27]))
@@ -3457,7 +3457,7 @@ check("'Health Trick', 'Dodge Trick', 'Scry Secret' are Loremaster Secrets",
 check("'Bladesong Style' is the Bladesinger Path", _picks(_topb("Spellswords  ·  Bladesinger"), "Path of the Bladesinger"), [12])
 check("'Disruptive Shot' is Disrupting Shot", _picks(_topb("Rangers  ·  Deep Archer (Old)"), "Disrupting Shot"), [10])
 # the sheets' slips, mended (the user, 2026-12-16)
-_b = _topb("Knights  ·  Liberator")
+_b = _topb("Liberators  ·  PDK")          # the copy the builder hasn't mended yet (2026-12-26)
 check("Liberator: Divine Shield moved after Liberator 3's Turn Undead", (_picks(_b, "Divine Shield"), _picks(_b, "Improved Expertise")), ([18], [12]))
 _b = _topb("Loremasters  ·  Swash")
 check("Swashbuckler: Epic Dodge moved after Swashbuckler 26's Improved Evasion", (_picks(_b, "Epic Dodge"), errors(R.Planner(D, _b))), ([30], []))
@@ -3473,9 +3473,9 @@ _b = _topb("Spellswords  ·  Bladesinger")
 check("A feat picked again that the build already has is dropped", _picks(_b, "Dodge").count(15), 0)
 
 _b = _topb("Barbarians  ·  Str")
-check("Barbarian Str: Half-Orc, Str 21 / Con 19 with Gifts, the rest at their lowest",
+check("Barbarian Str: Half-Orc, Str 21 / Con 20 with Gifts, as its builder mended it (2026-12-26)",
       (D.races[_b.race]["name"], _b.base["Str"], _b.base["Con"], _b.base["Dex"], sorted(_b.gifts), errors(R.Planner(D, _b))),
-      ("Half-Orc", 17, 17, 8, ["Gift of Endurance", "Gift of Might"], []))
+      ("Half-Orc", 17, 18, 9, ["Gift of Endurance", "Gift of Hardiness", "Gift of Might"], []))
 _b = _topb("Barbarians  ·  Con")
 check("Barbarian Con: a choice of races, read as the Half-Orc whose stats make 30 points",
       (D.races[_b.race]["name"], sum(R.POINT_COST[v] for v in _b.base.values()), errors(R.Planner(D, _b))), ("Half-Orc", 30, []))
@@ -3493,9 +3493,9 @@ check("A mended Druid sheet: Elemental Meteor stays at 30, no fix and no note",
 _b, _n = _live("Spellswords  ·  SD Abj Champ", {(1, 4): "SF Abj", (3, 3): "WF: 1h Edge", (6, 3): "Heavy Armor Prof"})
 check("A mended Spellsword sheet: Weapon Focus stays at 3",
       (_picks(_b, "Weapon Focus (One-Handed Edged)"), errors(R.Planner(D, _b)), any("builder's fix" in x for x in _n)), ([3], [], False))
-_b = _topb("Druid  ·  Human")
-check("Druid: Elemental Meteor swapped with Great Wisdom", (_picks(_b, "Elemental Meteor"), errors(R.Planner(D, _b))), ([29], []))
-_b = _topb("Rogues  ·  2h WM")
+_b, _n = _live("Druid  ·  Human", {(21, 3): "Elemental Meteor", (24, 3): "EDR I", (27, 3): "EDR II", (30, 3): "EDR III"})
+check("The old Druid sheet: Elemental Meteor swapped with Great Wisdom", (_picks(_b, "Elemental Meteor"), errors(R.Planner(D, _b))), ([29], []))
+_b = _topb("Weapon Masters  ·  2h Rogue")          # the copy the builder hasn't mended yet (2026-12-26)
 check("Rogue 2h WM: '1h Edge' read as Two-Handed", (_picks(_b, "Weapon Focus (One-Handed Edged)"), errors(R.Planner(D, _b))), ([], []))
 _b = _topb("Liberators  ·  Dex Swash")
 check("Liberator Dex Swash: Epic Weapon Focus moved to 21", (_picks(_b, "Epic Weapon Focus (One-Handed Edged)"), errors(R.Planner(D, _b))), ([21], []))
@@ -3517,7 +3517,8 @@ check("An out-of-date mark doesn't spoil the label", CMP.split_label("Rangers  �
 _b = _topb("Assassins  ·  Rogue 16 Sin")
 check("PGCC: Ambidexterity is a Fighter bonus feat (Rogue 3 / Fighter 2)", errors(R.Planner(D, _b)), [])
 check("Shaman 18 casts 9th level spells (wiki Shaman table)", CA.SPELL_LEVEL["Shaman"](18), 9)
-check("Weapon Masters · 2h SD is left out", any(CMP.split_label(l) == ("Weapon Masters", "2h SD") for l, r, k in CMP.load("top")), False)
+check("Shadowdancers · 2h WM and Weapon Masters · 2h SD are one build again (mended, 2026-12-26)",
+      any(l == "Shadowdancers  ·  2h WM  (also in Weapon Masters)" for l, r, k in CMP.load("top")), True)
 for _l in ("Clerics  ·  Str Warpriest", "Clerics  ·  Ranged Seeker", "Bards  ·  Pure SotH", "Palemasters  ·  Wiz Monk",
            "Earthkin Defenders  ·  WM", "Sorcerers  ·  SD BG", "Clerics  ·  Str TWF Seeker", "Shamans  ·  Barb Melee",
            "Rogues  ·  Vig", "Spellswords  ·  SD Abj Champ"):
@@ -3540,15 +3541,15 @@ _b.levels[27]["feats"]["bonus"] = D.feat_by_name["Ranger Path: Marksman"]["id"]
 check("Sorcerers · Normal Sorc isn't out of date: it only needs a Ranger Path at 28 (its builder, 2026-12-26)",
       (any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")),
        "Ranger 2 now picks a Ranger Path" in _b.notes, errors(R.Planner(D, _b))), (False, True, []))
-check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
-      (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
-_b = _topb("Spellswords  ·  SD Abj Champ")
-check("Spellswords · SD Abj Champ: its builder's fix, Spell Focus: Abjuration at 1 and Weapon Focus at 6 (2026-12-26)",
+check("Shadowdancers · 2h WM: mended by its builder, so no note that it doesn't work",
+      "doesn't work as written" in _topb("Shadowdancers  ·  2h WM").notes, False)
+_b, _n = _live("Spellswords  ·  SD Abj Champ", {(1, 4): "WF: 1h Edge", (3, 3): "Heavy Armor Prof", (6, 3): "SF Abj"})
+check("The old Spellswords · SD Abj Champ sheet: its builder's fix, Spell Focus: Abjuration at 1 and Weapon Focus at 6 (2026-12-26)",
       ([_picks(_b, n) for n in ("Spell Focus (Abjuration)", "Armor Proficiency (heavy)", "Weapon Focus (One-Handed Edged)",
                                 "Greater Spell Focus (Abjuration)")], errors(R.Planner(D, _b))), ([[1], [3], [6], [9]], []))
-_b = _topb("Palemasters  ·  Wiz Monk")
+_b = _topb("Wizards  ·  PM Monk")          # the copy the builder hasn't mended yet
 _p = R.Planner(D, _b)
-check("Palemasters · Wiz Monk: its builder's fix, 9th level spells at 23 with the last Wizard level at 21 (2026-12-26)",
+check("Wizards · PM Monk: its builder's fix, 9th level spells at 23 with the last Wizard level at 21 (2026-12-26)",
       ([D.classes[_b.levels[i - 1]["class"]]["name"] for i in (20, 21, 22, 26, 29, 30)],
        [_picks(_b, n) for n in ("Epic Spell Focus (Transmutation)", "Epic Spell: Epic Mage Armor", "Great Intelligence", "Armor Skin")],
        _p.abilities(30)["Int"] % 2, errors(_p)),
@@ -3557,9 +3558,7 @@ _b = _topb("Earthkin Defenders  ·  WM")
 check("Earthkin Defenders · WM: its builder's fix, with Earthkin Defender's free Dodge at 8 (2026-12-26)",
       ([_picks(_b, n) for n in ("Blind-Fight", "Knockdown", "Improved Expertise", "Mobility", "Improved Critical (One-Handed Edged)",
                                 "Dodge")], errors(R.Planner(D, _b))), ([[1], [3], [6], [9], [18], []], []))
-# the fix its note gives: Whirlwind Attack at 12, so Weapon Master from 13 (levels 12 and 18 trade classes)
 _b = _topb("Shadowdancers  ·  2h WM")
-_b.levels[11]["class"], _b.levels[17]["class"] = _b.levels[17]["class"], _b.levels[11]["class"]
 check("Shadowdancers · 2h WM works with Weapon Master at 13 to 18, Epic Shadowlord at 27",
       ([D.classes[_b.levels[i]["class"]]["name"] for i in (11, 12, 17, 18)], errors(R.Planner(D, _b)),
        [i + 1 for i, lv in enumerate(_b.levels) if "Epic Shadowlord" in [D.feat_name(f) for f in lv["feats"].values()]]),

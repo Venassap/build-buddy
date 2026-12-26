@@ -41,7 +41,7 @@ OUTDATED = [
 
 
 # builds left out of the list (the user, 2026-12-16): ("class sheet", "tab")
-DROPPED = {("Weapon Masters", "2h SD")}       # leaves Weapon Master after 2 levels, Shadowdancer 11 before epic
+DROPPED = set()       # Weapon Masters · 2h SD was, until its builder mended it (2026-12-26)
 
 
 def outdated(label):
