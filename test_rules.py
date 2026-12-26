@@ -3517,6 +3517,13 @@ check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
       any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")), True)
 check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
       (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
+# the fix its note gives: Whirlwind Attack at 12, so Weapon Master from 13 (levels 12 and 18 trade classes)
+_b = _topb("Shadowdancers  ·  2h WM")
+_b.levels[11]["class"], _b.levels[17]["class"] = _b.levels[17]["class"], _b.levels[11]["class"]
+check("Shadowdancers · 2h WM works with Weapon Master at 13 to 18, Epic Shadowlord at 27",
+      ([D.classes[_b.levels[i]["class"]]["name"] for i in (11, 12, 17, 18)], errors(R.Planner(D, _b)),
+       [i + 1 for i, lv in enumerate(_b.levels) if "Epic Shadowlord" in [D.feat_name(f) for f in lv["feats"].values()]]),
+      (["Shadowdancer", "Weapon Master", "Weapon Master", "Shadowdancer"], [], [27]))
 
 import json as _json
 _clean = [v for v in _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "builds",
