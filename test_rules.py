@@ -3476,6 +3476,23 @@ _b = _topb("Barbarians  ·  Str")
 check("Barbarian Str: Half-Orc, Str 21 / Con 19 with Gifts, the rest at their lowest",
       (D.races[_b.race]["name"], _b.base["Str"], _b.base["Con"], _b.base["Dex"], sorted(_b.gifts), errors(R.Planner(D, _b))),
       ("Half-Orc", 17, 17, 8, ["Gift of Endurance", "Gift of Might"], []))
+_b = _topb("Barbarians  ·  Con")
+check("Barbarian Con: a choice of races, read as the Half-Orc whose stats make 30 points",
+      (D.races[_b.race]["name"], sum(R.POINT_COST[v] for v in _b.base.values()), errors(R.Planner(D, _b))), ("Half-Orc", 30, []))
+# a sheet its builder has mended is read as it is: our old fixes used to swap his feats back (the live sheets, 2026-12-26)
+def _live(label, cells):
+    rows = [list(r) for r in _top[label]]
+    for r in rows:
+        for (lv, c), v in cells.items():
+            if len(r) > c and str(r[1]).strip() == str(lv):
+                r[c] = v
+    return I.from_rows(D, rows, I.sheet_title(rows, ""), tab=CMP.split_label(label)[1])
+_b, _n = _live("Druid  ·  Human", {(21, 3): "EDR I", (24, 3): "EDR II", (27, 3): "EDR III", (30, 3): "Elemental Meteor"})
+check("A mended Druid sheet: Elemental Meteor stays at 30, no fix and no note",
+      (_picks(_b, "Elemental Meteor"), errors(R.Planner(D, _b)), any("Great Wisdom" in x for x in _n)), ([30], [], False))
+_b, _n = _live("Spellswords  ·  SD Abj Champ", {(1, 4): "SF Abj", (3, 3): "WF: 1h Edge", (6, 3): "Heavy Armor Prof"})
+check("A mended Spellsword sheet: Weapon Focus stays at 3",
+      (_picks(_b, "Weapon Focus (One-Handed Edged)"), errors(R.Planner(D, _b)), any("builder's fix" in x for x in _n)), ([3], [], False))
 _b = _topb("Druid  ·  Human")
 check("Druid: Elemental Meteor swapped with Great Wisdom", (_picks(_b, "Elemental Meteor"), errors(R.Planner(D, _b))), ([29], []))
 _b = _topb("Rogues  ·  2h WM")

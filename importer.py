@@ -60,6 +60,7 @@ WORDS = [  # builder shorthand -> the game's words (applied in order, on lowerca
     (r"\bhorde ?breaker\b", "horde-breaker"), (r"\bbeast ?master\b", "beast-master"), (r"\bfoe ?slayer\b", "foe-slayer"),
     (r"\bwild ?stalker\b", "wild-stalker"),
     (r"^(highlander|warden|skirmisher|marksman) path$", r"ranger path: \1"),
+    (r"^(?:ranger )?spec(?:ialization)?: ?(horde-breaker|beast-master|foe-slayer|wild-stalker)$", r"ranger spec: \1"),
     (r"^(horde-breaker|beast-master|foe-slayer|wild-stalker)(?: spec(?:ialization)?)?$", r"ranger spec: \1"),
     (r"^(valiant|vanguard|protector) path$", r"knight \1"),
     (r"^(cleric|cloistered|warpriest|healer|evangelist|defiler|seeker|bladesinger) path$", r"path of the \1"),
@@ -228,7 +229,7 @@ SHEET_FIXES = [
      "note": "Epic Weapon Focus moves to level 21 (swapped with Armor Skin) so it comes before Epic Weapon "
              "Specialization: a Liberator can't take Epic Weapon Specialization. Another way: swap Epic Weapon Focus "
              "with Great Dexterity at level 21 instead."},
-    {"title": "Cleric (23), Rogue (4), Vigilante (3)", "drop": ["Cause of Vigilance"],
+    {"title": "Cleric (23), Rogue (4)", "tabs": ("Str TWF Seeker",), "drop": ["Cause of Vigilance"],
      "note": "Level 29: Cause of Vigilance left out (left over from a Vigilante sheet); a free pick for you."},
     {"title": "Fighter (8), Weapon Master (7), Earthkin Defender (15)",      # the builder's own fix, 2026-12-26
      "set": [(1, "bonus", "Blind-Fight"), (6, "bonus", "Improved Expertise"), (9, "general", "Mobility"),
@@ -283,10 +284,20 @@ def _sheet_fixes(rows, tab):
             and (not f.get("tabs") or (tab or "").lower() in [t.lower() for t in f["tabs"]])]
 
 
-def _apply_fixes(p, fixes, notes):
-    """The per-sheet fixes that act on feats and stats, after the sheet is read."""
+def _apply_fixes(p, fixes, notes, reworded=()):
+    """The per-sheet fixes that act on feats and stats, after the sheet is read. Each is kept only if it clears an error:
+    a sheet its builder has mended since is read as it is (the live sheets, 2026-12-26: our old fixes undid his).
+    reworded: the fixes whose "text" part changed something in the sheet."""
     d, b = p.d, p.b
+    errs = lambda: sum(x.kind == "error" and not re.search(r"^Skills|your skills plan has|needs \d+ ranks of .* first", x.text)
+                       for x in p.problems())
     for f in fixes:
+        before = errs()
+        if not any(k in f for k in ("base", "classes", "clear", "swap", "replace", "drop", "set", "add")):
+            if f in reworded or (before and not f.get("text")):
+                notes.append(f["note"])
+            continue
+        old = ([dict(lv, feats=dict(lv["feats"])) for lv in b.levels], dict(b.base), list(b.gifts))
         if f.get("base"):
             b.base.update(f["base"])
             b.gifts = list(f.get("gifts", b.gifts))
@@ -319,7 +330,14 @@ def _apply_fixes(p, fixes, notes):
                     and p.slot_allows(kind, cls, fid, lv)[0]]
             if free and fid not in p.owned_at(lv):
                 b.levels[lv - 1]["feats"][free[0]] = fid
-        notes.append(f["note"])
+        if errs() < before:
+            notes.append(f["note"])
+        else:
+            for lv, was in zip(b.levels, old[0]):
+                lv.clear()
+                lv.update(was)
+            b.base.update(old[1])
+            b.gifts = old[2]
 
 
 def from_rows(data, rows, name="Imported build", race=None, tab=""):
@@ -329,21 +347,38 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
     b = R.Build()
     b.name = name
     fixes = _sheet_fixes(rows, tab)
+    reworded = []
     for f in fixes:
         for pat, rep in f.get("text", []):
-            rows = [r[:2] + [re.sub(pat, rep, str(c)) for c in r[2:6]] + r[6:] for r in rows]
+            new = [r[:2] + [re.sub(pat, rep, str(c)) for c in r[2:6]] + r[6:] for r in rows]
+            if any(str(x) != str(y) for r, q in zip(rows, new) for x, y in zip(r, q)):
+                reworded.append(f)
+            rows = new
         if f.get("race") and race is None:
             race = data.race_by_name[f["race"]]["id"]
     # "Infernal/Abyssal II": the Pact of choice, kept in one piece (not split at the "/")
     rows = [r[:2] + [re.sub(r"(?i)\b(abyssal|undying|star|infernal|fathomless|night hag|unseelie fey)(?:/(?:abyssal|undying|star|infernal|fathomless|night hag|unseelie fey))+(\s+(?:i{1,3}|[1-3]))\b",
                             lambda m: m.group(1) + m.group(2) + " (or another Pact)", str(c)) for c in r[2:6]] + r[6:]
             for r in rows]
+    named = []
     if race is None:
-        head = " ".join(str(c) for r in rows[:3] for c in r).lower().replace("horc", "half-orc")
+        head = " ".join(str(c) for r in rows[:3] for c in r).lower().replace("horc", "half-orc").replace("half orc", "half-orc")
+        named = []
         for rname in sorted(data.race_by_name, key=len, reverse=True):
             if re.search(r"(?<![a-z])" + re.escape(rname.lower()) + r"(?![a-z])", head):
-                race = data.race_by_name[rname]["id"]
-                break
+                named.append(rname)
+        if named:
+            race = data.race_by_name[named[0]]["id"]
+    race_note = None
+    if race is not None and len(named) > 1 and "/" in head:
+        # "Half Orc/Duergar/Gnoll/Ogre/Wood Elf": the first one in the title whose starting stats make a 30-point buy
+        named.sort(key=lambda n: head.index(n.lower()))
+        if named[0] in R.PLAIN_RACES:           # "Halfling/Kobold/Goblin": the plain race is sorted out below
+            named = []
+        fit = next((n for n in named if n not in R.PLAIN_RACES and _fits_30(data, rows, n)), None)
+        if fit:
+            race = data.race_by_name[fit]["id"]
+            race_note = f"Race: the sheet gives a choice; its starting stats add up as a {fit}."
     plain_note = None
     if race is not None and data.races[race]["name"] in R.PLAIN_RACES:
         plain = data.races[race]["name"]
@@ -357,7 +392,7 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
         race = data.race_by_name["Human"]["id"]
         race_note = "Race: the sheet doesn't say; put in Human."
     else:
-        race_note = plain_note
+        race_note = plain_note or race_note
     b.race = race
     fm = FeatMatcher(data)
     fm.commands = 0
@@ -467,7 +502,7 @@ def from_rows(data, rows, name="Imported build", race=None, tab=""):
         _assign(p, lv, ids, notes)
     _fill_paths(p, " ".join([name, tab] + [str(c) for r in rows[:2] for c in r]), notes)
     sheet_notes = _sheet_extras(data, rows, b, notes, tab)
-    _apply_fixes(p, fixes, notes)
+    _apply_fixes(p, fixes, notes, reworded)
     _repair(p, notes)
     b.notes = "\n\n".join(x for x in (("Import notes:\n" + "\n".join(notes)) if notes else "", sheet_notes) if x)
     return b, notes
@@ -747,6 +782,18 @@ def _stat_cells(rows):
     return st2 if len(st2) == len(R.ABILITIES) else st
 
 
+def _fits_30(data, rows, name):
+    """Do the sheet's starting stats make a legal 30-point buy as this race?"""
+    st = _stat_cells(rows)
+    if len(st) != len(R.ABILITIES):
+        return False
+    b = R.Build()
+    b.race = data.race_by_name[name]["id"]
+    race = R.Planner(data, b).race_abilities()
+    base = {a: v - race[a] - (2 if g else 0) for a, (v, g) in st.items()}
+    return all(8 <= v <= 18 for v in base.values()) and sum(R.POINT_COST.get(v, 99) for v in base.values()) == 30
+
+
 def _plain_race_pick(data, rows, plain):
     """The subrace a sheet saying a plain "Elf" (Dwarf, Gnome, Halfling) means: the one whose ability changes make
     the sheet's starting stats a legal 30-point buy (the user, 2026-12-18: Moon Elf +2 Dex -2 Con, Sun Elf +2 Int
@@ -759,11 +806,7 @@ def _plain_race_pick(data, rows, plain):
     for name in R.RACE_FAMILY.get(plain.lower(), ()):
         if name in R.PLAIN_RACES or name not in data.race_by_name:
             continue
-        b = R.Build()
-        b.race = data.race_by_name[name]["id"]
-        race = R.Planner(data, b).race_abilities()
-        base = {a: v - race[a] - (2 if g else 0) for a, (v, g) in st.items()}
-        if all(8 <= v <= 18 for v in base.values()) and sum(R.POINT_COST.get(v, 99) for v in base.values()) == 30:
+        if _fits_30(data, rows, name):
             fits.append(name)
     return (default if default in fits or not fits else fits[0]), fits
 
