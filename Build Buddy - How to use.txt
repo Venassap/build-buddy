@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.10)
+                        (Alpha 1.10.1)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,36 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.10.1
+  Fixes from 39 checks with real characters in the PGCC, and from
+  comparing the wiki's numbers with Arelith's own game files. Some
+  numbers in your saved builds may change.
+  - Award races: a Firbolg keeps the Human's extra feat and skill
+    points of level 1 only. A level 1 feat that only the starting race
+    could take is now an error, because the game servers delete such
+    characters even though the PGCC allows them.
+  - Races: Imps get +2 AC for being Tiny, Avariel and Kenku take 10%
+    more bludgeoning damage, and Gloamings aren't immune to sleep.
+    Fey'ri can't be Good, and Giths' alignments are checked. Orog
+    Seer, Fire Praetor and Minotaur Mystic bloodlines are corrected.
+  - Hands: a warning when your race can't hold a weapon, or can't hold
+    two together. Small characters can't finesse weapons too big for
+    them, such as a longsword or rapier.
+  - Good Aim counts for slings, darts and throwing axes. Ranged
+    weapons note the attack bonus you lose up close or when the target
+    is running or prone.
+  - Monks: feats and disciplines match the current game, with the
+    missing +1 unarmed damage. Vigilantes get Ki Strike at 8.
+  - Rangers: Marksmen get Manyshot at 21, and favored enemy damage is
+    a line you can tick.
+  - Spells: Tenser's Transformation, Bless Weapon and Elemental Weapon
+    match the PGCC.
+  - Many effects that were only a note now count, such as Bane of
+    Enemies, Holy Sword, True Strike and Predator (tick them in Buffs).
+    Some of these come from the feat texts and aren't tested yet.
+  - Size bonuses the game doesn't show on the character sheet say so.
+  - Gifts: only the ones your race still has room for are offered.
 
 WHAT'S NEW IN 1.10
   A big correctness release: every race, class and domain page on the
@@ -66,25 +96,6 @@ WHAT'S NEW IN 1.9
     numbers you want, such as AB 50 and AC 60, and Build Buddy looks
     for changes that get you to all of them, or as close as it can.
   - The averages are in Share as text, Compare and the spreadsheet.
-
-WHAT'S NEW IN 1.8
-  - Compare (toolbar): your build beside a saved build, a Compendium
-    build, your last saved version or itself in other gear. It shows
-    the difference in HP, AB, AC, saves, skills, feats and more. Click
-    a line to see where the difference comes from.
-  - Gear sets (Gear tab): keep what you're wearing as a named set,
-    such as PvE and PvP, then swap or compare them.
-  - Export to spreadsheet (Share menu): the whole build for Excel,
-    LibreOffice or Google Sheets, laid out like the Build Compendium,
-    with more tabs for the numbers, levels, skills, gear, buffs and
-    spells. Tick boxes choose what goes in, including a compact gear
-    list, the runes you added, and AC and AB breakdowns. Build Buddy
-    can import it again with its gear and buffs.
-  - Share as text (Share menu): a short summary to paste into Discord,
-    WhatsApp or a forum. Tick the parts you want in it.
-  - Fixed: Cleric domain skill bonuses counted twice. A custom buff on
-    its own now counts. Rune names say Woven, Forged or Etched when
-    the item makes it clear.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
