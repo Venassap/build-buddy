@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.10.1)
+                        (Alpha 1.10.2)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,19 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+WHAT'S NEW IN 1.10.2
+  - Top-Rated builds: the latest sheets from 26 December 2026, with
+    their builder's own fixes and newer notes. Weapon Masters 2h SD
+    is back.
+  - Fixed: after updating the Top-Rated builds, Build Buddy could undo
+    fixes the builder had already made, such as moving a feat back to
+    the wrong level. It now only corrects a sheet that has an error.
+  - Reading a sheet: when it gives a choice of races, or needs a race
+    Bloodline it doesn't name, Build Buddy picks the one the starting
+    stats fit.
+  - Some builds are listed twice for now, because only one of their
+    two sheets has the builder's fix so far.
 
 WHAT'S NEW IN 1.10.1
   Fixes from 39 checks with real characters in the PGCC, and from
@@ -81,21 +94,6 @@ WHAT'S NEW IN 1.10
   - Goals and "What could raise this?" are about 10 times faster.
   - Some of the new race and class numbers come from the wiki only,
     and haven't been checked in the PGCC yet.
-
-WHAT'S NEW IN 1.9
-  - Average critical hits (Numbers tab): each weapon shows "about 62 a
-    normal hit, 192 a critical". Criticals multiply what the game
-    multiplies; sneak attack, massive criticals and Overwhelming
-    Critical are added once.
-  - Damage per round (Numbers tab, under your attacks): type a
-    target's AC to see each attack's chance to hit and crit, and your
-    average damage a round. Counts Haste and other extra attacks.
-  - Unarmed damage for Monks and brawlers: fists by Monk level,
-    Pugilist, Ki Strike, gloves and their enchants.
-  - Several goals at once (Goals > Save and find a plan): set the
-    numbers you want, such as AB 50 and AC 60, and Build Buddy looks
-    for changes that get you to all of them, or as close as it can.
-  - The averages are in Share as text, Compare and the spreadsheet.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
