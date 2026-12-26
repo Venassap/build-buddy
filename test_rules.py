@@ -5262,6 +5262,10 @@ _wd = N.Geared(R.Planner(D, _wd), 2)
 check("PGCC: Wild Dwarf Hemomancer 2: HP 16, real AC 11, saves 5 / 0 / 2, +4 vs disease (the log's 9)",
       (_wd.hp()[0], _wd.ac()[0], [x[1] for x in _wd.saves()], "+4 vs Disease (Wild Dwarf)" in _wd.saves_vs()), (16, 11, [5, 0, 2], True))
 
+# PGCC (user, 2026-12-26): the Green Hag of test 35 (Dex 6, sheet AC 8): a rat's 7 missed twice and its 8 hit 6 times: no hidden size
+# penalty, though her look in the files is Large
+check("PGCC: a Green Hag's AC in combat is 8 at Dex 6: Medium, no size penalty", _t35h[0].ac()[0], 8)
+
 # tools/arelith_snapshot.py: comparing two snapshots of Arelith's files, on made-up ones (no game files needed)
 _tools = os.path.join(os.path.dirname(os.path.abspath(R.__file__)), "tools")
 if os.path.exists(os.path.join(_tools, "arelith_snapshot.py")):

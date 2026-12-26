@@ -1177,6 +1177,7 @@ Every feat was added to a build to see whether any number moved, and every note 
 ## Sizes: Small Stature or the race's look? (2026-12-26)
 - In the files, Arctic Dwarf, Wild Dwarf, Derro and Gloaming have Small Stature but a Medium look. PGCC (user), Wild Dwarf with Dex 10: a rat's
   10 missed (4 times) and its 11 hit (4 times): AC 11, so the feat gives the +1. The other three have the same feat, not tested.
-- Open: Green Hag has no size feat, but its look in the files is Large (Medium here). If a total of 9 hits it at Dex 10, it's Large.
-- All fairy and pixie looks are Small, as is the Fey here (not tested). The Imp's look is Tiny, which fits its +2.
+- Green Hag has no size feat, but its look in the files is Large. PGCC (user), the Wizard 2 of test 35, Dex 6, sheet AC 8: a rat's 7 missed
+  (twice) and its 8 hit (6 times): AC 8, so it's Medium, as here. The default look in the files doesn't decide the size.
+- All fairy and pixie looks are Small, as is the Fey here (not tested). The Imp's look is Tiny, and so is its +2.
 - The Wild Dwarf Hemomancer 2's list also shows Invoker's Element, which the class table only gives Elementalists; it changes no number.
