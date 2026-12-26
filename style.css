@@ -1,7 +1,7 @@
 /* The desktop version's colours (bb_style.py): the Dark theme. Other themes (themes.py) are set by app.js. Everything you tap is at least 44px high. */
 :root {
   --bg: #1b1c1e; --panel: #26282b; --text: #dcdde0; --dim: #9a9ea7; --edge: #373a3f; --on: #454950;
-  --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #4fd0c4;
+  --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #6cc5bc;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
