@@ -2692,10 +2692,11 @@ class Geared(Numbers):
             notes.append("Opportunist: +4 AB on attacks of opportunity.")
         if ranged and self.has("Point Blank Shot"):
             notes.append("Point Blank Shot: +1 AB and damage within 15 feet (not on the character sheet).")
-        elif ranged:
-            # Point Blank Shot's text says -4. PGCC (user, 2026-12-26): a sling's +4 in the log fell to +2 once the enemy came close
-            notes.append("Shooting at an enemy right next to you costs AB: -4 in the game's text, -2 in one test. "
-                         "Point Blank Shot removes it (not on the character sheet).")
+        if ranged:
+            # base game (the NWN:EE wiki, found by the user, 2026-12-26; the -4s are in Point Blank Shot's and Knockdown's texts too).
+            # PGCC (user, same day): a sling's +4 in the log was +2 against an enemy running closer. The -4s haven't been seen in game
+            close = "" if self.has("Point Blank Shot") else "-4 AB in melee range (Point Blank Shot removes it), "
+            notes.append(f"Shooting (not on the character sheet): {close}-2 AB at a running target, -4 AB at a prone one.")
         # Rogue page: at combined level 24, +2 AB for 1 round after leaving stealth (5-round cooldown); only Rogue,
         # Harper Scout and Zhentarim Operative levels count, and Rogue levels are needed (Assassin page)
         stealth = self.rogue_combined(("Rogue", "Harper Scout", "Zhentarim Operative"))

@@ -5203,7 +5203,7 @@ check("PGCC tests 35, 36: damage reduction, resistance, regeneration; the Hag's 
        _t35h[0].has("Greater Skill Affinity (Bluff)")), ([True] * 4, False))
 
 # PGCC test 37 (user, 2026-12-26): Lightfoot Halfling Fighter 2 with Toughness, all bonuses 0 but Int, Wis 2, Cha 3: unarmed +2, sling +3 on
-# the sheet and +4 in the log (Small)
+# the sheet and +4 in the log (Small), +2 against a running target
 _t37 = _nb([("Fighter", 2)], ["Toughness"], level=2, Str=12, Dex=8, Con=10, Int=15, Wis=14, Cha=16).p.b
 _t37.race, _t37.gear = D.race_by_name["Lightfoot Halfling"]["id"], {"Main hand": {"name": "Sling", "base": "Sling", "text": ""}}
 _t37 = N.Geared(R.Planner(D, _t37), 2)
@@ -5217,7 +5217,7 @@ check("PGCC test 37: its skills", [_shown(dict(_t37.all_skills())[s][1]) for s i
 def _close(*feats):
     b = _nb([("Fighter", 2)], list(feats), level=2).p.b
     b.gear = {"Main hand": {"name": "Sling", "base": "Sling", "text": ""}}
-    return any("right next to you" in x for x in N.Geared(R.Planner(D, b), 2).weapon_attack()["notes"])
-check("...and shooting at someone close is noted, unless you have Point Blank Shot", (_close(), _close("Point Blank Shot")), (True, False))
+    return any("-4 AB in melee range" in x for x in N.Geared(R.Planner(D, b), 2).weapon_attack()["notes"])
+check("...and shooting in melee is noted as -4, unless you have Point Blank Shot", (_close(), _close("Point Blank Shot")), (True, False))
 
 print(f"\n{passed} passed, {failed} failed")
