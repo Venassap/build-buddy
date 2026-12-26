@@ -2,7 +2,7 @@
 
     py -B tools/make_builds.py [folder] [Rogue Warlock Fighter]
 
-For each build: a .json that opens in Build Buddy, and one text file with all of them. It takes a minute or two for each
+For each build: a .json that opens in Build Buddy, a spreadsheet to share, and one text file with all of them. It takes a minute or two for each
 way of fighting. It never writes in the Builds folder: that's the user's own.
 """
 import json
@@ -14,8 +14,13 @@ sys.path.insert(0, HERE)
 import maker as M          # noqa: E402
 import rules as R          # noqa: E402
 import sharetext as ST     # noqa: E402
+import sheetexport as SE   # noqa: E402
 
 FOLDER = os.path.join(HERE, "Made by Build Buddy")
+
+
+NOTES = ("Made by Build Buddy itself, as a first try. Not tested in the PGCC.\n"
+         "In typical gear (+12 to the main abilities and Con, ordinary items, Haste, Mage Armor, Barkskin): {}")
 
 
 def typical(m):
@@ -35,9 +40,11 @@ def write(data, made, folder, tag):
         out += [ST.text(p, [k for k, _, _ in ST.PARTS], "Plain text"), "", "In typical gear: " + typical(m)]
         out += ["Still to do: " + x.text for x in p.problems() if x.kind == "warning" and "deity" in x.text]
         out += ["", "=" * 70, ""]
+        m.build.notes = NOTES.format(typical(m))
         name = m.build.name.replace(" / ", ", ").replace(":", " -")
         with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as f:
             json.dump(m.build.to_json(), f, indent=1)
+        SE.export(data, m.build, os.path.join(folder, name + ".xlsx"))
     with open(os.path.join(folder, tag + ".txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out))
 
