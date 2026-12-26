@@ -5304,4 +5304,40 @@ if os.path.exists(os.path.join(_tools, "arelith_snapshot.py")):
     check("snapshots: other texts are listed too; looks are only counted", (_out[2][1][0][1], _looks, _visual),
           (["Text 4:", "    - A menu text", "    + Another menu text"], 1, ["placeables"]))
 
+# ---- maker.py: Build Buddy makes a build
+import maker as MK
+_mkh = MK.Habits(D)
+_mkc = lambda *runs: [D.class_by_name[n]["id"] for n, k in runs for _ in range(k)]
+
+
+def _made(main, style, runs, stats=0, **kw):
+    j = MK.Judge(D, _mkh, main, style, **kw)
+    m = MK.Maker(D, j)
+    got = m.whole(_mkc(*runs), MK.start_stats(style)[stats], True)
+    if not got:
+        return None
+    m.tidy(got[1])
+    p = R.Planner(D, got[1])
+    return got[1], j.measure(got[1]), [x.text for x in p.problems() if x.kind == "error" or "Empty" in x.text], {D.feat_name(f) for f in p.owned_at(30)}
+
+
+_mb, _mm, _me, _mf = _made("Rogue", "dual", (("Rogue", 13), ("Fighter", 5), ("Rogue", 12)))
+check("maker: a two-weapon Rogue 25 / Fighter 5 is legal, with every feat slot used", _me, [])
+check("...it learns two-weapon fighting and what Fighter 4 is for", {"Two-Weapon Fighting", "Ambidexterity",
+      "Epic Weapon Specialization (One-Handed Edged)"} <= _mf, True)
+check("...sneak attacks count in its damage", _mm["sneak"] > _mm["plain"] + 50, True)
+_mb, _mm, _me, _mf = _made("Fighter", "twohand", (("Fighter", 12), ("Weapon Master", 7), ("Fighter", 11)), 1)
+check("maker: Weapon Master's entry feats and skill, and its Weapon of Choice for the weapon in hand",
+      (_me, {"Whirlwind Attack", "Weapon of Choice (greatsword)"} <= _mf, _mb.skills["Intimidate"] >= 4), ([], True, True))
+check("...no feats for other weapons", [f for f in _mf if f.startswith(("Weapon Specialization", "Epic Weapon Focus")) and "Two-Handed" not in f], [])
+check("maker: Dex 10 can't become a Weapon Master", _made("Fighter", "twohand", (("Fighter", 12), ("Weapon Master", 7), ("Fighter", 11))), None)
+_mb, _mm, _me, _mf = _made("Warlock", "blast", (("Warlock", 30),), pact="Star")
+check("maker: a Warlock finds room for an Epic Pact and Precision Blast, with one pact only",
+      (_me, {"Epic Pact (Star)", "Precision Blast"} <= _mf, len([f for f in _mf if f.startswith("Pact (")])), ([], True, 1))
+_mb = R.Build()
+_mb.race = D.race_by_name["Human"]["id"]
+for _i, _c in enumerate(_mkc(("Warlock", 25), ("Paladin", 5))):
+    _mb.levels[_i]["class"] = _c
+check("maker: no alignment allows a Warlock Paladin", MK.set_alignment(D, _mb), False)
+
 print(f"\n{passed} passed, {failed} failed")
