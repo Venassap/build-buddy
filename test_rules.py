@@ -3522,6 +3522,10 @@ check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
       any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")), True)
 check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
       (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
+_b = _topb("Spellswords  ·  SD Abj Champ")
+check("Spellswords · SD Abj Champ: its builder's fix, Spell Focus: Abjuration at 1 and Weapon Focus at 6 (2026-12-26)",
+      ([_picks(_b, n) for n in ("Spell Focus (Abjuration)", "Armor Proficiency (heavy)", "Weapon Focus (One-Handed Edged)",
+                                "Greater Spell Focus (Abjuration)")], errors(R.Planner(D, _b))), ([[1], [3], [6], [9]], []))
 _b = _topb("Palemasters  ·  Wiz Monk")
 _p = R.Planner(D, _b)
 check("Palemasters · Wiz Monk: its builder's fix, 9th level spells at 23 with the last Wizard level at 21 (2026-12-26)",
