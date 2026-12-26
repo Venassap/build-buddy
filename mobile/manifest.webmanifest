@@ -1,7 +1,7 @@
 {
   "name": "Build Buddy",
   "short_name": "Build Buddy",
-  "description": "Plan Arelith builds on your phone.",
+  "description": "Plan Arelith builds on your computer or phone.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
