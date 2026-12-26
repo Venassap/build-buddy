@@ -3429,12 +3429,16 @@ _top = {"  ·  ".join(CMP.split_label(l)): rows for l, rows, k in CMP.load("top"
 def _topb(label):
     return I.from_rows(D, _top[label], I.sheet_title(_top[label], ""), tab=CMP.split_label(label)[1])[0]
 for _l, _want in (("Dragon Disciples  ·  WM", {"Str": 17, "Dex": 13, "Con": 12, "Int": 13, "Wis": 8, "Cha": 11}),
-                  ("Liberators  ·  WM", {"Str": 16, "Dex": 13, "Con": 12, "Int": 14, "Wis": 8, "Cha": 13}),
+                  ("Liberators  ·  WM", {"Str": 16, "Dex": 13, "Con": 12, "Int": 13, "Wis": 8, "Cha": 14}),
                   ("Spellswords  ·  Str Marauder", {"Str": 16, "Dex": 8, "Con": 16, "Int": 16, "Wis": 8, "Cha": 8}),
                   ("Rangers  ·  WM", {"Str": 17, "Dex": 13, "Con": 14, "Int": 14, "Wis": 8, "Cha": 8}),
-                  ("Palemasters  ·  Warlock EDR", {"Str": 8, "Dex": 8, "Con": 18, "Int": 8, "Wis": 8, "Cha": 17}),
+                  ("Palemasters  ·  Warlock EDR", {"Str": 9, "Dex": 8, "Con": 18, "Int": 8, "Wis": 8, "Cha": 17}),
                   ("Warlocks  ·  Dex HBlow", {"Str": 16, "Dex": 16, "Con": 12, "Int": 8, "Wis": 8, "Cha": 14})):
-    check(f"Top-Rated {_l}: starting stats as on the PGCC", _topb(_l).base, _want)
+    check(f"Top-Rated {_l}: starting stats make a 30-point buy", _topb(_l).base, _want)
+_b = _topb("Palemasters  ·  Warlock EDR")
+check("Top-Rated Warlock EDR: an Orog with the Pact Bloodline, scores as on the sheet (its builder, 2026-12-26)",
+      (_b.overrides.get("bloodline"), R.Planner(D, _b).start_abilities(), errors(R.Planner(D, _b))),
+      ("Pact", {"Str": 9, "Dex": 8, "Con": 20, "Int": 8, "Wis": 4, "Cha": 21}, []))
 check("Top-Rated Dex HBlow: the Charisma Gift the sheet forgot", _topb("Warlocks  ·  Dex HBlow").gifts, ["Gift of Confidence"])
 check("No builder's own text ('Honest Assessment') in imported notes",
       sum("From the sheet" in _topb(l).notes for l in _top), 0)

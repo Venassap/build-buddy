@@ -681,10 +681,9 @@ def _skill_names(data, label):
 # thing, so a corrected sheet is read as it is.
 STAT_FIXES = [
     ("Bard (7), Red Dragon Disciple (16), Weapon Master (7), Human", None, {"Int": ("14", "13")}),
-    ("Fighter (7), Weapon Master (7), Liberator (16)", None, {"Cha": ("16G", "15G")}),
+    ("Fighter (7), Weapon Master (7), Liberator (16)", None, {"Int": ("14", "13")}),   # the builder's own fix (his sheet, 2026-12-26)
     ("Spellsword (30), Human", "Str Marauder", {"Dex": ("9", "8")}),          # a spare point into an 8 by habit
     ("Ranger (21), Fighter (4), Weapon Master (5), Half-Orc", None, {"Cha": ("8", "6")}),   # Half-Orcs start at 6
-    ("Warlock (20), Palemaster (10), Orog", None, {"Str": ("9", "10"), "Cha": ("21G", "19G")}),  # Orogs start Str 10
     ("Warlock (30), Drow", "Dex HBlow", {"Cha": ("18", "18G")}),                # Cha 16 with its Gift
 ]
 
@@ -698,7 +697,7 @@ def _stat_fixes(rows, tab, st, notes):
             if a in st and f"{st[a][0]}{'G' if st[a][1] else ''}" == wrong:
                 st[a] = (int(right.rstrip("G")), right.endswith("G"))
                 notes.append(f"Starting {a}: the sheet says {wrong.replace('G', ' (Gift)')}; corrected to "
-                             f"{right.replace('G', ' (Gift)')} (checked on the PGCC).")
+                             f"{right.replace('G', ' (Gift)')} (the scores then make a 30-point buy).")
 
 
 def _stat_cells(rows):
@@ -770,6 +769,19 @@ def _start_stats(p, rows, notes, tab=""):
     base = {a: v - race[a] - (2 if g else 0) for a, (v, g) in st.items()}
     gifted = [a for a, (v, g) in st.items() if g]
     cost = lambda d: sum(R.POINT_COST.get(v, 99) for v in d.values())
+    if cost(base) != 30 and p.race() and not p.bloodline_name():
+        # a Bloodline the sheet didn't name: the one that makes the scores exactly 30 points (Palemasters · Warlock EDR
+        # is an Orog with the Pact Bloodline: its builder, 2026-12-26)
+        fits = []
+        for name, bl in R.RACE_BLOODLINES.get(p.race()["name"], {}).items():
+            trial = {a: v - bl["abilities"].get(a, 0) for a, v in base.items()}
+            if cost(trial) == 30:
+                fits.append((name, trial))
+        if len(fits) == 1:
+            name, base = fits[0]
+            p.b.overrides["bloodline"] = name
+            notes.append(f"The starting stats only add up with the {p.race()['name']}'s {name} Bloodline: put in "
+                         "(the sheet doesn't name it).")
     allow = (p.gift_allowance() or (2, 1))[0]
     if cost(base) > 30:
         # a Gift the sheet didn't mark: the scores only add up to 30 points with one (or two) more
