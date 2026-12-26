@@ -239,10 +239,6 @@ SHEET_FIXES = [
      "note": "This build doesn't work as written: Weapon Master at 12 needs Whirlwind Attack first, and that's only "
              "picked at 12. To fix it, make level 12 Shadowdancer and take Weapon Master at 13 to 18. Epic Shadowlord "
              "has no slot at 25; it fits at 27."},
-    {"title": "Warlock (30), Human", "tabs": ("Fiend Summoner",),
-     "set": [(24, "bonus", "Greater Eldritch Summon")],
-     "note": "Epic Eldritch Summon at 28 needs Greater Eldritch Summon. Both it and Agonizing Blast can only be Warlock "
-             "bonus feats, so Greater Eldritch Summon takes Agonizing Blast's place at 24."},
     {"title": "Cleric (23), Fighter (4), Specialist (3)", "tabs": ("Str Warpriest",),
      "set": [(21, "general", "Greater Spell Focus (Abjuration)"), (27, "bonus", "Epic Spell Focus (Abjuration)"),
              (30, "general", "Epic Spell: Elemental Avatar")],

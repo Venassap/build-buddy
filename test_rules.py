@@ -3507,6 +3507,7 @@ for _l in ("Clerics  ·  Str Warpriest", "Clerics  ·  Ranged Seeker", "Bards  �
     check(f"{_l}: no errors after the fixes", errors(R.Planner(D, _topb(_l))), [])
 _b = _topb("Warlocks  ·  Fiend Summoner")
 # the Epic Pact gives Greater Eldritch Summon to who has Eldritch Summon (its text; three sheets skip it and take Epic at 28)
+check("Fiend Summoner keeps its Agonizing Blast at 24, as its builder wrote it", _picks(_b, "Agonizing Blast"), [24])
 check("Fiend Summoner: Greater Eldritch Summon is free, Epic at 28", (_picks(_b, "Greater Eldritch Summon"),
       _picks(_b, "Epic Eldritch Summon"), _fid("Greater Eldritch Summon") in R.Planner(D, _b).owned_at(20),
       [e for e in errors(R.Planner(D, _b)) if not e.startswith("Skills")]), ([], [28], True, []))
