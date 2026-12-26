@@ -1163,3 +1163,6 @@ Every feat was added to a build to see whether any number moved, and every note 
   +1. Darts and throwing axes: the same +3 and +4. The log said +2 against an enemy running closer: the base game's
   -2 at a running target (NWN:EE wiki, found by the user): match. In melee range -4 (not with Point Blank Shot), at a prone target -4:
   noted under ranged weapons, not seen. HP, saves, AC, skills and feats: match.
+- 38 Rakshasa from a Shield Dwarf, Fighter 2: sheet, all skills, feats (Listen and Spot affinity, Keen Sense) and the race dialog: match.
+  Its effects list says Damage Reduction and Spell Resistance Increased, not Damage Immunity Increased: that one isn't damage reduction
+  (tests 35, 36), so Venom Immunity stays the best guess.

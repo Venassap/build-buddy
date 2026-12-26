@@ -5226,4 +5226,16 @@ def _close(*feats):
     return any("-4 AB in melee range" in x for x in N.Geared(R.Planner(D, b), 2).weapon_attack()["notes"])
 check("...and shooting in melee is noted as -4, unless you have Point Blank Shot", (_close(), _close("Point Blank Shot")), (True, False))
 
+# PGCC test 38 (user, 2026-12-26): Rakshasa made from a Shield Dwarf, Fighter 2 with Toughness, no skill ranks
+_t38 = _nb([("Fighter", 2)], ["Toughness"], level=2, Str=17, Dex=13, Con=14, Int=14, Wis=8, Cha=8).p.b
+_t38.race, _t38.overrides, _t38.alignment = D.race_by_name["Shield Dwarf"]["id"], {"template": "Rakshasa"}, "LE"
+_t38 = N.Geared(R.Planner(D, _t38), 2)
+check("PGCC test 38: Rakshasa: abilities, HP, AC, saves, AB, spell resistance; Listen and Spot affinity, Keen Sense",
+      ([_t38.p.start_abilities()[a] for a in ("Str", "Dex", "Con", "Int", "Wis", "Cha")], _t38.hp()[0], _t38.ac()[0],
+       [x[1] for x in _t38.saves()], _t38.attack_unarmed()[2], _t38.spell_resistance()[0],
+       [_t38.has(f) for f in ("Skill Affinity (Listen)", "Skill Affinity (Spot)", "Keen Sense", "Expert Skill Affinity (Bluff)")]),
+      ([17, 15, 16, 14, 8, 8], 28, 12, [6, 2, -1], "+5", 26, [True] * 4))
+check("PGCC test 38: the Rakshasa's skills", [_shown(dict(_t38.all_skills())[s][1]) for s in _t33s],
+      [2, 7, 3, 3, 2, 3, -1, 2, -1, -1, 2, 1, 4, 2, 2, -1, 2, -1, 4, 1, -1])
+
 print(f"\n{passed} passed, {failed} failed")
