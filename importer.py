@@ -230,8 +230,11 @@ SHEET_FIXES = [
              "with Great Dexterity at level 21 instead."},
     {"title": "Cleric (23), Rogue (4), Vigilante (3)", "drop": ["Cause of Vigilance"],
      "note": "Level 29: Cause of Vigilance left out (left over from a Vigilante sheet); a free pick for you."},
-    {"title": "Fighter (8), Weapon Master (7), Earthkin Defender (15)", "replace": [("Knockdown", "Dodge")],
-     "note": "Level 3: Dodge instead of Knockdown, for Mobility at 6."},
+    {"title": "Fighter (8), Weapon Master (7), Earthkin Defender (15)",      # the builder's own fix, 2026-12-26
+     "set": [(1, "bonus", "Blind-Fight"), (6, "bonus", "Improved Expertise"), (9, "general", "Mobility"),
+             (18, "general", "Improved Critical (One-Handed Edged)")],
+     "note": "Mobility needs Dodge, which Earthkin Defender gives for free at its first level (8). The builder's fix: "
+             "Blind-Fight at 1, Improved Expertise at 6, Mobility at 9 and Improved Critical at 18."},
     {"title": "Rogue (10), Shadowdancer (13), Weapon Master (7)",
      "note": "This build doesn't work as written: Weapon Master at 12 needs Whirlwind Attack first, and that's only "
              "picked at 12. To fix it, make level 12 Shadowdancer and take Weapon Master at 13 to 18. Epic Shadowlord "

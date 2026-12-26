@@ -3521,6 +3521,10 @@ check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
       any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")), True)
 check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
       (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
+_b = _topb("Earthkin Defenders  ·  WM")
+check("Earthkin Defenders · WM: its builder's fix, with Earthkin Defender's free Dodge at 8 (2026-12-26)",
+      ([_picks(_b, n) for n in ("Blind-Fight", "Knockdown", "Improved Expertise", "Mobility", "Improved Critical (One-Handed Edged)",
+                                "Dodge")], errors(R.Planner(D, _b))), ([[1], [3], [6], [9], [18], []], []))
 # the fix its note gives: Whirlwind Attack at 12, so Weapon Master from 13 (levels 12 and 18 trade classes)
 _b = _topb("Shadowdancers  ·  2h WM")
 _b.levels[11]["class"], _b.levels[17]["class"] = _b.levels[17]["class"], _b.levels[11]["class"]
