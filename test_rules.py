@@ -3522,6 +3522,13 @@ check("Sorcerers · Normal Sorc (old Ranger) is marked out of date",
       any(CMP.outdated(l) and "Normal Sorc" in l for l, r, k in CMP.load("top")), True)
 check("Shadowdancers · 2h WM is left as the builder wrote it, with a note",
       (_picks(_topb("Shadowdancers  ·  2h WM"), "Method: Signature Weapon"), any("doesn't work as written" in n for n in _topb("Shadowdancers  ·  2h WM").notes.split("\n"))), ([7], True))
+_b = _topb("Palemasters  ·  Wiz Monk")
+_p = R.Planner(D, _b)
+check("Palemasters · Wiz Monk: its builder's fix, 9th level spells at 23 with the last Wizard level at 21 (2026-12-26)",
+      ([D.classes[_b.levels[i - 1]["class"]]["name"] for i in (20, 21, 22, 26, 29, 30)],
+       [_picks(_b, n) for n in ("Epic Spell Focus (Transmutation)", "Epic Spell: Epic Mage Armor", "Great Intelligence", "Armor Skin")],
+       _p.abilities(30)["Int"] % 2, errors(_p)),
+      (["Wizard", "Wizard", "Pale Master", "Pale Master", "Monk", "Pale Master"], [[24], [30], [], [21]], 0, []))
 _b = _topb("Earthkin Defenders  ·  WM")
 check("Earthkin Defenders · WM: its builder's fix, with Earthkin Defender's free Dodge at 8 (2026-12-26)",
       ([_picks(_b, n) for n in ("Blind-Fight", "Knockdown", "Improved Expertise", "Mobility", "Improved Critical (One-Handed Edged)",

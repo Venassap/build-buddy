@@ -252,12 +252,12 @@ SHEET_FIXES = [
      "set": [(21, "general", "Epic Reputation"), (23, "bonus", "Lasting Inspiration"), (30, "general", "Epic Skill Focus (Perform)")],
      "note": "Lasting Inspiration needs 25 Perform and Song of the Heart needs Epic Reputation: Epic Reputation at 21, "
              "Lasting Inspiration at 23 and Epic Skill Focus: Perform at 30 (instead of the free pick there)."},
-    {"title": "Abjuration Wizard (11), Palemaster (16), Monk (3)",
-     "set": [(23, "bonus", "Great Intelligence"), (26, "bonus", "Epic Spell Focus (Transmutation)"),
-             (30, "general", "Epic Spell: Epic Mage Armor")],
-     "note": "Epic Spell Focus needs 9th level spells, which this build casts from level 26 (Pale Master adds a caster "
-             "level every 2 levels for spells other than Necromancy): Epic Spell Focus: Transmutation at 26, "
-             "Epic Mage Armor at 30 (instead of the free pick there) and Great Intelligence at 23."},
+    {"title": "Abjuration Wizard (11), Palemaster (16), Monk (3)",      # the builder's own fix, 2026-12-26
+     "classes": {21: "Wizard", 30: "Pale Master"}, "clear": [(23, "bonus"), (26, "bonus")],
+     "set": [(24, "bonus", "Epic Spell Focus (Transmutation)"), (30, "bonus", "Epic Spell: Epic Mage Armor")],
+     "note": "Epic Spell Focus needs 9th level spells. The builder's fix: the last Wizard level at 21 instead of 30 and "
+             "the last Pale Master level at 30, so 9th level spells come at 23. The Pale Master bonus feats move with "
+             "it: Epic Spell Focus: Transmutation at 24 and Epic Mage Armor at 30."},
     {"title": "Ranger (21), Fighter (4), Weapon Master (5)", "add": [(5, "Ranger Path: Highlander")],
      "note": "Ranger 2: Highlander Path (the sheet doesn't say; the likely one). Ranger 12 still needs a Ranger Spec: "
              "pick the one you want."},
@@ -283,6 +283,10 @@ def _apply_fixes(p, fixes, notes):
         if f.get("base"):
             b.base.update(f["base"])
             b.gifts = list(f.get("gifts", b.gifts))
+        for lv, n in f.get("classes", {}).items():
+            b.levels[lv - 1]["class"] = d.class_by_name[n]["id"]
+        for lv, slot in f.get("clear", []):
+            b.levels[lv - 1]["feats"].pop(slot, None)
         for x, y in f.get("swap", []):
             find = lambda n: next(((i, k) for i, lv in enumerate(b.levels) for k, v in lv["feats"].items()
                                    if d.feat_name(v) == n or d.feat_name(v).startswith(n + " ")), None)
