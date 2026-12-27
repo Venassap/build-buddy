@@ -285,11 +285,8 @@ if os.path.exists(lp):
 
 base_cls = [c for c in classes if CHANGES.get(c["name"], {}).get("kind") != "arelith"]
 own_cls = [c for c in classes if CHANGES.get(c["name"], {}).get("kind") == "arelith"]
-script_classes = [c["name"] for c in classes if requirements(c)["script"]]
-cl_classes = [c["name"] for c in classes if c["arcane_cl_mod"] or c["divine_cl_mod"]]
 
 # the wiki check, in summary
-_cls_by_name = {c["name"]: c for c in classes}
 _diff_lines = []
 agree_all = 0
 for c in classes:

@@ -7,7 +7,6 @@ import os
 import re
 
 import gear as G
-import rules as R
 from assembly import without
 
 _D = None
@@ -426,8 +425,6 @@ def aspects(slot, weapon=None):
 def aspect_motes(a, weapon=None):
     return keen_motes(weapon) if a["group"] == "Keen" else int(a["motes"])
 
-
-SAVE_NAMES = {"Fortitude": "Fortitude", "Reflex": "Reflex", "Will": "Will"}
 
 
 def aspect_line(a, choice, slot):

@@ -7,6 +7,9 @@ You plan a character level by level, like in a builder's spreadsheet. The differ
 the rules: it checks every class, feat, skill and ability pick as you make it, and works out HP, attack, damage,
 AC, saves and skills with your gear and buffs. Its numbers are checked against real characters made in the PGCC.
 
+**[▶ Open it in your browser](https://venassap.github.io/build-buddy/)**: nothing to install, on a computer or a phone. Or
+[download the desktop version](../../releases/latest) for Windows.
+
 ![Build Buddy's main window](docs/screenshots/main.png)
 
 ## What it does
@@ -17,7 +20,11 @@ AC, saves and skills with your gear and buffs. Its numbers are checked against r
 - **Gear:** paste in an item's properties or pick from crafting recipes. Enchant with runes and essences, and
   get a shopping list of everything to craft, buy and enchant.
 - **Buffs:** spells, Bard Songs, Divine Might, potions and more, stacking the way the game does.
-- **Imports builds** from the Discord Build Compendium, or from any spreadsheet laid out like its builds.
+- **Spells:** what your classes can cast, slots a day, and the spells you'll learn.
+- **"What could raise this?"** Set goals such as AB 50 and AC 60, and it looks for legal changes that get you there.
+- **Compare** two builds or two gear sets, and see where each difference comes from.
+- **Imports builds** from the Build Compendiums (both are built in), or from any spreadsheet laid out like them.
+- **Share** a build as a file, a spreadsheet, a short text for Discord or (in the browser version) a link.
 - **Checked against real PGCC characters:** Wizards, Fighters, Clerics, Bards, Rogues, Rangers, Blackguards,
   Monks and more match, naked, geared and buffed.
 
@@ -25,9 +32,14 @@ AC, saves and skills with your gear and buffs. Its numbers are checked against r
 |---|---|---|
 | ![Numbers tab](docs/screenshots/numbers.png) | ![Gear tab](docs/screenshots/gear.png) | ![Enchanter](docs/screenshots/enchanter.png) |
 
-## Download and run
+## Use it
 
-**Players:** get the latest zip from the [Releases](../../releases) page. It includes a picture guide
+**In your browser:** open **[venassap.github.io/build-buddy](https://venassap.github.io/build-buddy/)**. The first visit takes
+a little longer; after that it also works offline. Builds are saved in that browser, on that device only, and clearing
+the browser's data deletes them, so save the ones you care about as a file (click the build's name, then *Share this
+build*). The desktop version opens the same files. The browser version is still a test version.
+
+**On your PC:** get the latest zip from the [Releases](../../releases) page. It includes a picture guide
 (`Build Buddy - How to use.pdf`) and install steps (`Build Buddy - How to use.txt`). In short:
 
 1. Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/). Nothing else is needed.
@@ -42,7 +54,7 @@ Build Buddy is a planning aid, not an official Arelith tool. **The PGCC is the f
 
 [Open an issue](../../issues) with:
 
-- your build (the `.json` file from the `Builds` folder),
+- your build (the `.json` file from the `Builds` folder, or *Share this build* in the browser version),
 - what Build Buddy says and what the PGCC or the game says, ideally with a screenshot of the character sheet,
 - for an item that isn't read right, its properties text.
 
@@ -53,7 +65,7 @@ written for people and for AI coding assistants (Claude Code, Copilot, Cursor an
 
 - The rules engine (`rules.py`, `bb_numbers.py`, `gear.py`, `buffs.py`...) has no window code, so you can
   use it from your own scripts, a Discord bot or a website.
-- `python test_rules.py` runs the test suite (850+ checks, many taken from real PGCC characters).
+- `python test_rules.py` runs the test suite (over 1,300 checks, many taken from real PGCC characters).
 - `py tools/make_bot_kit.py` makes a ready-to-use kit for a Discord build bot: the engine, the data, a build
   checker, the Compendium turned into build files, and a README.
 
@@ -62,7 +74,7 @@ written for people and for AI coding assistants (Claude Code, Copilot, Cursor an
 - **Arelith's game files** (its 2DA tables), read by the scripts in `tools/` into `data/*.json`.
 - **The [Arelith wiki](https://wiki.nwnarelith.com/)** and its editors: class pages, races, deities, weapons
   and crafting recipes.
-- **The Arelith Discord Build Compendium** and the builders who wrote its builds.
+- **The Arelith Discord Build Compendium, the Build Compendium Revamped** and the builders who wrote their builds.
 - **Real characters made in the PGCC**, by the players who tested them.
 
 Arelith's game data and the wiki's content belong to their owners. They're included so that Build Buddy can

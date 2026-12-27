@@ -15,7 +15,6 @@ criticals, Overwhelming Critical and Thundering Rage's dice, which only come on 
 
 Headless: the window is dialogs.DamageRound.
 """
-import re
 
 import bb_numbers as N
 

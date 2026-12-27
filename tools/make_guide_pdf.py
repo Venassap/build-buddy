@@ -439,12 +439,6 @@ def right_crop(app, s, height):
     return (x0, y0, x0 + app.right.winfo_width(), y0 + min(h, app.right.winfo_height()))
 
 
-def nb_tab(app, i):
-    """A notebook tab's place on the screen, as (x, y, w, h)."""
-    x, y, w, h = (int(v) for v in app.nb.bbox(i)) if hasattr(app.nb, "bbox") else (0, 0, 80, 24)
-    return (app.nb.winfo_rootx() + x, app.nb.winfo_rooty() + y, w, h)
-
-
 def text_at(t, what):
     """Where some text first shows in a Text widget, as (x, y, w, h) on the screen."""
     i = t.search(what, "1.0", "end")

@@ -37,7 +37,6 @@ user's PGCC tests.
 - Power Attack -5 AB / +5 damage, Improved -10 / +10. Expertise +5 AC / -5 AB, Improved +10 / -10.
 - Custom buffs: anything else, written like item properties (the user's idea, 2026-11-22).
 """
-import re
 import gear as G
 
 GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen", "Class and feats", "Bard Song",

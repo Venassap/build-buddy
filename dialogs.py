@@ -15,11 +15,9 @@ import importer as I
 import bb_numbers as N
 import gear as G
 import buffs as BF
-import casting as CA
 import screens as SC
 import bb_style as ST
-from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO,
-                      ACCENT, KIND_COLOR, KIND_MARK, S)
+from bb_style import APP_NAME, BG, PANEL, TEXT, DIM, HOVER_BG, SELECTED_BG, ERROR, WARN, OK, ACCENT, S
 
 
 class Dialog(tk.Toplevel):

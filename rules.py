@@ -628,11 +628,6 @@ class Planner:
         t = self.d.templates["templates"].get(name) or {}
         return t.get("bases") or self.d.templates.get("planetouched_bases", [])
 
-    def templates_for_race(self):
-        """The award subraces this build's base race can take."""
-        r = self.race()
-        return [n for n in self.d.templates["templates"] if r and r["name"] in self.template_bases(n)]
-
     def race_traits(self):
         """[data] of what the race itself gives beyond its feats: resistances, spell resistance... (data/wiki/
         race_traits.json), its Bloodline's part (Githyanki, Githzerai) included."""

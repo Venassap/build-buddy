@@ -14,18 +14,16 @@ from tkinter import ttk, filedialog, messagebox
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import rules as R
-import importer as I
 import bb_numbers as N
 import goals as GO
 import gear as G
 import buffs as BF
-import casting as CA
 import classlines as CLL
 import spells as SP
 import screens as SC
 import shortcuts
 import damage as DM
-from dialogs import (Dialog, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, gear_recipes, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker, SheetImport)
+from dialogs import (DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
 
 import bb_style as ST
 import themes
