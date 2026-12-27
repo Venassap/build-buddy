@@ -815,7 +815,8 @@ critical range all match.</p>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
 <h2>Something not right?</h2>
-<p>Post it where you found Build Buddy on the Arelith forums or Discord, or on GitHub
+<p>Post it in Build Buddy's thread on the Arelith forums
+(<b>forum.nwnarelith.com/viewtopic.php?t=51253</b>), or on GitHub
 (<b>github.com/Venassap/build-buddy/issues</b>, which needs a free account). Please send:</p>
 <ul><li>your build: its .json file from the Builds folder, or a link from {ui("Share this build")} in the browser,</li>
 <li>what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character

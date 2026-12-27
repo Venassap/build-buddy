@@ -11,6 +11,7 @@ import gear as G
 
 HOME = "https://venassap.github.io/build-buddy/"          # the browser version
 GITHUB = "https://github.com/Venassap/build-buddy"
+THREAD = "https://forum.nwnarelith.com/viewtopic.php?t=51253"          # its thread on the Arelith forums
 
 # (key, what the tick box says, on by default)
 PARTS = [("numbers", "Numbers", True), ("skills", "Skills", True), ("abilities", "Abilities", False),

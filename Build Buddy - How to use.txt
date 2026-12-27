@@ -151,7 +151,8 @@ Not covered yet:
 SOMETHING NOT RIGHT?
 ---------------------------------------------------------------------
 
-Post it where you found Build Buddy on the Arelith forums or Discord,
+Post it in Build Buddy's thread on the Arelith forums:
+  https://forum.nwnarelith.com/viewtopic.php?t=51253
 or on GitHub (needs a free account):
   https://github.com/Venassap/build-buddy/issues
 

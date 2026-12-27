@@ -52,7 +52,8 @@ Build Buddy is a planning aid, not an official Arelith tool. **The PGCC is the f
 
 ## Found something wrong?
 
-[Open an issue](../../issues) with:
+Post in [Build Buddy's thread on the Arelith forums](https://forum.nwnarelith.com/viewtopic.php?t=51253), or
+[open an issue](../../issues), with:
 
 - your build (the `.json` file from the `Builds` folder, or *Share this build* in the browser version),
 - what Build Buddy says and what the PGCC or the game says, ideally with a screenshot of the character sheet,
