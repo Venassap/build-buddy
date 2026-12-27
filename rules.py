@@ -482,6 +482,33 @@ class Problem:
         return f"{self.kind} L{self.level}: {self.text}"
 
 
+# where a problem is put right, when that isn't on a level: Problem.where -> the part of the window
+FIX_AT = {**dict.fromkeys(("race", "abilities", "alignment", "deity", "domains", "school", "gifts", "status"), "character"),
+          "skills": "skills", "gear": "gear"}
+PROBLEM_ORDER = {"error": 0, "warning": 1, "info": 2}
+
+
+def problem_list(problems):
+    """Problems as the windows list them: the worst first, and what's still to pick in one line each, so a new build
+    isn't a wall of warnings (user, 2026-12-27)."""
+    out, feats, ups = [], [], []
+    for x in problems:
+        (feats if x.text.startswith("Empty ") and x.text.endswith(" feat slot.") else
+         ups if x.where == "increase" else out).append(x)
+    for picks, one, many in ((feats, "feat", "feats"), (ups, "ability increase", "ability increases")):
+        if picks:
+            at = sorted({x.level for x in picks})
+            out.append(Problem(at[0], "warning", f"{len(picks)} {one if len(picks) == 1 else many} still to pick: level"
+                               f"{'s' if len(at) > 1 else ''} {', '.join(map(str, at[:6]))}{'...' if len(at) > 6 else ''}",
+                               picks[0].where))
+    return sorted(out, key=lambda x: (PROBLEM_ORDER[x.kind], x.level))
+
+
+def fix_may_help(problems):
+    """Whether "Find me a legal fix" has something to try: it moves feats and skill points, so not for a missing race."""
+    return any(x.kind == "error" and FIX_AT.get(x.where) != "character" for x in problems)
+
+
 def _kept(fn):
     """Inside Planner.still(), an answer is worked out once and kept. Callers get their own copy, so they can change it."""
     name = fn.__name__

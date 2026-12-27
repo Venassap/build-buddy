@@ -468,9 +468,9 @@ body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; color: #24272e; f
 .foot { position: absolute; bottom: 7mm; left: 16mm; right: 16mm; font-size: 8pt; color: #9a948a;
         display: flex; justify-content: space-between; border-top: 1px solid #e6dfd3; padding-top: 2mm }
 h1 { font-size: 21pt; margin: 0 0 1mm; color: #1d2026; letter-spacing: -0.2px }
-h1 .n { color: #d8692a; margin-right: 3mm }
+h1 .n { color: #1f8a80; margin-right: 3mm }
 .lead { color: #5a5f69; font-size: 11pt; margin: 0 0 5mm }
-h2 { font-size: 12.5pt; margin: 4mm 0 1.5mm; color: #b4521d }
+h2 { font-size: 12.5pt; margin: 4mm 0 1.5mm; color: #17736a }
 h3 { font-size: 10.5pt; margin: 3mm 0 1mm; color: #1d2026 }
 p { margin: 0 0 2mm }
 ul { margin: 0 0 2mm; padding-left: 5mm }
@@ -494,9 +494,9 @@ b { color: #1d2026 }
      line-height: 5.6mm; text-align: center }
 .row { display: flex; gap: 7mm; align-items: flex-start }
 .col { flex: 1; min-width: 0 }
-.tip { background: #fff4e2; border-left: 1.2mm solid #f5b32f; padding: 2.5mm 3.5mm; border-radius: 0 4px 4px 0;
+.tip { background: #e6f4f2; border-left: 1.2mm solid #1f8a80; padding: 2.5mm 3.5mm; border-radius: 0 4px 4px 0;
        margin: 3mm 0; font-size: 9.8pt }
-.tip b:first-child { color: #b4521d }
+.tip b:first-child { color: #17736a }
 .cap { font-size: 8.6pt; color: #7d776c; margin-top: 2mm; line-height: 1.3 }
 table.t { border-collapse: collapse; width: 100%; font-size: 9.6pt; margin: 1mm 0 3mm }
 table.t td { border-bottom: 1px solid #e6dfd3; padding: 1.3mm 2mm; vertical-align: top }
@@ -504,11 +504,11 @@ table.t td:first-child { white-space: nowrap; width: 1% }
 .steps { counter-reset: s; list-style: none; padding: 0 }
 .steps > li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 3mm }
 .steps > li::before { content: counter(s); position: absolute; left: 0; top: -0.5mm; width: 7mm; height: 7mm;
-     border-radius: 50%; background: #d8692a; color: #fff; font-weight: 800; text-align: center; line-height: 7mm }
+     border-radius: 50%; background: #1f8a80; color: #fff; font-weight: 800; text-align: center; line-height: 7mm }
 .cover { background: radial-gradient(circle at 50% 30%, #3a3340 0%, #1d1b22 60%, #141318 100%); color: #efe9df;
          display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
 .cover h1 { color: #fff; font-size: 38pt; margin: 6mm 0 2mm }
-.cover .sub { font-size: 15pt; color: #f0a35e; margin-bottom: 10mm }
+.cover .sub { font-size: 15pt; color: #6cc5bc; margin-bottom: 10mm }
 .cover .ver { font-size: 10pt; color: #a49c90 }
 .cover .what { max-width: 135mm; font-size: 11pt; color: #d6cfc3; margin: 0 0 10mm }
 .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 4mm; margin-bottom: 3mm }
@@ -517,7 +517,7 @@ table.t td:first-child { white-space: nowrap; width: 1% }
 .toc { background: rgba(255, 255, 255, .06); border-radius: 6px; padding: 5mm 9mm; text-align: left;
        font-size: 10.5pt; columns: 2; column-gap: 12mm; width: 150mm }
 .toc div { break-inside: avoid; margin-bottom: 1.4mm; color: #e9e2d6; white-space: nowrap }
-.toc span { color: #f0a35e; font-weight: 700; display: inline-block; width: 7mm }
+.toc span { color: #6cc5bc; font-weight: 700; display: inline-block; width: 7mm }
 """
 
 
@@ -577,10 +577,17 @@ it, and Build Buddy works out your HP, attack, AC, saves, skills and damage with
 Nearly every picture here comes from an example build, Grimjaw, a Half-Orc Fighter / Blackguard.</p>
 </section>"""]
 
-    p.append(page(1, "Getting started", "Two things to do once, then it's double-click and go.", f"""
+    p.append(page(1, "Getting started", "Use it in your browser, or on your PC.", f"""
 <div class="tip"><b>Is it allowed?</b> Yes. Build Buddy is an offline planner: it never touches the game.
 Its rules come from Arelith's game files, the Arelith wiki and real characters made in the PGCC. The PGCC is
 still the final word on what's legal.</div>
+<h2>In your browser</h2>
+<p>Open <b>venassap.github.io/build-buddy</b> on a computer or a phone: nothing to install. The first visit takes a
+little longer; after that it works offline too. Builds are kept in that browser, on that device only, and clearing the
+browser's data deletes them. So save the ones you care about as a file: click the build's name at the top, then
+{ui("Share this build")}. This guide shows the desktop version. The browser version works much the same way, and both open the same
+files.</p>
+<h2>On your PC</h2>
 <ol class="steps">
 <li><h3>Install Python</h3>Build Buddy is a Python program. Go to <b>python.org/downloads</b>, click the big
 {ui("Download Python")} button and run what you downloaded. Newer versions open a black window with a few
@@ -596,7 +603,7 @@ Buddy: leave it open, closing it closes Build Buddy.</li>
 on your Desktop and in the Start menu. To pin it to the taskbar, right-click the Desktop shortcut and choose
 {ui("Pin to taskbar")} (on Windows 11 it may be under {ui("Show more options")}).</li>
 </ol>
-<h2>Your builds</h2>
+<h2>Your builds on your PC</h2>
 <p>Builds are saved in a <b>Builds</b> folder next to build_buddy.py ({ui("Save")} and {ui("Open…")} at the
 top). A build is one small .json file, easy to send to a friend.</p>
 <h2>Window off the screen?</h2>
@@ -610,9 +617,10 @@ comes back.</p>""", version))
         "<span class=\"k\">Ctrl+S</span> saves, <span class=\"k\">Ctrl+O</span> opens.",
         f"{ui('Import build…')}: a Top-Rated build (the Build Compendium Revamped), one from the older Build Compendium, or your own spreadsheet.",
         f"{ui('↶ Undo')} and {ui('↷ Redo')} (<span class=\"k\">Ctrl+Z</span>, <span class=\"k\">Ctrl+Y</span>): "
-        "your last 100 changes to the build.",
+        "your last 100 changes to the build. Before them: the " f"{ui('Level-up guide…')} (what to pick at each level, to follow in "
+        f"game), and {ui('Compare…')} and {ui('Share ▾')} (page 14).",
         f"{ui('☰')}: {ui('Fit to screen')}, {ui('Full screen')} (<span class=\"k\">F11</span>) and "
-        f"{ui('Make shortcut')} (Desktop and Start menu).",
+        f"{ui('Make shortcut')} (Desktop and Start menu), the colour {ui('Theme')}, and {ui('Report a problem, and credits…')}.",
         "<b>Character</b>: race, alignment, deity, Gifts and ability scores.",
         "<b>Levels</b>: one row per level, with its class, BAB, ability increase and feats. A ✓ means the level "
         "is fine; ✗ and ! point at a problem. Click a row to edit that level.",
@@ -648,10 +656,11 @@ comes back.</p>""", version))
     p.append(page(5, "Problems", "Everything wrong with the build, in one list.",
                   f'<div class="row"><div style="width:95mm">{S("problems", 95)}</div><div class="col">' + key([
         "The tab shows how many errors (✗) and warnings (!) the build has.",
-        "Click a problem to jump to its level."]) + """
+        "Click a problem to jump to its level, or to where you put it right. "
+        f"{ui('Find me a legal fix')} tries to move feats and skill points so they're legal, and shows you every change first."]) + """
 <p><span style="color:#c4373a;font-weight:700">Red ✗</span>: an error. The game won't let you do this.</p>
-<p><span style="color:#b07a12;font-weight:700">Yellow !</span>: worth a look, like a class not taken 3
-levels in a row.</p>
+<p><span style="color:#b07a12;font-weight:700">Yellow !</span>: worth a look, like feats still to pick
+or a class not taken 3 levels in a row.</p>
 <p><span style="color:#3b78c4;font-weight:700">Blue i</span>: a reminder, like levels with no class yet.</p>
 <p>Here Grimjaw took Great Cleave at level 1 without Cleave, Power Attack or the BAB, and losing Power Attack
 breaks Divine Might and Divine Shield too.</p></div></div>""", version))
@@ -800,13 +809,15 @@ target's resistances. You decide what stacks.</li>
 Invisible Blade, Rangers, Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves, damage and
 critical range all match.</p>
 <h2>Not covered yet</h2>
-<ul><li>Animal companions and summons.</li>
+<ul><li>The animal Wild Shapes, and Open Hand of Deliverance's Force damage above Spiritual Novice.</li>
+<li>Animal companions and summons.</li>
 <li>Spells from a Warlock pact or a path. The number of spells a class knows is from the wiki.</li>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
 <h2>Something not right?</h2>
-<p>Please send:</p>
-<ul><li>your build (the .json file from the Builds folder),</li>
+<p>Post it where you found Build Buddy on the Arelith forums or Discord, or on GitHub
+(<b>github.com/Venassap/build-buddy/issues</b>, which needs a free account). Please send:</p>
+<ul><li>your build: its .json file from the Builds folder, or a link from {ui("Share this build")} in the browser,</li>
 <li>what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character
 sheet,</li>
 <li>for an item that isn't read right: its properties text.</li></ul>

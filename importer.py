@@ -960,12 +960,31 @@ def _sheet_extras(data, rows, b, notes, tab=""):
 
 
 _CLEAN_NOTES = None
+_SWEARING = re.compile(r"\b\w*(?:fuck|shit|bitch|cunt|retard|pussy|asshole)\w*", re.I)
+
+
+def note_key(text):
+    """What a builder's note is filed under in data/builds/top_rated_notes.json."""
+    import hashlib
+    return hashlib.sha1(text.strip().encode("utf-8")).hexdigest()[:12]
+
+
+def without_raw_notes(rows):
+    """A sheet's rows, fit to save and share: a long note that has a cleaned-up copy is
+    saved as a pointer to it, "[builder's note 0123456789ab]", and swearing anywhere else as "***"."""
+    builder_notes([])                                       # reads the file, the first time
+    def cell(x):
+        if not isinstance(x, str):
+            return x
+        if len(x.strip()) >= 60 and _CLEAN_NOTES.get(note_key(x)):
+            return f"[builder's note {note_key(x)}]"
+        return _SWEARING.sub("***", x)
+    return [[cell(x) for x in row] for row in rows]
 
 
 def builder_notes(rows):
     """The cleaned-up builder's notes for a sheet's rows, in sheet order (see data/builds/top_rated_notes.json)."""
     global _CLEAN_NOTES
-    import hashlib
     import json
     import os
     if _CLEAN_NOTES is None:
@@ -979,9 +998,10 @@ def builder_notes(rows):
     for row in rows:
         for x in row:
             t = str(x).strip()
-            if len(t) < 60:
+            kept = re.fullmatch(r"\[builder's note ([0-9a-f]{12})\]", t)
+            if len(t) < 60 and not kept:
                 continue
-            note = _CLEAN_NOTES.get(hashlib.sha1(t.encode("utf-8")).hexdigest()[:12])
+            note = _CLEAN_NOTES.get(kept.group(1) if kept else note_key(t))
             if note and note not in found:
                 found.append(note)
     return found

@@ -1090,13 +1090,16 @@ const showOption = o => sheet(() => ({ title: `+${o.gain}  ${o.title}`, body: [h
 foot: [h("button", { class: "main", onclick: () => useFound(o.i, `Applied: ${o.title}.`) }, "Try it")] }), { live: false });
 
 // ---------------------------------------------------------------- Problems
+const GITHUB = "https://github.com/Venassap/build-buddy";
 const openProblems = () => sheet(async () => {
   const all = await ask("problems");
   return { title: "Problems", body: all.length ? [problemList(all)] : [h("p", { class: "ok" }, "✓ No problems found.")] };
 });
-const problemList = all => [all.some(x => x.kind === "error") && h("div", { class: "buttons" }, h("button", { onclick: () => run(openFix) }, "Find me a legal fix")),
-  all.map(x => h("button", { class: "row", onclick: () => run(() => openLevel(x.lv)) },
-    h("span", { class: "lv" }, String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text)))];
+const problemList = all => [all.some(x => x.fix) && h("div", { class: "buttons" }, h("button", { onclick: () => run(openFix) }, "Find me a legal fix")),
+  all.map(x => h("button", { class: "row", onclick: () => run(() => x.go ? toTab(x.go) : openLevel(x.lv)) },
+    h("span", { class: "lv" }, x.go ? "" : String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text)))];
+/** Close what's open and show a tab: where a problem that isn't on a level is put right. */
+const toTab = async key => { await closeAll(); go(key); };
 /** What the importer's repairs would change in this build; applied as one change, so Undo puts it all back. */
 async function openFix() {
   const f = await ask("legal_fix");
@@ -1184,9 +1187,20 @@ const openBuilds = () => sheet(async s => {
     id !== current && h("button", { class: "icon", "aria-label": "Delete " + b.name, onclick: () => {
       if (confirm(`Delete "${b.name}" from this ${DEVICE}? This can't be undone.`)) { store.drop(id); run(() => s.draw()); } } }, "✕"))),
     themePicker(),
-    h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
-    h("p", { class: "dim small" }, `Builds are kept on this ${DEVICE}, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The downloaded version opens the same files. Open a file also reads spreadsheets: ones Build Buddy made, or any .xlsx or .csv laid out like the Build Compendium.`)] };
+    h("p", { class: "dim small" }, `Builds are kept on this ${DEVICE}, in this browser. Clearing the browser's data removes them, so save the ones you care about as a file too (Share this build). The downloaded version opens the same files. Open a file also reads spreadsheets: ones Build Buddy made, or any .xlsx or .csv laid out like the Build Compendium.`),
+    h("div", { class: "buttons" }, h("button", { onclick: () => run(openAbout) }, "Report a problem, and credits"))] };
 });
+const outside = (url, text) => h("a", { href: url, target: "_blank", rel: "noopener" }, text);
+const openAbout = () => sheet(() => ({ title: "About Build Buddy", body: [
+  h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
+  h("h2", {}, "Something not right?"),
+  h("p", {}, "Post it where you found Build Buddy on the Arelith forums or Discord, or ", outside(GITHUB + "/issues", "report it on GitHub"), " (needs a free GitHub account). Please send:"),
+  h("ul", {}, h("li", {}, "your build: Share this build, then Copy a link,"), h("li", {}, "what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character sheet,"),
+    h("li", {}, "for an item that isn't read right: its properties text.")),
+  h("h2", {}, "The desktop version"), h("p", {}, "For Windows. It opens the same build files. ", outside(GITHUB + "/releases/latest", "Download it from GitHub"), "."),
+  h("h2", {}, "Credits"),
+  h("p", {}, "Rules and data: Arelith's game files, and the Arelith wiki and its editors. Builds: the Build Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via Arelith Buddy."),
+  h("p", { class: "dim small" }, "Build Buddy is a fan-made planning aid, not an official Arelith tool. The PGCC is the final word on what's legal.")] }), { live: false });
 /** Open a build from a sheet, and step back out of every sheet. */
 async function openFromSheet(build, id = null) {
   const deep = sheets.length;

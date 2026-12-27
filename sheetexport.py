@@ -23,6 +23,7 @@ import levelguide as LG
 import shopping as SH
 import spells as SP
 import xlsxwrite as X
+from sharetext import HOME
 
 DARK, MID, PALE, DIM, RED = "1F3A4D", "E3EBF1", "F6F8FA", "6B7785", "B3261E"
 # a colour per class of the build, the most levels first
@@ -147,7 +148,7 @@ class Maker:
                     sh.put(r + 1 + i, 12, x)
                 r += len(rows) + 2
         bad = sum(1 for x in p.problems() if x.kind == "error")
-        sh.put(r, 12, f"Made with Build Buddy {self.version}".strip(), italic=True, colour=DIM)
+        sh.put(r, 12, f"Made with Build Buddy {self.version}".strip() + f": {HOME}", italic=True, colour=DIM)
         sh.put(r + 1, 12, f"{bad} rule problem{'s' if bad != 1 else ''} left to fix" if bad else "No rule problems found",
                italic=True, colour=RED if bad else DIM)
         sh.put(r + 2, 12, "The PGCC has the final word.", italic=True, colour=DIM)

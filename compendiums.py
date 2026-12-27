@@ -208,7 +208,7 @@ def update_top_rated(progress=print):
 
 def top_sheet(label, xlsx, data):
     """One class sheet of the Top-Rated builds, as it's saved: {"title", "tabs": [{"name", "build", "rows"}]}."""
-    return {"title": label, "tabs": [{"name": tab, "build": I.level_rows(data, rows) >= 10, "rows": rows}
+    return {"title": label, "tabs": [{"name": tab, "build": I.level_rows(data, rows) >= 10, "rows": I.without_raw_notes(rows)}
                                      for tab, rows in I.tabs_from_xlsx(xlsx)]}
 
 

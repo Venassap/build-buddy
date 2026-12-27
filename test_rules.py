@@ -3573,6 +3573,24 @@ check("builder's notes: no digs at Arelith's team ('nerf this')", [v[:40] for v 
 _b = _topb("Palemasters  ·  Harb WM")
 check("builder's notes: the cleaned note is shown with the build", "The builder's notes:\nIn my opinion, this is the strongest melee build" in _b.notes, True)
 check("builder's notes: a rewritten note isn't shown", I.builder_notes([["This is a brand new note the builder wrote later, not cleaned up yet at all."]]), [])
+_long = next(k for k, v in _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "builds",
+             "top_rated_notes.json"), encoding="utf-8"))["notes"].items() if v)
+check("builder's notes: a saved pointer brings its clean note back", len(I.builder_notes([[f"[builder's note {_long}]"]])), 1)
+check("builder's notes: the saved sheets hold no swearing", len(re.findall(r"fuck|shit|bitch|cunt", open(os.path.join(os.path.dirname(
+      os.path.abspath(__file__)), "data", "builds", "top_rated_compendium.json"), encoding="utf-8").read(), re.I)), 0)
+check("builder's notes: swearing in a newly downloaded sheet is starred out", I.without_raw_notes([["Bull" + "shit build", 5]]), [["*** build", 5]])
+
+# the problem list for a new build (user, 2026-12-27)
+_b = R.Build()
+check("an empty build: no legal fix to look for", R.fix_may_help(R.Planner(D, _b).problems()), False)
+for _lv in _b.levels:
+    _lv["class"] = D.class_by_name["Fighter"]["id"] if hasattr(D, "class_by_name") else 4
+_all = R.Planner(D, _b).problems(); _short = R.problem_list(_all)
+check("a new Fighter 30: what's left to pick is one line each",
+      ([x.text for x in _short if "still to pick" in x.text], len(_all) > 30, len(_short) < 6, _short[0].text),
+      (["27 feats still to pick: levels 1, 2, 3, 4, 6, 8...", "7 ability increases still to pick: levels 4, 8, 12, 16, 20, 24..."], True, True, "Pick a race."))
+check("'Pick a race' is put right on Character", R.FIX_AT.get(_short[0].where), "character")
+
 
 # races and Gifts (the user, 2026-12-18)
 check("no plain Dwarf / Elf / Gnome / Halfling to pick, their subraces yes",

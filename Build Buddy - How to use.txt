@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.10.2)
+                        (Alpha 1.10.3)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -18,6 +18,25 @@ made in the PGCC. The PGCC is still the final word on what's legal.
 
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
+
+IN YOUR BROWSER, WITH NOTHING TO INSTALL
+  https://venassap.github.io/build-buddy/
+It works on a computer or a phone, and offline after the first visit.
+Builds are kept in that browser, on that device only, and clearing the
+browser's data deletes them. So save the ones you care about as a file
+(click the build's name, then "Share this build"). It opens the same
+build files as this desktop version.
+
+WHAT'S NEW IN 1.10.3
+  - The Dark theme is teal now. The orange one is still there: menu >
+    Theme > Ember.
+  - A new build's Problems list is much shorter: the feats and ability
+    increases still to pick are one line each.
+  - Clicking a problem takes you to where you put it right. "Pick a
+    race" opens the list of races.
+  - Menu > "Report a problem, and credits": where to send a report,
+    the browser version and the newest download.
+  - Shared builds say where to find Build Buddy.
 
 WHAT'S NEW IN 1.10.2
   - Top-Rated builds: the latest sheets from 26 December 2026, with
@@ -61,39 +80,6 @@ WHAT'S NEW IN 1.10.1
     Some of these come from the feat texts and aren't tested yet.
   - Size bonuses the game doesn't show on the character sheet say so.
   - Gifts: only the ones your race still has room for are offered.
-
-WHAT'S NEW IN 1.10
-  A big correctness release: every race, class and domain page on the
-  wiki read again and compared with the game's own texts, plus a lot
-  of PGCC tests. Some numbers in your saved builds may change.
-  - Races: spell resistance, resistances, immunities, AC and
-    regeneration now count, and so do more race feats (Good Aim,
-    Fearless, Hardiness and others). The Numbers tab lists your race's
-    powers. Goblins, Drow, Wild Elves and others no longer lose 8 AB
-    with weapons their race can use.
-  - Vampire, Fey'ri, Rakshasa and the Aasimar and Tiefling heritages:
-    checked in the PGCC. Vampires show their fully fed numbers.
-  - Druid shapes: elemental and plant shapes have their real AC and
-    damage, from PGCC fights.
-  - Warlock Pacts give their free feats, such as Beguiling Influence.
-    Unseelie Fey gives Wild Shape, which opens Shifter.
-  - Classes: Parry AC is limited by base attack, Divine Might is x1.5
-    with two-handed weapons, Skill Focus covers Hide / Move Silently
-    and Listen / Spot in pairs, and Cleric Seekers and Warpriests add
-    to more class features.
-  - Bard Song is 3 levels lower in heavy armour or with a tower
-    shield, and its skill bonus grows with your Perform.
-  - Hunter's Mark, Open Hand of Deliverance, Bless Weapon and Corrupt
-    Weapon work as they do in the game.
-  - New on the Numbers tab: what your Cleric domains give, Sprint,
-    Dirty Fighting's DC and more Ranger details.
-  - Themes (menu > Theme): Dark, Arcane, Moonlit steel, Woodland and
-    Parchment.
-  - Clear levels: one level, or from there to the end. The Enchanter
-    can work at the level your character is now.
-  - Goals and "What could raise this?" are about 10 times faster.
-  - Some of the new race and class numbers come from the wiki only,
-    and haven't been checked in the PGCC yet.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
@@ -164,6 +150,10 @@ Not covered yet:
 ---------------------------------------------------------------------
 SOMETHING NOT RIGHT?
 ---------------------------------------------------------------------
+
+Post it where you found Build Buddy on the Arelith forums or Discord,
+or on GitHub (needs a free account):
+  https://github.com/Venassap/build-buddy/issues
 
 Please send:
   - your build (the .json file from the Builds folder),

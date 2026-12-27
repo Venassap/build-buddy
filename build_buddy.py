@@ -23,13 +23,13 @@ import spells as SP
 import screens as SC
 import shortcuts
 import damage as DM
-from dialogs import (DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
+from dialogs import (About, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
 
 import bb_style as ST
 import themes
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
                       KIND_COLOR, KIND_MARK, S)
-VERSION = "Alpha 1.10.2"
+VERSION = "Alpha 1.10.3"
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
@@ -278,6 +278,8 @@ class App:
         m.add_cascade(label="Theme", menu=tm)
         m.add_separator()
         m.add_command(label="Make shortcut (Desktop and Start menu)", command=self.make_shortcut)
+        m.add_separator()
+        m.add_command(label="Report a problem, and credits…", command=lambda: About(self))
         self.more_btn = self.button(bar, "☰", lambda: m.tk_popup(self.more_btn.winfo_rootx(),
                                                                  self.more_btn.winfo_rooty() + self.more_btn.winfo_height()))
         self.more_btn.pack(side="right", padx=(6, 0))
@@ -316,7 +318,7 @@ class App:
         # award subraces made from a base race (Aasimar, Tiefling, Genasi, Rakshasa...) are in the list too
         self.race_names = sorted(self.data.playable_race_names + list(self.data.templates["templates"]))
         self.race_var = tk.StringVar()
-        cb = ttk.Combobox(f, textvariable=self.race_var, values=self.race_names, state="readonly", height=24)
+        cb = self.race_cb = ttk.Combobox(f, textvariable=self.race_var, values=self.race_names, state="readonly", height=24)
         cb.pack(fill="x", **pad)
         cb.bind("<<ComboboxSelected>>", lambda e: self.set_race())
         self.race_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
@@ -1982,10 +1984,19 @@ class App:
 
     def _problem_selected(self, e=None):
         sel = self.prob_tree.selection()
-        if sel:
-            lv = int(self.prob_tree.item(sel[0], "values")[0])
-            self.tree.selection_set(str(lv))
-            self.tree.see(str(lv))
+        if not sel:
+            return
+        x = self.shown_problems[int(sel[0][1:])]
+        at = R.FIX_AT.get(x.where)
+        if at == "character":                         # it's in the panel on the left, not on a level
+            if self.build.race is None:
+                self.race_cb.focus_set()
+                self.race_cb.event_generate("<Down>")     # opens the list of races
+        elif at:
+            self.nb.select(next(t for t in self.nb.tabs() if self.nb.tab(t, "text").startswith(at.title())))
+        else:
+            self.tree.selection_set(str(x.level))
+            self.tree.see(str(x.level))
 
     def _edit_skill(self, e=None, first=""):
         sel = self.skill_tree.selection()
@@ -2222,13 +2233,13 @@ class App:
         self.split_lbl.configure(text=" / ".join(f"{self.data.classes[c]['name']} {n}" for c, n in split.items()))
         # problems
         self.prob_tree.delete(*self.prob_tree.get_children())
-        order = sorted(probs, key=lambda x: (-rank[x.kind], x.level))
-        for i, x in enumerate(order):
-            self.prob_tree.insert("", "end", iid=f"p{i}", values=(x.level, f"{KIND_MARK[x.kind]} {x.text}"), tags=(x.kind,))
-        ne = sum(1 for x in probs if x.kind == "error")
-        nw = sum(1 for x in probs if x.kind == "warning")
+        self.shown_problems = shown = R.problem_list(probs)
+        for i, x in enumerate(shown):
+            self.prob_tree.insert("", "end", iid=f"p{i}", values=("" if x.where in R.FIX_AT else x.level, f"{KIND_MARK[x.kind]} {x.text}"), tags=(x.kind,))
+        ne = sum(1 for x in shown if x.kind == "error")
+        nw = sum(1 for x in shown if x.kind == "warning")
         self.nb.tab(0, text=f"Problems ({ne} ✗, {nw} !)" if probs else "Problems ✓")
-        self.fix_btn.configure(state="normal" if ne else "disabled")
+        self.fix_btn.configure(state="normal" if R.fix_may_help(probs) else "disabled")
         # skills
         total, spent = p.skill_points_total(), p.skill_cost()
         self.skill_head.configure(text=f"Skill points: {spent} spent of {total}  ({total - spent} left)",

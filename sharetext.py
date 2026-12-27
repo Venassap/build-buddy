@@ -9,6 +9,9 @@ import casting as CA
 import damage as DM
 import gear as G
 
+HOME = "https://venassap.github.io/build-buddy/"          # the browser version
+GITHUB = "https://github.com/Venassap/build-buddy"
+
 # (key, what the tick box says, on by default)
 PARTS = [("numbers", "Numbers", True), ("skills", "Skills", True), ("abilities", "Abilities", False),
          ("levels", "Levels", False), ("feats", "Feats", False), ("gear", "Gear", False), ("buffs", "Buffs", False)]
@@ -153,4 +156,4 @@ def text(p, parts=None, fmt="Discord"):
         rows = [_buff(x) for x in BF.active(st)] + [x.get("name") or "Custom buff" for x in BF.custom_on(st)]
         rows += [f"{a} potion +{v}" for a, v in (st.get("potions") or {}).items() if v]
         out += head("Buffs") + [", ".join(rows)]
-    return "\n".join(out + ["", "Made with Build Buddy"])
+    return "\n".join(out + ["", f"Made with Build Buddy: {HOME}"])

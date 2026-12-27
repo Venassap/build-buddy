@@ -85,7 +85,7 @@ class Phone:
 
     def head(self):
         p = self._p()
-        probs = p.problems()
+        probs = R.problem_list(p.problems())
         return {"name": self.b.name, "undo": bool(self.past), "redo": bool(self.future), "last": p.last_level(),
                 "casts": any(self.d.classes[c]["name"] in self.d.spells.get("slots", {}) for c in p.classes_up_to(R.MAX_LEVEL)),
                 "classes": " / ".join(f"{self.d.classes[c]['name']} {n}" for c, n in p.classes_up_to(R.MAX_LEVEL).items()),
@@ -353,8 +353,11 @@ class Phone:
             self.b.levels[lv - 1]["feats"][key] = fid
 
     def problems(self):
-        return [{"lv": x.level, "kind": x.kind, "text": x.text}
-                for x in sorted(self._p().problems(), key=lambda x: (-RANK[x.kind], x.level))]
+        """go: the tab a problem is put right on, when it isn't on its level. fix: "Find me a legal fix" could help."""
+        probs = self._p().problems()
+        fix = R.fix_may_help(probs)
+        return [{"lv": x.level, "kind": x.kind, "text": x.text, "go": R.FIX_AT.get(x.where), "fix": fix}
+                for x in R.problem_list(probs)]
 
     # ------------------------------------------------------------ numbers
     def _nums(self, lv=None):

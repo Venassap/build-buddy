@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "casting.py", "songs.py", "cavalier.py", "shapes.py", "enchant.py", "assembly.py", "importer.py", "shortcuts.py", "screens.py", "shopping.py", "levelguide.py", "sharetext.py", "compare.py", "damage.py", "sheetexport.py", "xlsxwrite.py", "classlines.py", "goals.py", "spells.py", "essences.py", "dialogs.py", "bb_style.py", "themes.py", "compendiums.py",
-         "build_buddy_logo.png", "build_buddy.ico",
+         "build_buddy_logo.png", "build_buddy.ico", "LICENSE",
          "Build Buddy - How to use.txt", "Build Buddy - How to use.pdf",
          "data/classes.json", "data/feats.json", "data/base_items.json", "data/skills.json", "data/race_feats.json", "data/recipes.json", "data/spells.json",
          "data/wiki/gifts.json", "data/wiki/auto_granted.json", "data/wiki/arelith_deities.json",
