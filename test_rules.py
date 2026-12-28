@@ -4968,9 +4968,9 @@ check("Predator: 20% concealment, a Wild-Stalker 30's 3d6 Improved Sneak Attack"
 check("...only for the Wild-Stalker", [x for x in _nb([("Ranger", 30)], [], _held("Longsword"), ["Predator"]).weapon_attack()["extra"]
                                        if "sneak" in x], [])
 _shp = lambda buffs: _nb([("Druid", 28), ("Monk", 2)], ["Ki Barrier"], {}, buffs, Wis=20)
-check("Polymorphed: +10 Bluff and Perform, no Ki Barrier",
+check("Polymorphed: no +10 on Bluff and Perform themselves (PGCC 2026-12-28: it is for disguises), no Ki Barrier",
       [_shp(["Totem shape"]).skill(s)[0] - _shp([]).skill(s)[0] for s in ("Bluff", "Perform", "Heal")] +
-      [any("Ki Barrier" in w for w, _ in _shp(x).ac()[1]) for x in ([], ["Totem shape"])], [10, 10, 0, True, False])
+      [any("Ki Barrier" in w for w, _ in _shp(x).ac()[1]) for x in ([], ["Totem shape"])], [0, 0, 0, True, False])
 check("Inspire Courage's regeneration (Knight Protector 10: 6, Valiant: 2) and Epic Second Wind's (10, or 5 under 25% HP)",
       [kbuff(knight(p), "Inspire Courage (Knight)").regen for p in ("Protector", "Valiant")] +
       [_ni(_nb([("Fighter", 30)], [], {}, [x]), x).regen for x in ("Epic Second Wind (HP 25-50%)", "Epic Second Wind (HP under 25%)")],
@@ -5430,10 +5430,12 @@ check("Animal shapes: a Druid 11's Brown Bear, a Druid 12's Dire Brown Bear (abi
        ([31, 13, 19], 15, ["40 (Animal shape: Bear)"], 18, "Claws and bite", 14.5)])
 import shapes as SHP
 _an = dict(Str=12, Dex=8, Con=16, Int=14, Wis=19, Cha=8)
-_wa = [_wild(12, f"Animal shape: {s}", feats=("Weapon Finesse",), **_an) for s in ("Bear", "Badger")]
-check("PGCC 2026-12-28, Druid 12 as a Dire Bear and a Dire Badger: abilities, AC and AB from the log (sheet 16 and 23, +19 and +12), HP, saves, hit",
+_wa = [_wild(12, f"Animal shape: {s}", feats=("Weapon Finesse",), **_an) for s in ("Bear", "Badger", "Panther", "Wolf")]
+check("PGCC 2026-12-28, Druid 12 as a Dire Bear, Badger, Panther and Wolf: abilities, AC and AB from the log (sheet 16, 23, 20, 20; +19, +12, +16, +16), HP, saves, hit",
       [([x.ab[a] for a in ("Str", "Dex", "Con")], x.ac()[0], x.attack_unarmed()[2], x.hp()[0], [s[1] for s in x.saves()], w[0].wa["damage"]) for x, w in _wa],
-      [([31, 13, 19], 15, "+18/+13", 144, [12, 5, 12], "1d8 +10"), ([14, 17, 19], 24, "+13/+8", 144, [12, 7, 12], "1d8 +2")])
+      [([31, 13, 19], 15, "+18/+13", 144, [12, 5, 12], "1d8 +10"), ([14, 17, 19], 24, "+13/+8", 144, [12, 7, 12], "1d8 +2"),
+       ([25, 15, 17], 20, "+16/+11", 132, [11, 6, 12], "1d8 +7"), ([25, 15, 17], 19, "+15/+10", 132, [11, 6, 12], "1d8 +7")])
+check("...a shape's +10 is for disguises, not Bluff or Perform", [_wa[2][0].skill(s)[0] for s in ("Bluff", "Perform")], [-1, -1])
 check("...a shape's size replaces the race's", [(SHP.SIZE.get(f, "Medium"), SHP.SIZE_MOD[SHP.SIZE.get(f, "Medium")]) for f in
       ("Badger", "Dire Wolf", "Dire Panther", "Air (Elder)")], [("Tiny", 2), ("Large", -1), ("Medium", 0), ("Medium", 0)])
 _wg = {"Armour": {"base": "8", "text": "+3 AC\n+2 Str\n+2 Con"}, "Helmet": "+4 AC\n+3 Str", "Off hand": {"base": "Small Shield", "text": "+1 AC"},

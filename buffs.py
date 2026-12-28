@@ -573,11 +573,11 @@ def _size_note(size):
 def _shape(it, nums, n):
     """Druid shapes (wiki Druid page): Str / Dex / Con replaced, dodge AC, the shape's attack and defences."""
     dr = nums.classes.get("Druid", 0)
-    it.notes.append("polymorphed: +10 Bluff / Perform (wiki; the character sheet doesn't show it); Ki Barrier off; no epic spells")
+    it.notes.append("polymorphed: +10 to your disguise (your Bluff or Perform, the higher), not to the skills themselves; Ki Barrier off; no epic spells")
     it.notes.append("keeps the bonuses of your armour, helmet and shield" + (", rings, amulet, cloak, belt and boots" if n == "Totem shape" else "")
                     + " (only the highest of each kind; all their AC is one deflection bonus); your weapon and gloves don't count")
-    it.skills = {"Bluff": 10, "Perform": 10}       # wiki Druid and Shifter pages: any polymorph. PGCC 2026-12-28: not on
-                                                   # the sheet as a bear or badger; no roll seen yet
+    # the wiki (Druid and Shifter pages) says +10 Bluff and Perform in any polymorph. PGCC 2026-12-28, Druid 12, Cha 8, as a panther:
+    # both skills stay -1, and their text says "Your current disguise skill is: 9" (-1 in human form)
     it.shape_size = "Medium"       # shapes.SIZE has the others
     if n == "Totem shape":
         ts = SHAPES.totem_shape(dr)
@@ -599,7 +599,7 @@ def _shape(it, nums, n):
         it.shape, it.own_weapon, it.temp_hp = form, True, str(hp)
         it.ac.append(("shape", ac))
         it.notes.append(f"{form}: claws and bite {SHAPES.SHAPE_HITS[form][1]} + Str" + _size_note(it.shape_size))
-        if form not in ("Dire Brown Bear", "Dire Badger"):
+        if form not in SHAPES.CHECKED:
             it.notes.append("from the game's files, not checked in the PGCC yet")
         if dr < 5 and "Wild Shape" not in nums.feats:
             it.notes.append("needs Druid 5")
