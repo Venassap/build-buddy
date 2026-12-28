@@ -104,6 +104,7 @@ Players just take their caster class level as their CL (Sorcerer 27 / Rogue 3 = 
   Inspiration the song level adds no rounds; 10 rounds x 10 = 100 rounds = 10 min, seen 2 s in as "9min"). The
   user clicked "recommended" feats, so he may have it.
 - Curse Song (Trapper's Tune): "[DEBUG] Base Curse Song Level: 20, gaining 0 bonus levels, capped at 30".
+  (SETTLED in test 2d below: the wiki is RIGHT, the debug line shows only the Bard part.)
   CONFLICT: the wiki says Dirgesinger counts 1:1 for Curse Song (would be 30). In game: 20. To check with
   Bard 10 / Dirgesinger 20.
 - Caster level: Mass Haste 2min 59sec two seconds in = about 180 s = CL 30: Dirgesinger 1:1 to Bard CL (wiki table).
@@ -112,7 +113,7 @@ Players just take their caster class level as their CL (Sorcerer 27 / Rogue 3 = 
 ## Test 2c: Bard 10 / Dirgesinger 10 / Fighter 10 (Mathan Marniman, 2026-11-24)
 - Bard Song (Classic Chorus): [15] = Bard 10 + Dirgesinger 10 / 2. Macabre Eulogy +3 vs Undead / Death / Fear again.
 - Curse Song (Trapper's Tune): "Base Curse Song Level: 10, gaining 0 bonus levels, capped at 20".
-  With Piel (Bard 20 / Dirge 10: base 20, cap 30): BASE CURSE LEVEL = BARD LEVELS ONLY; Dirgesinger adds nothing to
+  With Piel (Bard 20 / Dirge 10: base 20, cap 30): (WRONG, see test 2d) BASE CURSE LEVEL = BARD LEVELS ONLY; Dirgesinger adds nothing to
   it (the wiki's "Dirgesinger 1:1 Curse Song" doesn't show). The cap is base x 2, at most 30 = the "Synergy Bonus"
   rule (bonus at most the song's own level). Bonus 0 because Trapper's Tune's synergy class is RANGER (Curse Song
   table: Venomous Verse - Assassin, Trapper's Tune - Ranger; the rest none).
