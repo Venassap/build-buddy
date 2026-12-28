@@ -1156,7 +1156,7 @@ class Numbers:
                                    f"favored enemy: + FE {fe} + hard Wis" + ("; +2 Bane of Enemies" if bane else "")
                                    + "). Warden Charge, Pack Strike, Hordebreaker Fear"))
         feats = {
-            "Marksman": [(16, "Shot on the Run: no ranged AB penalties while sprinting"),
+            "Marksman": [(16, "Shot on the Run: moving costs 2 attacks a round instead of -8 ranged AB"),
                          (21, "Manyshot: a second attack on a hit at -5 AB (2-round cooldown)"),
                          (24, "+2 ranged damage"), (28, "+1 critical range with ranged weapons (counted)")],
             "Skirmisher": [(2, f"dual-wielding (light / no armour): +{min(4, 1 + fe // 2)} shield AC (1 + FE / 2, max 4)"),
