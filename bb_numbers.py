@@ -983,7 +983,7 @@ class Numbers:
                if sh >= lv]
         return [("Forms", "; ".join(forms)),
                 ("Unlimited uses", ", ".join(inf) if inf else "none yet (Infinite Greater Wildshape I at 4)"),
-                ("While polymorphed", "+10 Bluff and Perform; Ki Barrier off; Plant Shape: See Invisibility instead of "
+                ("While polymorphed", "+10 to your disguise; Ki Barrier off; Plant Shape: See Invisibility instead of "
                                       "True Seeing (shape stats aren't modelled yet)")]
 
     def shadowdancer_lines(self):

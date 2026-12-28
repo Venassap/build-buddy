@@ -57,7 +57,8 @@ ANIMAL = {
 # A shape has its own size, whatever your race's: Large is -1 AB and AC, Small +1, Tiny +2, all left off the character sheet.
 # Sizes from Arelith's files (polymorph.2da's look, appearance.2da SIZECATEGORY, creaturesize.2da; snapshot 2026-12-26), and the
 # logs agree. PGCC 2026-12-28, sheet and log: Dire Bear +19 and +18, hit on 15 with AC 16; Dire Badger +12 and +13, 23 missed AC 23;
-# Dire Wolf +16 and +15, AC 20 hit on 19 (18 missed); Dire Panther +16 in both, AC 20 (19 missed, 20 hit).
+# Dire Wolf +16 and +15, AC 20 hit on 19 (18 missed); Dire Panther +16 and Dire Boar +17 in both, AC 20
+# (19 missed, 20 hit).
 # PGCC 2026-12-22: Shambling Mound +36 / +35, Fungal +40 / +39, Deep Fungal +34 / +33, Huge Earth +25 / +24, Elder Earth +31 / +30;
 # no difference for Huge Fire, Water and Air, a Bear totem shape, and Elder Air, which the files call Huge (-2): the log wins.
 # Shapes not here are Medium.
@@ -67,7 +68,7 @@ SIZE = {"Brown Bear": "Large", "Dire Brown Bear": "Large", "Dire Wolf": "Large",
 SIZE_MOD = {"Tiny": 2, "Small": 1, "Medium": 0, "Large": -1}
 
 
-CHECKED = ("Dire Brown Bear", "Dire Badger", "Dire Panther", "Dire Wolf")
+CHECKED = ("Dire Brown Bear", "Dire Badger", "Dire Panther", "Dire Wolf", "Dire Boar")
 
 
 def animal(name, druid):
