@@ -1533,8 +1533,9 @@ class Numbers:
             parts.append(("Dex (Weapon Finesse)", self.mods["Dex"]))
         else:
             parts.append(("Str", self.mods["Str"]))
+        own = any(x.own_weapon for x in items)            # claws, a bite, a plant's staff: no unarmed feats
         for f, v in UNARMED_AB_FEATS.items():
-            if self.has(f):
+            if self.has(f) and not (own and "Unarmed" in f):
                 parts.append((f, v))
         fi = self.classes.get("Fighter", 0)
         fab = (fi >= 23) + (fi >= 26) + (fi >= 28)
@@ -1548,13 +1549,13 @@ class Numbers:
             parts.append(("Fighter levels (on your gloves, unarmed)", fab))     # wiki Fighter page
         # PGCC (user, 2026-11-27, Monk 30, Body and Martial Master): the sheet shows +26 (BAB 20 + Str 3 + Ki Strike 3),
         # the combat log rolls at +28 / +23 - Martial's +2 stacks but isn't on the character sheet
-        if self.elegant_strike(None):
+        if self.elegant_strike(None) and not own:
             parts.append(("Elegant Strike (Swashbuckler, at most Dex mod)", self.elegant_strike(None)))
-        if self.ki_strike():
+        if self.ki_strike() and not own:
             parts.append(("Ki Strike (" + ("Body tier - 1" if self.monk_tier("Body") > 1 else "Vigilante 8 and 14") +
                           (", Improved Ki Strike" if self.has("Improved Ki Strike") else "") + ")",
                           self.ki_strike()))
-        if self.martial_ab():
+        if self.martial_ab() and not own:
             parts.append(("Martial discipline (Adept / Master; in the combat log, not on the character sheet)",
                           self.martial_ab()))
         if self.oath_ab():
@@ -1754,6 +1755,7 @@ class Geared(Numbers):
         if self.too_low:
             self.gear = G.Gear(planner.d, {})
             self.gear.items = items
+        self._own_feats, self._own_soft = set(self.feats), dict(self.soft)       # without the gear's (for a Druid shape)
         # feats the gear gives ("Bonus Feat: Alertness") count for the numbers
         for it in self.gear.all_items():
             for f in it.feats:
@@ -2376,7 +2378,7 @@ class Geared(Numbers):
             ab, parts, seq = self.attack_unarmed()
             return {"seq": seq, "ab": ab, "parts": parts, "damage": f"{hit[1]} {self.mods['Str']:+d}",
                     "dparts": [("Str", self.mods["Str"])], "extra": [], "crit": "20 / x2", "shape_dice": hit[2],
-                    "notes": [f"The {shape.shape} shape adds {' and '.join(hit[2])} to every hit (counted)."], "weapon": hit[0], "attacks": self.attacks(), "threat": 20, "mult": 2, "base_mult": 2,
+                    "notes": [f"The {shape.shape} shape adds {' and '.join(hit[2])} to every hit (counted)."] if hit[2] else [], "weapon": hit[0], "attacks": self.attacks(), "threat": 20, "mult": 2, "base_mult": 2,
                     "crit_dice": []}
         small = self.size <= 2
         monk = self.classes.get("Monk", 0)
@@ -2886,6 +2888,9 @@ class Buffed(Geared):
         import buffs as B
         self.state = state if state is not None else (getattr(planner.b, "buffs", None) or {})
         self.buff_items = B.items(self.state, self)
+        shape = next((x for x in self.buff_items if x.shape_abil), None)
+        if shape:
+            self._shift(shape)
         self.gear = _GearAndBuffs(self.gear, self.buff_items)
         # soft abilities again, now with buffs and potions (cap +12 over hard)
         for it in self.buff_items:
@@ -2919,6 +2924,23 @@ class Buffed(Geared):
                 del self.buff_items[i]
                 st = dict(self.state, active=[it.name])
                 self.buff_items.insert(i, (B.items(st, self) or [it])[0])
+
+    def _shift(self, shape):
+        """In a Druid shape only the merged gear counts, as one item (shapes.KEEPS)."""
+        import shapes
+        worn = [x for x in self.gear.all_items() if x.slot in self.G.SLOTS]
+        rest = [x for x in self.gear.all_items() if x.slot not in self.G.SLOTS]          # class and race passives
+        shield = bool(self.gear.shield())
+        kept = [x for x in worn if x.slot not in shapes.NEVER_KEPT and (x.slot != "Off hand" or shield)
+                and (x.slot in shapes.KEEPS or shape.name == "Totem shape")]
+        if kept:
+            rest.append(self.G.Item.merged(kept, "Merged gear"))
+        self.gear = _GearAndBuffs(self.G.Gear(self.d, {}), rest)
+        self.feats = self._own_feats | {f for x in rest for f in x.feats if f in self.d.feat_by_name}
+        self.soft_parts = {a: [p for p in self.soft_parts[a][:1] if self._own_soft.get(a)] for a in R.ABILITIES}
+        for x in rest:
+            for a, v in x.abilities.items():
+                self.soft_parts[a].append((x.name or x.slot, v))
 
     def mounted(self):
         return any(getattr(it, "mounted", False) for it in getattr(self, "buff_items", []))

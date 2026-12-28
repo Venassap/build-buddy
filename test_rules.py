@@ -5408,4 +5408,38 @@ for _i, _c in enumerate(_mkc(("Warlock", 25), ("Paladin", 5))):
     _mb.levels[_i]["class"] = _c
 check("maker: no alignment allows a Warlock Paladin", MK.set_alignment(D, _mb), False)
 
+# Wild Shape's animals (Arelith's polymorph.2da and the base game's claws, 2026-12-28; not checked in the PGCC yet)
+def _wild(n, buff, gear=None, feats=(), more=(), totem=None, **base):
+    b = bardb([("Druid", n)])
+    b.base.update(base)
+    b.gear = {k: ({"text": v} if isinstance(v, str) else v) for k, v in (gear or {}).items()}
+    b.buffs = {"active": [buff] + list(more)}
+    if totem:
+        b.overrides["totem"] = totem
+    x = N.Buffed(R.Planner(D, b), n)
+    x.feats |= set(feats)
+    return x, DM.weapons(b, x)
+
+
+_j10 = dict(Str=10, Dex=10, Con=10, Int=10, Wis=14, Cha=10)
+_w11, _w12 = _wild(11, "Animal shape: Bear", **_j10), _wild(12, "Animal shape: Bear", **_j10)
+check("Animal shapes: a Druid 11's Brown Bear, a Druid 12's Dire Brown Bear (abilities, AC, temporary HP, AB, claws)",
+      [([x.ab[a] for a in ("Str", "Dex", "Con")], x.ac()[0], x.temp_hp(), x.attack_unarmed()[0], w[0].name, w[0].hit) for x, w in (_w11, _w12)],
+      [([27, 13, 19], 13, ["10 (Animal shape: Bear)"], 16, "Claws and bite", 10.5),
+       ([31, 13, 19], 16, ["40 (Animal shape: Bear)"], 19, "Claws and bite", 14.5)])
+_wg = {"Armour": {"base": "8", "text": "+3 AC\n+2 Str\n+2 Con"}, "Helmet": "+4 AC\n+3 Str", "Off hand": {"base": "Small Shield", "text": "+1 AC"},
+       "Gloves": "+5 Str", "Belt": "+1 Str", "Boots": "+5 AC", "Ring 1": "+2 Con", "Cloak": "+2 Str"}
+_wg = {k: v for k, v in _wg.items() if k in __import__("gear").SLOTS}
+_ws, _wt = _wild(30, "Animal shape: Boar", _wg, **_j10)[0], _wild(30, "Totem shape", _wg, **_j10)[0]
+check("In an animal shape only armour, helmet and shield count: the highest of each, all AC one deflection bonus (wiki Druid page)",
+      ([_ws.ab[a] for a in ("Str", "Con")], _ws.ac()[0], [p for p in _ws.ac()[1] if "Deflection" in p[0]]),
+      ([30, 19], 24, [("Deflection (Merged gear)", 4)]))
+check("...the totem shape merges rings, cloak and boots too, never the gloves",
+      ([_wt.ab[a] for a in ("Str", "Con")], [p for p in _wt.ac()[1] if "Deflection" in p[0]]), ([41, 40], [("Deflection (Merged gear)", 5)]))
+check("Claws don't use unarmed feats, a totem's fists do",
+      [_wild(30, s, feats=("Weapon Focus (Unarmed)",), **_j10)[0].attack_unarmed()[0] - _wild(30, s, **_j10)[0].attack_unarmed()[0]
+       for s in ("Animal shape: Wolf", "Totem shape")], [0, 1])
+_wc = _wild(20, "Animal shape: Badger", {"Main hand": {"base": "Longsword", "text": "Enhancement Bonus: +5"}}, more=["Bull's Strength"], **_j10)
+check("A sword in hand isn't used while shaped; a spell's Str still adds", ([w.name for w in _wc[1]], _wc[0].ab["Str"] > 14), (["Claws and bite"], True))
+
 print(f"\n{passed} passed, {failed} failed")

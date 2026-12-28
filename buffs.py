@@ -196,6 +196,8 @@ for _n in SONGS.SONGS:                      # one Bard Song at a time (the last 
     BUFFS[f"Bard Song: {_n}"] = ("Bard Song", "bard song", "Bard Song")
 import shapes as SHAPES
 BUFFS["Totem shape"] = ("Druid shapes", "shape", "Wild Shape")
+for _n in SHAPES.ANIMAL:
+    BUFFS[f"Animal shape: {_n}"] = ("Druid shapes", "shape", "Wild Shape")
 for _n in SHAPES.ELEMENTAL:
     BUFFS[f"Elemental shape: {_n}"] = ("Druid shapes", "shape", "Elemental Shape")
 for _n in SHAPES.PLANT:
@@ -566,7 +568,9 @@ def _earthkin(n, it, nums, feats):
 def _shape(it, nums, n):
     """Druid shapes (wiki Druid page): Str / Dex / Con replaced, dodge AC, the shape's attack and defences."""
     dr = nums.classes.get("Druid", 0)
-    it.notes.append("polymorphed: +10 Bluff / Perform; Ki Barrier off; no epic spells; armour / helmet / shield merged")
+    it.notes.append("polymorphed: +10 Bluff / Perform; Ki Barrier off; no epic spells")
+    it.notes.append("keeps the bonuses of your armour, helmet and shield" + (", rings, amulet, cloak, belt and boots" if n == "Totem shape" else "")
+                    + " (only the highest of each kind; all their AC is one deflection bonus); your weapon and gloves don't count")
     it.skills = {"Bluff": 10, "Perform": 10}       # wiki Druid and Shifter pages: any polymorph
     if n == "Totem shape":
         ts = SHAPES.totem_shape(dr)
@@ -578,7 +582,22 @@ def _shape(it, nums, n):
         it.ac.append(("shape", ac))           # outside the dodge cap (PGCC: Druid 30 bear AC 46 = 10 + 14 + 22, in combat too)
         it.temp_hp = str(hp)
         # the wiki says only 20 dodge counts; in game all 22 did (attacks missed on 44, hit on 46 - user)
-        it.notes.append("all AC from items becomes one deflection bonus; attacks unarmed")
+        it.notes.append("attacks unarmed")
+        it.notes.append("the wiki says an ability bonus on an item replaces your totem's bonus to it (not counted here)")
+        return
+    if n.startswith("Animal shape: "):
+        form, s, d, c, ac, hp, large = SHAPES.animal(n[14:], dr)
+        it.shape_abil = {"Str": s, "Dex": d, "Con": c}
+        it.shape, it.own_weapon, it.temp_hp = form, True, str(hp)
+        it.ac.append(("shape", ac))
+        it.notes.append(f"{form}: claws and bite {SHAPES.SHAPE_HITS[form][1]} + Str" + ("; Large" if large else ""))
+        it.notes.append("from the game's files, not checked in the PGCC yet")
+        if dr < 5 and "Wild Shape" not in nums.feats:
+            it.notes.append("needs Druid 5")
+        elif dr < 12:
+            it.notes.append("the stronger dire form comes at Druid 12")
+        if nums.totem_boon():
+            it.notes.append("Totem Druids turn into their totem instead: tick Totem shape")
         return
     if n.startswith("Elemental shape: "):
         lvl, s, d, c, ac, atk, imm, vul, regen, extra = SHAPES.ELEMENTAL[n[17:]]
@@ -595,6 +614,7 @@ def _shape(it, nums, n):
             it.notes.append("hasted: +4 dodge AC and +1 attack a round")
     else:
         s, d, c, atk, extra = SHAPES.PLANT[n[13:]]
+        it.own_weapon = True       # wiki Druid page: a magic staff, "so unarmed attack feats ... do not apply"
         it.ab_bonus = SHAPES.PLANT_AB[n[13:]]        # PGCC 2026-12-22: Shambling Mound +36 = BAB 16 + Str 15 + 5
         ac, regen = 20, 3
         imm, vul = SHAPES.PLANT_COMMON
@@ -1096,7 +1116,7 @@ def items(state, nums):
                 v //= 2
                 it.notes.append("halved: you have Epic Dodge")
             it.ac.append(("dodge", v))
-        elif n == "Totem shape" or n.startswith("Elemental shape: ") or n.startswith("Plant shape: "):
+        elif n == "Totem shape" or n.startswith(("Animal shape: ", "Elemental shape: ")) or n.startswith("Plant shape: "):
             _shape(it, nums, n)
         elif n == "Red Harvest empowerment (10 Blood Stacks)":
             # wiki Hemomancer page: by hard Cha and caster level - (Cha, CL, dodge, regen, physical immunity %)

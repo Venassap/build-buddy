@@ -42,6 +42,22 @@ ELEMENTAL = {
                          ["aura: DC 14 Will or stunned 1 round"]),      # its Haste: HASTED
 }
 
+# Wild Shape's five animals (Arelith's polymorph.2da, read 2026-12-28: STR, DEX, CON, NATURALACBONUS, HPBONUS): from
+# Druid 5, and their improved forms from 12 (wiki Druid page). Not checked in the PGCC yet.
+# name: ((form, Str, Dex, Con, dodge AC, temporary HP, Large?), the same from Druid 12)
+ANIMAL = {
+    "Bear": (("Brown Bear", 27, 13, 19, 2, 10, True), ("Dire Brown Bear", 31, 13, 19, 5, 40, True)),
+    "Panther": (("Panther", 16, 15, 19, 4, 10, False), ("Dire Panther", 25, 15, 17, 8, 30, False)),
+    "Wolf": (("Wolf", 13, 15, 15, 4, 10, False), ("Dire Wolf", 25, 15, 17, 8, 30, True)),
+    "Boar": (("Boar", 15, 10, 17, 5, 10, False), ("Dire Boar", 27, 10, 17, 10, 20, False)),
+    "Badger": (("Badger", 8, 17, 15, 5, 10, False), ("Dire Badger", 14, 17, 19, 10, 20, False)),
+}
+
+
+def animal(name, druid):
+    return ANIMAL[name][druid >= 12]
+
+
 # Epic Plant Shape (21, Wis 25): all Large, dodge +20, regen 3, the staff gives +2 soft Str / Dex / Con
 PLANT_COMMON = ({"Cold": 50, "Piercing": 25, "Slashing": 25}, {"Bludgeoning": 10, "Fire": 25})
 PLANT = {
@@ -83,6 +99,17 @@ SHAPE_HITS = {
     "Fungal Shambler": ("Shambler Slam", "1d6", ["2d10 Bludgeoning"]),
     "Deep Fungal Shambler": ("Deep Shambler Slam", "1d6", ["2d6 Bludgeoning"]),
 }
+
+# the animals' claws and bite are the base game's own items (nw_it_crewpsp026 / crewps002: 1d4, nw_it_crewpsp010 /
+# crewps010: 1d8, critical 20 / x2)
+for _pair in ANIMAL.values():
+    for _form, _dice in zip(_pair, ("1d4", "1d8")):
+        SHAPE_HITS[_form[0]] = ("Claws and bite", _dice, [])
+
+# What a shape keeps of the gear: polymorph.2da's merge columns (MergeA: armour, helmet, shield; MergeI: the rest) and the
+# wiki's Druid page: gloves and weapons never merge. Only the totem shape has MergeI.
+KEEPS = ("Armour", "Helmet", "Off hand")
+NEVER_KEPT = ("Main hand", "Gloves", "Ammo")
 
 # Totem Druid: the totem shape by Druid level - Str = Dex = Con, dodge AC (counts up to 20), temp HP
 TOTEM_SHAPE = [(26, 38, 22, 110), (24, 36, 20, 100), (22, 34, 18, 90), (20, 32, 16, 80), (18, 30, 14, 70),

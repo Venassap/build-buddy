@@ -291,6 +291,7 @@ class Item:
         self.bab_fighter, self.str_to, self.temp_hp = False, 0, None
         self.raise_abil = None       # Divine Power: (("Str", "Dex"), "18or2") etc.
         self.shape_abil = None       # a Druid shape: {"Str": 38, ...} replaces the score
+        self.own_weapon = False      # the shape fights with claws or a staff, not fists: unarmed feats don't count
         self.weapon_massive = ""     # Keen Edge's massive criticals
         self.sure_strike = 0         # "Sure Striking +4": beats DR up to +4, no AB
         self.weapon_attack = 0       # an AB put on the weapon (Keen Edge, Elemental Weapon, Darkfire): like Attack Bonus
@@ -314,6 +315,37 @@ class Item:
         if len(Item._READ) > 500:
             Item._READ.clear()
         Item._READ[key] = own(self.__dict__)
+
+    @staticmethod
+    def merged(items, name):
+        """The gear a shape keeps, as one item (wiki Druid page: "All the items get merged onto one item", so only the
+        highest of each bonus counts, and every AC bonus becomes deflection)."""
+        out = Item("Merged", "", name)
+        best = lambda vals: max(vals) if max(vals) > 0 else min(vals)
+        for attr in ("abilities", "skills", "saves"):
+            got = {}
+            for it in items:
+                for k, v in getattr(it, attr).items():
+                    got.setdefault(k, []).append(v)
+            setattr(out, attr, {k: best(v) for k, v in got.items()})
+        out.saves = {k: out.saves.get(k, 0) for k in ("Fort", "Ref", "Will")}
+        ac = [v for it in items for _, v in it.ac]
+        out.ac = [("deflection", max(ac))] if ac else []
+        out.ac_vs = [(who, "deflection", v) for it in items for who, _, v in it.ac_vs]
+        for attr in ("sr", "concealment", "regen", "vampiric"):
+            setattr(out, attr, max([getattr(it, attr) for it in items] + [0]))
+        for attr in ("immunities", "vulnerable"):
+            kept = {}
+            for it in items:
+                for x in getattr(it, attr):
+                    m = re.match(r"(.+?) (\d+)%$", x)
+                    k, v = (m.group(1), int(m.group(2))) if m else (x, 0)
+                    if k not in kept or v > kept[k][0]:
+                        kept[k] = (v, x)
+            setattr(out, attr, [x for _, x in kept.values()])
+        for attr in ("saves_vs", "resist", "dr", "feats", "properties"):
+            setattr(out, attr, list(dict.fromkeys(x for it in items for x in getattr(it, attr))))
+        return out
 
     def is_magical(self):
         """Has the item any property at all? ("Restricted" weapon enchantments need a non-magical weapon.)"""
