@@ -44,7 +44,7 @@ function h(tag, props, ...kids) {
 // ---------------------------------------------------------------- Python
 /** Start a Python of its own: {ready, ask(name, ...args), stop()}. said(text) hears what it's busy with. */
 function startPython(said) {
-  const worker = new Worker("worker.js?v=5b389614cb65", { type: "module" });
+  const worker = new Worker("worker.js?v=9c3fdcbf439c", { type: "module" });
   const waiting = new Map();
   let asked = 0;
   const ready = new Promise((ok, fail) => {
@@ -70,7 +70,7 @@ const { ready: python, ask } = startPython(text => { const s = $("step"); if (s)
 
 // What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
 // Only for the same version of Build Buddy and the same build; every change throws it away first.
-const VERSION = "5b389614cb65";
+const VERSION = "9c3fdcbf439c";
 let views = null;
 const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
 let viewJob;
@@ -1194,7 +1194,7 @@ const outside = (url, text) => h("a", { href: url, target: "_blank", rel: "noope
 const openAbout = () => sheet(() => ({ title: "About Build Buddy", body: [
   h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
   h("h2", {}, "Something not right?"),
-  h("p", {}, "Post it where you found Build Buddy on the Arelith forums or Discord, or ", outside(GITHUB + "/issues", "report it on GitHub"), " (needs a free GitHub account). Please send:"),
+  h("p", {}, "Post it in ", outside("https://forum.nwnarelith.com/viewtopic.php?t=51253", "Build Buddy's thread on the Arelith forums"), ", or ", outside(GITHUB + "/issues", "report it on GitHub"), " (needs a free GitHub account). Please send:"),
   h("ul", {}, h("li", {}, "your build: Share this build, then Copy a link,"), h("li", {}, "what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character sheet,"),
     h("li", {}, "for an item that isn't read right: its properties text.")),
   h("h2", {}, "The desktop version"), h("p", {}, "For Windows. It opens the same build files. ", outside(GITHUB + "/releases/latest", "Download it from GitHub"), "."),
