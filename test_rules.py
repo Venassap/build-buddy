@@ -5483,5 +5483,8 @@ phone("do:companion", {"style": CP.OWN, "own": ["Iron Hide", "Apex Predator", "N
 _cp = phone("companions")
 check("Web version: the companion page keeps the picks, and refuses what isn't training or a sensible number",
       (len(_cp["rows"]), _cp["training"], _cp["setup"]["ac"], _cp["setup"]["ab"]), (9, ["Iron Hide", "Apex Predator"], 1, 50))
+# the page itself has data-tab too: without #nav, widening the window on the Numbers tab hid everything (2026-12-28)
+check("Web version: only the tab buttons are looked up by data-tab, never the whole page",
+      re.findall(r'querySelector\("\[data-tab', open(os.path.join(HERE, "mobile", "app.js"), encoding="utf-8").read()), [])
 
 print(f"\n{passed} passed, {failed} failed")

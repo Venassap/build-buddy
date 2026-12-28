@@ -155,8 +155,8 @@ async function drawHead() {
   $("classes").textContent = head.classes || "No classes yet";
   $("undo").disabled = !!views || !head.undo;
   $("redo").disabled = !!views || !head.redo;
-  document.querySelector("[data-tab=spells]").hidden = !head.casts;
-  document.querySelector("[data-tab=numbers]").hidden = big.matches;          // they're at the side
+  document.querySelector("#nav [data-tab=spells]").hidden = !head.casts;
+  document.querySelector("#nav [data-tab=numbers]").hidden = big.matches;          // they're at the side
   if (tab === "spells" && !head.casts) tab = "character";
   if (tab === "numbers" && big.matches) tab = "levels";
   const p = $("problems");
