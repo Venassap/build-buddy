@@ -4613,8 +4613,9 @@ check("PGCC 2026-12-22 Druid 21 shapes: AC, HP, saves, AB and the average hit (l
       [_druid(21, "Plant shape: Shambling Mound", **_pa), _druid(21, "Plant shape: Fungal Shambler", **_pa),
        _druid(21, "Plant shape: Deep Fungal Shambler", **_pa), _druid(21, "Elemental shape: Earth (Elder)", **_js),
        _druid(21, "Elemental shape: Air (Elder)", **_js)],
-      [[38, 357, [21, 14, 19], 36, "Shambler Slam", 29.5], [34, 336, [20, 10, 19], 40, "Shambler Slam", 33.5],
-       [36, 294, [18, 12, 19], 34, "Deep Shambler Slam", 24.5], [20, 378, [22, 6, 16], 31, "Unarmed", 30.0],
+      # a Large shape is 1 AB and AC lower than its sheet: the logs rolled +35, +39, +33 and +30
+      [[37, 357, [21, 14, 19], 35, "Shambler Slam", 29.5], [33, 336, [20, 10, 19], 39, "Shambler Slam", 33.5],
+       [35, 294, [18, 12, 19], 33, "Deep Shambler Slam", 24.5], [19, 378, [22, 6, 16], 30, "Unarmed", 30.0],
        [33, 294, [18, 20, 16], 30, "Unarmed", 24.0]])
 check("PGCC 2026-12-22 Druid 15, Bear totem shape: AC 28, AB +21, fists 1d3 + 10 (log: 12, 13, 12, 12)",
       _druid(15, "Totem shape", "Bear", Str=10, Dex=10, Con=10, Int=8, Wis=23, Cha=8)[3:], [21, "Unarmed", 12.0])
@@ -4622,7 +4623,7 @@ check("...and its AC 28", _druid(15, "Totem shape", "Bear", Str=10, Dex=10, Con=
 _hj = dict(Str=10, Dex=10, Con=10, Int=10, Wis=19, Cha=9)
 check("PGCC 2026-12-22 Druid 16, Huge Fire / Water / Earth / Air: AC, HP, saves, AB",
       [_druid(16, f"Elemental shape: {s} (Huge)", **_hj)[:4] for s in ("Fire", "Water", "Earth", "Air")],
-      [[20, 176, [13, 10, 14], 19], [22, 192, [14, 11, 14], 19], [17, 224, [16, 5, 14], 25], [27, 192, [14, 14, 14], 21]])
+      [[20, 176, [13, 10, 14], 19], [22, 192, [14, 11, 14], 19], [16, 224, [16, 5, 14], 24], [27, 192, [14, 14, 14], 21]])
 check("PGCC 2026-12-22 Druid 20, Elder Fire / Water: AC, HP, saves, AB",
       [_druid(20, f"Elemental shape: {s} (Elder)", **_js)[:4] for s in ("Fire", "Water")],
       [[25, 320, [20, 14, 16], 24], [22, 320, [20, 12, 16], 25]])
@@ -5408,7 +5409,7 @@ for _i, _c in enumerate(_mkc(("Warlock", 25), ("Paladin", 5))):
     _mb.levels[_i]["class"] = _c
 check("maker: no alignment allows a Warlock Paladin", MK.set_alignment(D, _mb), False)
 
-# Wild Shape's animals (Arelith's polymorph.2da and the base game's claws, 2026-12-28; not checked in the PGCC yet)
+# Wild Shape's animals (Arelith's polymorph.2da and the base game's claws, 2026-12-28)
 def _wild(n, buff, gear=None, feats=(), more=(), totem=None, **base):
     b = bardb([("Druid", n)])
     b.base.update(base)
@@ -5425,8 +5426,16 @@ _j10 = dict(Str=10, Dex=10, Con=10, Int=10, Wis=14, Cha=10)
 _w11, _w12 = _wild(11, "Animal shape: Bear", **_j10), _wild(12, "Animal shape: Bear", **_j10)
 check("Animal shapes: a Druid 11's Brown Bear, a Druid 12's Dire Brown Bear (abilities, AC, temporary HP, AB, claws)",
       [([x.ab[a] for a in ("Str", "Dex", "Con")], x.ac()[0], x.temp_hp(), x.attack_unarmed()[0], w[0].name, w[0].hit) for x, w in (_w11, _w12)],
-      [([27, 13, 19], 13, ["10 (Animal shape: Bear)"], 16, "Claws and bite", 10.5),
-       ([31, 13, 19], 16, ["40 (Animal shape: Bear)"], 19, "Claws and bite", 14.5)])
+      [([27, 13, 19], 12, ["10 (Animal shape: Bear)"], 15, "Claws and bite", 10.5),
+       ([31, 13, 19], 15, ["40 (Animal shape: Bear)"], 18, "Claws and bite", 14.5)])
+import shapes as SHP
+_an = dict(Str=12, Dex=8, Con=16, Int=14, Wis=19, Cha=8)
+_wa = [_wild(12, f"Animal shape: {s}", feats=("Weapon Finesse",), **_an) for s in ("Bear", "Badger")]
+check("PGCC 2026-12-28, Druid 12 as a Dire Bear and a Dire Badger: abilities, AC and AB from the log (sheet 16 and 23, +19 and +12), HP, saves, hit",
+      [([x.ab[a] for a in ("Str", "Dex", "Con")], x.ac()[0], x.attack_unarmed()[2], x.hp()[0], [s[1] for s in x.saves()], w[0].wa["damage"]) for x, w in _wa],
+      [([31, 13, 19], 15, "+18/+13", 144, [12, 5, 12], "1d8 +10"), ([14, 17, 19], 24, "+13/+8", 144, [12, 7, 12], "1d8 +2")])
+check("...a shape's size replaces the race's", [(SHP.SIZE.get(f, "Medium"), SHP.SIZE_MOD[SHP.SIZE.get(f, "Medium")]) for f in
+      ("Badger", "Dire Wolf", "Dire Panther", "Air (Elder)")], [("Tiny", 2), ("Large", -1), ("Medium", 0), ("Medium", 0)])
 _wg = {"Armour": {"base": "8", "text": "+3 AC\n+2 Str\n+2 Con"}, "Helmet": "+4 AC\n+3 Str", "Off hand": {"base": "Small Shield", "text": "+1 AC"},
        "Gloves": "+5 Str", "Belt": "+1 Str", "Boots": "+5 AC", "Ring 1": "+2 Con", "Cloak": "+2 Str"}
 _wg = {k: v for k, v in _wg.items() if k in __import__("gear").SLOTS}

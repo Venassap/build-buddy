@@ -564,14 +564,20 @@ class Numbers:
     def mounted(self):
         return False
 
+    def stature(self):
+        """[(what, what your size does to AB and AC)]: a Druid shape's own size, or your race's. Never on the character sheet."""
+        import shapes
+        size = next((x.shape_size for x in (self.gear.all_items() if hasattr(self, "gear") else []) if getattr(x, "shape_size", None)), None)
+        name, v = (size, shapes.SIZE_MOD[size]) if size else (size_name(self.p), size_mod(self.p))
+        return [(f"{name} stature (not on the character sheet)", v)] if v else []
+
     def tumble_ranks(self):
         return self.p.b.skills.get("Tumble", 0) if self.level >= self.p.last_level() else \
             min(self.p.b.skills.get("Tumble", 0), self.p.reachable_ranks(self.d.skill_by_name["Tumble"]["id"], self.level))
 
     def ac(self):
         parts = [("Base", 10), ("Dex", self.mods["Dex"])]
-        if size_mod(self.p):
-            parts.append((size_name(self.p) + " stature (not on the character sheet)", size_mod(self.p)))
+        parts += self.stature()
         if self.has("Armor Skin"):
             parts.append(("Armor Skin (natural)", 2))
         if R.rdd_natural_ac(self.classes.get("Dragon Disciple", 0)):
@@ -1521,9 +1527,7 @@ class Numbers:
         if any(getattr(x, "bab_fighter", False) for x in items):
             bab = max(bab, self.fighter_bab())
         parts = [("Base attack bonus", bab)]
-        if size_mod(self.p):
-            parts.append((size_name(self.p) + " stature (not on the character sheet)",
-                          size_mod(self.p)))
+        parts += self.stature()
         for x in items:
             if getattr(x, "ab_bonus", 0):
                 parts.append((x.name, x.ab_bonus))
@@ -1610,9 +1614,9 @@ class Numbers:
             parts.append((s["ability"], self.mods[s["ability"]]))
         if name in ("Spot", "Listen") and self.improved_keen_sense():
             parts.append(("Improved Keen Sense (Keen Senses from race and class)", 2))
-        if name in SIZE_SKILLS and size_mod(self.p):
+        if name in SIZE_SKILLS and self.stature():
             # not on the sheet: PGCC (user, 2026-12-25), Gloaming, Dex 10, Wis 6: Hide 0, Listen -2, Move Silently 4 (its feat)
-            parts.append((size_name(self.p) + " stature (not on the character sheet)", 4 if size_mod(self.p) > 0 else -4))
+            parts += [(what, 4 if v > 0 else -4) for what, v in self.stature()]
         replaced = {REPLACES[f] for f in self.feats if f in REPLACES}
         for f in sorted(self.feats):
             if f in replaced:
@@ -2238,8 +2242,7 @@ class Geared(Numbers):
         # PGCC (user, 2026-12-25), Ogre, Dex 16, Barkskin +3: sheet 18, but a wolf's critical was confirmed with 14 while the Ogre
         # was flat-footed (18 - Dex 3 = 15): the Large -1 counts in combat and isn't on the sheet, like its -1 AB.
         # Small is hidden too: a Goblin with Dex 10 shows AC 10, but a rat's 10 missed it twice (user, PGCC 2026-12-25).
-        if size_mod(self.p):
-            parts.append((size_name(self.p) + " stature (not on the character sheet)", size_mod(self.p)))
+        parts += self.stature()
         for t in self.p.race_traits():          # Ogre, Troglodyte: "+2 Armor Bonus (Other)" (wiki; PGCC, user, 2026-12-25: Ogre)
             if t.get("ac"):
                 parts.append((f"{self.p.race()['name']} (tough hide)", t["ac"]))
@@ -2680,9 +2683,7 @@ class Geared(Numbers):
                                                                             if self.classes.get("Ranger") else "") + ".")
         if self.mounted() and w["name"] in ("Longbow", "Heavy Crossbow"):
             parts.append((f"{w['name']} while mounted", -8))
-        if size_mod(self.p):
-            parts.append((size_name(self.p) + " stature (not on the character sheet)",
-                          size_mod(self.p)))
+        parts += self.stature()
         # game text: "attacks made with throwing weapons"; slings too: PGCC (user, 2026-12-26), Halfling Fighter 2: unarmed +2, sling +3
         if self.has("Good Aim") and "Thrown" in w["groups"]:
             parts.append(("Good Aim", 1))

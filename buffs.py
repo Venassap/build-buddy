@@ -565,13 +565,20 @@ def _earthkin(n, it, nums, feats):
         it.notes.append("30 s, also on allies")     # "total class level" = Earthkin Defender levels (user)
 
 
+def _size_note(size):
+    v = SHAPES.SIZE_MOD[size]
+    return f"; {size}: {v:+d} AB and AC, not on the character sheet" if v else ""
+
+
 def _shape(it, nums, n):
     """Druid shapes (wiki Druid page): Str / Dex / Con replaced, dodge AC, the shape's attack and defences."""
     dr = nums.classes.get("Druid", 0)
-    it.notes.append("polymorphed: +10 Bluff / Perform; Ki Barrier off; no epic spells")
+    it.notes.append("polymorphed: +10 Bluff / Perform (wiki; the character sheet doesn't show it); Ki Barrier off; no epic spells")
     it.notes.append("keeps the bonuses of your armour, helmet and shield" + (", rings, amulet, cloak, belt and boots" if n == "Totem shape" else "")
                     + " (only the highest of each kind; all their AC is one deflection bonus); your weapon and gloves don't count")
-    it.skills = {"Bluff": 10, "Perform": 10}       # wiki Druid and Shifter pages: any polymorph
+    it.skills = {"Bluff": 10, "Perform": 10}       # wiki Druid and Shifter pages: any polymorph. PGCC 2026-12-28: not on
+                                                   # the sheet as a bear or badger; no roll seen yet
+    it.shape_size = "Medium"       # shapes.SIZE has the others
     if n == "Totem shape":
         ts = SHAPES.totem_shape(dr)
         if not ts:
@@ -586,12 +593,14 @@ def _shape(it, nums, n):
         it.notes.append("the wiki says an ability bonus on an item replaces your totem's bonus to it (not counted here)")
         return
     if n.startswith("Animal shape: "):
-        form, s, d, c, ac, hp, large = SHAPES.animal(n[14:], dr)
+        form, s, d, c, ac, hp = SHAPES.animal(n[14:], dr)
+        it.shape_size = SHAPES.SIZE.get(form, "Medium")
         it.shape_abil = {"Str": s, "Dex": d, "Con": c}
         it.shape, it.own_weapon, it.temp_hp = form, True, str(hp)
         it.ac.append(("shape", ac))
-        it.notes.append(f"{form}: claws and bite {SHAPES.SHAPE_HITS[form][1]} + Str" + ("; Large" if large else ""))
-        it.notes.append("from the game's files, not checked in the PGCC yet")
+        it.notes.append(f"{form}: claws and bite {SHAPES.SHAPE_HITS[form][1]} + Str" + _size_note(it.shape_size))
+        if form not in ("Dire Brown Bear", "Dire Badger"):
+            it.notes.append("from the game's files, not checked in the PGCC yet")
         if dr < 5 and "Wild Shape" not in nums.feats:
             it.notes.append("needs Druid 5")
         elif dr < 12:
@@ -621,6 +630,9 @@ def _shape(it, nums, n):
         s, d, c = s + 2, d + 2, c + 2
     it.shape_abil = {"Str": s, "Dex": d, "Con": c}
     it.shape = n.split(": ", 1)[1]
+    it.shape_size = SHAPES.SIZE.get(it.shape, "Medium")
+    if it.shape_size != "Medium":
+        it.notes.append(_size_note(it.shape_size)[2:])
     it.ac.append(("shape", ac))         # outside the dodge cap: PGCC 2026-12-22, the plants' AC = 10 + Dex + 20
     it.regen = max(it.regen, regen)
     it.immunities += [f"{k} {v}%" for k, v in imm.items()]

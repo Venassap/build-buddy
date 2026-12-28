@@ -291,6 +291,7 @@ class Item:
         self.bab_fighter, self.str_to, self.temp_hp = False, 0, None
         self.raise_abil = None       # Divine Power: (("Str", "Dex"), "18or2") etc.
         self.shape_abil = None       # a Druid shape: {"Str": 38, ...} replaces the score
+        self.shape_size = None       # ...and its size: "Large" (shapes.SIZE)
         self.own_weapon = False      # the shape fights with claws or a staff, not fists: unarmed feats don't count
         self.weapon_massive = ""     # Keen Edge's massive criticals
         self.sure_strike = 0         # "Sure Striking +4": beats DR up to +4, no AB

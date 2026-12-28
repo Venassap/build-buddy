@@ -43,15 +43,27 @@ ELEMENTAL = {
 }
 
 # Wild Shape's five animals (Arelith's polymorph.2da, read 2026-12-28: STR, DEX, CON, NATURALACBONUS, HPBONUS): from
-# Druid 5, and their improved forms from 12 (wiki Druid page). Not checked in the PGCC yet.
-# name: ((form, Str, Dex, Con, dodge AC, temporary HP, Large?), the same from Druid 12)
+# Druid 5, and their improved forms from 12 (wiki Druid page). PGCC 2026-12-28, Druid 12: the Dire Brown Bear and Dire Badger match.
+# name: ((form, Str, Dex, Con, dodge AC, temporary HP), the same from Druid 12)
 ANIMAL = {
-    "Bear": (("Brown Bear", 27, 13, 19, 2, 10, True), ("Dire Brown Bear", 31, 13, 19, 5, 40, True)),
-    "Panther": (("Panther", 16, 15, 19, 4, 10, False), ("Dire Panther", 25, 15, 17, 8, 30, False)),
-    "Wolf": (("Wolf", 13, 15, 15, 4, 10, False), ("Dire Wolf", 25, 15, 17, 8, 30, True)),
-    "Boar": (("Boar", 15, 10, 17, 5, 10, False), ("Dire Boar", 27, 10, 17, 10, 20, False)),
-    "Badger": (("Badger", 8, 17, 15, 5, 10, False), ("Dire Badger", 14, 17, 19, 10, 20, False)),
+    "Bear": (("Brown Bear", 27, 13, 19, 2, 10), ("Dire Brown Bear", 31, 13, 19, 5, 40)),
+    "Panther": (("Panther", 16, 15, 19, 4, 10), ("Dire Panther", 25, 15, 17, 8, 30)),
+    "Wolf": (("Wolf", 13, 15, 15, 4, 10), ("Dire Wolf", 25, 15, 17, 8, 30)),
+    "Boar": (("Boar", 15, 10, 17, 5, 10), ("Dire Boar", 27, 10, 17, 10, 20)),
+    "Badger": (("Badger", 8, 17, 15, 5, 10), ("Dire Badger", 14, 17, 19, 10, 20)),
 }
+
+
+# A shape has its own size, whatever your race's: Large is -1 AB and AC, Small +1, Tiny +2, all left off the character sheet.
+# Sizes from Arelith's files (polymorph.2da's look, appearance.2da SIZECATEGORY, creaturesize.2da; snapshot 2026-12-26), and the
+# logs agree. PGCC 2026-12-28, sheet and log: Dire Bear +19 and +18, hit on 15 with AC 16; Dire Badger +12 and +13, 23 missed AC 23.
+# PGCC 2026-12-22: Shambling Mound +36 / +35, Fungal +40 / +39, Deep Fungal +34 / +33, Huge Earth +25 / +24, Elder Earth +31 / +30;
+# no difference for Huge Fire, Water and Air, a Bear totem shape, and Elder Air, which the files call Huge (-2): the log wins.
+# Shapes not here are Medium.
+SIZE = {"Brown Bear": "Large", "Dire Brown Bear": "Large", "Dire Wolf": "Large", "Badger": "Tiny", "Dire Badger": "Small",
+        "Earth (Huge)": "Large", "Earth (Elder)": "Large",
+        "Shambling Mound": "Large", "Deep Fungal Shambler": "Large", "Fungal Shambler": "Large"}
+SIZE_MOD = {"Tiny": 2, "Small": 1, "Medium": 0, "Large": -1}
 
 
 def animal(name, druid):
