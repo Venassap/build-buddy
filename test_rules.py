@@ -5449,6 +5449,10 @@ def _comp(a, lv):
     return (c.hp, c.ac, c.ab["Str"], c.ab["Dex"], c.ab["Con"], c.bab + c.mods["Dex" if c.finesse else "Str"], *c.saves.values())
 
 
+check("The app, page, guide and README say Claude Code wrote all the code, and none links the removed forum thread",
+      [("wrote all of" in " ".join(t.split()), "t=51253" in t) for t in
+       (open(os.path.join(HERE, f), encoding="utf-8").read() for f in
+        ("sharetext.py", "mobile/app.js", "Build Buddy - How to use.txt", "tools/make_guide_pdf.py", "README.md"))], [(True, False)] * 5)
 # a player's list, forum 2026-03-19 (its hawk's and panther's saves are swapped: Hawk 16 / 25 / 13 fits its Dex and Wis)
 _c30 = {"Badger": (430, 27, 18, 17, 19, 24, 21, 20, 12), "Boar": (320, 21, 42, 10, 13, 36, 18, 17, 12),
         "Brown Bear": (360, 21, 45, 13, 17, 37, 20, 18, 12), "Dire Rat": (320, 22, 10, 32, 12, 31, 12, 28, 12),

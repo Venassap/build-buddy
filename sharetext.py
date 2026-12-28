@@ -11,7 +11,8 @@ import gear as G
 
 HOME = "https://venassap.github.io/build-buddy/"          # the browser version
 GITHUB = "https://github.com/Venassap/build-buddy"
-THREAD = "https://forum.nwnarelith.com/viewtopic.php?t=51253"          # its thread on the Arelith forums
+MADE_WITH_AI = ("Claude Code, Anthropic's AI coding tool, wrote all of Build Buddy's code. Venassap runs the project: deciding "
+                "what it should do, and testing it against real characters in the PGCC.")
 
 # (key, what the tick box says, on by default)
 PARTS = [("numbers", "Numbers", True), ("skills", "Skills", True), ("abilities", "Abilities", False),

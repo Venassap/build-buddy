@@ -1220,10 +1220,11 @@ const outside = (url, text) => h("a", { href: url, target: "_blank", rel: "noope
 const openAbout = () => sheet(() => ({ title: "About Build Buddy", body: [
   h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
   h("h2", {}, "Something not right?"),
-  h("p", {}, "Post it in ", outside("https://forum.nwnarelith.com/viewtopic.php?t=51253", "Build Buddy's thread on the Arelith forums"), ", or ", outside(GITHUB + "/issues", "report it on GitHub"), " (needs a free GitHub account). Please send:"),
+  h("p", {}, outside(GITHUB + "/issues", "Report it on GitHub"), " (needs a free GitHub account). Please send:"),
   h("ul", {}, h("li", {}, "your build: Share this build, then Copy a link,"), h("li", {}, "what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character sheet,"),
     h("li", {}, "for an item that isn't read right: its properties text.")),
   h("h2", {}, "The desktop version"), h("p", {}, "For Windows. It opens the same build files. ", outside(GITHUB + "/releases/latest", "Download it from GitHub"), "."),
+  h("h2", {}, "Made with AI"), h("p", {}, "Claude Code, Anthropic's AI coding tool, wrote all of Build Buddy's code. Venassap runs the project: deciding what it should do, and testing it against real characters in the PGCC."),
   h("h2", {}, "Credits"),
   h("p", {}, "Rules and data: Arelith's game files, and the Arelith wiki and its editors. Builds: the Build Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via Arelith Buddy."),
   h("p", { class: "dim small" }, "Build Buddy is a fan-made planning aid, not an official Arelith tool. The PGCC is the final word on what's legal.")] }), { live: false });

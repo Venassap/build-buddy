@@ -815,13 +815,15 @@ critical range all match.</p>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
 <h2>Something not right?</h2>
-<p>Post it in Build Buddy's thread on the Arelith forums
-(<b>forum.nwnarelith.com/viewtopic.php?t=51253</b>), or on GitHub
+<p>Report it on GitHub
 (<b>github.com/Venassap/build-buddy/issues</b>, which needs a free account). Please send:</p>
 <ul><li>your build: its .json file from the Builds folder, or a link from {ui("Share this build")} in the browser,</li>
 <li>what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character
 sheet,</li>
 <li>for an item that isn't read right: its properties text.</li></ul>
+<h2>Made with AI</h2>
+<p>Claude Code, Anthropic's AI coding tool, wrote all of Build Buddy's code.
+Venassap runs the project: deciding what it should do, and testing it against real characters in the PGCC.</p>
 <h2>Credits</h2>
 <p>Rules and data: Arelith's game files and the Arelith wiki (wiki.nwnarelith.com) and its editors. Builds:
 the Build Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via

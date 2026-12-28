@@ -16,6 +16,10 @@ It's an offline planner. It never touches the game. Its rules come
 from Arelith's own game files, the Arelith wiki and real characters
 made in the PGCC. The PGCC is still the final word on what's legal.
 
+MADE WITH AI: Claude Code, Anthropic's AI coding tool, wrote all of
+Build Buddy's code. Venassap runs the project: deciding what it should
+do, and testing it against real characters in the PGCC.
+
 This is an ALPHA: it works, but it's still being checked. If a number
 or a rule looks wrong, please report it (see the bottom).
 
@@ -151,9 +155,7 @@ Not covered yet:
 SOMETHING NOT RIGHT?
 ---------------------------------------------------------------------
 
-Post it in Build Buddy's thread on the Arelith forums:
-  https://forum.nwnarelith.com/viewtopic.php?t=51253
-or on GitHub (needs a free account):
+Report it on GitHub (needs a free account):
   https://github.com/Venassap/build-buddy/issues
 
 Please send:

@@ -16,7 +16,7 @@ import bb_numbers as N
 import gear as G
 import buffs as BF
 import screens as SC
-from sharetext import GITHUB, HOME, THREAD
+from sharetext import GITHUB, HOME, MADE_WITH_AI
 import bb_style as ST
 from bb_style import APP_NAME, BG, PANEL, TEXT, DIM, HOVER_BG, SELECTED_BG, ERROR, WARN, OK, ACCENT, S
 
@@ -355,17 +355,17 @@ class About(Dialog):
     """Where to send a problem, the browser version, newer versions and the credits."""
 
     def __init__(self, app):
-        super().__init__(app, "About Build Buddy", "600x560")
+        super().__init__(app, "About Build Buddy", "600x620")
         app.label(self, f"This is Build Buddy {sys.modules[type(app).__module__].VERSION}.", TEXT, app.font).pack(anchor="w", padx=14, pady=(14, 0))
         for title, text, links in (
                 ("Something not right?",
-                 "Post it in Build Buddy's thread on the Arelith forums, or report it on GitHub (needs a "
-                 "free GitHub account). Please send your build (its .json file, in the Builds folder), what Build Buddy "
+                 "Report it on GitHub (needs a free GitHub account). Please send your build (its .json file, in the Builds folder), what Build Buddy "
                  "says, and what the PGCC or the game says, ideally with a screenshot of the character sheet. For an item "
-                 "that isn't read right, send its properties text.", (("Open the forum thread", THREAD), ("Report on GitHub", GITHUB + "/issues"))),
+                 "that isn't read right, send its properties text.", (("Report on GitHub", GITHUB + "/issues"),)),
                 ("In your browser", "Build Buddy also runs on a web page, on a computer or a phone. It opens the same build "
                  "files.", (("Open the browser version", HOME),)),
                 ("Newer versions", "The newest download is on GitHub.", (("Open the downloads", GITHUB + "/releases/latest"),)),
+                ("Made with AI", MADE_WITH_AI, ()),
                 ("Credits", "Rules and data: Arelith's game files, and the Arelith wiki and its editors. Builds: the Build "
                  "Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: "
                  "the Arelith wiki, via Arelith Buddy.\n\nBuild Buddy is a fan-made planning aid, not an official Arelith "
