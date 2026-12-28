@@ -827,7 +827,7 @@ Venassap runs the project: deciding what it should do, and testing it against re
 <h2>Credits</h2>
 <p>Rules and data: Arelith's game files and the Arelith wiki (wiki.nwnarelith.com) and its editors. Builds:
 the Build Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via
-Arelith Buddy.</p>
+Arelith Buddy. Thanks to The Figure, whose Character Planner gave us the idea for the damage graph.</p>
 <p>Build Buddy is a fan-made planning aid, not an official Arelith tool.</p>""", version))
     return p
 
