@@ -6,10 +6,10 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "casting.py", "songs.py", "cavalier.py", "shapes.py", "enchant.py", "assembly.py", "importer.py", "shortcuts.py", "screens.py", "shopping.py", "levelguide.py", "sharetext.py", "compare.py", "damage.py", "sheetexport.py", "xlsxwrite.py", "classlines.py", "goals.py", "spells.py", "essences.py", "dialogs.py", "bb_style.py", "themes.py", "compendiums.py",
+FILES = ["build_buddy.py", "rules.py", "bb_numbers.py", "gear.py", "buffs.py", "casting.py", "songs.py", "cavalier.py", "shapes.py", "companions.py", "enchant.py", "assembly.py", "importer.py", "shortcuts.py", "screens.py", "shopping.py", "levelguide.py", "sharetext.py", "compare.py", "damage.py", "sheetexport.py", "xlsxwrite.py", "classlines.py", "goals.py", "spells.py", "essences.py", "dialogs.py", "bb_style.py", "themes.py", "compendiums.py",
          "build_buddy_logo.png", "build_buddy.ico", "LICENSE",
          "Build Buddy - How to use.txt", "Build Buddy - How to use.pdf",
-         "data/classes.json", "data/feats.json", "data/base_items.json", "data/skills.json", "data/race_feats.json", "data/recipes.json", "data/spells.json",
+         "data/classes.json", "data/feats.json", "data/base_items.json", "data/skills.json", "data/race_feats.json", "data/recipes.json", "data/spells.json", "data/companions.json",
          "data/wiki/gifts.json", "data/wiki/auto_granted.json", "data/wiki/arelith_deities.json",
          "data/wiki/deity_rules.json", "data/wiki/race_rules.json", "data/wiki/race_templates.json", "data/wiki/race_traits.json", "data/wiki/domains.json", "data/wiki/weapons.json", "data/wiki/dweomercraft.json", "data/wiki/assembly_template.json",
          "data/builds/arelith_build_compendium.json", "data/builds/top_rated_compendium.json",

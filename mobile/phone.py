@@ -11,6 +11,7 @@ import bb_numbers as N
 import assembly as AT
 import buffs as BF
 import classlines as CLL
+import companions as CP
 import compare as CO
 import compendiums as CM
 import damage as DM
@@ -755,6 +756,22 @@ class Phone:
     def do_delete_set(self, name):
         self.b.gear_sets.pop(name, None)
 
+    # ------------------------------------------------------------ animal companions (companions.py)
+    def companions(self):
+        p = self._p()
+        last = p.last_level()
+        t = CP.Table(N.Numbers(p, last), self.b) if last else None
+        if not t or not t.level:
+            return {"rows": []}
+        return {"setup": t.s, "styles": CP.styles(), "own": CP.OWN, "beast": t.beast, "about": t.about(), "training": t.training,
+                "tokens": t.tokens, "best": t.best(), "notes": CP.NOTES, "lasts": CP.LASTS,
+                "feats": [[n, epic, cat, text] for n, (epic, cat, text) in CP.TRAINING.items()],
+                "rows": [{"name": c.animal, "damage": f"{d:.0f}", "lasts": f"{r:.1f}", "ac": c.ac, "hp": c.hp, "lines": c.lines()}
+                         for c, d, r in t.rows]}
+
+    def do_companion(self, changes):
+        CP.save(self.b, **changes)
+
     # ------------------------------------------------------------ Compare (compare.py)
     def compare(self, source, mode=None, mine=False):
         """Beside another build. source: ["set", gear set], ["build", its json] or ["top" / "other", number in the Compendium].
@@ -1217,7 +1234,7 @@ class Phone:
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
          "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
-         "gear_sets", "compare", "guide", "buffs", "compendium", "from_compendium",
+         "gear_sets", "companions", "compare", "guide", "buffs", "compendium", "from_compendium",
          "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build", "shopping", "recipes", "recipe",
          "properties", "property", "custom_lines", "ammo", "template", "legal_fix", "read_pasted", "sheet_url",
          "top_links", "top_add", "top_finish", "top_restore", "top_saved")

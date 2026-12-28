@@ -839,6 +839,133 @@ class ReachGoals(Dialog):
         self.app.mark_dirty()
 
 
+class Companions(Dialog):
+    """The nine animal companions beside each other (companions.py): training, a target, and who does which job best."""
+    COLS = (("dmg", "Damage a round", 120), ("lasts", "Rounds it lasts", 120), ("ac", "AC", 60), ("hp", "HP", 60), ("ab", "Attack", 150))
+
+    def __init__(self, app):
+        import companions as CP
+        super().__init__(app, "Animal companions", "980x760")
+        self.CP, s = CP, CP.setup(app.build)
+        self.own = list(s["own"])
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 4))
+        self.vars = {}
+        app.label(top, "Training").pack(side="left")
+        self.style = tk.StringVar(value=s["style"])
+        self.style_box = ttk.Combobox(top, textvariable=self.style, values=CP.styles(), state="readonly", width=16, font=app.font)
+        self.style_box.pack(side="left", padx=(8, 14))
+        for key, text in (("ac", "Target's AC"), ("ab", "Attacker's AB")):
+            app.label(top, text).pack(side="left")
+            v = self.vars[key] = tk.StringVar(value=str(s[key]))
+            tk.Entry(top, textvariable=v, width=5, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font,
+                     justify="center").pack(side="left", padx=(8, 14), ipady=2)
+        app.info(top, CP.LASTS + "\n\n" + CP.NOTES).pack(side="left")
+        ticks = tk.Frame(self, bg=PANEL)
+        ticks.pack(fill="x", padx=14)
+        for key, text in (("flank", "It's flanking (sneak attacks count)"), ("marked", "Against your marked target (Beast-Master)")):
+            v = self.vars[key] = tk.BooleanVar(value=s[key])
+            b = tk.Checkbutton(ticks, text=text, variable=v, command=self.draw, bg=PANEL, fg=TEXT, selectcolor=BG,
+                               activebackground=PANEL, activeforeground=TEXT, disabledforeground=DIM, font=app.small)
+            b.pack(side="left", padx=(0, 12))
+            if key == "marked":
+                self.marked = b
+        self.about = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(940))
+        self.about.pack(fill="x", padx=14, pady=(4, 0))
+        self.picks = tk.Frame(self, bg=PANEL)
+        self.picks.pack(fill="x", padx=14)
+        self.best = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(940))
+        self.best.pack(fill="x", padx=14, pady=8)
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        app.button(bar, "Save with the build", self.save).pack(side="left")
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.more = app.label(self, "", TEXT, app.small, anchor="nw", justify="left", wraplength=S(940))
+        self.more.pack(fill="x", padx=14, pady=(8, 0))
+        self.keep_at_bottom(bar, self.more)
+        self.tree = ttk.Treeview(self, columns=[c for c, _, _ in self.COLS], show="tree headings", selectmode="browse", height=9)
+        for c, t, w in (("#0", "Animal", 180),) + self.COLS:
+            self.tree.heading(c, text=t, anchor="w")
+            self.tree.column(c, width=S(w), anchor="w", stretch=c == "#0")
+        self.tree.pack(fill="both", expand=True, padx=14)
+        self.tree.bind("<<TreeviewSelect>>", lambda e: self.show())
+        self.style_box.bind("<<ComboboxSelected>>", lambda e: (self.style_box.selection_clear(), self.draw_picks(), self.draw()))
+        for key in ("ac", "ab"):
+            self.vars[key].trace_add("write", lambda *a: self.draw())
+        p = R.Planner(app.data, app.build)
+        self.nums = N.Numbers(p, p.last_level()) if p.last_level() else None
+        self.draw_picks()
+        self.draw()
+
+    def now(self):
+        """What's on screen, or None while a number isn't one."""
+        out = {"style": self.style.get(), "own": self.own, "flank": self.vars["flank"].get(), "marked": self.vars["marked"].get()}
+        for key in ("ac", "ab"):
+            t = self.vars[key].get().strip()
+            if not t.isdigit() or not 0 < int(t) <= 200:
+                return None
+            out[key] = int(t)
+        return out
+
+    def draw_picks(self):
+        """The training feats to tick, for "My own picks"."""
+        for w in self.picks.winfo_children():
+            w.destroy()
+        self.picks.configure(height=1)
+        if self.style.get() != self.CP.OWN:
+            return
+        for i, (n, (epic, cat, text)) in enumerate(self.CP.TRAINING.items()):
+            v = tk.BooleanVar(value=n in self.own)
+            c = tk.Checkbutton(self.picks, text=f"{n}{' (epic)' if epic else ''}: {text}", variable=v, bg=PANEL, fg=TEXT,
+                               selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.app.small, anchor="w",
+                               command=lambda n=n: self.toggle(n))
+            c.var = v
+            c.grid(row=i % 8, column=i // 8, sticky="w", padx=(0, 16))
+
+    def toggle(self, n):
+        if n in self.own:
+            self.own.remove(n)
+        elif n in self.CP.picks(self.own + [n], self.nums.classes.get("Ranger", 0) if self.nums else 0):
+            self.own.append(n)
+        else:
+            messagebox.showinfo(APP_NAME, "You have no training pick left for that one: untick another first.", parent=self)
+            self.draw_picks()
+        self.draw()
+
+    def draw(self):
+        s, CP = self.now(), self.CP
+        self.tree.delete(*self.tree.get_children())
+        self.more.configure(text="")
+        if s is None:
+            self.best.configure(text="Type whole numbers for the AC and the attack bonus, like 40.")
+            return
+        import copy
+        b = copy.copy(self.app.build)
+        b.overrides = dict(b.overrides, companion=s)
+        self.t = t = CP.Table(self.nums, b) if self.nums else None
+        if not t or not t.level:
+            self.best.configure(text="Animal companions are for Druids, and Rangers from level 4. Pick your classes on the Build tab first.")
+            return
+        self.marked.configure(state="normal" if t.beast else "disabled")
+        self.about.configure(text=t.about() + (f"  Training: {', '.join(t.training)}." if t.training and s["style"] != CP.OWN else ""))
+        self.best.configure(text="\n".join(f"{job}: {who}, {why}" for job, who, why in t.best()))
+        for c, dmg, lasts in t.rows:
+            self.tree.insert("", "end", iid=c.animal, text=c.animal, values=(f"{dmg:.0f}", f"{lasts:.1f}", c.ac, c.hp, dict(c.lines())["Attack"].split(",")[0]))
+        self.more.configure(text="Click an animal for its numbers.")
+
+    def show(self):
+        c = next((r[0] for r in self.t.rows if r[0].animal in self.tree.selection()), None)
+        if c:
+            self.more.configure(text=c.animal + "\n" + "\n".join(f"{a}: {b}" for a, b in c.lines()))
+
+    def save(self):
+        s = self.now()
+        if s:
+            self.CP.save(self.app.build, **s)
+            self.destroy()
+            self.app.mark_dirty()
+
+
 class DamageRound(Dialog):
     """Hit chance and damage per round against a target's AC (the user's idea, 2026-12-18). The maths is damage.py; the
     damage lines are the ones ticked on the Numbers tab."""

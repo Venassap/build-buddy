@@ -23,7 +23,7 @@ import spells as SP
 import screens as SC
 import shortcuts
 import damage as DM
-from dialogs import (About, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
+from dialogs import (About, Companions, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
 
 import bb_style as ST
 import themes
@@ -267,6 +267,8 @@ class App:
         # the rarely used ones in a menu on the right (packed before the note so a narrow window squeezes the note)
         self.more_menu = m = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG,
                                      activeforeground=TEXT, relief="flat", font=self.font)
+        m.add_command(label="Animal companions…", command=lambda: Companions(self))
+        m.add_separator()
         m.add_command(label="Fit to screen", command=self.fit_to_screen)
         m.add_command(label="Full screen", accelerator="F11", command=self.toggle_full_screen)
         tm = tk.Menu(m, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG, activeforeground=TEXT,
@@ -1723,7 +1725,8 @@ class App:
         cmd = {"totem": lambda e: ChoicePicker(self, "Totem animal", "totem", ["(none)"] + list(shapes.TOTEMS)),
                "path": lambda e: ChoicePicker(self, "Wizard / Sorcerer path (-path)", "arcane_path",
                                               ["(none)", "Shadow Mage", "Wild Mage"]),
-               "blood": lambda e: BloodlinePicker(self), "steed": lambda e: SteedPicker(self)}[what]
+               "blood": lambda e: BloodlinePicker(self), "steed": lambda e: SteedPicker(self),
+               "companion": lambda e: Companions(self)}[what]
         t, tag = self.num_text, what + "link"
         t.tag_configure(tag, foreground=ACCENT, underline=True)
         t.tag_bind(tag, "<Button-1>", cmd)

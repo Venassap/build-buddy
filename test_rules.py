@@ -5442,4 +5442,46 @@ check("Claws don't use unarmed feats, a totem's fists do",
 _wc = _wild(20, "Animal shape: Badger", {"Main hand": {"base": "Longsword", "text": "Enhancement Bonus: +5"}}, more=["Bull's Strength"], **_j10)
 check("A sword in hand isn't used while shaped; a spell's Str still adds", ([w.name for w in _wc[1]], _wc[0].ab["Str"] > 14), (["Claws and bite"], True))
 
+# animal companions: real ones, before the Ranger's changes (HP, AC, Str, Dex, Con, sheet AB, Fort, Ref, Will)
+import companions as CP
+def _comp(a, lv):
+    c = CP.Companion(a, lv)
+    return (c.hp, c.ac, c.ab["Str"], c.ab["Dex"], c.ab["Con"], c.bab + c.mods["Dex" if c.finesse else "Str"], *c.saves.values())
+
+
+# a player's list, forum 2026-03-19 (its hawk's and panther's saves are swapped: Hawk 16 / 25 / 13 fits its Dex and Wis)
+_c30 = {"Badger": (430, 27, 18, 17, 19, 24, 21, 20, 12), "Boar": (320, 21, 42, 10, 13, 36, 18, 17, 12),
+        "Brown Bear": (360, 21, 45, 13, 17, 37, 20, 18, 12), "Dire Rat": (320, 22, 10, 32, 12, 31, 12, 28, 12),
+        "Dire Wolf": (270, 30, 28, 34, 13, 29, 18, 29, 12), "Giant Spider": (320, 20, 25, 17, 12, 27, 18, 14, 11),
+        "Hawk": (260, 25, 10, 27, 8, 28, 16, 25, 13), "Panther": (240, 23, 16, 35, 11, 32, 11, 29, 12),
+        "Wolf": (299, 27, 23, 31, 11, 27, 17, 27, 12)}
+# the wiki's level 24 snapshot (the Dire Rat's and Panther's HP left out: d6 a level then, d8 in the newer list)
+_c24 = {"Badger": (288, 25, 16, 17, 16, 20, 17, 17, 9), "Boar": (240, 20, 40, 10, 13, 32, 15, 14, 9),
+        "Brown Bear": (264, 20, 43, 13, 17, 33, 17, 15, 9), "Dire Wolf": (216, 29, 26, 34, 13, 25, 15, 26, 9),
+        "Giant Spider": (240, 19, 23, 17, 12, 23, 15, 11, 8), "Hawk": (192, 24, 10, 25, 8, 24, 13, 21, 10),
+        "Wolf": (245, 26, 21, 31, 11, 23, 14, 24, 9)}
+check("Animal companions at 30 match a player's list (forum 2026-03-19)", {a: _comp(a, 30) for a in _c30}, _c30)
+check("Animal companions at 24 match the wiki's snapshot", {a: _comp(a, 24) for a in _c24}, _c24)
+check("...and the Dire Rat's and Panther's too, but for HP", [_comp(a, 24)[1:] for a in ("Dire Rat", "Panther")],
+      [(21, 10, 30, 12, 27, 9, 24, 9), (21, 16, 31, 11, 27, 8, 24, 9)])
+check("A Ranger's companion: Badger +4 Str, Dex and Con, Boar -6 Str, Giant Spider +6 Str (wiki)",
+      [[CP.Companion(a, 30, 30).ab[x] - CP.Companion(a, 30).ab[x] for x in ("Str", "Dex", "Con")] for a in ("Badger", "Boar", "Giant Spider")],
+      [[4, 4, 4], [-6, 0, 0], [6, 0, 0]])
+check("Companion training picks by Ranger level", [CP.tokens(x) for x in (6, 7, 13, 20, 21, 30)], [(0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, 4)])
+check("Every ready-made training fits Ranger 30's picks and earns its completion bonus",
+      [(len(CP.picks(v, 30)), CP.Companion("Wolf", 30, 30, CP.picks(v, 30)).bonuses) for v in CP.STYLES.values()], [(7, [k]) for k in CP.STYLES])
+check("Companion level: Ranger and Druid levels together; a Ranger's comes at 4",
+      [CP.level_of(x) for x in ({"Ranger": 3}, {"Ranger": 4}, {"Ranger": 20, "Druid": 5}, {"Druid": 1}, {"Fighter": 30})], [0, 4, 25, 1, 0])
+_rb = bardb([("Ranger", 30)])
+_ct = lambda **s: (CP.save(_rb, **s), CP.Table(N.Numbers(R.Planner(D, _rb), 30), _rb))[1]
+check("Flanking makes the Panther the hardest hitter; face to face it isn't",
+      [_ct(flank=True).rows[0][0].animal, _ct(flank=False).rows[0][0].animal == "Panther"], ["Panther", False])
+check("Toughness adds nothing to a companion that has it already",
+      [CP.Companion(a, 30, 30, ["Iron Hide"]).hp - CP.Companion(a, 30, 30).hp for a in ("Dire Wolf", "Boar")], [30, 0])
+phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _rb.to_json())
+phone("do:companion", {"style": CP.OWN, "own": ["Iron Hide", "Apex Predator", "Nonsense"], "ac": 0, "ab": 50})
+_cp = phone("companions")
+check("Web version: the companion page keeps the picks, and refuses what isn't training or a sensible number",
+      (len(_cp["rows"]), _cp["training"], _cp["setup"]["ac"], _cp["setup"]["ab"]), (9, ["Iron Hide", "Apex Predator"], 1, 50))
+
 print(f"\n{passed} passed, {failed} failed")

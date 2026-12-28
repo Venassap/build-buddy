@@ -80,7 +80,7 @@ def _race(n, block):
 def draw(n, block, link=lambda what, text: None):
     """Caster level per spellbook, the highest spell level each class can cast, song levels, and each class's own lines.
     block(title, total, [(what, value)], [notes]) is called for each; link(what, text) where the window offers a choice
-    ("totem", "path", "blood", "steed")."""
+    ("totem", "path", "blood", "steed", "companion")."""
     cls, feats = n.classes, n.feats
     _race(n, block)
     for k, (cl, parts, notes) in CA.all_caster_levels(cls, feats).items():
@@ -172,6 +172,12 @@ def draw(n, block, link=lambda what, text: None):
         block("Druid", cls["Druid"], lines, ["Shapes are in Buffs: Totem, Elemental (Huge 16, Elder 20, Monolithic 28 "
                                              "pure Druid) and Plant (Epic Plant Shape)."])
         link("totem", ("Change totem..." if totem else "Totem Druid? Pick your totem..."))
+    import companions as CP
+    if CP.level_of(cls) and getattr(n.p, "b", None):
+        t = CP.Table(n, n.p.b)
+        block("Animal companion", f"level {t.level}", [(job, f"{who}: {why}") for job, who, why in t.best()],
+              [f"With {t.s['style']} training, against AC {t.s['ac']}." if t.training else f"Against AC {t.s['ac']}."])
+        link("companion", "Compare all nine animals...")
     if cls.get("Wizard") or cls.get("Sorcerer"):
         ap = (getattr(n.p.b, "overrides", None) or {}).get("arcane_path")
         link("path", (f"Path: {ap}" + (" (Shadow Magic at 2)" if ap == "Shadow Mage" else "") + ". Change..."

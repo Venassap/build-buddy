@@ -721,6 +721,32 @@ function wearSet(name, kept) {
   if (kept || confirm(`What you're wearing now isn't kept as a set.\n\nWear "${name}" anyway? Undo brings your gear back.`)) edit("wear_set", name);
 }
 
+// ---------------------------------------------------------------- animal companions (companions.py)
+const openCompanions = () => sheet(async () => {
+  const c = await ask("companions");
+  if (!c.rows.length) return { title: "Animal companions", body: [h("p", { class: "dim" }, "Animal companions are for Druids, and Rangers from level 4.")] };
+  const s = c.setup, set = x => edit("companion", x);
+  const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => change(x.checked) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
+  const number = (label, key) => { const x = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: s[key], onchange: () => set({ [key]: +x.value || s[key] }) }); return h("label", { class: "field" }, h("span", {}, label), x); };
+  return { title: "Animal companions", body: [
+    h("p", { class: "dim small" }, c.about),
+    h("div", { class: "card" }, c.best.map(([job, who, why]) => h("p", {}, h("b", {}, job + ": "), who, h("span", { class: "dim" }, ", " + why)))),
+    c.tokens[0] > 0 && select("Training", s.style, c.styles, v => set({ style: v })),
+    c.tokens[0] > 0 && s.style !== c.own && c.training.length > 0 && h("p", { class: "dim small" }, c.training.join(", ")),
+    c.tokens[0] > 0 && s.style === c.own && [false, true].map(epic => c.tokens[+epic] > 0 && h("details", { open: true }, h("summary", {}, `${epic ? "Epic training" : "Training"}: pick ${c.tokens[+epic]}`),
+      c.feats.filter(f => f[1] === epic).map(([n, , cat, text]) => { const full = c.feats.filter(f => f[1] === epic && c.training.includes(f[0])).length >= c.tokens[+epic];
+        return tick(c.training.includes(n), `${n}${cat ? ` (${cat})` : ""}: ${text}`, on => on && full ? (toast("Untick one first."), run(() => redraw())) : set({ own: on ? [...c.training, n] : c.training.filter(x => x !== n) })); }))),
+    number("Target's AC", "ac"), number("Attack bonus of who's hitting it", "ab"),
+    tick(s.flank, "It's flanking (sneak attacks count)", v => set({ flank: v })),
+    c.beast && tick(s.marked, "Against your marked target (Beast-Master)", v => set({ marked: v })),
+    h("h2", {}, "All nine, most damage first"),
+    h("div", { class: "card cmps" }, h("div", { class: "cmp dim" }, ["", "Damage", "Lasts", "AC"].map(x => h("span", {}, x))),
+      c.rows.map(r => h("details", {}, h("summary", { class: "cmp" }, [r.name, r.damage, r.lasts, String(r.ac)].map(x => h("span", {}, x))),
+        h("div", { class: "dim small" }, r.lines.map(([a, b]) => h("p", {}, h("b", {}, a + ": "), b)))))),
+    h("p", { class: "dim small" }, `${TAP} an animal for its numbers. ${c.lasts}`), h("p", { class: "dim small" }, c.notes)],
+  foot: [h("button", { class: "main", onclick: back }, "Done")] };
+});
+
 // ---------------------------------------------------------------- Compare
 let compared = null;            // what it was last compared with, to change something and look again
 let onlyDiffers = true;
@@ -953,7 +979,7 @@ function round(r) {
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 }
-const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
+const choose = what => what === "companion" ? openCompanions() : sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
   foot: [h("button", { class: "main", onclick: back }, "Done")] }));
 
 // ---------------------------------------------------------------- goals
