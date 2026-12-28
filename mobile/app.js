@@ -749,10 +749,10 @@ const openCompanions = () => sheet(async () => {
 
 // ---------------------------------------------------------------- Compare
 let compared = null;            // what it was last compared with, to change something and look again
-let onlyDiffers = true;
+let onlyDiffers = true, graphOpen = false;
 async function openCompare(source) {
   if (source) compared = source;
-  let mode = null, mine = false;
+  let mode = null, mine = false, sneak = false;
   await sheet(async s => {
     const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
     const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
@@ -767,7 +767,7 @@ async function openCompare(source) {
         h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openCompendium((key, i) => choose([key, i]))) }, "From the Compendium"),
           openFile("Open a file", build => choose(["build", build])))] };
     }
-    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine);
+    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak);
     const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => run(() => { change(x.checked); return s.draw(); }) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
     const sections = c.sections.map(x => ({ ...x, rows: x.rows.filter(r => !(onlyDiffers && r.same)) })).filter(x => x.rows.length);
     return { title: "Compare", body: [
@@ -776,6 +776,7 @@ async function openCompare(source) {
       compared[0] !== "set" && tick(mine, "Same gear and buffs on both (yours)", v => { mine = v; mode = null; }),
       tick(onlyDiffers, "Only what differs", v => { onlyDiffers = v; }),
       c.say && h("p", { class: "warning small" }, c.say),
+      c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })),
       sections.length > 0 && h("p", { class: "dim small" }, `Green: the other one is higher. Red: it's lower. ${TAP} a line to see where the difference comes from.`),
       c.sections.length > 0 && !sections.length && h("p", {}, "No differences."),
       sections.map(x => [h("h2", {}, x.title), h("div", { class: "card cmps" },
@@ -783,6 +784,36 @@ async function openCompare(source) {
     foot: c.sections.length > 0 && [h("button", { onclick: () => copyText(c.text[+onlyDiffers], "Copied: paste it where you like.") }, "Copy as text"),
       compared[0] === "set" && !c.worn && h("button", { class: "main", onclick: () => run(async () => wearSet(compared[1], (await ask("gear_sets")).kept)) }, "Wear this set")] };
   });
+}
+/** Damage a round against every AC, as two lines (compare.py's graph()). more: what to tick under it. */
+function damageGraph(g, names, more) {
+  const draw = (tag, props, ...kids) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
+  const W = big.matches ? 760 : 360, H = big.matches ? 300 : 240, L = 36, R = 12, T = 10, B = 40, acs = g.acs, first = acs[0], last = acs[acs.length - 1], top = g.ticks[g.ticks.length - 1];
+  const X = ac => L + (ac - first) / (last - first) * (W - L - R), Y = v => H - B - v / top * (H - T - B);
+  const lines = [["a", g.a], ["b", g.b]].filter(([, y]) => y), at = draw("g", {});
+  const read = h("p", { class: "small dim" }, `${TAP} the graph to see the numbers at one AC.`);
+  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "img", "aria-label": "Average damage a round against each AC. " + g.say },
+    ...g.ticks.flatMap(t => [draw("line", { class: "grid", x1: L, x2: W - R, y1: Y(t), y2: Y(t) }), draw("text", { x: L - 6, y: Y(t) + 4, "text-anchor": "end" }, String(t))]),
+    ...acs.filter((_, i) => i % 10 === 0).map(ac => draw("text", { x: X(ac), y: H - B + 17, "text-anchor": "middle" }, String(ac))),
+    draw("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, "Target's AC (up the side: damage a round)"),
+    ...lines.map(([k, y]) => draw("polyline", { class: k, points: y.map((v, i) => `${X(acs[i])},${Y(v)}`).join(" ") })), at);
+  const point = e => {
+    const box = svg.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * W;
+    const i = Math.max(0, Math.min(acs.length - 1, Math.round((x - L) / (W - L - R) * (last - first))));
+    at.replaceChildren(draw("line", { class: "at", x1: X(acs[i]), x2: X(acs[i]), y1: T, y2: H - B }), ...lines.map(([k, y]) => draw("circle", { class: k, cx: X(acs[i]), cy: Y(y[i]), r: 5 })));
+    read.textContent = `Against AC ${acs[i]}: ${lines.map(([k, y]) => `${k === "a" ? "yours" : "the other one"} ${Math.round(y[i])}`).join(", ")} damage a round`;
+    read.className = "small";
+  };
+  svg.addEventListener("pointermove", point);
+  svg.addEventListener("pointerdown", point);
+  const key = (k, i) => h("div", { class: "key" }, draw("svg", { viewBox: "0 0 30 10" }, draw("line", { class: k, x1: 0, x2: 30, y1: 5, y2: 5 })), h("span", {}, `${names[i]}: ${g.weapons[i]}`));
+  const some = acs.map((_, i) => i).filter(i => i % 10 === 0), line = (name, y) => h("tr", {}, h("th", {}, name), some.map(i => h("td", {}, y ? String(Math.round(y[i])) : "–")));
+  const box = h("details", { ontoggle: () => { graphOpen = box.open; } }, h("summary", {}, h("b", {}, "Damage graph"), h("small", {}, "Damage a round against every AC, and who does more where")),
+    h("div", {}, key("a", 0), key("b", 1), h("p", {}, g.say), g.guess && h("p", { class: "warning small" }, g.guess), svg, read, more,
+      h("table", { class: "nums" }, h("thead", {}, h("tr", {}, h("th", {}, "AC"), some.map(i => h("th", {}, String(acs[i]))))), h("tbody", {}, line("Yours", g.a), line("Other", g.b))),
+      h("p", { class: "dim small" }, g.note)));
+  box.open = graphOpen;
+  return box;
 }
 function compareRow(r) {
   const side = x => h("span", {}, x || "–"), diff = r.diff !== 0 && h("span", { class: r.diff > 0 ? "ok" : "error" }, (r.diff > 0 ? "+" : "") + r.diff);

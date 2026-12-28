@@ -22,7 +22,7 @@ English.
 | `maker.py` | Build Buddy makes a build (a rough first version: Rogue, Warlock and Fighter; no window yet). It tries legal builds and scores them with the Numbers maths in the same plain gear, plus how often the compendium builds pick a feat. `py -B tools/make_builds.py` writes them out. |
 | `sharetext.py` | "Share as text": the finished build as a short text for a chat or forum, with the parts asked for. |
 | `sheetexport.py`, `xlsxwrite.py` | "Export to spreadsheet": the build as an `.xlsx` (written with `zipfile`). The first tab keeps the Compendium's layout; a hidden tab holds the whole build, which `importer.from_export()` reads back. |
-| `compare.py` | "Compare": two builds, or two gear sets on one build (`Build.gear_sets`), side by side, with where each difference comes from. The window and the phone both use it. |
+| `compare.py` | "Compare": two builds, or two gear sets on one build (`Build.gear_sets`), side by side, with where each difference comes from, and the damage graph (`graph()`: damage a round against every AC). The window and the phone both use it. |
 | `damage.py` | Average hits and criticals (what multiplies and what doesn't), and damage per round against a target's AC. |
 | `classlines.py` | What each class brings besides the plain numbers (songs, mounts, dragon breath...), for the Numbers tab and the spreadsheet. |
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |

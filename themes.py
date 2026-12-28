@@ -30,6 +30,9 @@ THEMES = {
                   "SELECTED_BG": "#d6c6a3", "ERROR": "#b3261e", "WARN": "#805400", "OK": "#2c6e30", "INFO": "#1f5aa0",
                   "ACCENT": "#7a2e3a", "ON_ACCENT": "#fff6ee", "READ_OK": "#2c6e30", "LIGHT": True},
 }
+# the two lines of the damage graph, (yours, the other) on dark and on light themes: easy to tell apart for colour-blind players
+# too, checked on every theme's panel (2026-12-28)
+LINES = {False: ("#3f8ff0", "#d9822b"), True: ("#1f5aa0", "#b8590a")}
 # the colours the window uses (bb_style.py's names); EDGE is HOVER_BG
 NAMES = ("BG", "PANEL", "TEXT", "DIM", "READ_OK", "HOVER_BG", "SELECTED_BG", "ERROR", "WARN", "OK", "INFO", "ACCENT")
 

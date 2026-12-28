@@ -216,6 +216,78 @@ def rows(data, build_a, build_b, mode="full"):
     return out
 
 
+# ---------------------------------------------------------------- the damage graph (the user, 2026-12-28; the idea is from
+# The Figure's Character Planner)
+GRAPH_NOTE = ("Only damage that always applies is counted, not damage against one kind of enemy or what you've ticked on the Numbers "
+              "tab. Rapid Shot and Flurry of Blows are used where they help. " + DM.NOT_COUNTED)
+
+
+def graph_acs(*levels):
+    """The ACs worth showing: 20 to 80, or lower ones for low-level characters."""
+    lo = 20 if max(levels) > 15 else 10
+    return list(range(lo, lo + (61 if lo == 20 else 41)))
+
+
+def graph(data, build_a, build_b, mode="full", sneak=False):
+    """{"acs", "a", "b": the damage at each AC, or None when it isn't known, "weapons": what each fights with, "say": who's ahead
+    where, "ticks": the numbers up the side, "sneaks": has either sneak attack, "guess": whose weapon
+    is made up, "note"}. sneak: count it on every hit."""
+    a, b = Side(data, build_a, mode), Side(data, build_b, mode)
+    acs = graph_acs(a.last, b.last)
+    ya, yb = (DM.best_rounds(s.b, s.armed, acs, sneak) for s in (a, b))
+    held = [DM.weapons(s.b, s.armed, ticks=False) for s in (a, b)]
+    names = []
+    for s, ws in zip((a, b), held):
+        name = " and ".join(dict.fromkeys(w.name for w in ws)) or "Unarmed"
+        names.append(name + (" (plain)" if name != "Unarmed" and (s.assumed or mode == "naked") else ""))
+    return {"acs": acs, "a": ya, "b": yb, "weapons": names, "say": overtakes(acs, ya, yb), "ticks": scale(max((ya or [0]) + (yb or [0]))),
+            "guess": " ".join(f"{who} has no weapon in it, so it's drawn with a plain {ws[0].name} and nothing in the off hand."
+                              for who, s, ws in zip(("Your build", "The other build"), (a, b), held) if s.assumed and ws),
+            "sneaks": any(w.sneaks for ws in held for w in ws), "note": GRAPH_NOTE}
+
+
+def scale(top):
+    """Round numbers for the side of a graph, from 0 to at least top: at most 6 steps."""
+    size = 1
+    while True:
+        for k in (1, 2, 5):
+            if top <= 6 * k * size:
+                step = k * size
+                return list(range(0, step * max(1, -int(-top // step)) + 1, step))
+        size *= 10
+
+
+def overtakes(acs, a, b):
+    """Who does more damage at which ACs, in words. Less than 1 point of difference counts as the same."""
+    if a is None or b is None:
+        return " and ".join(w for w, y in (("Yours", a), ("The other one", b)) if y is None) + \
+            " can't be drawn: that shape's damage isn't covered yet."
+    runs = []                                              # [who, first AC, last AC]; "" is about the same
+    for ac, x, y in zip(acs, a, b):
+        who = "" if abs(x - y) < 1 else "a" if x > y else "b"
+        if runs and runs[-1][0] == who:
+            runs[-1][2] = ac
+        else:
+            runs.append([who, ac, ac])
+    ahead = {w for w, _, _ in runs if w}
+    name = {"a": "yours", "b": "the other one", "": "they're about the same"}
+    if not ahead:
+        return "They do about the same damage at every AC shown."
+    if len(ahead) == 1:
+        who = name[ahead.pop()]
+        same = sum(z - y + 1 for w, y, z in runs if not w)
+        return f"{who.capitalize()} does {'more' if not same else 'the same or more'} damage at every AC shown."
+    if len(runs) > 5:
+        total = {k: sum(z - y + 1 for w, y, z in runs if w == k) for k in "ab"}
+        more = max(total, key=total.get)
+        return f"They swap places several times. {name[more].capitalize()} does more at {total[more]} of the {len(acs)} ACs shown."
+    bits = []
+    for w, y, z in runs:
+        where = f"AC {y}" if y == z else f"AC {y} to {z}"
+        bits.append(f"{where}: {name[w]}{' does more' if w else ''}")
+    return ". ".join(bits) + "."
+
+
 def why(row, name_a="A", name_b="B"):
     """Where a row's difference comes from: "Boots (dodge) 1 > 3, Haste (dodge) 4 > 0", or what each side's text is."""
     if isinstance(row.pa, str):

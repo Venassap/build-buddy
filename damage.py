@@ -33,6 +33,10 @@ def is_once(name):
     return name.startswith(ONCE) or "Assassinate" in name
 
 
+def is_sneak(name):
+    return name.startswith(("sneak attack", "only sneak attack"))
+
+
 def always(text, name):
     """Does a damage line count on every hit, whoever the target is?"""
     return not (text.startswith("only ") or is_once(name) or is_single(name) or name.startswith("Point Blank Shot")
@@ -42,16 +46,17 @@ def always(text, name):
 class Weapon:
     """A weapon's damage with the lines that count: hit and crit are exact averages."""
 
-    def __init__(self, n, slot, wa, picked):
+    def __init__(self, n, slot, wa, picked, sneak=False):
         self.n, self.slot, self.wa, self.name = n, slot, wa, wa["weapon"]
         item = "Main hand" if slot == "Other end" else slot
         vs = [] if slot == "Unarmed" else list(n.gear.items[item].vs)         # the gloves' are in extra already
         texts = list(wa["extra"]) + [f"Critical {wa['crit']}"] + vs + list(wa["notes"])
         found = N.damage_lines(texts)
         if picked is None:
-            self.lines = [d for x, d in zip(texts, found) if d and always(x, d[1])]
+            self.lines = [d for x, d in zip(texts, found) if d and (always(x, d[1]) or sneak and is_sneak(d[1]))]
         else:
             self.lines = [d for d in found if d and d[1] in picked]
+        self.sneaks = any(d and is_sneak(d[1]) for d in found)
         self.ticked = bool(picked)
         self.point_blank = any(name.startswith("Point Blank Shot") for _, name in self.lines)
         self.hit, self.crit = self.averages(self.lines)
@@ -83,9 +88,9 @@ def slots(n):
     return [("Main hand", "Main hand", False), ("Off hand", "Off hand", False)]
 
 
-def weapons(build, n, ticks=True):
+def weapons(build, n, ticks=True, sneak=False):
     """[Weapon] for the weapons held, or your fists. ticks: count the lines ticked on the Numbers tab. False: every line that always
-    counts. "auto": the ticks when there are any, else every line that always counts."""
+    counts. "auto": the ticks when there are any, else every line that always counts. sneak: sneak attack too, without its tick."""
     out = []
     held = [(key, n.weapon_attack(slot, double_offhand=double)) for key, slot, double in slots(n)]
     if not any(wa for _, wa in held):
@@ -93,7 +98,7 @@ def weapons(build, n, ticks=True):
     for key, wa in held:
         if wa:
             picked = list(((build.overrides or {}).get("damage_picks") or {}).get(key) or [])
-            out.append(Weapon(n, key, wa, None if ticks is False or (ticks == "auto" and not picked) else picked))
+            out.append(Weapon(n, key, wa, None if ticks is False or (ticks == "auto" and not picked) else picked, sneak))
     return out
 
 
@@ -167,14 +172,15 @@ def main_attacks(n):
     return count
 
 
-def per_round(build, n, ac, on=()):
-    """The Round against a target AC with the lines ticked on the Numbers tab. on: the modes() switched on."""
+def per_round(build, n, ac, on=(), held=None):
+    """The Round against a target AC with the lines ticked on the Numbers tab. on: the modes() switched on. held: weapons(), to
+    count other lines than the ticked ones, or to work them out only once."""
     out = Round(ac)
     have = modes(n)
     on = [m for m in have if m in on]
     less = sum(have[m] for m in on)
     extras = on + extra_attacks(n)
-    held = weapons(build, n)
+    held = weapons(build, n) if held is None else held
     if not held or held[0].slot == "Unarmed":
         unarmed(out, n, ac, less, extras, held[0] if held else None)
         return out
@@ -222,6 +228,16 @@ def unarmed(out, n, ac, less, extras, w):
         out.notes.append("This shape's damage isn't covered yet, so this shows your chance to hit.")
     elif any(is_single(name) for _, name in w.lines):
         out.notes.append(SINGLE_NOTE)
+
+
+def best_rounds(build, n, acs, sneak=False):
+    """Average damage a round against each AC, with every line that always counts, and Rapid Shot and Flurry of Blows only where
+    they add damage. sneak: every hit is a sneak attack. None when the damage isn't known (some shapes)."""
+    held, have = weapons(build, n, ticks=False, sneak=sneak), list(modes(n))
+    ways = [[m for i, m in enumerate(have) if k >> i & 1] for k in range(1 << len(have))]
+    if not per_round(build, n, acs[0], held=held).damage_known:
+        return None
+    return [max(per_round(build, n, ac, on, held).total for on in ways) for ac in acs]
 
 
 def setup(build):

@@ -41,7 +41,8 @@ def phone_themes():
     names = {"BG": "--bg", "PANEL": "--panel", "TEXT": "--text", "DIM": "--dim", "HOVER_BG": "--edge",
              "SELECTED_BG": "--on", "ERROR": "--error", "WARN": "--warn", "OK": "--ok", "INFO": "--info",
              "ACCENT": "--accent", "ON_ACCENT": "--on-accent"}
-    return json.dumps({n: {"about": t["about"], "light": t["LIGHT"], "vars": {v: t[k] for k, v in names.items()}}
+    return json.dumps({n: {"about": t["about"], "light": t["LIGHT"], "vars": {**{v: t[k] for k, v in names.items()},
+                           **dict(zip(("--line-a", "--line-b"), themes.LINES[t["LIGHT"]]))}}
                        for n, t in themes.THEMES.items()}, separators=(",", ":"))
 
 

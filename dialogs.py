@@ -16,6 +16,7 @@ import bb_numbers as N
 import gear as G
 import buffs as BF
 import screens as SC
+import themes
 from sharetext import GITHUB, HOME, MADE_WITH_AI
 import bb_style as ST
 from bb_style import APP_NAME, BG, PANEL, TEXT, DIM, HOVER_BG, SELECTED_BG, ERROR, WARN, OK, ACCENT, S
@@ -443,6 +444,8 @@ class Compare(Dialog):
         bar.pack(fill="x", padx=14, pady=10)
         self.copy_btn = app.button(bar, "Copy as text", self.copy, state="disabled")
         self.copy_btn.pack(side="left")
+        self.graph_btn = app.button(bar, "Damage graph…", lambda: DamageGraph(app, self), state="disabled")
+        self.graph_btn.pack(side="left", padx=(8, 0))
         self.wear_btn = app.button(bar, "Wear this set", self.wear)
         self.msg = app.label(bar, "", OK, app.small)
         self.msg.pack(side="left", padx=10)
@@ -502,7 +505,7 @@ class Compare(Dialog):
             return
         app.compared = source
         if source[0] == "set":
-            self.wear_btn.pack(side="left", padx=8, after=self.copy_btn)
+            self.wear_btn.pack(side="left", padx=(8, 0), after=self.graph_btn)
         self.other, self.source = (b, name), source
         self.pick_btn.configure(text=f"{name if len(name) < 60 else name[:58] + '…'} ▾")
         self.mode_cb.configure(state="readonly")
@@ -515,6 +518,7 @@ class Compare(Dialog):
         b, name = self.other
         self.sections = []
         self.copy_btn.configure(state="disabled")
+        self.graph_btn.configure(state="disabled")
         if not all(R.Planner(app.data, x).last_level() for x in (app.build, b)):
             self.say.configure(text=CO.remarks(app.data, app.build, b, name, "naked"))
             self.draw()
@@ -525,7 +529,9 @@ class Compare(Dialog):
             self.mode.set(dict(CO.MODES)[CO.best_mode(app.build, b)])
         mode = self.words[self.mode.get()]
         self.sections = CO.rows(app.data, app.build, b, mode)
+        self.shown = (b, name, mode)
         self.copy_btn.configure(state="normal")
+        self.graph_btn.configure(state="normal")
         self.say.configure(text=CO.remarks(app.data, app.build, b, name, mode))
         self.draw()
 
@@ -567,6 +573,115 @@ class Compare(Dialog):
     def wear(self):
         if self.app.wear_gear_set(self.source[1], parent=self):
             self.destroy()
+
+
+class DamageGraph(Dialog):
+    """Average damage a round against every AC, for the two builds in the Compare window (the user, 2026-12-28; the idea is from
+    The Figure's Character Planner). The numbers and words are compare.graph()'s."""
+
+    def __init__(self, app, compare):
+        super().__init__(app, "Damage graph", "900x640")
+        self.CO, self.at = compare.CO, None
+        self.other, name, self.count = compare.shown
+        self.lines = themes.LINES[themes.theme(ST.THEME)["LIGHT"]]
+        self.names = [(app.build.name or "Your build").strip(), name]
+        g = self.g = self.CO.graph(app.data, app.build, self.other, self.count)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 0))
+        for i, dash in enumerate(((), (6, 4))):
+            row = tk.Frame(top, bg=PANEL)
+            row.pack(fill="x")
+            c = tk.Canvas(row, width=S(34), height=S(18), bg=PANEL, highlightthickness=0)
+            c.create_line(0, S(9), S(30), S(9), fill=self.lines[i], width=S(2), dash=dash)
+            c.pack(side="left")
+            n = self.names[i]
+            app.label(row, f"{n if len(n) < 70 else n[:68] + '…'}: {g['weapons'][i]}", TEXT, app.font).pack(side="left", padx=4)
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(4, 0))
+        app.label(row, dict(self.CO.MODES)[self.count] + ".", DIM, app.small).pack(side="left")
+        self.sneak = tk.BooleanVar(value=False)
+        if g["sneaks"]:
+            tk.Checkbutton(row, text="Every hit is a sneak attack", variable=self.sneak, command=self.fill, bg=PANEL, fg=TEXT,
+                           selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=app.small).pack(side="left", padx=(12, 0))
+        app.info(row, g["note"]).pack(side="left", padx=8)
+        self.say = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(860))
+        self.say.pack(fill="x", padx=14, pady=(6, 0))
+        self.guess = app.label(self, "", WARN, app.small, anchor="w", justify="left", wraplength=S(860))
+        if g["guess"]:
+            self.guess.pack(fill="x", padx=14)
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.read = app.label(bar, "", TEXT, app.font, anchor="w", justify="left")
+        self.read.pack(side="left")
+        table = self.table = tk.Frame(self, bg=PANEL)
+        table.pack(fill="x", padx=14, pady=(4, 0))
+        self.keep_at_bottom(bar, table)
+        self.cv = tk.Canvas(self, bg=PANEL, highlightthickness=0, height=S(200))
+        self.cv.pack(fill="both", expand=True, padx=14, pady=(6, 0))
+        self.cv.bind("<Configure>", lambda e: self.draw())
+        self.cv.bind("<Motion>", lambda e: self.point(e.x))
+        self.cv.bind("<Leave>", lambda e: self.point(None))
+        self.fill()
+
+    def fill(self):
+        app = self.app
+        g = self.g = self.CO.graph(app.data, app.build, self.other, self.count, self.sneak.get())
+        self.say.configure(text=g["say"])
+        self.guess.configure(text=g["guess"])
+        for w in self.table.winfo_children():
+            w.destroy()
+        some = range(0, len(g["acs"]), 10)                 # the same numbers without a mouse
+        for r, (head, vals) in enumerate((("AC", g["acs"]), ("Yours", g["a"]), ("The other one", g["b"]))):
+            app.label(self.table, head, DIM, app.small).grid(row=r, column=0, sticky="w", padx=(0, 14))
+            for c, i in enumerate(some):
+                app.label(self.table, f"{vals[i]:.0f}" if vals else "-", TEXT if r else DIM, app.small).grid(row=r, column=c + 1, sticky="e", padx=S(14))
+        self.draw()
+        self.point(None)
+
+    def spot(self, ac, y=0):
+        """Where an AC and a damage number are on the canvas."""
+        acs, top = self.g["acs"], self.g["ticks"][-1]
+        left, right, up, down = S(48), self.cv.winfo_width() - S(12), S(12), self.cv.winfo_height() - S(42)
+        return left + (ac - acs[0]) / (acs[-1] - acs[0]) * (right - left), down - y / top * (down - up)
+
+    def draw(self):
+        cv, g, small = self.cv, self.g, self.app.small
+        cv.delete("all")
+        if cv.winfo_width() < S(120) or cv.winfo_height() < S(90):
+            return
+        acs = g["acs"]
+        for t in g["ticks"]:
+            x0, y = self.spot(acs[0], t)
+            cv.create_line(x0, y, self.spot(acs[-1])[0], y, fill=SELECTED_BG if t == 0 else HOVER_BG)
+            cv.create_text(x0 - S(8), y, text=t, anchor="e", fill=DIM, font=small)
+        for ac in acs[::10]:
+            x, y = self.spot(ac)
+            cv.create_text(x, y + S(12), text=ac, fill=DIM, font=small)
+        cv.create_text(self.spot((acs[0] + acs[-1]) / 2)[0], self.spot(0)[1] + S(30), text="Target's AC   (up the side: average damage a round)",
+                       fill=DIM, font=small)
+        for k, colour, dash in (("a", self.lines[0], ()), ("b", self.lines[1], (6, 4))):
+            if g[k]:
+                cv.create_line(*[v for ac, y in zip(acs, g[k]) for v in self.spot(ac, y)], fill=colour, width=S(2), dash=dash)
+
+    def point(self, x):
+        """The numbers at the AC under the mouse."""
+        cv, g = self.cv, self.g
+        cv.delete("at")
+        if x is None:
+            self.read.configure(text="Point at the graph to see the numbers at one AC.", fg=DIM)
+            return
+        acs = g["acs"]
+        i = min(range(len(acs)), key=lambda i: abs(self.spot(acs[i])[0] - x))
+        px, y0 = self.spot(acs[i])
+        cv.create_line(px, y0, px, S(12), fill=DIM, tags="at")
+        said = []
+        for k, who, colour in (("a", "yours", self.lines[0]), ("b", "the other one", self.lines[1])):
+            if g[k]:
+                y, r = self.spot(acs[i], g[k][i])[1], S(4)
+                cv.create_oval(px - r, y - r, px + r, y + r, fill=colour, outline=PANEL, width=S(2), tags="at")
+                said.append(f"{who} {g[k][i]:.0f}")
+        self.read.configure(text=f"Against AC {acs[i]}: {', '.join(said)} damage a round", fg=TEXT)
 
 
 class FixPreview(Dialog):

@@ -1,7 +1,7 @@
 /* The desktop version's colours (bb_style.py): the Dark theme. Other themes (themes.py) are set by app.js. Everything you tap is at least 44px high. */
 :root {
   --bg: #1b1c1e; --panel: #26282b; --text: #dcdde0; --dim: #9a9ea7; --edge: #373a3f; --on: #454950;
-  --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #6cc5bc;
+  --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #6cc5bc; --line-a: #3f8ff0; --line-b: #d9822b;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -93,6 +93,15 @@ details > div { padding: 0 12px 10px; }
 button.pick { width: 100%; border-radius: 0; margin: 0; }
 .card { background: var(--panel); border-radius: 8px; padding: 10px 12px; margin: 8px auto; }
 .card .buttons { margin: 8px 0 0; } .card p { margin: 4px 0; }
+.graph { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.graph text { fill: var(--dim); font-size: 13px; } .graph .grid { stroke: var(--edge); } .graph .at { stroke: var(--dim); }
+.graph polyline { fill: none; stroke-width: 2; stroke-linejoin: round; } .graph circle { stroke: var(--panel); stroke-width: 2; }
+.graph .a, .key .a { stroke: var(--line-a); } .graph .b, .key .b { stroke: var(--line-b); stroke-dasharray: 6 4; }
+.graph circle.a { fill: var(--line-a); stroke: var(--panel); } .graph circle.b { fill: var(--line-b); stroke: var(--panel); stroke-dasharray: none; }
+.key { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .key svg { flex: none; width: 30px; height: 10px; stroke-width: 2; }
+.key span { min-width: 0; overflow-wrap: anywhere; }
+.nums { width: 100%; border-collapse: collapse; font-size: 13px; } .nums td, .nums th { text-align: right; padding: 3px 2px; font-weight: normal; }
+.nums th:first-child { text-align: left; } .nums thead { color: var(--dim); }
 .cmps { padding: 2px 12px; }
 .cmps > * + * { border-top: 1px solid var(--edge); }
 .cmps details { margin: 0; border-radius: 0; } .cmps details > div { padding: 0 0 10px; }

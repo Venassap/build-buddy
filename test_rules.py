@@ -5453,6 +5453,30 @@ check("The app, page, guide and README say Claude Code wrote all the code, and n
       [("wrote all of" in " ".join(t.split()), "t=51253" in t) for t in
        (open(os.path.join(HERE, f), encoding="utf-8").read() for f in
         ("sharetext.py", "mobile/app.js", "Build Buddy - How to use.txt", "tools/make_guide_pdf.py", "README.md"))], [(True, False)] * 5)
+# the damage graph (compare.graph)
+_ga, _gb = CO.GO.clone(_ca), CO.GO.clone(_ca)
+_gb.gear = {"Main hand": {"base": "Longsword", "text": "Damage Bonus: Cold 1d6 Damage\nDamage Bonus: Fire 2d6 Damage"}}
+_gg, _gs = CO.graph(D, _ga, _gb, "gear"), CO.Side(D, _ga, "gear")
+_gh = DM.weapons(_gs.b, _gs.armed, ticks=False)
+check("Damage graph: every AC from 20 to 80, each the same as the damage round's own answer", (_gg["acs"], _gg["a"]),
+      (list(range(20, 81)), [DM.per_round(_gs.b, _gs.armed, ac, held=_gh).total for ac in range(20, 81)]))
+check("...more damage never does less, higher AC never takes more", (all(x <= y for x, y in zip(_gg["a"], _gg["b"])),
+      all(x >= y for x, y in zip(_gg["a"], _gg["a"][1:]))), (True, True))
+check("...a build with itself is about the same everywhere", CO.graph(D, _ga, _ga, "gear")["say"], "They do about the same damage at every AC shown.")
+check("...says where one overtakes the other", CO.overtakes([40, 41, 42, 43], [9, 7, 5, 1], [5, 5, 5, 4]),
+      "AC 40 to 41: yours does more. AC 42: they're about the same. AC 43: the other one does more.")
+check("...and who's ahead when it's always the same one", [CO.overtakes([40, 41], [9, 7], [5, y]) for y in (5, 7)],
+      ["Yours does more damage at every AC shown.", "Yours does the same or more damage at every AC shown."])
+check("...a shape whose damage isn't covered isn't drawn", CO.overtakes([40], None, [5]), "Yours can't be drawn: that shape's damage isn't covered yet.")
+check("...says when a build has no weapon and one is made up", [bool(CO.graph(D, _ga, x, "gear")["guess"]) for x in (_ga, _cw)], [False, True])
+check("...lower ACs for low levels", [(x[0], x[-1]) for x in (CO.graph_acs(5, 8), CO.graph_acs(5, 30))], [(10, 50), (20, 80)])
+check("...round numbers up the side", [CO.scale(x) for x in (0, 4.2, 61, 125)], [[0, 1], [0, 1, 2, 3, 4, 5], [0, 20, 40, 60, 80], [0, 50, 100, 150]])
+_gr = R.Build.from_json(json.loads(json.dumps(_ca.to_json())))
+_gr.levels = [dict(x, **{"class": next(k for k, c in D.classes.items() if c["name"] == "Rogue"), "feats": {}}) for x in _gr.levels]
+_g0, _g1 = (CO.graph(D, _gr, _ga, "gear", s) for s in (False, True))
+check("...sneak attack only when it's ticked, once on a critical", (_g0["sneaks"], _g1["a"][0] > _g0["a"][0] + 20), (True, True))
+check("The graph's lines stand out on every theme's panel (3:1)",
+      [n for n, t in THM.THEMES.items() if min(THM.contrast(c, t["PANEL"]) for c in THM.LINES[t["LIGHT"]]) < 3], [])
 # a player's list, forum 2026-03-19 (its hawk's and panther's saves are swapped: Hawk 16 / 25 / 13 fits its Dex and Wis)
 _c30 = {"Badger": (430, 27, 18, 17, 19, 24, 21, 20, 12), "Boar": (320, 21, 42, 10, 13, 36, 18, 17, 12),
         "Brown Bear": (360, 21, 45, 13, 17, 37, 20, 18, 12), "Dire Rat": (320, 22, 10, 32, 12, 31, 12, 28, 12),
