@@ -7,6 +7,10 @@ You plan a character level by level, like in a builder's spreadsheet. The differ
 the rules: it checks every class, feat, skill and ability pick as you make it, and works out HP, attack, damage,
 AC, saves and skills with your gear and buffs. Its numbers are checked against real characters made in the PGCC.
 
+> **Made with AI: [Claude Code](https://claude.com/claude-code) wrote all of the code.** It didn't just help with the coding,
+> it did all of it. Venassap runs the project: deciding what Build Buddy should do, and testing it against real
+> characters in the PGCC.
+
 **[▶ Open it in your browser](https://venassap.github.io/build-buddy/)**: nothing to install, on a computer or a phone. Or
 [download the desktop version](../../releases/latest) for Windows.
 
@@ -52,8 +56,7 @@ Build Buddy is a planning aid, not an official Arelith tool. **The PGCC is the f
 
 ## Found something wrong?
 
-Post in [Build Buddy's thread on the Arelith forums](https://forum.nwnarelith.com/viewtopic.php?t=51253), or
-[open an issue](../../issues), with:
+[Open an issue](../../issues) here on GitHub (it needs a free account), with:
 
 - your build (the `.json` file from the `Builds` folder, or *Share this build* in the browser version),
 - what Build Buddy says and what the PGCC or the game says, ideally with a screenshot of the character sheet,
