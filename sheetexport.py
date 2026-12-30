@@ -13,6 +13,7 @@ import rules as R
 import bb_numbers as N
 import buffs as BF
 import casting as CA
+import classcolours as CC
 import classlines as CLL
 import damage as DM
 import enchant as EN
@@ -26,8 +27,6 @@ import xlsxwrite as X
 from sharetext import HOME
 
 DARK, MID, PALE, DIM, RED = "1F3A4D", "E3EBF1", "F6F8FA", "6B7785", "B3261E"
-# a colour per class of the build, the most levels first
-CLASS_FILLS = ["CFE2F3", "FCE5CD", "D9EAD3", "EAD1DC", "FFF2CC", "D9D2E9"]
 HEADER = dict(bold=True, colour="FFFFFF", fill=DARK, align="center", wrap=True)
 SAVES = ("Fort", "Ref", "Will")
 
@@ -92,7 +91,7 @@ class Maker:
         self.how = {"buffed": "With gear and buffs" if self.worn else "With buffs", "with gear": "With gear",
                     "naked": "Without gear or buffs"}[self.total]
         self.classes = sorted(self.n.classes.items(), key=lambda x: -x[1])
-        self.fills = {c: CLASS_FILLS[i % len(CLASS_FILLS)] for i, (c, _) in enumerate(self.classes)}
+        self.fills = {c: CC.sheet_fill(x) for c, x in p.class_colours().items()}      # as on the Levels list
 
     def class_at(self, lv):
         cid, n = self.p.class_level_at(lv)

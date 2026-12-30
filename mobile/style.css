@@ -61,6 +61,13 @@ a { color: var(--accent); } .dim { color: var(--dim); } .small { font-size: 14px
 .row .grow { flex: 1; min-width: 0; }
 .row small { display: block; color: var(--dim); font-size: 13.5px; }
 .row b { font-weight: 600; }
+.row.tint { background: var(--tint); }
+.row.tint small, .row.tint .lv { color: var(--text); }
+.square { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-width: 360px; margin: 12px 0; }
+.swatches button { padding: 0; }
+.swatches button[aria-pressed=true] { outline: 3px solid var(--text); outline-offset: 2px; }
+input[type=color] { width: 64px; padding: 4px; flex: none; }
 .lv { width: 32px; white-space: nowrap; text-align: right; color: var(--dim); flex: none; }
 .mark { flex: none; width: 16px; text-align: center; font-weight: 700; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }

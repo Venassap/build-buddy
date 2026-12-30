@@ -5527,4 +5527,32 @@ check("Web version: the companion page keeps the picks, and refuses what isn't t
 check("Web version: only the tab buttons are looked up by data-tab, never the whole page",
       re.findall(r'querySelector\("\[data-tab', open(os.path.join(HERE, "mobile", "app.js"), encoding="utf-8").read()), [])
 
+# class colours (the user's idea, 2026-12-30)
+import classcolours as CCO
+import sheetexport as _SEX
+_cc = CCO.colours(["Fighter", "Blackguard", "Rogue"], {"Rogue": CCO.PALETTE["Green"]})
+check("Class colours: a pick stays, and the others get different ones", (_cc["Rogue"], len(set(_cc.values()))), (CCO.PALETTE["Green"], 3))
+check("...orange and red are never given out: they look like problems",
+      {CCO.PALETTE["Orange"], CCO.PALETTE["Red"]} & set(CCO.colours([str(i) for i in range(30)], {}).values()), set())
+check("...only real colours are read from a build", R.Build.from_json({"class_colours": {"Fighter": "#AABBCC", "Rogue": "red;x:url(y)", "Bard": 5}}).class_colours,
+      {"Fighter": "#aabbcc"})
+check("...a build without picks is saved as before", "class_colours" in R.Build().to_json(), False)
+_hard = list(CCO.PALETTE.values()) + ["#ffffff", "#000000", "#ffff00", "#00ff00"]
+check("...every row stays readable in every theme, problems too",
+      [(n, c, pg) for n, t in THM.THEMES.items() for c in _hard for pg in ("BG", "PANEL") for row in [CCO.row_tint(c, n, pg)]
+       if THM.contrast(t["TEXT"], row) < 7 or any(THM.contrast(CCO.readable(t[k], row, t["TEXT"]), row) < 4.5 for k in ("ERROR", "WARN", "INFO"))], [])
+check("...the palette's shades can be told from the page and from each other", [n for n in THM.THEMES
+      if len({CCO.row_tint(c, n) for c in CCO.PALETTE.values()} | {THM.THEMES[n]["BG"]}) != len(CCO.PALETTE) + 1], [])
+phone("load", _rb.to_json())
+phone("do:colour", "Ranger", "#123456")
+_cl = phone("colours")["classes"]
+check("Web version: a class's colour can be picked, undone and left to Build Buddy",
+      ([(c["colour"], c["picked"]) for c in _cl if c["name"] == "Ranger"], phone("dump")["class_colours"], phone("do:colour", "Ranger", None),
+       "class_colours" in phone("dump")), ([("#123456", True)], {"Ranger": "#123456"}, None, False))
+check("...it has a shade for every theme", {t for c in _cl for t in c["tint"]}, set(THM.THEMES))
+_rc = R.Build.from_json(_rb.to_json())
+_rc.class_colours = {"Ranger": CCO.PALETTE["Pink"]}
+_sx = _SEX.Maker(D, _rc)
+check("The spreadsheet uses the same colours", _sx.fills.get("Ranger"), CCO.sheet_fill(CCO.PALETTE["Pink"]))
+
 print(f"\n{passed} passed, {failed} failed")

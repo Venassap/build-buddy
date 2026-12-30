@@ -17,6 +17,7 @@ import compendiums as CM
 import damage as DM
 import enchant as EN
 import essences as ES
+import classcolours as CC
 import gear as G
 import goals as GO
 import importer as I
@@ -24,6 +25,7 @@ import levelguide as LG
 import sharetext as ST
 import sheetexport as SE
 import spells as SP
+import themes
 
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")       # the order of Arelith's creation window
 RANK = {"error": 3, "warning": 2, "info": 1}
@@ -259,12 +261,25 @@ class Phone:
             cid, n = p.class_level_at(lv)
             row = self.b.levels[lv - 1]
             slots = p.slots_at(lv) if cid is not None else []
-            out.append({"lv": lv, "class": f"{self.d.classes[cid]['name']} {n}" if cid is not None else "",
+            out.append({"lv": lv, "cls": self.d.classes[cid]["name"] if cid is not None else "", "class": f"{self.d.classes[cid]['name']} {n}" if cid is not None else "",
                         "bab": p.bab(lv) if cid is not None else "", "up": row.get("increase") or "",
                         "needs_up": lv in R.ABILITY_INCREASE_LEVELS and cid is not None and not row.get("increase"),
                         "feats": [self.d.feat_name(f) for f in row["feats"].values()],
                         "open": max(0, len(slots) - len(row["feats"])), "mark": worst.get(lv, "")})
         return out
+
+    def colours(self):
+        """The build's classes with their colours (classcolours.py), and how a row looks in each theme."""
+        p = self._p()
+        n = {self.d.classes[c]["name"]: k for c, k in p.classes_up_to(R.MAX_LEVEL).items()}
+        return {"palette": list(CC.PALETTE.items()),
+                "classes": [{"name": c, "n": n[c], "colour": x, "picked": c in self.b.class_colours,
+                             "tint": {t: CC.row_tint(x, t, "PANEL") for t in themes.THEMES}} for c, x in p.class_colours().items()]}
+
+    def do_colour(self, cls, colour):
+        """A class's colour; None lets Build Buddy pick it."""
+        self.b.class_colours.pop(cls, None)
+        self.b.class_colours.update(CC.clean({cls: colour}))
 
     def level(self, lv):
         p = self._p()
@@ -1234,7 +1249,7 @@ class Phone:
 
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
-READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "level", "feats", "feat", "problems",
+READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "colours", "level", "feats", "feat", "problems",
          "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
          "gear_sets", "companions", "compare", "guide", "buffs", "compendium", "from_compendium",
          "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build", "shopping", "recipes", "recipe",

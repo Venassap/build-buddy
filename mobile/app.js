@@ -13,6 +13,7 @@ const THEMES = @THEMES@;
 const AUTO = "Match my phone";          // the saved name; shown with the device's own word
 function applyTheme(pick) {
   const name = pick === AUTO ? (matchMedia("(prefers-color-scheme: light)").matches ? "Parchment" : "Dark") : pick;
+  shownTheme = THEMES[name] ? name : "Dark";
   const t = THEMES[name] && name !== "Dark" ? THEMES[name] : null, root = document.documentElement.style;
   for (const k of Object.keys(THEMES.Dark.vars)) root.removeProperty(k);
   if (t) for (const [k, v] of Object.entries(t.vars)) root.setProperty(k, v);
@@ -20,13 +21,16 @@ function applyTheme(pick) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = t ? t.vars["--bg"] : THEMES.Dark.vars["--bg"];
 }
+let shownTheme = "Dark";
 const theme = () => localStorage.getItem("bb.theme") || "Dark";
 applyTheme(theme());
-matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme() === AUTO) applyTheme(AUTO); });
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme() === AUTO) { applyTheme(AUTO); recolour(); } });
 function themePicker() {
   const list = [...Object.entries(THEMES).map(([n, t]) => [n, `${n}: ${t.about}`]), [AUTO, `Match my ${DEVICE}: Dark or Parchment, with your ${DEVICE}'s light or dark setting`]];
-  return select("Theme", theme(), list, v => { localStorage.setItem("bb.theme", v); applyTheme(v); });
+  return select("Theme", theme(), list, v => { localStorage.setItem("bb.theme", v); applyTheme(v); recolour(); });
 }
+/** The class rows' colours belong to a theme: draw them again. */
+const recolour = () => { if (tab === "levels" && head.name != null) run(() => redraw()); };
 
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -78,7 +82,7 @@ function keepViews() {
   clearTimeout(viewJob);
   viewJob = setTimeout(() => run(async () => {
     const kept = {};
-    for (const name of ["head", "problems", ...Object.keys(TABS)]) kept[name] = await ask(name);
+    for (const name of ["head", "problems", "colours", ...Object.keys(TABS)]) kept[name] = await ask(name);
     try { localStorage.setItem("bb.views", JSON.stringify({ version: VERSION, id: current, views: kept })); } catch (e) { /* no room: it only starts slower */ }
   }), 1200);
 }
@@ -415,8 +419,31 @@ const pickDeity = async () => {
 };
 
 // ---------------------------------------------------------------- Levels
+// Each class's rows in its own soft colour (classcolours.py works them out); the switch is kept on this device.
+const coloured = () => localStorage.getItem("bb.classcolours") !== "off";
+const square = c => h("span", { class: "square", style: "background:" + c, "aria-hidden": "true" });
+
+const openColour = cls => sheet(async () => {
+  const { classes, palette } = await ask("colours"), c = classes.find(x => x.name === cls);
+  if (!c) return { title: cls, body: h("p", { class: "dim" }, "This class isn't in the build any more.") };
+  const pick = v => { if (v) localStorage.removeItem("bb.classcolours"); edit("colour", cls, v); };
+  const own = h("input", { type: "color", value: c.colour, "aria-label": "A colour of your own", onchange: () => pick(own.value) });
+  const show = h("input", { type: "checkbox", onchange: () => { localStorage.setItem("bb.classcolours", show.checked ? "on" : "off"); run(() => redraw()); } });
+  show.checked = coloured();
+  return { title: `${cls}'s colour`, body: [h("p", { class: "dim small" }, "It's saved with the build. The rows get a soft shade of it."),
+    h("div", { class: "swatches" }, palette.map(([name, v]) => h("button", { style: "background:" + v, title: name, "aria-label": name,
+      "aria-pressed": String(v === c.colour), onclick: () => pick(v) }))),
+    h("label", { class: "tick" }, own, h("span", {}, "Or a colour of your own")),
+    c.picked && h("div", { class: "buttons" }, h("button", { onclick: () => pick(null) }, "Let Build Buddy pick")),
+    h("label", { class: "tick" }, show, h("span", {}, "Show class colours"))] };
+});
+
 async function drawLevels() {
-  return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide")), (await read("levels")).map(l => h("button", { class: "row", "data-row": "level " + l.lv, onclick: () => run(() => openLevel(l.lv)) },
+  const { classes } = await read("colours"), on = coloured(), tint = {};
+  if (on) for (const c of classes) tint[c.name] = c.tint[shownTheme];
+  return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide"),
+    classes.map(c => h("button", { class: "class", title: "Change its colour", onclick: () => run(() => openColour(c.name)) }, on && square(c.colour), `${c.name} ${c.n}`))),
+  (await read("levels")).map(l => h("button", { class: "row" + (tint[l.cls] ? " tint" : ""), style: tint[l.cls] && "--tint:" + tint[l.cls], "data-row": "level " + l.lv, onclick: () => run(() => openLevel(l.lv)) },
     h("span", { class: "lv" }, String(l.lv)),
     h("span", { class: "grow" }, l.class ? h("b", {}, l.class) : h("span", { class: "dim" }, "Pick a class"),
       l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.feats,

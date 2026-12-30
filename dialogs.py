@@ -6,7 +6,7 @@ import re
 import os
 import sys
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import colorchooser, ttk, filedialog, messagebox
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,6 +15,7 @@ import importer as I
 import bb_numbers as N
 import gear as G
 import buffs as BF
+import classcolours as CC
 import screens as SC
 import themes
 from sharetext import GITHUB, HOME, MADE_WITH_AI
@@ -1363,6 +1364,59 @@ class ChoicePicker(Dialog):
             self.app.build.overrides[self.key] = v
         self.destroy()
         self.app.mark_dirty()
+
+
+class ClassColour(Dialog):
+    """A class's colour on the Levels list (classcolours.py). A click shows it straight away."""
+
+    def __init__(self, app, cls):
+        super().__init__(app, f"{cls}'s colour", "380x250")
+        self.cls = cls
+        app.label(self, f"Pick a colour for your {cls} levels", TEXT, app.bold).pack(anchor="w", padx=14, pady=(12, 2))
+        app.label(self, "It's saved with the build. The rows get a soft shade of it.", DIM, app.small).pack(anchor="w", padx=14)
+        grid = tk.Frame(self, bg=PANEL)
+        grid.pack(anchor="w", padx=10, pady=8)
+        self.boxes = {}
+        for i, (name, colour) in enumerate(CC.PALETTE.items()):
+            edge = tk.Frame(grid, bg=PANEL, padx=S(3), pady=S(3))
+            edge.grid(row=i // 6, column=i % 6, padx=S(2), pady=S(2))
+            b = tk.Button(edge, bg=colour, activebackground=colour, relief="flat", bd=0, width=4, cursor="hand2",
+                          command=lambda c=colour: self.pick(c))
+            b.pack()
+            self.boxes[colour] = edge
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14)
+        app.button(row, "Custom…", self.custom).pack(side="left")
+        app.button(row, "Automatic", lambda: self.pick(None)).pack(side="left", padx=6)
+        low = tk.Frame(self, bg=PANEL)
+        low.pack(fill="x", padx=14, pady=10)
+        tk.Checkbutton(low, text="Show class colours", variable=app.colour_var, command=app.set_class_colours, bg=PANEL,
+                       fg=TEXT, selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=app.font, bd=0,
+                       highlightthickness=0).pack(side="left")
+        app.button(low, "Close", self.destroy).pack(side="right")
+        self.mark()
+
+    def now(self):
+        return R.Planner(self.app.data, self.app.build).class_colours().get(self.cls)
+
+    def mark(self):
+        for colour, edge in self.boxes.items():
+            edge.configure(bg=TEXT if colour == self.now() else PANEL)
+
+    def pick(self, colour):
+        """None: Build Buddy picks."""
+        self.app.build.class_colours.pop(self.cls, None)
+        self.app.build.class_colours.update(CC.clean({self.cls: colour}))
+        if colour and not self.app.colour_var.get():         # picking one says you want to see it
+            self.app.colour_var.set(True)
+            self.app.set_class_colours()
+        self.app.mark_dirty()
+        self.mark()
+
+    def custom(self):
+        colour = colorchooser.askcolor(self.now(), parent=self, title=f"{self.cls}'s colour")[1]
+        if colour:
+            self.pick(colour)
 
 
 class BloodlinePicker(Dialog):

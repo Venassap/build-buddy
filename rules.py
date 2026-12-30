@@ -10,6 +10,7 @@ import json
 import re
 import os
 import casting as CA
+import classcolours
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
@@ -423,6 +424,7 @@ class Build:
         self.gear_sets = {}                 # other gear kept with the build: name -> a whole self.gear
         self.buffs = {}                     # {"active": [buff names], "cl": caster level, "potions": {abil: n}}
         self.overrides = {}                 # the user's corrections, e.g. {"mount": "Destrier"}
+        self.class_colours = {}             # class name -> "#rrggbb", the ones picked by hand (see classcolours.py)
 
     def clear_levels(self, first, last):
         """Empty these levels: class, feats and ability increase."""
@@ -440,7 +442,8 @@ class Build:
                 "domains": self.domains, "school": self.school, "spells_known": self.spells_known,
                 "status": self.status,
                 "gear": self.gear, "buffs": self.buffs, "overrides": self.overrides,
-                **({"gear_sets": self.gear_sets} if self.gear_sets else {})}
+                **({"gear_sets": self.gear_sets} if self.gear_sets else {}),
+                **({"class_colours": self.class_colours} if self.class_colours else {})}
 
     @classmethod
     def from_json(cls, d):
@@ -465,6 +468,7 @@ class Build:
         b.gear_sets = {k: dict(v or {}) for k, v in (d.get("gear_sets") or {}).items()}
         b.buffs = dict(d.get("buffs") or {})
         b.overrides = dict(d.get("overrides") or {})
+        b.class_colours = classcolours.clean(d.get("class_colours"))
         # a Bloodline saved as a Gift (Build Buddy 1.5 and older offered both): it's the race's Bloodline
         for g in [g for g in b.gifts if g in BLOODLINE_GIFTS]:
             b.gifts.remove(g)
@@ -556,6 +560,10 @@ class Planner:
             if lv["class"] is not None:
                 out[lv["class"]] = out.get(lv["class"], 0) + 1
         return out
+
+    def class_colours(self):
+        """{class name: "#rrggbb"} for the build's classes, in the order they're taken (classcolours.py)."""
+        return classcolours.colours([self.d.classes[c]["name"] for c in self.classes_up_to(MAX_LEVEL)], self.b.class_colours)
 
     @_kept
     def class_level_at(self, level):

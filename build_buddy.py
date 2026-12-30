@@ -18,12 +18,13 @@ import bb_numbers as N
 import goals as GO
 import gear as G
 import buffs as BF
+import classcolours as CC
 import classlines as CLL
 import spells as SP
 import screens as SC
 import shortcuts
 import damage as DM
-from dialogs import (About, Companions, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
+from dialogs import (About, Companions, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, ClassColour, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
 
 import bb_style as ST
 import themes
@@ -278,6 +279,9 @@ class App:
             tm.add_radiobutton(label=f"{name}: {t['about']}", value=name, variable=self.theme_var,
                                command=lambda n=name: self.set_theme(n))
         m.add_cascade(label="Theme", menu=tm)
+        self.colour_var = tk.BooleanVar(value=self.settings.get("class_colours", True))
+        m.add_checkbutton(label="Class colours on the Levels list", variable=self.colour_var, command=self.set_class_colours,
+                          selectcolor=TEXT)
         m.add_separator()
         m.add_command(label="Make shortcut (Desktop and Start menu)", command=self.make_shortcut)
         m.add_separator()
@@ -525,13 +529,15 @@ class App:
         head = tk.Frame(f, bg=BG)
         head.pack(fill="x")
         self.label(head, "Levels", font=self.big).pack(side="left")
-        self.split_lbl = self.label(head, "", ACCENT, self.bold)
-        self.split_lbl.pack(side="left", padx=12)
+        self.split_box = tk.Frame(head, bg=BG)       # the classes, each with its colour: click one to change it
+        self.split_shown = None
         self.compact_var = tk.BooleanVar(value=bool(self.settings.get("compact_rows")))
         tk.Checkbutton(head, text="Compact rows", variable=self.compact_var, command=self.set_compact,
                        bg=BG, fg=DIM, selectcolor=BG, activebackground=BG, activeforeground=TEXT,
                        font=self.small, bd=0, highlightthickness=0).pack(side="right")
-        self.label(head, "drag the bar under the list to resize", DIM, self.small).pack(side="right", padx=10)
+        self.split_box.pack(side="left", padx=12)
+        self.drag_hint = self.label(head, "drag the bar under the list to resize", DIM, self.small)
+        head.bind("<Configure>", lambda e: self._hint_room())
         cols = ("lvl", "class", "bab", "inc", "feats", "ok")
         # the list and the level editor share the height; the bar between them drags
         self.lv_pane = tk.PanedWindow(f, orient="vertical", bg=EDGE, sashwidth=S(6), bd=0, sashrelief="flat",
@@ -576,6 +582,41 @@ class App:
         self.ed_frame = ed
         self.lv_pane.add(frame, stretch="always", minsize=S(120))
         self.lv_pane.add(ed, stretch="never", minsize=S(50), height=self.settings.get("editor_height") or S(250))
+
+    def set_class_colours(self):
+        self.settings["class_colours"] = bool(self.colour_var.get())
+        self.refresh()
+
+    def _hint_room(self):
+        """The hint only shows when it fits beside the classes."""
+        head = self.split_box.master
+        used = sum(w.winfo_reqwidth() for w in head.winfo_children() if w is not self.drag_hint) + S(24)
+        if used + self.drag_hint.winfo_reqwidth() + S(20) <= head.winfo_width():
+            self.drag_hint.pack(side="right", padx=10)
+        else:
+            self.drag_hint.pack_forget()
+
+    def _draw_split(self, p):
+        """The classes over the Levels list, with their colours."""
+        colours = p.class_colours() if self.colour_var.get() else {}
+        names = [(self.data.classes[c]["name"], n) for c, n in p.classes_up_to(R.MAX_LEVEL).items()]
+        now = (ST.THEME, names, colours)
+        if now == self.split_shown:
+            return
+        self.split_shown = now
+        for w in self.split_box.winfo_children():
+            w.destroy()
+        for i, (name, n) in enumerate(names):
+            if i:
+                self.label(self.split_box, "/", DIM).pack(side="left", padx=S(4))
+            parts = [self.label(self.split_box, f"{name} {n}", ACCENT, self.bold)]
+            if colours:
+                parts.insert(0, tk.Frame(self.split_box, bg=colours[name], width=S(12), height=S(12)))
+            for w in parts:
+                w.pack(side="left", padx=(0, S(5) if len(parts) > 1 and w is parts[0] else 0))
+                w.configure(cursor="hand2")
+                w.bind("<Button-1>", lambda e, c=name: ClassColour(self, c))
+        self.root.after_idle(self._hint_room)
 
     def _row_selected(self, e=None):
         sel = self.tree.selection()
@@ -2220,6 +2261,7 @@ class App:
         for x in probs:
             if rank[x.kind] > rank.get(worst.get(x.level), 0):
                 worst[x.level] = x.kind
+        colours = p.class_colours() if self.colour_var.get() else {}
         for lv in range(1, R.MAX_LEVEL + 1):
             cid, n = p.class_level_at(lv)
             lvd = b.levels[lv - 1]
@@ -2228,12 +2270,16 @@ class App:
             feats = ", ".join(picks) + ("  " if picks else "") + ("· " * max(0, nslots - len(picks))).strip()
             mark = KIND_MARK.get(worst.get(lv), "✓" if cid is not None else "")
             tag = worst.get(lv, "empty" if cid is None else "")
+            if colours and cid is not None:
+                row = CC.row_tint(colours[self.data.classes[cid]["name"]], ST.THEME)
+                self.tree.tag_configure(f"row{lv}", background=row,
+                                        foreground=CC.readable(KIND_COLOR[tag], row, TEXT) if tag else TEXT)
+                tag = f"row{lv}"
             self.tree.item(str(lv), values=(lv, f"{self.data.classes[cid]['name']} {n}" if cid is not None else "—",
                                             p.bab(lv) if cid is not None else "",
                                             lvd.get("increase") or ("?" if lv in R.ABILITY_INCREASE_LEVELS and cid is not None else ""),
                                             feats, mark), tags=(tag,) if tag else ())
-        split = p.classes_up_to(R.MAX_LEVEL)
-        self.split_lbl.configure(text=" / ".join(f"{self.data.classes[c]['name']} {n}" for c, n in split.items()))
+        self._draw_split(p)
         # problems
         self.prob_tree.delete(*self.prob_tree.get_children())
         self.shown_problems = shown = R.problem_list(probs)
