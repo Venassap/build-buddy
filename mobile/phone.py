@@ -778,7 +778,7 @@ class Phone:
         t = CP.Table(N.Buffed(p, last), self.b) if last else None
         if not t or not t.level:
             return {"rows": []}
-        return {"setup": t.s, "styles": CP.styles(), "own": CP.OWN, "beast": t.beast, "about": t.about() + " " + t.buffed("Badger"), "warning": t.warning, "training": t.training,
+        return {"setup": t.s, "styles": CP.styles(), "own": CP.OWN, "beast": t.beast, "foes": list(CP.FOES.items()), "about": t.about() + " " + t.buffed("Badger"), "warning": t.warning, "training": t.training,
                 "tokens": t.tokens, "best": t.best(), "notes": CP.NOTES, "lasts": CP.LASTS,
                 "feats": [[n, epic, cat, text] for n, (epic, cat, text) in CP.TRAINING.items()],
                 "rows": [{"name": c.animal, "damage": f"{d:.0f}", "lasts": f"{r:.1f}", "ac": c.ac, "hp": c.hp, "lines": c.lines()}

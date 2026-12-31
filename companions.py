@@ -70,14 +70,17 @@ STYLES = {
     "Anti Magic": ["Primal Fortune", "Bestial Resolve", "Hardy Beast", "Unbroken Instinct", "Apex Predator", "Unbreakable Beast", "Titanic Endurance"],
 }
 OWN, NONE = "My own picks", "No training"
-DEFAULTS = {"animal": "", "style": "Weapon Master", "own": [], "ac": 40, "ab": 45, "flank": False, "marked": False}
+DEFAULTS = {"animal": "", "style": "Weapon Master", "own": [], "ac": 40, "ab": 45, "flank": False, "foe": ""}
+# who it's fighting (DEFAULTS "foe"). Only a Beast-Master's companion gets anything from the last two
+FOES = {"": "Any enemy", "marked": "An enemy you marked", "favored": "Your favored enemy"}
 ENEMY_ATTACKS, ENEMY_HIT = 4, 30        # "how long it lasts": four attacks a round, 5 AB apart, 30 damage each
 LASTS = (f"Damage is the average a round. \"Lasts\" is how many rounds it stands against one enemy making {ENEMY_ATTACKS} attacks a round "
          f"for {ENEMY_HIT} each.")
 BUGGED = "Ranger companions are bugged in the game right now. These are the numbers they really have, not the ones on the wiki."
 NOTES = ("Buffs count when they're ticked under Animal companion, at the bottom of the Buffs tab. Damage reduction isn't counted in how "
          "long it lasts. Pack Strike (it needs your mark on the enemy, and you attacking too) and poison "
-         "aren't counted. Against one of a Beast-Master's own favored enemies it gets about double the bonus of a mark. Tested in the "
+         "aren't counted. A Beast-Master's mark gives it half of your Favored Enemy and Bane of Enemies bonuses. Your own favored enemies give "
+         "it double that in game, though its sheet shows it once, and a mark adds no more on top. Tested in the "
          "PGCC in December 2026: every animal at level 30, and the training on a Boar. Lower levels were only tested on the Boar: the "
          "Wolf's and Dire Wolf's Dex below 30 is a guess. When the game gets fixed, these numbers will change.")
 # training that raises an ability. PGCC 2026-12-29: each gives +4 in game, the wiki says +2 for the ones that aren't epic
@@ -213,7 +216,7 @@ class Companion:
     False: as the wiki describes it."""
 
     def __init__(self, animal, level, ranger=0, training=(), fe=0, bane=False, live=True, buffs=None):
-        self.animal, self.level, self.training = animal, level, list(training)
+        self.animal, self.level, self.training, self.live = animal, level, list(training), live
         row, t = ANIMALS[animal][level - 1], set(training)
         self.row, self.finesse = row, animal in OWN_FINESSE
         ab = dict(zip(("Str", "Dex", "Con", "Wis"), row["abil"]))
@@ -300,12 +303,20 @@ class Companion:
         """The attack's weapon: claw, claw, bite in turn."""
         return self.row["weapons"][i % len(self.row["weapons"])]
 
-    def damage(self, ac, flank=False, marked=False):
+    def against(self, foe):
+        """(attack, damage, d6s) more against a marked or favored enemy: a Beast-Master's half of Favored Enemy and Bane of Enemies.
+        PGCC 2026-12-29, the log: a Boar +34, marked +35; against favored enemies +36, and a raging Badger +40 where its sheet's half
+        gives +39: the half counts twice (the hits' averages fit that too), and marking one as well adds nothing. Two Rangers."""
+        n = {"marked": 1, "favored": 2 if self.live else 1}.get(foe, 0)
+        return n * bool(self.bane), n * self.fe, n * bool(self.bane)
+
+    def damage(self, ac, flank=False, foe=""):
         """Average damage a round against this AC."""
-        total, once = 0, (3.5 * self.row["sneak"] if flank else 0) + (3.5 if marked and self.bane else 0)
+        ab, more, dice = self.against(foe)
+        total, once = 0, (3.5 * self.row["sneak"] if flank else 0) + 3.5 * dice
         for i in range(self.attacks):
-            hits, crits = DM.chances(self.attack - 5 * i + (marked and self.bane), ac, self.threat)
-            hit = max(1, N.dice_average(self.dice(i)) + self.flat + (self.fe if marked else 0))
+            hits, crits = DM.chances(self.attack - 5 * i + ab, ac, self.threat)
+            hit = max(1, N.dice_average(self.dice(i)) + self.flat + more)
             total += hits * (hit + once) + crits * (hit * (self.mult - 1) + self.over)
         return total
 
@@ -323,8 +334,8 @@ class Companion:
         taken = hits * (ENEMY_HIT - 9 * ("Soak Tank" in self.bonuses)) - self.regen
         return self.hp / max(taken, 0.1)
 
-    def sequence(self):
-        return "/".join(f"{self.sheet_ab - 5 * i:+d}" for i in range(self.attacks))
+    def sequence(self, more=0):
+        return "/".join(f"{self.sheet_ab + more - 5 * i:+d}" for i in range(self.attacks))
 
     def lines(self):
         """[(what, value)] for the details."""
@@ -336,6 +347,10 @@ class Companion:
                ("A hit", " or ".join(weapons) + f" {self.flat:+d}" + (f", plus {sneak}d6 sneak attack" if sneak else "")),
                ("Criticals", f"{'19-20' if self.threat == 19 else '20'} / x{self.mult}"),
                ("Fort / Ref / Will", " / ".join(str(v) for v in self.saves.values()))]
+        for foe, words in (("marked", "Against an enemy you marked"), ("favored", "Against your favored enemies")):
+            ab, more, dice = self.against(foe)
+            if ab or more:
+                out.append((words, (f"{ab:+d} attack, " if ab else "") + f"+{more}{f' and {dice}d6' if dice else ''} damage a hit"))
         if self.regen:
             out.append(("Regeneration", f"+{self.regen}"))
         if self.training:
@@ -354,6 +369,8 @@ class Companion:
 def setup(build):
     """What's kept with the build, on top of the defaults."""
     kept = (getattr(build, "overrides", None) or {}).get("companion")
+    if isinstance(kept, dict) and kept.get("marked"):           # how it was kept until 2026-12-31
+        kept = dict({"foe": "marked"}, **kept)
     return dict(DEFAULTS, **{k: v for k, v in (kept if isinstance(kept, dict) else {}).items() if k in DEFAULTS})
 
 
@@ -364,6 +381,7 @@ def save(build, **changes):
     if s["style"] not in styles():
         raise ValueError(s["style"])
     s["animal"] = s["animal"] if s["animal"] in ANIMALS else ""
+    s["foe"] = s["foe"] if s["foe"] in FOES else ""
     s["own"] = [x for x in s["own"] if x in TRAINING]
     for k in ("ac", "ab"):
         s[k] = min(200, max(1, int(s[k])))
@@ -394,7 +412,7 @@ class Table:
         for a in ANIMALS:
             c = Companion(a, self.level, self.ranger, self.training, nums.fe_bonus() if self.beast else 0,
                           self.beast and nums.has("Bane of Enemies"), buffs=b)
-            self.rows.append((c, c.damage(s["ac"], s["flank"], s["marked"] and self.beast), c.lasts(s["ab"])))
+            self.rows.append((c, c.damage(s["ac"], s["flank"], s["foe"]), c.lasts(s["ab"])))
         self.rows.sort(key=lambda x: -x[1])
 
     def best(self):
@@ -407,7 +425,8 @@ class Table:
             top = key(rows[0])
             sneaks = job == "Most damage" and self.s["flank"] and rows[0][0].row["sneak"]
             out.append((job, " and ".join(r[0].animal for r in rows if key(r) >= top * near),
-                        say.format(top) + (", as long as its sneak attacks keep landing" if sneaks else "")))
+                        say.format(top) + (f" against {FOES[self.s['foe']][0].lower() + FOES[self.s['foe']][1:]}"
+                                           if job == "Most damage" and self.beast and self.s["foe"] else "") + (", as long as its sneak attacks keep landing" if sneaks else "")))
         return out
 
     def buffed(self, animal=None):
@@ -424,9 +443,16 @@ class Table:
             return None
         out = {"animal": "", "animals": sorted(ANIMALS), "level": self.level, "warning": self.warning, "tiles": [], "buffs": self.buffed(),
                "training": (f"{self.s['style']} training" if self.s["style"] not in (OWN, NONE) else "Your own training picks")
-               if self.training else ""}
+               if self.training else "", "foes": [], "foe_note": ""}
         for c, damage, _ in self.rows:
             if c.animal == self.s["animal"]:
+                damage = c.damage(self.s["ac"], self.s["flank"])            # the plain one: the others are under it
+                for foe, words in (("marked", "Marked enemy"), ("favored", "Favored enemy")) if self.beast else ():
+                    ab, more, _ = c.against(foe)
+                    if ab or more:
+                        out["foes"].append([words, c.sequence(ab), f"{c.damage(self.s['ac'], self.s['flank'], foe):.0f}"])
+                if self.ranger and not self.beast:
+                    out["foe_note"] = "Only a Beast-Master's companion gets a bonus against marked and favored enemies."
                 out.update(animal=c.animal, tiles=[["HP", str(c.hp)], ["AC", str(c.ac)], ["Attack", c.sequence()],
                                                    [f"Damage vs AC {self.s['ac']}", f"{damage:.0f}"]])
         return out

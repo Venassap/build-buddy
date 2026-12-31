@@ -979,13 +979,18 @@ class Companions(Dialog):
         app.info(top, CP.LASTS + "\n\n" + CP.NOTES).pack(side="left")
         ticks = tk.Frame(self, bg=PANEL)
         ticks.pack(fill="x", padx=14)
-        for key, text in (("flank", "It's flanking (sneak attacks count)"), ("marked", "Against your marked target (Beast-Master)")):
+        app.label(ticks, "Fighting", font=app.small).pack(side="left")
+        self.foe = ttk.Combobox(ticks, values=list(CP.FOES.values()), state="readonly", width=20, font=app.small)
+        self.foe.set(CP.FOES[s["foe"]])
+        self.foe.pack(side="left", padx=(8, 4))
+        self.foe_note = app.label(ticks, "", DIM, app.small)
+        self.foe_note.pack(side="left", padx=(0, 12))
+        self.foe.bind("<<ComboboxSelected>>", lambda e: (self.foe.selection_clear(), self.draw()))
+        for key, text in (("flank", "It's flanking (sneak attacks count)"),):
             v = self.vars[key] = tk.BooleanVar(value=s[key])
             b = tk.Checkbutton(ticks, text=text, variable=v, command=self.draw, bg=PANEL, fg=TEXT, selectcolor=BG,
                                activebackground=PANEL, activeforeground=TEXT, disabledforeground=DIM, font=app.small)
             b.pack(side="left", padx=(0, 12))
-            if key == "marked":
-                self.marked = b
         self.about = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(940))
         self.about.pack(fill="x", padx=14, pady=(4, 0))
         self.warning = app.label(self, "", WARN, app.small, anchor="w", justify="left", wraplength=S(940))
@@ -1017,7 +1022,8 @@ class Companions(Dialog):
 
     def now(self):
         """What's on screen, or None while a number isn't one."""
-        out = {"style": self.style.get(), "own": self.own, "flank": self.vars["flank"].get(), "marked": self.vars["marked"].get()}
+        out = {"style": self.style.get(), "own": self.own, "flank": self.vars["flank"].get(), "animal": self.CP.setup(self.app.build)["animal"],
+               "foe": next(k for k, x in self.CP.FOES.items() if x == self.foe.get())}
         for key in ("ac", "ab"):
             t = self.vars[key].get().strip()
             if not t.isdigit() or not 0 < int(t) <= 200:
@@ -1064,7 +1070,8 @@ class Companions(Dialog):
         if not t or not t.level:
             self.best.configure(text="Animal companions are for Druids, and Rangers from level 4. Pick your classes on the Build tab first.")
             return
-        self.marked.configure(state="normal" if t.beast else "disabled")
+        self.foe.configure(state="readonly" if t.beast else "disabled")
+        self.foe_note.configure(text="" if t.beast else "(the bonuses are for Beast-Masters)")
         self.about.configure(text=t.about() + (f"  Training: {', '.join(t.training)}." if t.training and s["style"] != CP.OWN else "") + "  " + t.buffed("Badger"))
         self.warning.configure(text=t.warning)
         self.best.configure(text="\n".join(f"{job}: {who}, {why}" for job, who, why in t.best()))

@@ -765,7 +765,7 @@ const openCompanions = () => sheet(async () => {
         return tick(c.training.includes(n), `${n}${cat ? ` (${cat})` : ""}: ${text}`, on => on && full ? (toast("Untick one first."), run(() => redraw())) : set({ own: on ? [...c.training, n] : c.training.filter(x => x !== n) })); }))),
     number("Target's AC", "ac"), number("Attack bonus of who's hitting it", "ab"),
     tick(s.flank, "It's flanking (sneak attacks count)", v => set({ flank: v })),
-    c.beast && tick(s.marked, "Against your marked target (Beast-Master)", v => set({ marked: v })),
+    c.beast ? select("Fighting", s.foe, c.foes, v => set({ foe: v })) : h("p", { class: "dim small" }, "Only a Beast-Master's companion gets a bonus against marked and favored enemies."),
     h("h2", {}, "All nine, most damage first"),
     h("div", { class: "card cmps" }, h("div", { class: "cmp dim" }, ["", "Damage", "Lasts", "AC"].map(x => h("span", {}, x))),
       c.rows.map(r => h("details", {}, h("summary", { class: "cmp" }, [r.name, r.damage, r.lasts, String(r.ac)].map(x => h("span", {}, x))),
@@ -958,13 +958,13 @@ async function drawBuffs() {
       const rows = g.rows.filter(r => r.on || !onlyMine || (r.can && (r.own || !r.from)));
       const on = g.rows.filter(r => r.on);
       return rows.length > 0 && h("details", { open: opened.has(g.name), ontoggle: remember(g.name) },
-        h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", {}, on.map(r => r.label).join(", "))),
+        h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", { class: "names" }, on.map(r => r.label).join(", "))),
         h("div", {}, rows.map(r => tickRow(r, "buff"))));
     }),
     [h("details", { open: opened.has("Potions"), ontoggle: remember("Potions") }, h("summary", {}, h("b", {}, "Ability potions"), b.potions.filter(p => p[1]).map(([a, v]) => `${a} +${v}`).join(", ")),
       h("div", {}, b.potions.map(([a, v]) => h("div", { class: "line" }, h("span", { class: "grow" }, a), stepper(v, a, n => edit("potion", a, n), 0, 12))))),
     b.companion.length > 0 && h("details", { open: opened.has(petKey), ontoggle: remember(petKey) },
-      h("summary", {}, h("b", {}, "Animal companion"), petOn.length ? `${petOn.length} on` : "", petOn.length > 0 && h("small", {}, petOn.map(r => r.name).join(", "))),
+      h("summary", {}, h("b", {}, "Animal companion"), petOn.length ? `${petOn.length} on` : "", petOn.length > 0 && h("small", { class: "names" }, petOn.map(r => r.name).join(", "))),
       h("div", {}, b.companion.map(r => tickRow(r, "companion_buff")), b.companion_notes.split("\n\n").map(x => h("p", { class: "dim small" }, x)))),
     h("h2", {}, "Custom buffs"),
     b.custom.map((c, i) => {
@@ -1008,8 +1008,9 @@ function petCard(c) {
     h("summary", {}, h("b", {}, "Animal companion"), h("span", { class: "dim" }, c.animal || `level ${c.level}`)),
     h("div", {}, select("Yours", c.animal, [["", "Pick yours"], ...c.animals.map(a => [a, a])], v => edit("companion", { animal: v })),
       c.tiles.length > 0 && h("div", { class: "chips" }, c.tiles.map(([a, b]) => h("div", {}, h("b", {}, b), h("small", {}, a)))),
+      c.foes.map(([who, seq, dmg]) => h("p", { class: "small" }, h("span", { class: "dim" }, `${who}: `), h("b", {}, seq), `, ${dmg} damage`)),
       h("p", { class: "dim small" }, `Level ${c.level}${c.training ? ", " + c.training : ""}.`),
-      h("p", { class: "dim small" }, c.buffs),
+      h("p", { class: "dim small" }, c.buffs), c.foe_note && h("p", { class: "dim small" }, c.foe_note),
       c.warning && h("p", { class: "warning small" }, "Bugged in the game right now: these are its real numbers."),
       h("button", { onclick: () => run(openCompanions) }, "Compare all nine…")));
 }

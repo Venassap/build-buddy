@@ -5599,6 +5599,32 @@ phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _
 phone("do:companion_buff", "Awaken", True)
 check("Phone: a companion buff ticks and shows on the card", ([r["name"] for r in phone("buffs")["companion"] if r["on"]], "Awaken" in phone("numbers", None)["companion"]["buffs"]),
       (["Awaken"], True))
+# marked and favored enemies: a Beast-Master 30 with Bane of Enemies, PGCC 2026-12-29
+def _bm(animal, training, *on, live=True):
+    return CP.Companion(animal, 30, 30, training, 7, True, live, CP.Buffs(on, _Pet()) if on else None)
+_boar5 = _bm("Boar", ["Iron Hide", "Hardy Beast", "Primal Fortune", "Titanic Endurance", "Unbreakable Beast", "Apex Predator", "Untouchable Hunter"])
+check("A Beast-Master's Boar in the log: +34 against anything, +35 marked, +36 against a favored enemy",
+      [_boar5.attack + _boar5.against(x)[0] for x in ("", "marked", "favored")], [34, 35, 36])
+_bb5 = _bm("Badger", _bad, "Badger's rage")
+check("...the raging Badger: sheet +33, +34 with the half its sheet lists, log +40 against favored bears",
+      (_bb5.sheet_ab, _bb5.sheet_ab + _bb5.against("marked")[0], _bb5.attack + _bb5.against("favored")[0]), (33, 34, 40))
+check("...+50 with every buff", _bm("Badger", _bad, *_all4).attack + _bb5.against("favored")[0], 50)
+check("...and its hits on them: 39.6 on average in the log, 16 hits", 38 < _bb5.flat + sum(N.dice_average(_bb5.dice(i)) for i in range(3)) / 3 + 6 + 7 < 42, True)
+check("As the wiki has it, a favored enemy gives no more than the half", _bm("Boar", [], live=False).against("favored"), (1, 3, 1))
+CP.save(_cb1, animal="Boar")
+check("Without Beast-Master there's nothing, and the card says so", (CP.Companion("Boar", 30, 30).against("favored"), bool(_cd(_cb1)["foe_note"]), _cd(_cb1)["foes"]),
+      ((0, 0, 0), True, []))
+class _BMn:
+    """Ranger 30's numbers as a Beast-Master with Bane of Enemies."""
+    classes, fe_bonus = {"Ranger": 30}, staticmethod(lambda: 7)
+    has = staticmethod(lambda x: x in ("Ranger Spec: Beast-Master", "Bane of Enemies"))
+CP.save(_cb1, animal="Boar", style="Weapon Master", foe="favored")
+_bc = CP.Table(_BMn, _cb1).card()
+check("The card has a line for each kind of enemy, whatever is picked on the Compare screen",
+      ([x[:2] for x in _bc["foes"]], 92 == int(_bc["tiles"][3][1]) < int(_bc["foes"][0][2]) < int(_bc["foes"][1][2])),
+      ([["Marked enemy", "+36/+31/+26"], ["Favored enemy", "+37/+32/+27"]], True))
+_cb1.overrides["companion"] = {"marked": True}
+check("A build saved with the old mark tick still opens", CP.setup(_cb1)["foe"], "marked")
 check("The companions screen warns a Ranger, not a Druid", [bool(CP.Table(N.Numbers(R.Planner(D, b), 30), b).warning) for b in (_rb, bardb([("Druid", 30)]))], [True, False])
 phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _rb.to_json())
 phone("do:companion", {"style": CP.OWN, "own": ["Iron Hide", "Apex Predator", "Nonsense"], "ac": 0, "ab": 50})

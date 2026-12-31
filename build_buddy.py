@@ -53,6 +53,55 @@ def save_settings(s):
         pass
 
 
+class SmoothScroll:
+    """Glides a canvas to where the mouse wheel sends it, and keeps its place when what's on it is drawn again."""
+
+    def __init__(self, canvas, bar):
+        self.cv, self.high, self.goal, self.job = canvas, 1, 0, None
+        canvas.configure(yscrollincrement=1)
+        bar.configure(command=self.bar)
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", self.wheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+        canvas.bind("<Destroy>", lambda e: self.stop())
+
+    def stop(self):
+        if self.job:
+            self.cv.after_cancel(self.job)
+            self.job = None
+
+    def sized(self, width, high):
+        """The canvas was drawn again, this high: stay where it was."""
+        y = self.cv.canvasy(0)
+        self.high = max(1, int(high))
+        self.cv.configure(scrollregion=(0, 0, width, self.high))
+        self.to(y)
+
+    def to(self, y):
+        now, most = self.cv.canvasy(0), max(0, self.high - self.cv.winfo_height())
+        self.cv.yview_scroll(int(round(min(max(0, y), most) - now)), "units")          # a unit is a pixel
+
+    def bar(self, *how):
+        self.stop()
+        if how[0] == "scroll" and how[2].startswith("unit"):
+            how = ("scroll", int(how[1]) * S(24), "units")
+        self.cv.yview(*how)
+
+    def wheel(self, e):
+        start = self.goal if self.job else self.cv.canvasy(0)
+        self.goal = min(max(0, start - e.delta / 120 * S(80)), max(0, self.high - self.cv.winfo_height()))
+        if not self.job:
+            self.step()
+
+    def step(self):
+        left = self.goal - self.cv.canvasy(0)
+        if abs(left) < 1:
+            self.job = None
+            return
+        move = left * 0.3
+        self.cv.yview_scroll(int(move) if abs(move) >= 1 else (1 if left > 0 else -1), "units")
+        self.job = self.cv.after(10, self.step)
+
+
 class App:
     def __init__(self, root):
         self.root = root
@@ -1170,58 +1219,39 @@ class App:
                            ).pack(side="left", padx=(0, 8))
         outer = tk.Frame(f, bg=PANEL)
         outer.pack(fill="both", expand=True, padx=6, pady=4)
-        cv = tk.Canvas(outer, bg=PANEL, highlightthickness=0)
-        sb = ttk.Scrollbar(outer, orient="vertical", command=cv.yview)
+        # The list is drawn on the canvas, not made of widgets: hundreds of them smeared while scrolling and lost your place at every
+        # tick (the user's video, 2026-12-31)
+        cv = self.buff_box = tk.Canvas(outer, bg=PANEL, highlightthickness=0)
+        sb = ttk.Scrollbar(outer, orient="vertical")
         cv.configure(yscrollcommand=sb.set)
-        self.buff_box = tk.Frame(cv, bg=PANEL)
-        win = cv.create_window(0, 0, window=self.buff_box, anchor="nw")
-        self.buff_box.bind("<Configure>", lambda e: cv.configure(scrollregion=cv.bbox("all")))
-        cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+        self.buff_scroll = SmoothScroll(cv, sb)
         cv.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
-        cv.bind("<Enter>", lambda e: cv.bind_all("<MouseWheel>", lambda ev: cv.yview_scroll(int(-ev.delta / 120), "units")))
-        cv.bind("<Leave>", lambda e: cv.unbind_all("<MouseWheel>"))
-        self.buff_vars, self.buff_desc, self.buff_src = {}, {}, {}
-        self.pet_rows = []
-        cus = tk.Frame(self.buff_box, bg=PANEL)
-        cus.pack(fill="x", pady=(6, 0))
-        self.label(cus, "Custom buffs", ACCENT, self.bold).pack(side="left")
-        self.button(cus, "Add…", lambda: CustomBuff(self, None)).pack(side="left", padx=8)
-        self.info(cus, "For anything not listed, or a buff whose numbers differ for you. Write its effects like item "
-                       "properties: \"+2 Attack Bonus\", \"+4 dodge AC\", \"Str +4\", "
-                       "\"Saving Throw Bonus: +2 Will\".").pack(side="left")
-        self.custom_box = tk.Frame(self.buff_box, bg=PANEL)
-        self.custom_box.pack(fill="x")
-        self.buff_groups, self.buff_rows = {}, {}
-        # the companion's buffs, last in the list, for builds that have one (the user, 2026-12-31)
-        self.pet_buffs = tk.Frame(self.buff_box, bg=PANEL)
+        self.buff_add = tk.Frame(cv, bg=PANEL)
+        self.label(self.buff_add, "Custom buffs", ACCENT, self.bold).pack(side="left")
+        self.button(self.buff_add, "Add…", lambda: CustomBuff(self, None)).pack(side="left", padx=8)
+        self.info(self.buff_add, "For anything not listed, or a buff whose numbers differ for you. Write its effects like item "
+                                 "properties: \"+2 Attack Bonus\", \"+4 dodge AC\", \"Str +4\", "
+                                 "\"Saving Throw Bonus: +2 Will\".").pack(side="left")
+        self.pet_info = self.info(cv, CP.BUFF_NOTES)
+        self.buff_info, self.pet_rows, self.buff_hits, self.buff_width = {}, [], [], 0
         opened = self.settings.get("buff_groups_open")
         self.buff_open = set(BF.GROUPS if opened is None else opened)
-        for grp in BF.GROUPS:
-            head = self.label(self.buff_box, grp, ACCENT, self.bold, cursor="hand2", anchor="w")
-            head.bind("<Button-1>", lambda e, g=grp: self._buff_group_toggle(g))
-            body = tk.Frame(self.buff_box, bg=PANEL)
-            self.buff_groups[grp] = (head, body)
-            for name, (g, excl, needs) in BF.BUFFS.items():
-                if g != grp:
-                    continue
-                row = tk.Frame(body, bg=PANEL)
-                self.buff_rows[name] = row
-                v = tk.BooleanVar()
-                cb = tk.Checkbutton(row, text=BF.short_name(name), variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
-                                    activeforeground=TEXT, font=self.font, anchor="w", width=24,
-                                    command=lambda n=name, v=v: self._buff_ticked(n, v))
-                cb.pack(side="left")
-                src = self.label(row, "", DIM, self.small, anchor="w", width=15)
-                if grp in ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen"):
-                    src.pack(side="left")
-                d = self.label(row, "", DIM, self.small, anchor="w")
-                d.pack(side="left", fill="x")
-                self.buff_src[name] = src
-                self.buff_vars[name] = (v, cb, needs)
-                self.buff_desc[name] = d
-        self.buff_usable = set(BF.BUFFS)
+        cv.bind("<Configure>", lambda e: e.width != self.buff_width and self._buffs_layout())
+        cv.bind("<Button-1>", self._buff_click)
+        cv.bind("<Double-1>", self._buff_click)            # two quick clicks: tick and untick
+        cv.bind("<Motion>", lambda e: cv.configure(cursor="hand2" if self._buff_at(e) else ""))
         self._buffs_fill()
+
+    def _buff_at(self, e):
+        """What a click at this place in the buff list does, or None."""
+        x, y = self.buff_box.canvasx(e.x), self.buff_box.canvasy(e.y)
+        return next((cmd for x0, y0, x1, y1, cmd in self.buff_hits if x0 <= x < x1 and y0 <= y < y1), None)
+
+    def _buff_click(self, e):
+        cmd = self._buff_at(e)
+        if cmd:
+            cmd()
 
     def _buff_group_toggle(self, grp):
         if grp in self.buff_open:
@@ -1236,74 +1266,88 @@ class App:
         self._buffs_layout()
 
     def _buffs_layout(self):
-        """Show the groups and rows the search and filters leave, with each group's ticked buffs in its header.
-        A search or 'Ticked only' opens every group that has a match."""
-        q = self.buff_q.get().strip().lower()
-        only_ticked = self.buff_ticked_only.get()
-        can_use = self.buff_can.get()
+        """Draw the groups and rows the search and filters leave, with each group's ticked buffs in its header, and stay where
+        the list was scrolled to. A search or 'Ticked only' opens every group that has a match."""
+        cv, q = self.buff_box, self.buff_q.get().strip().lower()
+        only_ticked, can_use = self.buff_ticked_only.get(), self.buff_can.get()
+        width = self.buff_width = max(cv.winfo_width(), S(300))
+        cv.delete("all")
+        self.buff_hits, y = [], S(6)
+        src_x, text_x = S(208), S(318)
+
+        def text(x, y, words, colour, font, room):
+            i = cv.create_text(x, y, text=words, fill=colour, font=font, anchor="nw", width=max(S(60), room))
+            box = cv.bbox(i)
+            return i, box[3] - box[1]
+
+        def head(y, words, cmd):
+            _, h = text(S(4), y + S(6), words, ACCENT, self.bold, width - S(8))
+            self.buff_hits.append((0, y + S(4), width, y + S(6) + h, cmd))
+            return y + S(8) + h
+
+        def row(y, name, on, ok, cmd, src="", own=False, words="", warn=False, x=text_x, edit=None):
+            """One buff: its box, name, where it's from and what it gives, in the middle of the row's height."""
+            parts = [text(S(28), 0, name, TEXT if ok else DIM, self.font, src_x - S(34)),
+                     text(x, 0, words, WARN if warn else DIM, self.small, width - x - S(44 if edit else 6))]
+            if src:
+                parts.append(text(src_x, 0, src, OK if own else DIM, self.small, text_x - src_x - S(4)))
+            if edit:
+                i, h = text(width - S(38), 0, "Edit", INFO, self.small, S(40))
+                parts.append((i, h))
+                self.buff_hits.append((width - S(44), y, width, y + S(24), edit))
+            high = max(S(24), *(h + S(4) for _, h in parts))
+            for i, h in parts:
+                cv.move(i, 0, y + (high - h) / 2)
+            a, b, size = S(7), y + (high - S(14)) / 2, S(14)
+            cv.create_rectangle(a, b, a + size, b + size, fill=BG, outline=DIM)
+            if on:
+                cv.create_line(a + size * .22, b + size * .52, a + size * .43, b + size * .74, a + size * .8, b + size * .26,
+                               fill=TEXT, width=max(2, S(2)))
+            if cmd:
+                self.buff_hits.append((0, y, width, y + high, cmd))
+            return y + high
+
+        cv.create_window(S(2), y, window=self.buff_add, anchor="nw")
+        y += self.buff_add.winfo_reqheight()
+        for i, entry in enumerate(self.build.buffs.get("custom") or []):
+            y = row(y, entry.get("name") or "Custom buff", entry.get("on", True), True, lambda i=i: self._custom_toggle(i),
+                    words=self._custom_summary(BF.custom_item(entry)), x=src_x, edit=lambda i=i: CustomBuff(self, i))
         act = BF.active(self.build.buffs or {})
-        for grp, (head, body) in self.buff_groups.items():
+        for grp in BF.GROUPS:
             names = [n for n, (g, _, _) in BF.BUFFS.items() if g == grp]
             on = [n for n in names if n in act]
-            shown = [n for n in names if (not q or q in n.lower() or q in self.buff_desc[n].cget("text").lower()
-                                                                    or q in self.buff_src[n].cget("text").lower())
-                     and (not only_ticked or n in act) and (not can_use or n in self.buff_usable or n in act)]
-            head.pack_forget()
-            body.pack_forget()
+            info = self.buff_info
+            shown = [n for n in names if (not q or any(q in x.lower() for x in (n, info[n]["text"], info[n]["from"])))
+                     and (not only_ticked or n in act) and (not can_use or info[n]["ok"] or n in act)]
             if not shown:
                 continue
-            forced = bool(q or only_ticked)
-            is_open = forced or grp in self.buff_open
-            short = BF.short_name
-            tail = (f"  ({len(on)} on: {', '.join(short(n) for n in on[:3])}{'...' if len(on) > 3 else ''})" if on else "")
-            head.configure(text=("\u25be " if is_open else "\u25b8 ") + grp + tail)
-            head.pack(anchor="w", fill="x", pady=(6, 0))
-            for n in names:
-                self.buff_rows[n].pack_forget()
-            if is_open:
-                for n in shown:
-                    self.buff_rows[n].pack(fill="x")
-                body.pack(fill="x")
-        self._draw_pet_buffs(q, only_ticked)
-
-    def _draw_pet_buffs(self, q="", only_ticked=False):
-        """The Animal companion part, at the bottom of the Buffs tab."""
-        f = self.pet_buffs
-        f.pack_forget()
-        for w in f.winfo_children():
-            w.destroy()
+            is_open = bool(q or only_ticked) or grp in self.buff_open
+            tail = f"  ({len(on)} on: {', '.join(BF.short_name(n) for n in on[:3])}{'...' if len(on) > 3 else ''})" if on else ""
+            y = head(y, ("\u25be " if is_open else "\u25b8 ") + grp + tail, lambda g=grp: self._buff_group_toggle(g))
+            sources = grp in ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen")
+            for n in shown if is_open else ():
+                r = info[n]
+                y = row(y, BF.short_name(n), r["on"], r["ok"], (lambda n=n: self._buff_ticked(n)) if r["ok"] else None,
+                        r["from"] if sources else "", r["own"], r["text"], r["replaced"], text_x if sources else src_x)
+        # the companion's buffs, last in the list, for builds that have one (the user, 2026-12-31)
         rows = [r for r in self.pet_rows if (not only_ticked or r["on"]) and
                 (not q or any(q in x.lower() for x in (r["name"], r["text"], r["from"], "animal companion")))]
-        if not rows:
-            return
-        f.pack(fill="x", pady=(6, 0))
-        grp, on = "Animal companion", CP.buffs_on(self.build)
-        is_open = bool(q or only_ticked) or not self.settings.get("companion_buffs_closed", False)
-        top = tk.Frame(f, bg=PANEL)
-        top.pack(fill="x")
-        head = self.label(top, ("\u25be " if is_open else "\u25b8 ") + grp + (
-            f"  ({len(on)} on)" if on else ""), ACCENT, self.bold, cursor="hand2", anchor="w")
-        head.pack(side="left")
-        self.info(top, CP.BUFF_NOTES).pack(side="left", padx=4)
+        if rows:
+            on, is_open = CP.buffs_on(self.build), bool(q or only_ticked) or not self.settings.get("companion_buffs_closed", False)
+            words = ("\u25be " if is_open else "\u25b8 ") + "Animal companion" + (f"  ({len(on)} on)" if on else "")
+            i, h = text(S(4), y + S(6), words, ACCENT, self.bold, width - S(40))
+            end = cv.bbox(i)[2] + S(4)
+            cv.create_window(end, y + S(6) + h / 2, window=self.pet_info, anchor="w")
 
-        def fold(e):
-            self.settings["companion_buffs_closed"] = is_open
-            self._buffs_layout()
-        head.bind("<Button-1>", fold)
-        for r in rows if is_open else ():
-            row = tk.Frame(f, bg=PANEL)
-            row.pack(fill="x")
-            v = tk.BooleanVar(value=r["on"])
-            c = tk.Checkbutton(row, text=r["name"], variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
-                               activeforeground=TEXT, font=self.font, anchor="w", width=24,
-                               command=lambda n=r["name"], v=v: (CP.tick(self.build, n, v.get()), self.root.after_idle(self.mark_dirty)))
-            c.var = v
-            c.pack(side="left")
-            self.label(row, r["from"], OK if r["own"] else DIM, self.small, anchor="w", width=15).pack(side="left")
-            what = self.label(row, r["text"] + ("   (replaced by a later one)" if r["replaced"] else ""), WARN if r["replaced"] else DIM,
-                              self.small, anchor="w", justify="left")
-            what.pack(side="left", fill="x", expand=True)
-            what.bind("<Configure>", lambda e, w=what: w.configure(wraplength=max(100, e.width - 4)))
+            def fold(shut=is_open):
+                self.settings["companion_buffs_closed"] = shut
+                self._buffs_layout()
+            self.buff_hits.append((0, y + S(4), end, y + S(6) + h, fold))
+            y += S(8) + h
+            for r in rows if is_open else ():
+                y = row(y, r["name"], r["on"], True, lambda r=r: self._pet_ticked(r["name"], not r["on"]), r["from"], r["own"],
+                        r["text"] + ("   (replaced by a later one)" if r["replaced"] else ""), r["replaced"])
+        self.buff_scroll.sized(width, y + S(8))
 
     def _buffs_fill(self):
         """Show the build's buffs (after opening a build, or a change)."""
@@ -1325,47 +1369,35 @@ class App:
         self.buff_hint.configure(text="Tick the buffs that are on." +
                                  (f" Your Use Magic Device: {SP.umd(nums)}" if nums else ""))
         self.pet_rows = CP.buff_rows(self.data, self.build, nums)
-        self.buff_usable = set()
-        for name, (v, cb, needs) in self.buff_vars.items():
-            v.set(name in ticked)
+        self.buff_info = {}
+        for name, (_, _, needs) in BF.BUFFS.items():
             ok = not needs or needs in feats
-            if ok:
-                self.buff_usable.add(name)
-            cb.configure(state="normal" if ok else "disabled")
-            txt = BF.describe(name, cl, lv, feats | classes)
-            if name in ticked and name not in act:
+            txt, replaced = BF.describe(name, cl, lv, feats | classes), name in ticked and name not in act
+            if replaced:
                 txt += "   (replaced by a later one)"
             elif not ok:
                 txt = f"needs {needs}"
-            self.buff_desc[name].configure(text=txt, fg=WARN if "replaced" in txt else DIM)
             kind, short, _ = SP.source(self.data, nums, name, needs) if nums else ("", "", "")
-            self.buff_src[name].configure(text=short, fg=OK if kind == "own" else DIM)
-        for w in self.custom_box.winfo_children():
-            w.destroy()
-        for i, entry in enumerate(st.get("custom") or []):
-            row = tk.Frame(self.custom_box, bg=PANEL)
-            row.pack(fill="x")
-            v = tk.BooleanVar(value=entry.get("on", True))
-            tk.Checkbutton(row, text=entry.get("name") or "Custom buff", variable=v, bg=PANEL, fg=TEXT, selectcolor=BG,
-                           activebackground=PANEL, activeforeground=TEXT, font=self.font, anchor="w", width=24,
-                           command=lambda i=i, v=v: self._custom_toggle(i, v)).pack(side="left")
-            it = BF.custom_item(entry)
-            self.label(row, self._custom_summary(it), DIM, self.small, anchor="w").pack(side="left")
-            self.button(row, "Edit", lambda i=i: CustomBuff(self, i)).pack(side="right")
+            self.buff_info[name] = {"on": name in ticked, "ok": ok, "text": txt, "replaced": replaced, "from": short, "own": kind == "own"}
         self._buff_filling = False
         self._buffs_layout()
 
-    def _buff_ticked(self, name, var):
+    def _buff_ticked(self, name):
         st = self.build.buffs
-        act = [BF.RENAMED.get(x, x) for x in st.get("active", [])]
-        act = [x for x in act if x != name]
-        if var.get():
+        was = [BF.RENAMED.get(x, x) for x in st.get("active", [])]
+        act = [x for x in was if x != name]
+        if name not in was:
             act.append(name)                  # ticked last = cast last
         st["active"] = act
         self.mark_dirty()
 
-    def _custom_toggle(self, i, v):
-        self.build.buffs.setdefault("custom", [])[i]["on"] = bool(v.get())
+    def _pet_ticked(self, name, on):
+        CP.tick(self.build, name, on)
+        self.mark_dirty()
+
+    def _custom_toggle(self, i):
+        entry = self.build.buffs["custom"][i]
+        entry["on"] = not entry.get("on", True)
         self.mark_dirty()
 
     @staticmethod
@@ -1912,9 +1944,15 @@ class App:
                 row.columnconfigure(i, weight=1)
                 self.label(row, val, ACCENT, self.bold).grid(row=0, column=i, sticky="w")
                 self.label(row, cap, DIM, self.small).grid(row=1, column=i, sticky="w")
+        if card["foes"]:
+            foes = tk.Frame(f, bg=BG)
+            foes.pack(fill="x", padx=6, pady=(4, 0))
+            for r, (who, seq, dmg) in enumerate(card["foes"]):
+                for c, (words, colour) in enumerate(((who, DIM), (seq, ACCENT), (f"{dmg} damage", ACCENT))):
+                    self.label(foes, words, colour, self.small).grid(row=r, column=c, sticky="w", padx=(0, 14))
         say = f"Level {card['level']}" + (f", {card['training']}" if card["training"] else "") + "."
         self.label(f, say, DIM, self.small).pack(anchor="w", padx=6, pady=(2, 0))
-        on = self.label(f, card["buffs"], DIM, self.small, anchor="w", justify="left")
+        on = self.label(f, card["buffs"] + ("\n" + card["foe_note"] if card["foe_note"] else ""), DIM, self.small, anchor="w", justify="left")
         on.pack(fill="x", padx=6, pady=(0, 0 if card["warning"] else 6))
         on.bind("<Configure>", lambda e: on.configure(wraplength=max(100, e.width - 4)))
         if card["warning"]:
@@ -2406,7 +2444,7 @@ class App:
         if sel and self.skill_tree.exists(sel[0]):
             self.skill_tree.selection_set(sel[0])
         self.draw_numbers(p)
-        if hasattr(self, "buff_vars"):
+        if hasattr(self, "buff_info"):
             self._buffs_fill()
         if hasattr(self, "spell_tree"):
             self._spells_fill()
