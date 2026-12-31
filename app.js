@@ -9,10 +9,11 @@ const DEVICE = touch ? "phone" : "computer", TAP = touch ? "Tap" : "Click";
 const MARK = { error: "✗", warning: "!", info: "i" };
 
 // ---------------------------------------------------------------- themes (themes.py; Dark is style.css's own)
-const THEMES = {"Dark":{"about":"Build Buddy's own: charcoal with teal.","light":false,"vars":{"--bg":"#1b1c1e","--panel":"#26282b","--text":"#dcdde0","--dim":"#8c9099","--edge":"#373a3f","--on":"#454950","--error":"#ff5c8a","--warn":"#ffd166","--ok":"#7bd88f","--info":"#6fb3ff","--accent":"#6cc5bc","--on-accent":"#1b1c1e"}},"Ember":{"about":"Charcoal with orange, Build Buddy's first look.","light":false,"vars":{"--bg":"#1b1c1e","--panel":"#26282b","--text":"#dcdde0","--dim":"#8c9099","--edge":"#373a3f","--on":"#454950","--error":"#ff5c8a","--warn":"#ffd166","--ok":"#7bd88f","--info":"#6fb3ff","--accent":"#f2a541","--on-accent":"#1b1c1e"}},"Arcane":{"about":"Deep indigo with violet.","light":false,"vars":{"--bg":"#16172a","--panel":"#212342","--text":"#dcdcf0","--dim":"#a3a6c8","--edge":"#33365e","--on":"#44477a","--error":"#ff6b95","--warn":"#ffd166","--ok":"#7bd88f","--info":"#7fbcff","--accent":"#b197fc","--on-accent":"#16172a"}},"Moonlit steel":{"about":"Blue-grey steel with teal.","light":false,"vars":{"--bg":"#141b22","--panel":"#1e2833","--text":"#d8e2ea","--dim":"#99a8b6","--edge":"#2e3b49","--on":"#3d4d5e","--error":"#ff6b95","--warn":"#ffd166","--ok":"#7bd88f","--info":"#8fb8ff","--accent":"#4fc3c9","--on-accent":"#0e2a2c"}},"Woodland":{"about":"Forest green with brass.","light":false,"vars":{"--bg":"#151b17","--panel":"#1f2a22","--text":"#dde5dc","--dim":"#9dab9d","--edge":"#2f3d33","--on":"#3e5043","--error":"#ff6b95","--warn":"#ffd166","--ok":"#8fdf9a","--info":"#8fd0ff","--accent":"#d4bc6f","--on-accent":"#2a2410"}},"Parchment":{"about":"Light: cream page, ink text, wine red.","light":true,"vars":{"--bg":"#f3ead6","--panel":"#fffaf0","--text":"#2f251b","--dim":"#65574a","--edge":"#e6d9bd","--on":"#d6c6a3","--error":"#b3261e","--warn":"#805400","--ok":"#2c6e30","--info":"#1f5aa0","--accent":"#7a2e3a","--on-accent":"#fff6ee"}}};
+const THEMES = {"Dark":{"about":"Build Buddy's own: charcoal with teal.","light":false,"vars":{"--bg":"#1b1c1e","--panel":"#26282b","--text":"#dcdde0","--dim":"#8c9099","--edge":"#373a3f","--on":"#454950","--error":"#ff5c8a","--warn":"#ffd166","--ok":"#7bd88f","--info":"#6fb3ff","--accent":"#6cc5bc","--on-accent":"#1b1c1e","--line-a":"#3f8ff0","--line-b":"#d9822b"}},"Ember":{"about":"Charcoal with orange, Build Buddy's first look.","light":false,"vars":{"--bg":"#1b1c1e","--panel":"#26282b","--text":"#dcdde0","--dim":"#8c9099","--edge":"#373a3f","--on":"#454950","--error":"#ff5c8a","--warn":"#ffd166","--ok":"#7bd88f","--info":"#6fb3ff","--accent":"#f2a541","--on-accent":"#1b1c1e","--line-a":"#3f8ff0","--line-b":"#d9822b"}},"Arcane":{"about":"Deep indigo with violet.","light":false,"vars":{"--bg":"#16172a","--panel":"#212342","--text":"#dcdcf0","--dim":"#a3a6c8","--edge":"#33365e","--on":"#44477a","--error":"#ff6b95","--warn":"#ffd166","--ok":"#7bd88f","--info":"#7fbcff","--accent":"#b197fc","--on-accent":"#16172a","--line-a":"#3f8ff0","--line-b":"#d9822b"}},"Moonlit steel":{"about":"Blue-grey steel with teal.","light":false,"vars":{"--bg":"#141b22","--panel":"#1e2833","--text":"#d8e2ea","--dim":"#99a8b6","--edge":"#2e3b49","--on":"#3d4d5e","--error":"#ff6b95","--warn":"#ffd166","--ok":"#7bd88f","--info":"#8fb8ff","--accent":"#4fc3c9","--on-accent":"#0e2a2c","--line-a":"#3f8ff0","--line-b":"#d9822b"}},"Woodland":{"about":"Forest green with brass.","light":false,"vars":{"--bg":"#151b17","--panel":"#1f2a22","--text":"#dde5dc","--dim":"#9dab9d","--edge":"#2f3d33","--on":"#3e5043","--error":"#ff6b95","--warn":"#ffd166","--ok":"#8fdf9a","--info":"#8fd0ff","--accent":"#d4bc6f","--on-accent":"#2a2410","--line-a":"#3f8ff0","--line-b":"#d9822b"}},"Parchment":{"about":"Light: cream page, ink text, wine red.","light":true,"vars":{"--bg":"#f3ead6","--panel":"#fffaf0","--text":"#2f251b","--dim":"#65574a","--edge":"#e6d9bd","--on":"#d6c6a3","--error":"#b3261e","--warn":"#805400","--ok":"#2c6e30","--info":"#1f5aa0","--accent":"#7a2e3a","--on-accent":"#fff6ee","--line-a":"#1f5aa0","--line-b":"#b8590a"}}};
 const AUTO = "Match my phone";          // the saved name; shown with the device's own word
 function applyTheme(pick) {
   const name = pick === AUTO ? (matchMedia("(prefers-color-scheme: light)").matches ? "Parchment" : "Dark") : pick;
+  shownTheme = THEMES[name] ? name : "Dark";
   const t = THEMES[name] && name !== "Dark" ? THEMES[name] : null, root = document.documentElement.style;
   for (const k of Object.keys(THEMES.Dark.vars)) root.removeProperty(k);
   if (t) for (const [k, v] of Object.entries(t.vars)) root.setProperty(k, v);
@@ -20,13 +21,16 @@ function applyTheme(pick) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = t ? t.vars["--bg"] : THEMES.Dark.vars["--bg"];
 }
+let shownTheme = "Dark";
 const theme = () => localStorage.getItem("bb.theme") || "Dark";
 applyTheme(theme());
-matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme() === AUTO) applyTheme(AUTO); });
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (theme() === AUTO) { applyTheme(AUTO); recolour(); } });
 function themePicker() {
   const list = [...Object.entries(THEMES).map(([n, t]) => [n, `${n}: ${t.about}`]), [AUTO, `Match my ${DEVICE}: Dark or Parchment, with your ${DEVICE}'s light or dark setting`]];
-  return select("Theme", theme(), list, v => { localStorage.setItem("bb.theme", v); applyTheme(v); });
+  return select("Theme", theme(), list, v => { localStorage.setItem("bb.theme", v); applyTheme(v); recolour(); });
 }
+/** The class rows' colours belong to a theme: draw them again. */
+const recolour = () => { if (tab === "levels" && head.name != null) run(() => redraw()); };
 
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -44,7 +48,7 @@ function h(tag, props, ...kids) {
 // ---------------------------------------------------------------- Python
 /** Start a Python of its own: {ready, ask(name, ...args), stop()}. said(text) hears what it's busy with. */
 function startPython(said) {
-  const worker = new Worker("worker.js?v=9c3fdcbf439c", { type: "module" });
+  const worker = new Worker("worker.js?v=bc57c017cbac", { type: "module" });
   const waiting = new Map();
   let asked = 0;
   const ready = new Promise((ok, fail) => {
@@ -70,7 +74,7 @@ const { ready: python, ask } = startPython(text => { const s = $("step"); if (s)
 
 // What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
 // Only for the same version of Build Buddy and the same build; every change throws it away first.
-const VERSION = "9c3fdcbf439c";
+const VERSION = "bc57c017cbac";
 let views = null;
 const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
 let viewJob;
@@ -78,7 +82,7 @@ function keepViews() {
   clearTimeout(viewJob);
   viewJob = setTimeout(() => run(async () => {
     const kept = {};
-    for (const name of ["head", "problems", ...Object.keys(TABS)]) kept[name] = await ask(name);
+    for (const name of ["head", "problems", "next", "colours", ...Object.keys(TABS)]) kept[name] = await ask(name);
     try { localStorage.setItem("bb.views", JSON.stringify({ version: VERSION, id: current, views: kept })); } catch (e) { /* no room: it only starts slower */ }
   }), 1200);
 }
@@ -155,8 +159,8 @@ async function drawHead() {
   $("classes").textContent = head.classes || "No classes yet";
   $("undo").disabled = !!views || !head.undo;
   $("redo").disabled = !!views || !head.redo;
-  document.querySelector("[data-tab=spells]").hidden = !head.casts;
-  document.querySelector("[data-tab=numbers]").hidden = big.matches;          // they're at the side
+  document.querySelector("#nav [data-tab=spells]").hidden = !head.casts;
+  document.querySelector("#nav [data-tab=numbers]").hidden = big.matches;          // they're at the side
   if (tab === "spells" && !head.casts) tab = "character";
   if (tab === "numbers" && big.matches) tab = "levels";
   const p = $("problems");
@@ -392,16 +396,17 @@ async function drawCharacter() {
   const name = h("input", { value: head.name, maxlength: 80, onchange: () => edit("set", "name", name.value) });
   const notes = h("textarea", { rows: 5, value: c.notes, onchange: () => edit("set", "notes", notes.value) });
   const [used, all] = c.points;
-  return [cols([h("label", { class: "field" }, h("span", {}, "Build name"), name), c.fields.map(field),
-    h("div", { class: "field" }, h("span", {}, "Deity"),
+  return [await nextLine(), cols([h("label", { class: "field" }, h("span", {}, "Build name"), name),
+    c.fields.map(f => h("div", { "data-at": f.key }, field(f))),
+    h("div", { class: "field", "data-at": "deity" }, h("span", {}, "Deity"),
       h("button", { class: "row", onclick: () => run(pickDeity) },
         h("span", { class: "grow" }, c.deity.name || "Choose…", c.deity.info && h("small", {}, c.deity.info)), "›"))],
-    [h("h2", {}, "Abilities", h("span", { class: used > all ? "error" : used < all ? "warning" : "ok" }, `${used} of ${all} points`)),
+    [h("h2", { "data-at": "abilities" }, "Abilities", h("span", { class: used > all ? "error" : used < all ? "warning" : "ok" }, `${used} of ${all} points`)),
     c.abilities.map(a => h("div", { class: "row" }, h("b", { class: "lv" }, a.name),
       h("span", { class: "grow" }, h("b", {}, `${a.end} (${a.mod < 0 ? "" : "+"}${a.mod})`), h("small", {}, `starts at ${a.start}, costs ${a.cost}`)),
       stepper(a.buy, a.name, v => edit("bump", a.name, v - a.buy), 8, 18))),
     h("p", { class: "dim small" }, "The big number is at level 30, before gear and buffs."),
-    h("h2", {}, "Gifts"), c.gift_warning && h("p", { class: "error" }, c.gift_warning), c.gifts.map(field),
+    h("h2", { "data-at": "gifts" }, "Gifts"), c.gift_warning && h("p", { class: "error" }, c.gift_warning), c.gifts.map(field),
     h("h2", {}, "Notes"), notes])];
 }
 
@@ -415,12 +420,41 @@ const pickDeity = async () => {
 };
 
 // ---------------------------------------------------------------- Levels
+// Each class's rows in its own soft colour (classcolours.py works them out); the switch is kept on this device.
+const coloured = () => localStorage.getItem("bb.classcolours") !== "off";
+const square = c => h("span", { class: "square", style: "background:" + c, "aria-hidden": "true" });
+
+const openColour = cls => sheet(async () => {
+  const { classes, palette } = await ask("colours"), c = classes.find(x => x.name === cls);
+  if (!c) return { title: cls, body: h("p", { class: "dim" }, "This class isn't in the build any more.") };
+  const pick = v => { if (v) localStorage.removeItem("bb.classcolours"); edit("colour", cls, v); };
+  const own = h("input", { type: "color", value: c.colour, "aria-label": "A colour of your own", onchange: () => pick(own.value) });
+  const show = h("input", { type: "checkbox", onchange: () => { localStorage.setItem("bb.classcolours", show.checked ? "on" : "off"); run(() => redraw()); } });
+  show.checked = coloured();
+  return { title: `${cls}'s colour`, body: [h("p", { class: "dim small" }, "It's saved with the build. The rows get a soft shade of it."),
+    h("div", { class: "swatches" }, palette.map(([name, v]) => h("button", { style: "background:" + v, title: name, "aria-label": name,
+      "aria-pressed": String(v === c.colour), onclick: () => pick(v) }))),
+    h("label", { class: "tick" }, own, h("span", {}, "Or a colour of your own")),
+    c.picked && h("div", { class: "buttons" }, h("button", { onclick: () => pick(null) }, "Let Build Buddy pick")),
+    h("label", { class: "tick" }, show, h("span", {}, "Show class colours"))] };
+});
+
 async function drawLevels() {
-  return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide")), (await read("levels")).map(l => h("button", { class: "row", "data-row": "level " + l.lv, onclick: () => run(() => openLevel(l.lv)) },
+  const { classes } = await read("colours"), on = coloured(), tint = {};
+  if (on) for (const c of classes) tint[c.name] = c.tint[shownTheme];
+  const top = h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide"),
+    classes.map(c => h("button", { class: "class", title: "Change its colour", onclick: () => run(() => openColour(c.name)) }, on && square(c.colour), `${c.name} ${c.n}`)));
+  // the row opens the level; an empty feat slot in it goes straight to the picker (and with a mouse, a picked feat too)
+  const slot = (l, s) => s.feat && (!big.matches || !s.ask) ? s.feat
+    : h("button", { class: s.feat ? "feat" : "feat ask", title: s.feat ? "Change this feat" : null, onclick: () => run(() => pickFeat(l.lv, s)) }, s.feat || s.ask);
+  const open = l => run(() => openLevel(l.lv));
+  return [await nextLine(), top, (await read("levels")).map(l => h("div", { class: "row level" + (tint[l.cls] ? " tint" : ""), style: tint[l.cls] && "--tint:" + tint[l.cls], "data-row": "level " + l.lv,
+    onclick: e => e.target.closest("button") || open(l) },
     h("span", { class: "lv" }, String(l.lv)),
-    h("span", { class: "grow" }, l.class ? h("b", {}, l.class) : h("span", { class: "dim" }, "Pick a class"),
-      l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.feats,
-        l.open && `${l.open} feat${l.open > 1 ? "s" : ""} to pick`].filter(Boolean).join(" · "))),
+    h("span", { class: "grow" }, h("button", { class: "name" + (l.class ? "" : " dim"), "aria-label": `Level ${l.lv}, ${l.class || "pick a class"}`, onclick: () => open(l) }, l.class || "Pick a class"),
+      l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.slots.filter(s => s.feat).map(s => slot(l, s))]
+        .filter(Boolean).flatMap((x, i) => i ? [" · ", x] : [x]))),
+    l.slots.some(s => !s.feat) && h("span", { class: "asks" }, l.slots.filter(s => !s.feat).map(s => slot(l, s))),
     h("span", { class: "mark " + l.mark }, MARK[l.mark] || (l.class ? "" : "›"))))];
 }
 
@@ -454,20 +488,68 @@ async function openLevel(lv) {
   });
 }
 
+/** Choose a feat for a slot. Beside the list on a wide sheet, under the feat you tap on a narrow one: what it does. */
 const pickFeat = async (lv, slot) => {
-  const find = finder((q, all) => ask("feats", lv, slot.key, q, all), f => h("button", { class: "row", onclick: () => run(() => showFeat(lv, slot, f.id)) },
-    h("span", { class: "grow" + (f.bad.length ? " dim" : f.warn ? " warning" : "") }, f.name, f.bad.length > 0 && h("small", {}, f.bad.join("; "))), "›"),
-  "Search feats", "Show feats I can't take here");
-  await find.ready;
-  await sheet(() => ({ title: `Level ${lv}: ${slot.label}`, body: find.body }), { live: false });
+  const kept = { groups: true, all: false, text: true, ...JSON.parse(localStorage.getItem("bb.feats") || "{}") };
+  const list = h("div", { class: "list" }), about = h("div", { class: "card about" }), box = h("div", { class: "feats" }, list, about);
+  const q = h("input", { type: "search", placeholder: "Search feats", "aria-label": "Search feats", autocomplete: "off" });
+  const shut = new Set(), known = new Map();
+  let job, turn = 0, more = false, open = null, pointed = null, chosen = null;
+  const wide = () => box.classList.contains("side");
+  new ResizeObserver(() => { if (box.classList.toggle("side", box.clientWidth >= 520)) { open?.box.remove(); open = null; } }).observe(box);
+  const know = async id => { if (!known.has(id)) known.set(id, await ask("feat", lv, slot.key, id)); return known.get(id); };
+  const take = id => { history.go(-1); edit("feat", lv, slot.key, id); };
+  const words = (f, button) => {
+    const rest = h("p", { class: "feattext small", hidden: f.short && !more }, f.text);
+    const link = f.short && h("button", { class: "link", onclick: () => { more = !more; rest.hidden = !more; link.textContent = more ? "Less" : "More…"; } }, more ? "Less" : "More…");
+    return [f.why.map(x => h("p", { class: (f.can ? "warning" : "error") + " small" }, x)), f.short && h("p", {}, f.short),
+      h("p", { class: "dim small" }, "Needs: " + f.requires), link, rest, button && h("button", { class: "main", onclick: () => take(f.id) }, "Take " + f.name)].flat().filter(Boolean);
+  };
+  const panel = async (id, button) => {
+    pointed = id;
+    const f = await know(id);
+    if (pointed === id) about.replaceChildren(h("h2", {}, f.name), ...words(f, button));
+  };
+  const point = r => { if (wide() && kept.text && matchMedia("(hover: hover)").matches && pointed !== r.id) run(() => panel(r.id, r.id === chosen)); };
+  const tap = (r, line) => run(async () => {
+    if (!kept.text) return take(r.id);
+    if (wide()) {
+      chosen = r.id;
+      for (const x of list.querySelectorAll(".row.on")) x.classList.remove("on");
+      line.classList.add("on");
+      return panel(r.id, true);
+    }
+    const again = open?.id === r.id;
+    open?.box.remove();
+    open?.line.setAttribute("aria-expanded", "false");
+    open = null;
+    if (again) return;
+    const f = await know(r.id);
+    open = { id: r.id, line, box: h("div", { class: "card about" }, words(f, true)) };
+    line.setAttribute("aria-expanded", "true");
+    line.after(open.box);
+    open.box.scrollIntoView({ block: "nearest" });
+  });
+  const row = r => { const b = h("button", { class: "row" + (r.id === chosen ? " on" : ""), onclick: () => tap(r, b), onmouseenter: () => point(r) },
+    h("span", { class: "grow" + (!r.can ? " dim" : r.warn ? " warning" : "") }, r.label, !r.can && h("small", {}, r.why.join("; ")))); return b; };
+  const fold = (name, title, rows, start) => h("details", { class: "fold", open: shut.has(name) !== start, ontoggle: e => (e.target.open === start ? shut.delete(name) : shut.add(name)) },
+    h("summary", {}, title), h("div", {}, rows));
+  const draw = rows => rows.map(r => r.family ? fold("family " + r.family, h("span", { class: r.can ? "" : "dim" }, r.family, h("span", { class: "dim small" }, ` (${r.rows.length} to choose from)`)), r.rows.map(row), false) : row(r));
+  const go = async () => {
+    const mine = ++turn, got = await ask("feats", lv, slot.key, q.value, kept.all, kept.groups);
+    if (mine !== turn) return;
+    open = null;
+    about.hidden = !kept.text;
+    list.replaceChildren(...(got.length ? got.flatMap(g => g.group ? [fold("group " + g.group, h("b", {}, g.group), draw(g.rows), true)] : draw(g.rows))
+      : [h("p", { class: "dim" }, q.value ? "Nothing found." : "No feat fits here yet.")]));
+  };
+  q.addEventListener("input", () => { clearTimeout(job); job = setTimeout(() => run(go), 150); });
+  const tick = (key, label) => { const x = h("input", { type: "checkbox", onchange: () => { kept[key] = x.checked; localStorage.setItem("bb.feats", JSON.stringify(kept)); run(go); } });
+    x.checked = kept[key]; return h("label", { class: "tick" }, x, label); };
+  about.append(h("p", { class: "dim" }, "Point at a feat to see what it does, and click it to pick it."));
+  await go();
+  await sheet(s => ({ title: (s.row = "level " + lv, `Level ${lv}: ${slot.label}`), body: [q, h("div", { class: "ticks" }, tick("groups", "In groups"), tick("all", "Also feats I can't take here"), tick("text", "Descriptions")), box] }), { live: false });
 };
-
-async function showFeat(lv, slot, id) {
-  const f = await ask("feat", lv, slot.key, id);
-  await sheet(() => ({ title: f.name, body: [f.why.map(x => h("p", { class: "error small" }, x)),
-    h("p", {}, h("b", {}, "Requires: "), f.requires), h("p", { class: "feattext" }, f.text)],
-  foot: [h("button", { class: "main", onclick: () => { history.go(-2); edit("feat", lv, slot.key, id); } }, "Take this feat")] }), { live: false });
-}
 
 // ---------------------------------------------------------------- Skills
 async function drawSkills() {
@@ -721,12 +803,38 @@ function wearSet(name, kept) {
   if (kept || confirm(`What you're wearing now isn't kept as a set.\n\nWear "${name}" anyway? Undo brings your gear back.`)) edit("wear_set", name);
 }
 
+// ---------------------------------------------------------------- animal companions (companions.py)
+const openCompanions = () => sheet(async () => {
+  const c = await ask("companions");
+  if (!c.rows.length) return { title: "Animal companions", body: [h("p", { class: "dim" }, "Animal companions are for Druids, and Rangers from level 4.")] };
+  const s = c.setup, set = x => edit("companion", x);
+  const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => change(x.checked) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
+  const number = (label, key) => { const x = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: s[key], onchange: () => set({ [key]: +x.value || s[key] }) }); return h("label", { class: "field" }, h("span", {}, label), x); };
+  return { title: "Animal companions", body: [
+    h("p", { class: "dim small" }, c.about), c.warning && h("p", { class: "warning small" }, c.warning),
+    h("div", { class: "card" }, c.best.map(([job, who, why]) => h("p", {}, h("b", {}, job + ": "), who, h("span", { class: "dim" }, ", " + why)))),
+    c.tokens[0] > 0 && select("Training", s.style, c.styles, v => set({ style: v })),
+    c.tokens[0] > 0 && s.style !== c.own && c.training.length > 0 && h("p", { class: "dim small" }, c.training.join(", ")),
+    c.tokens[0] > 0 && s.style === c.own && [false, true].map(epic => c.tokens[+epic] > 0 && h("details", { open: true }, h("summary", {}, `${epic ? "Epic training" : "Training"}: pick ${c.tokens[+epic]}`),
+      c.feats.filter(f => f[1] === epic).map(([n, , cat, text]) => { const full = c.feats.filter(f => f[1] === epic && c.training.includes(f[0])).length >= c.tokens[+epic];
+        return tick(c.training.includes(n), `${n}${cat ? ` (${cat})` : ""}: ${text}`, on => on && full ? (toast("Untick one first."), run(() => redraw())) : set({ own: on ? [...c.training, n] : c.training.filter(x => x !== n) })); }))),
+    number("Target's AC", "ac"), number("Attack bonus of who's hitting it", "ab"),
+    tick(s.flank, "It's flanking (sneak attacks count)", v => set({ flank: v })),
+    c.beast ? select("Fighting", s.foe, c.foes, v => set({ foe: v })) : h("p", { class: "dim small" }, "Only a Beast-Master's companion gets a bonus against marked and favored enemies."),
+    h("h2", {}, "All nine, most damage first"),
+    h("div", { class: "card cmps" }, h("div", { class: "cmp dim" }, ["", "Damage", "Lasts", "AC"].map(x => h("span", {}, x))),
+      c.rows.map(r => h("details", {}, h("summary", { class: "cmp" }, [r.name, r.damage, r.lasts, String(r.ac)].map(x => h("span", {}, x))),
+        h("div", { class: "dim small" }, r.lines.map(([a, b]) => h("p", {}, h("b", {}, a + ": "), b)))))),
+    h("p", { class: "dim small" }, `${TAP} an animal for its numbers. ${c.lasts}`), h("p", { class: "dim small" }, c.notes)],
+  foot: [h("button", { class: "main", onclick: back }, "Done")] };
+});
+
 // ---------------------------------------------------------------- Compare
 let compared = null;            // what it was last compared with, to change something and look again
-let onlyDiffers = true;
+let onlyDiffers = true, graphOpen = false;
 async function openCompare(source) {
   if (source) compared = source;
-  let mode = null, mine = false;
+  let mode = null, mine = false, sneak = false;
   await sheet(async s => {
     const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
     const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
@@ -741,7 +849,7 @@ async function openCompare(source) {
         h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openCompendium((key, i) => choose([key, i]))) }, "From the Compendium"),
           openFile("Open a file", build => choose(["build", build])))] };
     }
-    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine);
+    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak);
     const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => run(() => { change(x.checked); return s.draw(); }) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
     const sections = c.sections.map(x => ({ ...x, rows: x.rows.filter(r => !(onlyDiffers && r.same)) })).filter(x => x.rows.length);
     return { title: "Compare", body: [
@@ -750,6 +858,7 @@ async function openCompare(source) {
       compared[0] !== "set" && tick(mine, "Same gear and buffs on both (yours)", v => { mine = v; mode = null; }),
       tick(onlyDiffers, "Only what differs", v => { onlyDiffers = v; }),
       c.say && h("p", { class: "warning small" }, c.say),
+      c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })),
       sections.length > 0 && h("p", { class: "dim small" }, `Green: the other one is higher. Red: it's lower. ${TAP} a line to see where the difference comes from.`),
       c.sections.length > 0 && !sections.length && h("p", {}, "No differences."),
       sections.map(x => [h("h2", {}, x.title), h("div", { class: "card cmps" },
@@ -757,6 +866,36 @@ async function openCompare(source) {
     foot: c.sections.length > 0 && [h("button", { onclick: () => copyText(c.text[+onlyDiffers], "Copied: paste it where you like.") }, "Copy as text"),
       compared[0] === "set" && !c.worn && h("button", { class: "main", onclick: () => run(async () => wearSet(compared[1], (await ask("gear_sets")).kept)) }, "Wear this set")] };
   });
+}
+/** Damage a round against every AC, as two lines (compare.py's graph()). more: what to tick under it. */
+function damageGraph(g, names, more) {
+  const draw = (tag, props, ...kids) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
+  const W = big.matches ? 760 : 360, H = big.matches ? 300 : 240, L = 36, R = 12, T = 10, B = 40, acs = g.acs, first = acs[0], last = acs[acs.length - 1], top = g.ticks[g.ticks.length - 1];
+  const X = ac => L + (ac - first) / (last - first) * (W - L - R), Y = v => H - B - v / top * (H - T - B);
+  const lines = [["a", g.a], ["b", g.b]].filter(([, y]) => y), at = draw("g", {});
+  const read = h("p", { class: "small dim" }, `${TAP} the graph to see the numbers at one AC.`);
+  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "img", "aria-label": "Average damage a round against each AC. " + g.say },
+    ...g.ticks.flatMap(t => [draw("line", { class: "grid", x1: L, x2: W - R, y1: Y(t), y2: Y(t) }), draw("text", { x: L - 6, y: Y(t) + 4, "text-anchor": "end" }, String(t))]),
+    ...acs.filter((_, i) => i % 10 === 0).map(ac => draw("text", { x: X(ac), y: H - B + 17, "text-anchor": "middle" }, String(ac))),
+    draw("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, "Target's AC (up the side: damage a round)"),
+    ...lines.map(([k, y]) => draw("polyline", { class: k, points: y.map((v, i) => `${X(acs[i])},${Y(v)}`).join(" ") })), at);
+  const point = e => {
+    const box = svg.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * W;
+    const i = Math.max(0, Math.min(acs.length - 1, Math.round((x - L) / (W - L - R) * (last - first))));
+    at.replaceChildren(draw("line", { class: "at", x1: X(acs[i]), x2: X(acs[i]), y1: T, y2: H - B }), ...lines.map(([k, y]) => draw("circle", { class: k, cx: X(acs[i]), cy: Y(y[i]), r: 5 })));
+    read.textContent = `Against AC ${acs[i]}: ${lines.map(([k, y]) => `${k === "a" ? "yours" : "the other one"} ${Math.round(y[i])}`).join(", ")} damage a round`;
+    read.className = "small";
+  };
+  svg.addEventListener("pointermove", point);
+  svg.addEventListener("pointerdown", point);
+  const key = (k, i) => h("div", { class: "key" }, draw("svg", { viewBox: "0 0 30 10" }, draw("line", { class: k, x1: 0, x2: 30, y1: 5, y2: 5 })), h("span", {}, `${names[i]}: ${g.weapons[i]}`));
+  const some = acs.map((_, i) => i).filter(i => i % 10 === 0), line = (name, y) => h("tr", {}, h("th", {}, name), some.map(i => h("td", {}, y ? String(Math.round(y[i])) : "–")));
+  const box = h("details", { ontoggle: () => { graphOpen = box.open; } }, h("summary", {}, h("b", {}, "Damage graph"), h("small", {}, "Damage a round against every AC, and who does more where")),
+    h("div", {}, key("a", 0), key("b", 1), h("p", {}, g.say), g.guess && h("p", { class: "warning small" }, g.guess), svg, read, more,
+      h("table", { class: "nums" }, h("thead", {}, h("tr", {}, h("th", {}, "AC"), some.map(i => h("th", {}, String(acs[i]))))), h("tbody", {}, line("Yours", g.a), line("Other", g.b))),
+      h("p", { class: "dim small" }, g.note)));
+  box.open = graphOpen;
+  return box;
 }
 function compareRow(r) {
   const side = x => h("span", {}, x || "–"), diff = r.diff !== 0 && h("span", { class: r.diff > 0 ? "ok" : "error" }, (r.diff > 0 ? "+" : "") + r.diff);
@@ -861,22 +1000,27 @@ async function drawBuffs() {
   const cl = h("input", { type: "number", inputmode: "numeric", min: 1, max: 40, value: b.cl, placeholder: String(b.auto), onchange: () => edit("buff_level", cl.value) });
   const mine = h("input", { type: "checkbox", onchange: () => run(() => { onlyMine = mine.checked; return redraw(); }) });
   mine.checked = onlyMine;
+  const tickRow = (r, what) => {
+    const box = h("input", { type: "checkbox", disabled: r.can === false && !r.on, onchange: () => edit(what, r.name, box.checked) });
+    box.checked = r.on;
+    return h("label", { class: "tick" }, box, h("span", {}, r.label || r.name, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
+      h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
+  };
+  const petOn = b.companion.filter(r => r.on && !r.replaced), petKey = "Animal companion buffs";
   return [h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
     h("label", { class: "tick" }, mine, "Only what this build can cast or use"),
     cols(b.groups.map(g => {
       const rows = g.rows.filter(r => r.on || !onlyMine || (r.can && (r.own || !r.from)));
       const on = g.rows.filter(r => r.on);
       return rows.length > 0 && h("details", { open: opened.has(g.name), ontoggle: remember(g.name) },
-        h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", {}, on.map(r => r.label).join(", "))),
-        h("div", {}, rows.map(r => {
-          const box = h("input", { type: "checkbox", disabled: !r.can && !r.on, onchange: () => edit("buff", r.name, box.checked) });
-          box.checked = r.on;
-          return h("label", { class: "tick" }, box, h("span", {}, r.label, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
-            h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
-        })));
+        h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", { class: "names" }, on.map(r => r.label).join(", "))),
+        h("div", {}, rows.map(r => tickRow(r, "buff"))));
     }),
     [h("details", { open: opened.has("Potions"), ontoggle: remember("Potions") }, h("summary", {}, h("b", {}, "Ability potions"), b.potions.filter(p => p[1]).map(([a, v]) => `${a} +${v}`).join(", ")),
       h("div", {}, b.potions.map(([a, v]) => h("div", { class: "line" }, h("span", { class: "grow" }, a), stepper(v, a, n => edit("potion", a, n), 0, 12))))),
+    b.companion.length > 0 && h("details", { open: opened.has(petKey), ontoggle: remember(petKey) },
+      h("summary", {}, h("b", {}, "Animal companion"), petOn.length ? `${petOn.length} on` : "", petOn.length > 0 && h("small", { class: "names" }, petOn.map(r => r.name).join(", "))),
+      h("div", {}, b.companion.map(r => tickRow(r, "companion_buff")), b.companion_notes.split("\n\n").map(x => h("p", { class: "dim small" }, x)))),
     h("h2", {}, "Custom buffs"),
     b.custom.map((c, i) => {
       const box = h("input", { type: "checkbox", "aria-label": c.name, onchange: () => edit("custom", i, c.name, c.text, box.checked) });
@@ -911,6 +1055,21 @@ let numberLevel = null;
 let numberNewer = false;        // picked after the Enchanter's level: then the Enchanter starts there
 const part = ([what, v]) => /^[+-]?\d+%?$/.test(v) ? h("div", { class: "part" }, h("b", {}, v), h("span", {}, what)) : h("div", { class: "part words" }, what + ": " + v);
 
+/** The animal companion's card: pick yours, see its numbers, or fold it away (remembered on this device). */
+function petCard(c) {
+  if (!c) return null;
+  const folded = localStorage.getItem("bb.petcard") === "folded";
+  return h("details", { class: "pet", open: !folded, ontoggle: e => localStorage.setItem("bb.petcard", e.target.open ? "open" : "folded") },
+    h("summary", {}, h("b", {}, "Animal companion"), h("span", { class: "dim" }, c.animal || `level ${c.level}`)),
+    h("div", {}, select("Yours", c.animal, [["", "Pick yours"], ...c.animals.map(a => [a, a])], v => edit("companion", { animal: v })),
+      c.tiles.length > 0 && h("div", { class: "chips" }, c.tiles.map(([a, b]) => h("div", {}, h("b", {}, b), h("small", {}, a)))),
+      c.foes.map(([who, seq, dmg]) => h("p", { class: "small" }, h("span", { class: "dim" }, `${who}: `), h("b", {}, seq), `, ${dmg} damage`)),
+      h("p", { class: "dim small" }, `Level ${c.level}${c.training ? ", " + c.training : ""}.`),
+      h("p", { class: "dim small" }, c.buffs), c.foe_note && h("p", { class: "dim small" }, c.foe_note),
+      c.warning && h("p", { class: "warning small" }, "Bugged in the game right now: these are its real numbers."),
+      h("button", { onclick: () => run(openCompanions) }, "Compare all nine…")));
+}
+
 async function drawNumbers() {
   const n = await read("numbers", numberLevel);
   if (!n.last) return [h("p", { class: "dim" }, "Pick classes first, on the Levels tab.")];
@@ -919,6 +1078,7 @@ async function drawNumbers() {
   return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; numberNewer = !!v; return redraw(!big.matches); })),
     n.not_worn.map(x => h("p", { class: "error small" }, "Not worn yet: " + x)),
     h("div", { class: "chips" }, n.chips.map(([a, b]) => h("div", {}, h("b", {}, String(b)), h("small", {}, a)))),
+    petCard(n.companion),
     h("div", { class: "buttons" }, h("button", { onclick: () => run(openGoals) }, "Goals"), h("button", { onclick: () => run(() => openRaise("AB")) }, "What could raise this?"),
       h("button", { onclick: () => run(() => openCompare()) }, "Compare")),
     n.blocks.map(block), h("p", { class: "dim small" }, `${TAP} a line to see where its number comes from.`)];
@@ -1098,6 +1258,23 @@ const openProblems = () => sheet(async () => {
 const problemList = all => [all.some(x => x.fix) && h("div", { class: "buttons" }, h("button", { onclick: () => run(openFix) }, "Find me a legal fix")),
   all.map(x => h("button", { class: "row", onclick: () => run(() => x.go ? toTab(x.go) : openLevel(x.lv)) },
     h("span", { class: "lv" }, x.go ? "" : String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text)))];
+/** The "Next" line over Character and Levels: the one thing to do next, and a tap that goes there. */
+const nextLine = async () => {
+  const x = await read("next"), say = { error: `✗ ${x.text}.`, step: `Next: ${x.text[0].toLowerCase()}${x.text.slice(1)}.`,
+    look: `All filled in. Worth a look: ${x.text}.`, done: "✓ Your build is complete, and no problems found." }[x.kind];
+  const there = async () => {
+    if (x.slot) return pickFeat(x.level, x.slot);
+    if (!x.go) return openLevel(x.level);
+    await toTab(x.go);
+    run(() => {                                   // after the tab is drawn: taps run one after another
+      const at = x.go === "character" && document.querySelector(`main [data-at="${x.where}"]`);
+      if (at) { at.scrollIntoView({ block: "center" }); at.classList.add("here"); setTimeout(() => at.classList.remove("here"), 1500); }
+    });
+  };
+  return h("div", { class: "next" }, h("span", { class: "grow" }, h("b", { class: { error: "error", look: "warning", done: "ok" }[x.kind] || "" }, say),
+    x.more > 0 && h("small", {}, `Then ${x.more} more thing${x.more > 1 ? "s" : ""} to do.`)),
+    x.kind !== "done" && h("button", { class: "main", onclick: () => run(there) }, "Take me there"));
+};
 /** Close what's open and show a tab: where a problem that isn't on a level is put right. */
 const toTab = async key => { await closeAll(); go(key); };
 /** What the importer's repairs would change in this build; applied as one change, so Undo puts it all back. */
@@ -1194,10 +1371,11 @@ const outside = (url, text) => h("a", { href: url, target: "_blank", rel: "noope
 const openAbout = () => sheet(() => ({ title: "About Build Buddy", body: [
   h("p", { class: "warning small" }, "This is a test version: keep a copy of builds you care about."),
   h("h2", {}, "Something not right?"),
-  h("p", {}, "Post it in ", outside("https://forum.nwnarelith.com/viewtopic.php?t=51253", "Build Buddy's thread on the Arelith forums"), ", or ", outside(GITHUB + "/issues", "report it on GitHub"), " (needs a free GitHub account). Please send:"),
+  h("p", {}, outside(GITHUB + "/issues", "Report it on GitHub"), " (needs a free GitHub account). Please send:"),
   h("ul", {}, h("li", {}, "your build: Share this build, then Copy a link,"), h("li", {}, "what Build Buddy says, and what the PGCC or the game says, ideally with a screenshot of the character sheet,"),
     h("li", {}, "for an item that isn't read right: its properties text.")),
   h("h2", {}, "The desktop version"), h("p", {}, "For Windows. It opens the same build files. ", outside(GITHUB + "/releases/latest", "Download it from GitHub"), "."),
+  h("h2", {}, "Made with AI"), h("p", {}, "Claude Code, Anthropic's AI coding tool, wrote all of Build Buddy's code. Venassap runs the project: deciding what it should do, and testing it against real characters in the PGCC."),
   h("h2", {}, "Credits"),
   h("p", {}, "Rules and data: Arelith's game files, and the Arelith wiki and its editors. Builds: the Build Compendium Revamped, the Arelith Discord Build Compendium and the builders who wrote them. Item recipes: the Arelith wiki, via Arelith Buddy."),
   h("p", { class: "dim small" }, "Build Buddy is a fan-made planning aid, not an official Arelith tool. The PGCC is the final word on what's legal.")] }), { live: false });

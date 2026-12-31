@@ -1,7 +1,7 @@
 /* The desktop version's colours (bb_style.py): the Dark theme. Other themes (themes.py) are set by app.js. Everything you tap is at least 44px high. */
 :root {
   --bg: #1b1c1e; --panel: #26282b; --text: #dcdde0; --dim: #9a9ea7; --edge: #373a3f; --on: #454950;
-  --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #6cc5bc;
+  --error: #ff5c8a; --warn: #ffd166; --ok: #7bd88f; --info: #6fb3ff; --accent: #6cc5bc; --line-a: #3f8ff0; --line-b: #d9822b;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -61,6 +61,13 @@ a { color: var(--accent); } .dim { color: var(--dim); } .small { font-size: 14px
 .row .grow { flex: 1; min-width: 0; }
 .row small { display: block; color: var(--dim); font-size: 13.5px; }
 .row b { font-weight: 600; }
+.row.tint { background: var(--tint); }
+.row.tint small, .row.tint .lv { color: var(--text); }
+.square { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-width: 360px; margin: 12px 0; }
+.swatches button { padding: 0; }
+.swatches button[aria-pressed=true] { outline: 3px solid var(--text); outline-offset: 2px; }
+input[type=color] { width: 64px; padding: 4px; flex: none; }
 .lv { width: 32px; white-space: nowrap; text-align: right; color: var(--dim); flex: none; }
 .mark { flex: none; width: 16px; text-align: center; font-weight: 700; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
@@ -91,8 +98,39 @@ details > div { padding: 0 12px 10px; }
 .spell > button { min-width: 48px; padding: 6px 8px; margin: 4px 0; }
 .spell .pad { padding: 12px 0; }
 button.pick { width: 100%; border-radius: 0; margin: 0; }
+details[open] > summary .names { display: none; }
+.row.level { cursor: pointer; } .row.level button { background: none; min-height: 0; border-radius: 4px; }
+.level .name { display: block; padding: 0; font-weight: 600; text-align: left; } .level .feat { display: inline; padding: 0; color: inherit; font-size: inherit; text-align: left; }
+.level .asks { display: flex; flex-direction: column; gap: 6px; flex: none; max-width: 45%; }
+.row.level .ask { padding: 8px 10px; min-height: 40px; background: var(--bg); color: var(--accent); border-radius: 8px; font-size: 14px; }
+@media (hover: hover) { .level .feat:hover { text-decoration: underline; } }
+.next { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 12px; background: var(--panel); border-radius: 10px; }
+.next .grow { flex: 1; min-width: 0; } .next b { font-weight: 600; } .next small { display: block; color: var(--dim); } .next button { flex: none; }
+.here { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+.ticks { display: flex; flex-wrap: wrap; gap: 0 18px; } .ticks .tick { align-items: center; }
+.feats > .about { display: none; }
+.feats .fold { background: none; margin: 0; } .feats .fold > div { padding: 0 0 6px; } .feats .fold .fold > div { padding-left: 14px; }
+.feats summary { justify-content: flex-start; flex-wrap: nowrap; padding: 11px 4px; } .feats .fold .fold > summary { padding: 11px 10px; background: var(--panel); border-radius: 8px; }
+.feats summary::before { content: "▸"; color: var(--accent); } .feats [open] > summary::before { content: "▾"; }
+.feats .list > .row, .feats .fold .row { margin: 3px 0; } .feats .row.on { background: var(--on); }
+.about .main { width: 100%; margin: 10px 0 2px; } .about h2 { margin: 0 0 6px; }
+button.link { background: none; color: var(--info); padding: 0; min-height: 36px; }
+.body > .feats { max-width: none; } .feats:not(.side) > .list { max-width: 720px; margin: 0 auto; }
+.feats.side { display: flex; align-items: flex-start; gap: 14px; } .feats.side > * { flex: 1; min-width: 0; }
+.feats.side > .about { display: block; position: sticky; top: 0; margin: 4px 0; max-height: 75vh; overflow-y: auto; }
+.pet summary b::before { content: "▸ "; } .pet[open] summary b::before { content: "▾ "; }
+.pet .chips { grid-template-columns: 1fr 1fr; } .pet .chips div { background: var(--bg); }
 .card { background: var(--panel); border-radius: 8px; padding: 10px 12px; margin: 8px auto; }
 .card .buttons { margin: 8px 0 0; } .card p { margin: 4px 0; }
+.graph { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.graph text { fill: var(--dim); font-size: 13px; } .graph .grid { stroke: var(--edge); } .graph .at { stroke: var(--dim); }
+.graph polyline { fill: none; stroke-width: 2; stroke-linejoin: round; } .graph circle { stroke: var(--panel); stroke-width: 2; }
+.graph .a, .key .a { stroke: var(--line-a); } .graph .b, .key .b { stroke: var(--line-b); stroke-dasharray: 6 4; }
+.graph circle.a { fill: var(--line-a); stroke: var(--panel); } .graph circle.b { fill: var(--line-b); stroke: var(--panel); stroke-dasharray: none; }
+.key { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .key svg { flex: none; width: 30px; height: 10px; stroke-width: 2; }
+.key span { min-width: 0; overflow-wrap: anywhere; }
+.nums { width: 100%; border-collapse: collapse; font-size: 13px; } .nums td, .nums th { text-align: right; padding: 3px 2px; font-weight: normal; }
+.nums th:first-child { text-align: left; } .nums thead { color: var(--dim); }
 .cmps { padding: 2px 12px; }
 .cmps > * + * { border-top: 1px solid var(--edge); }
 .cmps details { margin: 0; border-radius: 0; } .cmps details > div { padding: 0 0 10px; }
