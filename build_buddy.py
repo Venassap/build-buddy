@@ -32,7 +32,7 @@ import bb_style as ST
 import themes
 from bb_style import (APP_NAME, BG, PANEL, TEXT, DIM, READ_OK, HOVER_BG, SELECTED_BG, EDGE, ERROR, WARN, OK, INFO, ACCENT,
                       KIND_COLOR, KIND_MARK, S)
-VERSION = "Alpha 1.10.3"
+VERSION = "Alpha 1.11"
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
@@ -348,6 +348,7 @@ class App:
             w.grid_remove() if simple else w.grid()
         # levels
         self.tree.configure(displaycolumns=("lvl", "class", "feats", "ok") if simple else "#all")
+        self._fit_feats()
         self.tree.heading("feats", text="Feats and +1s (click one to pick or change it)" if simple else
                           "Feats (click one to pick or change it)")
         if simple:
@@ -370,6 +371,14 @@ class App:
             self.num_sum.pack(fill="x", padx=6, pady=(6, 0), before=self.pet_box)
         self.num_head.pack_configure(pady=(8, 0) if simple else 0)
         self.num_text.configure(tabs=(S(200),) if simple else "")
+
+    def _fit_feats(self):
+        """A Treeview doesn't share the space out again when its columns change: the feats get what the others leave."""
+        t = self.tree
+        shown = [c for c in t.cget("columns") if c != "feats"] if not self.simple else ["lvl", "class", "ok"]
+        room = t.winfo_width() - sum(t.column(c, "width") for c in shown)
+        if room > S(100):
+            t.column("feats", width=room)
 
     def _show_tabs(self, p=None):
         """Simple hides the Problems and Feats tabs (while you're not on Problems), and Spells for builds that can't cast."""

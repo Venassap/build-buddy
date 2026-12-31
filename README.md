@@ -20,13 +20,17 @@ AC, saves and skills with your gear and buffs. Its numbers are checked against r
 
 - **Checks every pick as you make it:** classes, prestige requirements, feats, skills, abilities, races,
   Paths, Oaths and bloodlines. Anything the PGCC would refuse is flagged, with the reason why.
+- **Simple or Full:** new players get a tidy window with a "Next" line that says what to do next and takes them there.
+  One click shows everything.
+- **Helps you pick feats:** under headings, with what each one does in plain words.
 - **Does the maths:** HP, AB, AC, saves, skills, damage and critical range, naked, geared and buffed.
 - **Gear:** paste in an item's properties or pick from crafting recipes. Enchant with runes and essences, and
   get a shopping list of everything to craft, buy and enchant.
 - **Buffs:** spells, Bard Songs, Divine Might, potions and more, stacking the way the game does.
 - **Spells:** what your classes can cast, slots a day, and the spells you'll learn.
 - **"What could raise this?"** Set goals such as AB 50 and AC 60, and it looks for legal changes that get you there.
-- **Compare** two builds or two gear sets, and see where each difference comes from.
+- **Compare** two builds or two gear sets: where each difference comes from, and a graph of their damage against every AC.
+- **Animal companions and Druid shapes**, with the numbers they really have in the game.
 - **Imports builds** from the Build Compendiums (both are built in), or from any spreadsheet laid out like them.
 - **Share** a build as a file, a spreadsheet, a short text for Discord or (in the browser version) a link.
 - **Checked against real PGCC characters:** Wizards, Fighters, Clerics, Bards, Rogues, Rangers, Blackguards,
@@ -69,7 +73,7 @@ written for people and for AI coding assistants (Claude Code, Copilot, Cursor an
 
 - The rules engine (`rules.py`, `bb_numbers.py`, `gear.py`, `buffs.py`...) has no window code, so you can
   use it from your own scripts, a Discord bot or a website.
-- `python test_rules.py` runs the test suite (over 1,300 checks, many taken from real PGCC characters).
+- `python test_rules.py` runs the test suite (over 1,400 checks, many taken from real PGCC characters).
 - `py tools/make_bot_kit.py` makes a ready-to-use kit for a Discord build bot: the engine, the data, a build
   checker, the Compendium turned into build files, and a README.
 

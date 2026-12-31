@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.10.3)
+                        (Alpha 1.11)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -31,6 +31,44 @@ browser's data deletes them. So save the ones you care about as a file
 (click the build's name, then "Share this build"). It opens the same
 build files as this desktop version.
 
+WHAT'S NEW IN 1.11
+  Easier for new players
+  - A Simple view: fewer buttons and tabs, and a "Next" line that says
+    the one thing to do next and takes you there. Switch between
+    Simple and Full at the top right. A fresh download starts in
+    Simple: click Full for the window you know.
+  - Click a feat, or an empty feat slot, right on the Levels list to
+    pick or change it.
+  - A new feat picker: feats under headings, what each one does in
+    plain words as you point at it, and a search that also looks at
+    what feats do.
+  - Class colours: each class's levels in their own soft colour. Click
+    a class above the list to change it, or turn colours off in the
+    menu.
+  Animal companions and shapes
+  - Animal companions: a card on the Numbers tab for builds that have
+    one, with its AB, AC, HP and damage (and for a Beast-Master, also
+    against marked and favored enemies). Its own buffs are at the
+    bottom of the Buffs tab.
+    Menu > "Animal companions" puts all nine side by side.
+  - Ranger companions are bugged in the game right now. Build Buddy
+    shows the numbers they really have in the PGCC, not the wiki's.
+  - A Druid's animal Wild Shapes, dire ones too. In a shape, only the
+    gear it merges counts, and its size changes AB and AC.
+  Comparing
+  - A damage graph: Compare > "Damage graph" shows the damage a round
+    of two builds or gear sets against every AC, and where one
+    overtakes the other. Thanks to The Figure, whose Character Planner
+    gave us the idea.
+  Fixes
+  - Marksman's Shot on the Run costs 2 attacks a round while moving,
+    not 8 AB.
+  - The Buffs list keeps its place when you tick something, and
+    scrolls smoothly.
+  - Browser version: making the window wider on the Numbers tab no
+    longer blanks the page.
+  - Reports go to GitHub now (see the bottom).
+
 WHAT'S NEW IN 1.10.3
   - The Dark theme is teal now. The orange one is still there: menu >
     Theme > Ember.
@@ -54,36 +92,6 @@ WHAT'S NEW IN 1.10.2
     stats fit.
   - Some builds are listed twice for now, because only one of their
     two sheets has the builder's fix so far.
-
-WHAT'S NEW IN 1.10.1
-  Fixes from 39 checks with real characters in the PGCC, and from
-  comparing the wiki's numbers with Arelith's own game files. Some
-  numbers in your saved builds may change.
-  - Award races: a Firbolg keeps the Human's extra feat and skill
-    points of level 1 only. A level 1 feat that only the starting race
-    could take is now an error, because the game servers delete such
-    characters even though the PGCC allows them.
-  - Races: Imps get +2 AC for being Tiny, Avariel and Kenku take 10%
-    more bludgeoning damage, and Gloamings aren't immune to sleep.
-    Fey'ri can't be Good, and Giths' alignments are checked. Orog
-    Seer, Fire Praetor and Minotaur Mystic bloodlines are corrected.
-  - Hands: a warning when your race can't hold a weapon, or can't hold
-    two together. Small characters can't finesse weapons too big for
-    them, such as a longsword or rapier.
-  - Good Aim counts for slings, darts and throwing axes. Ranged
-    weapons note the attack bonus you lose up close or when the target
-    is running or prone.
-  - Monks: feats and disciplines match the current game, with the
-    missing +1 unarmed damage. Vigilantes get Ki Strike at 8.
-  - Rangers: Marksmen get Manyshot at 21, and favored enemy damage is
-    a line you can tick.
-  - Spells: Tenser's Transformation and Bless Weapon work as they do
-    in the PGCC.
-  - Many effects that were only a note now count, such as Bane of
-    Enemies, Holy Sword, True Strike and Predator (tick them in Buffs).
-    Some of these come from the feat texts and aren't tested yet.
-  - Size bonuses the game doesn't show on the character sheet say so.
-  - Gifts: only the ones your race still has room for are offered.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
@@ -141,9 +149,9 @@ Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves,
 damage and critical range all match.
 
 Not covered yet:
-  - The animal Wild Shapes, and Open Hand of Deliverance's Force
-    damage above Spiritual Novice.
-  - Animal companions and summons.
+  - Open Hand of Deliverance's Force damage above Spiritual Novice.
+  - Summons and familiars. Some of the buffs for animal companions
+    aren't tested in the game yet.
   - Spells from a Warlock pact or a path. The number of spells a
     class knows is from the wiki.
   - Some spells' exact numbers: if one is off, use a custom buff and

@@ -187,7 +187,31 @@ def all_shots(out):
     s.mark(app.left, "c", 0, -60)
     s.mark(app.tree, "c", 60, 0)
     s.mark(app.ed_frame, "c", 60, 0)
-    s.mark(app.nb, "t", 120, 12)
+    s.mark(app.nb, "t", 120, 34)
+
+    # Simple, with the example not finished yet
+    example = app.build
+    app.build = b = R.Build.from_json(json.loads(json.dumps(example.to_json())))
+    for lv in b.levels[12:]:
+        lv.update({"class": None, "increase": None, "feats": {}})
+    b.levels[8]["feats"], b.levels[11]["increase"] = {}, None
+    b.skills, b.gear, b.buffs = {}, {}, {}
+    app.set_view("simple")
+    app.refresh()
+    app.tree.yview_moveto(0)
+    s.settle()
+    s.snap("simple", W)
+    s.mark(app.view_btns["simple"], "l")
+    s.mark(app.next_lbl, "r", 14)
+    s.mark(app.next_btn, "b")
+    s.mark(app.tree, "c", 60, 0)
+    s.mark(app.num_text, "c", 40, 60)
+    s.mark(app.more_btn, "t")
+    app.build = example
+    app.set_view("full")
+    app.refresh()
+    pick_level(app, 6)
+    s.settle()
 
     # 2 the Character panel
     s.snap("character", W, crop=(0, 0, app.left.winfo_rootx() - s.origin[0] + app.left.winfo_width() + 12, s.size[1]))
@@ -209,19 +233,16 @@ def all_shots(out):
     pick_level(app, 6)
     s.find(W, "Toughness").invoke()
     fp = dialog(root, BB.FeatPicker)
-    fp.show_all.set(True)
-    fp.fill()
-    fp.q.set("great cleave")
     s.settle()
-    kids = fp.lst.get_children()
-    if kids:
-        fp.lst.selection_set(kids[0])
-        fp.show()
+    kids = list(fp.rows)
+    pick = next((k for k in kids if fp.rows[k]["name"] == "Cleave"), kids[0])
+    fp.lst.selection_set(pick)
+    fp.lst.yview_moveto(0)
     s.snap("featpicker", fp)
     s.mark(child(fp, tk.Entry), "l")
     s.mark(child(fp, BB.ttk.Checkbutton), "b")
     s.mark(fp.lst, "c", 0, -40)
-    s.mark(fp.lst, "r", 60, -40)
+    s.mark(fp.detail, "c", 60, 20)
     fp.destroy()
 
     # 5 Problems, with a mistake put in on purpose
@@ -421,6 +442,34 @@ def all_shots(out):
     s.mark(co.detail, "c", 80)
     s.mark(co.wear_btn, "r")
     co.destroy()
+    # the damage graph: against a gear set with a bigger, less accurate weapon
+    big = json.loads(json.dumps(b.gear))
+    big["Main hand"] = {"name": "Greatsword", "base": "Greatsword", "text": "Damage Bonus: Fire 1d6\nMassive Criticals 2d6"}
+    big.pop("Off hand", None)
+    b.gear_sets["Greatsword"] = big
+    app.refresh()
+    app.compare(("set", "Greatsword"))
+    co = dialog(root, dialogs.Compare)
+    s.settle()
+    dg = dialogs.DamageGraph(app, co)
+    s.settle()
+    s.snap("graph", dg)
+    dg.destroy()
+    co.destroy()
+    # the animal companion's card
+    ra = R.Build()
+    ra.race = app.data.race_by_name["Human"]["id"]
+    ra.base.update(Str=16, Dex=14, Con=14, Wis=14, Int=10, Cha=8)
+    for lv in ra.levels:
+        lv["class"] = app.data.class_by_name["Ranger"]["id"]
+    BB.CP.save(ra, animal="Panther")
+    app.build = ra
+    tab(app, "Numbers")
+    app.refresh()
+    s.settle()
+    s.snap("pet", W, crop=right_crop(app, s, 480))
+    app.build = b
+    app.refresh()
     dialogs.ExportSheet(app)
     ex = dialog(root, dialogs.ExportSheet)
     for k in ("gear_list", "runes", "breakdowns"):
@@ -563,9 +612,9 @@ def ui(t):
 def pages(shots, out, version):
     S = lambda name, mm, numbers=True: shot_html(name, shots, mm, out, numbers)   # noqa: E731
     logo = "file:///" + os.path.join(HERE, "build_buddy_logo.png").replace("\\", "/")
-    toc = ["Getting started", "The main window", "Your character", "Levels and feats", "Problems", "Numbers",
+    toc = ["Getting started", "The main window", "Simple and Full", "Your character", "Levels and feats", "Problems", "Numbers",
            "Goals", "Gear", "Enchanting and the shopping list", "Buffs and skills", "Spells", "Feats and deities",
-           "Importing builds", "Comparing and sharing", "Good to know"]
+           "Importing builds", "Comparing and sharing", "Damage graph and companions", "Good to know"]
     p = [f"""<section class="page cover">
 <img src="{logo}" style="width:46mm">
 <h1>Build Buddy</h1>
@@ -619,29 +668,42 @@ comes back.</p>""", version))
         f"{ui('Import build…')}: a Top-Rated build (the Build Compendium Revamped), one from the older Build Compendium, or your own spreadsheet.",
         f"{ui('↶ Undo')} and {ui('↷ Redo')} (<span class=\"k\">Ctrl+Z</span>, <span class=\"k\">Ctrl+Y</span>): "
         "your last 100 changes to the build. Before them: the " f"{ui('Level-up guide…')} (what to pick at each level, to follow in "
-        f"game), and {ui('Compare…')} and {ui('Share ▾')} (page 14).",
+        f"game), and {ui('Compare…')} and {ui('Share ▾')} (page 15).",
         f"{ui('☰')}: {ui('Fit to screen')}, {ui('Full screen')} (<span class=\"k\">F11</span>) and "
-        f"{ui('Make shortcut')} (Desktop and Start menu), the colour {ui('Theme')}, and {ui('Report a problem, and credits…')}.",
+        f"{ui('Make shortcut')} (Desktop and Start menu), {ui('Animal companions…')}, the colour {ui('Theme')}, and {ui('Report a problem, and credits…')}.",
         "<b>Character</b>: race, alignment, deity, Gifts and ability scores.",
         "<b>Levels</b>: one row per level, with its class, BAB, ability increase and feats. A ✓ means the level "
-        "is fine; ✗ and ! point at a problem. Click a row to edit that level.",
+        "is fine; ✗ and ! point at a problem. Click a row to edit that level, or a feat to go straight to the feat picker.",
         "<b>The level you clicked</b>: its class and feat picks. Drag the bar above it to make it bigger.",
         "<b>The tabs</b>: Problems, Numbers, Gear, Buffs, Spells, Skills and Feats."]), version))
 
-    p.append(page(3, "Your character", "The left-hand panel: who your character is before level 1.",
+    p.append(page(3, "Simple and Full", "Two views of the same build. Switch at the top right whenever you like.",
+                  S("simple", 178) + key([
+        f"<b>The switch</b>: {ui('Simple')} has less on screen, {ui('Full')} has everything. The rules, the numbers and your build are "
+        "the same in both. A fresh download starts in Simple, and Build Buddy remembers what you pick.",
+        "<b>The Next line</b>: the one thing to do next, in the order you'd make a character. Something against the rules comes "
+        "first, in red.",
+        f"{ui('Take me there')} opens what it's about: the list of races, the feat picker for that slot…",
+        "<b>Levels</b>: click a feat, an empty slot or a +1 to pick or change it.",
+        "<b>Numbers</b>, one line each. Click one to see where it comes from.",
+        f"{ui('☰')} has the buttons Simple leaves out: {ui('Save as…')}, {ui('Import build…')}, {ui('Level-up guide…')} and {ui('Compare…')}."]) +
+        f"<p>{ui('See them all')} on the Next line lists everything still to do or fix. The rest of this guide shows "
+        f"{ui('Full')}.</p>", version))
+
+    p.append(page(4, "Your character", "The left-hand panel: who your character is before level 1.",
                   f'<div class="row"><div style="width:52mm">{S("character", 52)}</div><div class="col">' + key([
         "<b>Race</b>. Under it: the race's ability changes, its ECL and how many Gifts it may take. Races with a "
         f"Bloodline (Ogre, Orog, Firbolg, the Half-Giants, Gith…) get a {ui('Bloodline')} drop-down here too.",
         "<b>Alignment</b>, with the Deity, Domains (Clerics), School (Wizards) and Status (Free, Slave, "
         "Outcast) under it.",
-        f"<b>Deity</b>: {ui('Choose…')} lists the deities your build can follow (see page 12).",
+        f"<b>Deity</b>: {ui('Choose…')} lists the deities your build can follow (see page 13).",
         "<b>Gifts</b>, checked against your race's allowance.",
         "<b>Abilities</b>: point buy with − and +, 30 points as in the PGCC. <b>Start</b> is with your race and "
         "Gifts; <b>Lvl 30</b> your hard scores at level 30 with every ability increase.",
         "<b>Notes</b>: anything you want to keep with the build. Imported builds put what didn't match here."])
                   + "</div></div>", version))
 
-    p.append(page(4, "Levels and feats", "Click a level in the table, then pick its class and feats below it.",
+    p.append(page(5, "Levels and feats", "Click a level in the table, then pick its class and feats below it. Or click a feat, or an empty slot, right in the table.",
                   S("level", 120) + key([
         "<b>Class</b>. A new class must be taken 3 levels in a row (as on Arelith): Build Buddy won't let you "
         "break that.",
@@ -649,12 +711,14 @@ comes back.</p>""", version))
         "<b>General feat</b>: click it to choose. Levels 4, 8, 12… also have a <b>+1 ability</b> here.",
         "<b>Class bonus feat</b>, and the Human bonus feat at level 1. Feats the level gives you for free are "
         "listed in grey."]) + "<h2>Choosing a feat</h2>" + S("featpicker", 150) + key([
-        "<b>Search</b> by name.",
-        f"{ui('Show feats I can’t take here')} lists the rest too, each with what it still needs.",
-        "The feats for this slot: the ones you can take come first.",
-        "What the feat does and needs. Here: Great Cleave needs Cleave first."]), version))
+        "<b>Search</b> by name, or by what a feat does.",
+        f"Three switches: headings, {ui('Also feats I can’t take here')} (each with what it still needs), and descriptions.",
+        "The feats for this slot, under headings. Click a heading to fold it. Double-click a feat to take it.",
+        "Point at a feat to see what it does, what you get and what it needs."]) +
+                  "<p><b>Class colours</b>: each class's levels have their own soft colour. Click a class above the table to change "
+                  f"it, or turn colours off in {ui('☰')}.</p>", version))
 
-    p.append(page(5, "Problems", "Everything wrong with the build, in one list.",
+    p.append(page(6, "Problems", "Everything wrong with the build, in one list.",
                   f'<div class="row"><div style="width:95mm">{S("problems", 95)}</div><div class="col">' + key([
         "The tab shows how many errors (✗) and warnings (!) the build has.",
         "Click a problem to jump to its level, or to where you put it right. "
@@ -666,7 +730,7 @@ or a class not taken 3 levels in a row.</p>
 <p>Here Grimjaw took Great Cleave at level 1 without Cleave, Power Attack or the BAB, and losing Power Attack
 breaks Divine Might and Divine Shield too.</p></div></div>""", version))
 
-    p.append(page(6, "Numbers", "HP, attacks, damage, AC and saves, with every bonus spelled out.",
+    p.append(page(7, "Numbers", "HP, attacks, damage, AC and saves, with every bonus spelled out.",
                   f'<div class="row"><div style="width:96mm">{S("numbers", 96)}</div><div class="col">' + key([
         "<b>Show numbers for</b>: your full build, one level, or <b>Level selected in the table</b> to follow "
         "the row you click.",
@@ -683,7 +747,7 @@ chance to hit and crit, and your average damage a round. It works for fists too.
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>
 </div></div>""", version))
 
-    p.append(page(7, "Goals", "Say what you want to reach, and see what could get you there.",
+    p.append(page(8, "Goals", "Say what you want to reach, and see what could get you there.",
                   S("goals", 96) + key([
         f"{ui('Goals…')} on the Numbers tab: type the numbers you want, such as AB 50. Leave the rest blank. "
         "They're saved with the build.",
@@ -700,7 +764,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"{ui('Try it')} puts the change in your build. <span class=\"k\">Ctrl+Z</span> in the main window takes it "
         "back."]), version))
 
-    p.append(page(8, "Gear", "Your items, slot by slot, read from their properties.",
+    p.append(page(9, "Gear", "Your items, slot by slot, read from their properties.",
                   f'<div class="row"><div style="width:84mm">{S("gear", 84)}</div><div class="col">' + key([
         f"<b>Slots</b>. {ui('Overview')} at the top shows every item and the totals.",
         "<b>The weapon</b> (or armour's base AC, or shield).",
@@ -715,7 +779,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"{ui('Enchant…')}: the Enchanter (next page).",
         f"{ui('Shopping list…')}: everything to get in the game (next page)."]) + "</div></div>", version))
 
-    p.append(page(9, "Enchanting and the shopping list", "Dweomercraft within each item's motes, and a list "
+    p.append(page(10, "Enchanting and the shopping list", "Dweomercraft within each item's motes, and a list "
                   "of what to craft and enchant.", S("enchanter", 100) + key([
         "<b>The mote cap</b>: your level and Dweomercraft tier, minus what the item already uses.",
         f"Choose an aspect and {ui('Add to the list')}.",
@@ -727,7 +791,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         "Items to craft from a recipe, with the crafting skill and the recipe's level.",
         "Items made from a plain base item, with what to enchant on and its motes and gold."], 1), version))
 
-    p.append(page(10, "Buffs and skills", "What's on, and where your skill points go.",
+    p.append(page(11, "Buffs and skills", "What's on, and where your skill points go.",
                   f'<div class="row"><div class="col">{S("buffs", 86)}' + key([
         "<b>Caster level</b> for your buffs (blank: your own) and potions.",
         f"Tick what's on. {ui('Add…')} makes a custom buff, written like item properties. Two of a kind "
@@ -738,7 +802,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         "Double-click a skill (or select it and type) to set its ranks at level 30.",
         "Click a skill for its total with every bonus."]) + "</div></div>", version))
 
-    p.append(page(11, "Spells", "What your character can cast. Buffs you have on are ticked on the Buffs tab.",
+    p.append(page(12, "Spells", "What your character can cast. Buffs you have on are ticked on the Buffs tab.",
                   f'<div class="row"><div style="width:100mm">{S("spells", 100)}</div><div class="col">' + key([
         f"<b>Search</b> by name or by what a spell does, pick a school, or show only what you {ui('Can cast now')} or "
         f"{ui('My picks')}.",
@@ -751,7 +815,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
 <p>Grey spells can't be cast yet: the list says which level or ability score they need. A Cleric's domain spells are
 here too, and a specialist Wizard's barred school is grey.</p></div></div>""", version))
 
-    p.append(page(12, "Feats and deities", "Look anything up.",
+    p.append(page(13, "Feats and deities", "Look anything up.",
                   f'<div class="row"><div style="width:72mm">{S("search", 72)}</div><div class="col">' + key([
         "<b>Feats</b> tab: type part of a feat's name.",
         "Every feat that matches.",
@@ -761,7 +825,7 @@ here too, and a specialist Wizard's barred school is grey.</p></div></div>""", v
         "Only the deities this build can follow (alignment, race, domains). Untick to see them all.",
         "Every deity with its alignment and races; click one for its details."]), version))
 
-    p.append(page(13, "Importing builds", "Start from a build that's already written down.",
+    p.append(page(14, "Importing builds", "Start from a build that's already written down.",
                   S("import", 130) + key([
         "Top-Rated builds (the Build Compendium Revamped) and Other builds (the older Compendium), saved in "
         "Build Buddy. Search, then double-click a build.",
@@ -773,7 +837,7 @@ in the build's Notes. <b>Update from Google Sheets</b> fetches the newest Top-Ra
 <div class="tip"><b>Sheets can be out of date.</b> Arelith changes; old sheets don't. Check the Problems tab
 after importing.</div>""", version))
 
-    p.append(page(14, "Comparing and sharing", "See what changes between two builds, and show yours to others.",
+    p.append(page(15, "Comparing and sharing", "See what changes between two builds, and show yours to others.",
                   S("compare", 118) + key([
         f"{ui('Compare…')} at the top puts your build beside a saved build, a Compendium build, your last saved version or "
         "one of your gear sets.",
@@ -789,7 +853,21 @@ after importing.</div>""", version))
                   "Excel, LibreOffice or Google Sheets (there: File › Import › Upload). Tick what to include. Import it with "
                   f"{ui('My own spreadsheet…')} and the build comes back, gear and buffs too.</p></div></div>", version))
 
-    p.append(page(15, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
+    p.append(page(16, "Damage graph and companions", "Damage against every AC, and what your animal companion can do.",
+                  f"<h2>The damage graph</h2>" + S("graph", 122) + f"""
+<p>In {ui("Compare…")}, click {ui("Damage graph…")}. It shows the damage a round of both builds (or gear sets) against
+every AC, and where one overtakes the other. Point at the graph for the numbers at one AC. It counts the damage lines
+you ticked on the Numbers tab.</p>
+<h2>Animal companions</h2>
+<div class="row"><div style="width:92mm">{S("pet", 92, False)}</div><div class="col">
+<p>Builds with a companion get this card on the Numbers tab. Pick your animal there. For a Beast-Master it
+also shows its attack on marked and favored enemies. The arrow folds the card away.</p>
+<p>Its own buffs are at the bottom of the <b>Buffs</b> tab. {ui("☰")} › {ui("Animal companions…")} puts all nine side by
+side, and says which is best at what.</p>
+<div class="tip"><b>Ranger companions are bugged</b> in the game right now. Build Buddy shows the numbers they really have,
+measured in the PGCC, not the ones on the wiki.</div></div></div>""", version))
+
+    p.append(page(17, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
                   f"""
 <h2>Gear tips</h2>
 <ul>
@@ -810,8 +888,8 @@ target's resistances. You decide what stacks.</li>
 Invisible Blade, Rangers, Blackguards, Monks and more): naked, geared and buffed HP, AB, AC, saves, damage and
 critical range all match.</p>
 <h2>Not covered yet</h2>
-<ul><li>The animal Wild Shapes, and Open Hand of Deliverance's Force damage above Spiritual Novice.</li>
-<li>Animal companions and summons.</li>
+<ul><li>Open Hand of Deliverance's Force damage above Spiritual Novice.</li>
+<li>Summons and familiars. Some of the buffs for animal companions aren't tested in the game yet.</li>
 <li>Spells from a Warlock pact or a path. The number of spells a class knows is from the wiki.</li>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>
