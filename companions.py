@@ -191,7 +191,7 @@ def buff_rows(data, build, nums):
 
 
 def level_of(classes):
-    """The companion's level: Ranger and Druid levels together (KenC's patch); a Ranger gets one at 4."""
+    """The companion's level: Ranger and Druid levels together; a Ranger gets one at 4."""
     r, d = classes.get("Ranger", 0), classes.get("Druid", 0)
     return min(30, r + d) if d or r >= 4 else 0
 
