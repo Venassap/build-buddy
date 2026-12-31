@@ -20,6 +20,7 @@ import gear as G
 import buffs as BF
 import classcolours as CC
 import classlines as CLL
+import companions as CP
 import spells as SP
 import screens as SC
 import shortcuts
@@ -828,6 +829,8 @@ class App:
         # the build at a glance: HP, attack, damage, AC, saves; click one to jump to its breakdown below
         self.num_sum = tk.Frame(nf, bg=PANEL)
         self.num_sum.pack(fill="x", padx=6, pady=(6, 0))
+        self.pet_box = tk.Frame(nf, bg=PANEL)              # the animal companion's card, for builds that have one
+        self.pet_box.pack(fill="x", padx=6)
         self.num_text = tk.Text(nf, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6)
         self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
@@ -1766,8 +1769,7 @@ class App:
         cmd = {"totem": lambda e: ChoicePicker(self, "Totem animal", "totem", ["(none)"] + list(shapes.TOTEMS)),
                "path": lambda e: ChoicePicker(self, "Wizard / Sorcerer path (-path)", "arcane_path",
                                               ["(none)", "Shadow Mage", "Wild Mage"]),
-               "blood": lambda e: BloodlinePicker(self), "steed": lambda e: SteedPicker(self),
-               "companion": lambda e: Companions(self)}[what]
+               "blood": lambda e: BloodlinePicker(self), "steed": lambda e: SteedPicker(self)}[what]
         t, tag = self.num_text, what + "link"
         t.tag_configure(tag, foreground=ACCENT, underline=True)
         t.tag_bind(tag, "<Button-1>", cmd)
@@ -1827,6 +1829,50 @@ class App:
         self.build.overrides["enchant_level"] = lv
         self.mark_dirty(refresh=False)
 
+    def _draw_pet(self, card):
+        """The animal companion's card under the tiles (the user, 2026-12-31): pick yours, see its numbers, or fold it away."""
+        for w in self.pet_box.winfo_children():
+            w.destroy()
+        if not card:
+            self.pet_box.configure(height=1)
+            return
+        is_open = self.settings.get("companion_card", True)
+        f = tk.Frame(self.pet_box, bg=BG)
+        f.pack(fill="x", pady=(6, 0))
+        top = tk.Frame(f, bg=BG)
+        top.pack(fill="x", padx=6, pady=4)
+
+        def fold(e=None):
+            self.settings["companion_card"] = not is_open
+            self._draw_pet(card)
+        title = self.label(top, ("\u25be" if is_open else "\u25b8") + "  Animal companion", ACCENT, self.bold)
+        title.configure(cursor="hand2")
+        title.bind("<Button-1>", fold)
+        title.pack(side="left")
+        if not is_open:
+            self.label(top, card["animal"], DIM, self.small).pack(side="left", padx=8)
+            return
+        self.button(top, "Compare all nine\u2026", lambda: Companions(self)).pack(side="right")
+        pick = ttk.Combobox(top, values=card["animals"], state="readonly", width=12, height=9, font=self.font)
+        pick.set(card["animal"] or "Pick yours")
+        pick.pack(side="left", padx=8)
+
+        def picked(e):
+            CP.save(self.build, animal=pick.get())
+            self.root.after_idle(self.mark_dirty)          # it draws this card again: not while the list is still closing
+        pick.bind("<<ComboboxSelected>>", picked)
+        if card["tiles"]:
+            row = tk.Frame(f, bg=BG)
+            row.pack(fill="x", padx=6)
+            for i, (cap, val) in enumerate(card["tiles"]):
+                row.columnconfigure(i, weight=1)
+                self.label(row, val, ACCENT, self.bold).grid(row=0, column=i, sticky="w")
+                self.label(row, cap, DIM, self.small).grid(row=1, column=i, sticky="w")
+        say = f"Level {card['level']}" + (f", {card['training']}" if card["training"] else "") + "."
+        self.label(f, say, DIM, self.small).pack(anchor="w", padx=6, pady=(2, 0 if card["warning"] else 6))
+        if card["warning"]:
+            self.label(f, "Bugged in the game right now: these are its real numbers.", WARN, self.small).pack(anchor="w", padx=6, pady=(0, 6))
+
     def _draw_summary(self, summary):
         """The tiles above Numbers. Each jumps to its breakdown."""
         t = self.num_text
@@ -1860,6 +1906,7 @@ class App:
         lv = self._num_level(last)
         if not lv:
             self.num_head.configure(text="Numbers")
+            self._draw_pet(None)
             t.insert("end", "Pick classes first.", "dim")
             t.configure(state="disabled")
             return
@@ -2014,7 +2061,8 @@ class App:
               [] if vs_parts else ["The same as your saves: nothing adds to them against spells. Every 5 Spellcraft gives +1."],
               "WillS")
         self._draw_summary(summary)
-        CLL.draw(n, block, self._class_link)
+        CLL.draw(n, block, self._class_link, companion=False)
+        self._draw_pet(CP.Table(n, self.build).card())
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)
             if not geared:
                 n = N.Geared(p, lv)

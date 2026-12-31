@@ -70,7 +70,7 @@ STYLES = {
     "Anti Magic": ["Primal Fortune", "Bestial Resolve", "Hardy Beast", "Unbroken Instinct", "Apex Predator", "Unbreakable Beast", "Titanic Endurance"],
 }
 OWN, NONE = "My own picks", "No training"
-DEFAULTS = {"style": "Weapon Master", "own": [], "ac": 40, "ab": 45, "flank": False, "marked": False}
+DEFAULTS = {"animal": "", "style": "Weapon Master", "own": [], "ac": 40, "ab": 45, "flank": False, "marked": False}
 ENEMY_ATTACKS, ENEMY_HIT = 4, 30        # "how long it lasts": four attacks a round, 5 AB apart, 30 damage each
 LASTS = (f"Damage is the average a round. \"Lasts\" is how many rounds it stands against one enemy making {ENEMY_ATTACKS} attacks a round "
          f"for {ENEMY_HIT} each.")
@@ -187,9 +187,12 @@ class Companion:
         taken = hits * (ENEMY_HIT - 9 * ("Soak Tank" in self.bonuses)) - self.row["regen"]
         return self.hp / max(taken, 0.1)
 
+    def sequence(self):
+        return "/".join(f"{self.sheet_ab - 5 * i:+d}" for i in range(self.attacks))
+
     def lines(self):
         """[(what, value)] for the details."""
-        seq = "/".join(f"{self.sheet_ab - 5 * i:+d}" for i in range(self.attacks))
+        seq = self.sequence()
         say, more, sneak = self.ab, self.attack - self.sheet_ab, self.row["sneak"]
         weapons = list(dict.fromkeys(self.row["weapons"]))
         out = [("Str / Dex / Con", f"{say['Str']} / {say['Dex']} / {say['Con']}"), ("HP", str(self.hp)), ("AC", str(self.ac) + (f", but {self.true_ac} in a fight because of its size" if self.size else "")),
@@ -224,6 +227,7 @@ def save(build, **changes):
     s.update({k: v for k, v in changes.items() if k in DEFAULTS})
     if s["style"] not in styles():
         raise ValueError(s["style"])
+    s["animal"] = s["animal"] if s["animal"] in ANIMALS else ""
     s["own"] = [x for x in s["own"] if x in TRAINING]
     for k in ("ac", "ab"):
         s[k] = min(200, max(1, int(s[k])))
@@ -266,6 +270,20 @@ class Table:
             sneaks = job == "Most damage" and self.s["flank"] and rows[0][0].row["sneak"]
             out.append((job, " and ".join(r[0].animal for r in rows if key(r) >= top * near),
                         say.format(top) + (", as long as its sneak attacks keep landing" if sneaks else "")))
+        return out
+
+    def card(self):
+        """The Numbers tab's companion card, for the window and the web version: None without a companion. The animal is the
+        one the player picked, "" before that."""
+        if not self.level:
+            return None
+        out = {"animal": "", "animals": sorted(ANIMALS), "level": self.level, "warning": self.warning, "tiles": [],
+               "training": (f"{self.s['style']} training" if self.s["style"] not in (OWN, NONE) else "Your own training picks")
+               if self.training else ""}
+        for c, damage, _ in self.rows:
+            if c.animal == self.s["animal"]:
+                out.update(animal=c.animal, tiles=[["HP", str(c.hp)], ["AC", str(c.ac)], ["Attack", c.sequence()],
+                                                   [f"Damage vs AC {self.s['ac']}", f"{damage:.0f}"]])
         return out
 
     def about(self):

@@ -5553,6 +5553,14 @@ _rb = bardb([("Ranger", 30)])
 _ct = lambda **s: (CP.save(_rb, **s), CP.Table(N.Numbers(R.Planner(D, _rb), 30), _rb))[1]
 check("Flanking makes the Panther the hardest hitter; face to face it isn't",
       [_ct(flank=True).rows[0][0].animal, _ct(flank=False).rows[0][0].animal == "Panther"], ["Panther", False])
+_cb1 = R.Build.from_json(json.loads(json.dumps(_rb.to_json())))
+_cd = lambda b: CP.Table(N.Numbers(R.Planner(D, b), 30), b).card()
+check("Companion card: nothing for a build without one, a pick to make for a Ranger", (_cd(bardb([("Fighter", 30)])), _cd(_cb1)["animal"], _cd(_cb1)["tiles"]), (None, "", []))
+CP.save(_cb1, animal="Boar", style="Weapon Master", ac=40, flank=False)
+check("...the picked animal's numbers, kept with the build", _cd(R.Build.from_json(json.loads(json.dumps(_cb1.to_json()))))["tiles"],
+      [["HP", "320"], ["AC", "31"], ["Attack", "+35/+30/+25"], ["Damage vs AC 40", "92"]])
+CP.save(_cb1, animal="Dragon")
+check("...an animal that isn't one of the nine is refused", CP.setup(_cb1)["animal"], "")
 check("The companions screen warns a Ranger, not a Druid", [bool(CP.Table(N.Numbers(R.Planner(D, b), 30), b).warning) for b in (_rb, bardb([("Druid", 30)]))], [True, False])
 phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _rb.to_json())
 phone("do:companion", {"style": CP.OWN, "own": ["Iron Hide", "Apex Predator", "Nonsense"], "ac": 0, "ab": 50})

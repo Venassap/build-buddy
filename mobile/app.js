@@ -995,6 +995,19 @@ let numberLevel = null;
 let numberNewer = false;        // picked after the Enchanter's level: then the Enchanter starts there
 const part = ([what, v]) => /^[+-]?\d+%?$/.test(v) ? h("div", { class: "part" }, h("b", {}, v), h("span", {}, what)) : h("div", { class: "part words" }, what + ": " + v);
 
+/** The animal companion's card: pick yours, see its numbers, or fold it away (remembered on this device). */
+function petCard(c) {
+  if (!c) return null;
+  const folded = localStorage.getItem("bb.petcard") === "folded";
+  return h("details", { class: "pet", open: !folded, ontoggle: e => localStorage.setItem("bb.petcard", e.target.open ? "open" : "folded") },
+    h("summary", {}, h("b", {}, "Animal companion"), h("span", { class: "dim" }, c.animal || `level ${c.level}`)),
+    h("div", {}, select("Yours", c.animal, [["", "Pick yours"], ...c.animals.map(a => [a, a])], v => edit("companion", { animal: v })),
+      c.tiles.length > 0 && h("div", { class: "chips" }, c.tiles.map(([a, b]) => h("div", {}, h("b", {}, b), h("small", {}, a)))),
+      h("p", { class: "dim small" }, `Level ${c.level}${c.training ? ", " + c.training : ""}.`),
+      c.warning && h("p", { class: "warning small" }, "Bugged in the game right now: these are its real numbers."),
+      h("button", { onclick: () => run(openCompanions) }, "Compare all nine…")));
+}
+
 async function drawNumbers() {
   const n = await read("numbers", numberLevel);
   if (!n.last) return [h("p", { class: "dim" }, "Pick classes first, on the Levels tab.")];
@@ -1003,6 +1016,7 @@ async function drawNumbers() {
   return [select(`Numbers ${n.with}, at`, String(numberLevel ?? ""), levels, v => run(() => { numberLevel = v ? +v : null; numberNewer = !!v; return redraw(!big.matches); })),
     n.not_worn.map(x => h("p", { class: "error small" }, "Not worn yet: " + x)),
     h("div", { class: "chips" }, n.chips.map(([a, b]) => h("div", {}, h("b", {}, String(b)), h("small", {}, a)))),
+    petCard(n.companion),
     h("div", { class: "buttons" }, h("button", { onclick: () => run(openGoals) }, "Goals"), h("button", { onclick: () => run(() => openRaise("AB")) }, "What could raise this?"),
       h("button", { onclick: () => run(() => openCompare()) }, "Compare")),
     n.blocks.map(block), h("p", { class: "dim small" }, `${TAP} a line to see where its number comes from.`)];
@@ -1037,7 +1051,7 @@ function round(r) {
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 }
-const choose = what => what === "companion" ? openCompanions() : sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
+const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
   foot: [h("button", { class: "main", onclick: back }, "Done")] }));
 
 // ---------------------------------------------------------------- goals

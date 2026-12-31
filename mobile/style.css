@@ -98,6 +98,8 @@ details > div { padding: 0 12px 10px; }
 .spell > button { min-width: 48px; padding: 6px 8px; margin: 4px 0; }
 .spell .pad { padding: 12px 0; }
 button.pick { width: 100%; border-radius: 0; margin: 0; }
+.pet summary b::before { content: "▸ "; } .pet[open] summary b::before { content: "▾ "; }
+.pet .chips { grid-template-columns: 1fr 1fr; } .pet .chips div { background: var(--bg); }
 .card { background: var(--panel); border-radius: 8px; padding: 10px 12px; margin: 8px auto; }
 .card .buttons { margin: 8px 0 0; } .card p { margin: 4px 0; }
 .graph { display: block; width: 100%; height: auto; touch-action: pan-y; }

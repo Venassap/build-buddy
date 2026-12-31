@@ -448,14 +448,14 @@ class Phone:
         vs, parts = n.spell_save_bonus()
         block("Saves vs spells", " / ".join(str(x[1] + vs[k]) for x, k in zip(n.saves(), ("Fort", "Ref", "Will"))), parts,
               [] if parts else ["The same as your saves. Every 5 Spellcraft gives +1."], raises="FortS")
-        CLL.draw(n, block, lambda what, text: blocks[-1].update(choice=what, choice_text=text))
+        CLL.draw(n, block, lambda what, text: blocks[-1].update(choice=what, choice_text=text), companion=False)
         asf, parts = n.spell_failure()
         if parts:
             block("Arcane spell failure", f"{asf}%", [(w, f"{v:+d}%") for w, v in parts])
         other = n.other_lines()
         if other:
             block("Other", "", [], other)
-        return {"last": self._p().last_level(), "lv": n.level, "chips": chips, "blocks": blocks,
+        return {"last": self._p().last_level(), "lv": n.level, "chips": chips, "blocks": blocks, "companion": CP.Table(n, self.b).card(),
                 "with": "with your gear and buffs" if worn and buffed else "with your buffs" if buffed else
                 "with your gear" if worn else "without gear or buffs",
                 "not_worn": [f"{x} needs level {need}" for x, need in getattr(n, "too_low", [])]}
