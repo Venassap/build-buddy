@@ -176,7 +176,7 @@ def draw(n, block, link=lambda what, text: None):
     if CP.level_of(cls) and getattr(n.p, "b", None):
         t = CP.Table(n, n.p.b)
         block("Animal companion", f"level {t.level}", [(job, f"{who}: {why}") for job, who, why in t.best()],
-              [f"With {t.s['style']} training, against AC {t.s['ac']}." if t.training else f"Against AC {t.s['ac']}."])
+              [f"With {t.s['style']} training, against AC {t.s['ac']}." if t.training else f"Against AC {t.s['ac']}."] + ([t.warning] if t.warning else []))
         link("companion", "Compare all nine animals...")
     if cls.get("Wizard") or cls.get("Sorcerer"):
         ap = (getattr(n.p.b, "overrides", None) or {}).get("arcane_path")

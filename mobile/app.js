@@ -756,7 +756,7 @@ const openCompanions = () => sheet(async () => {
   const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => change(x.checked) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
   const number = (label, key) => { const x = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: s[key], onchange: () => set({ [key]: +x.value || s[key] }) }); return h("label", { class: "field" }, h("span", {}, label), x); };
   return { title: "Animal companions", body: [
-    h("p", { class: "dim small" }, c.about),
+    h("p", { class: "dim small" }, c.about), c.warning && h("p", { class: "warning small" }, c.warning),
     h("div", { class: "card" }, c.best.map(([job, who, why]) => h("p", {}, h("b", {}, job + ": "), who, h("span", { class: "dim" }, ", " + why)))),
     c.tokens[0] > 0 && select("Training", s.style, c.styles, v => set({ style: v })),
     c.tokens[0] > 0 && s.style !== c.own && c.training.length > 0 && h("p", { class: "dim small" }, c.training.join(", ")),

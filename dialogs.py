@@ -988,6 +988,8 @@ class Companions(Dialog):
                 self.marked = b
         self.about = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(940))
         self.about.pack(fill="x", padx=14, pady=(4, 0))
+        self.warning = app.label(self, "", WARN, app.small, anchor="w", justify="left", wraplength=S(940))
+        self.warning.pack(fill="x", padx=14)
         self.picks = tk.Frame(self, bg=PANEL)
         self.picks.pack(fill="x", padx=14)
         self.best = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(940))
@@ -1064,6 +1066,7 @@ class Companions(Dialog):
             return
         self.marked.configure(state="normal" if t.beast else "disabled")
         self.about.configure(text=t.about() + (f"  Training: {', '.join(t.training)}." if t.training and s["style"] != CP.OWN else ""))
+        self.warning.configure(text=t.warning)
         self.best.configure(text="\n".join(f"{job}: {who}, {why}" for job, who, why in t.best()))
         for c, dmg, lasts in t.rows:
             self.tree.insert("", "end", iid=c.animal, text=c.animal, values=(f"{dmg:.0f}", f"{lasts:.1f}", c.ac, c.hp, dict(c.lines())["Attack"].split(",")[0]))

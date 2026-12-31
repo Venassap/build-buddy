@@ -5458,7 +5458,8 @@ check("A sword in hand isn't used while shaped; a spell's Str still adds", ([w.n
 import companions as CP
 def _comp(a, lv):
     c = CP.Companion(a, lv)
-    return (c.hp, c.ac, c.ab["Str"], c.ab["Dex"], c.ab["Con"], c.bab + c.mods["Dex" if c.finesse else "Str"], *c.saves.values())
+    # these lists are from before every companion had Tumble; the badger's was there from 22 on
+    return (c.hp, c.ac - (0 if a == "Badger" else c.tumble), c.ab["Str"], c.ab["Dex"], c.ab["Con"], c.bab + c.mods["Dex" if c.finesse else "Str"], *c.saves.values())
 
 
 check("The app, page, guide and README say Claude Code wrote all the code, and none links the removed forum thread",
@@ -5494,7 +5495,8 @@ _c30 = {"Badger": (430, 27, 18, 17, 19, 24, 21, 20, 12), "Boar": (320, 21, 42, 1
         "Brown Bear": (360, 21, 45, 13, 17, 37, 20, 18, 12), "Dire Rat": (320, 22, 10, 32, 12, 31, 12, 28, 12),
         "Dire Wolf": (270, 30, 28, 34, 13, 29, 18, 29, 12), "Giant Spider": (320, 20, 25, 17, 12, 27, 18, 14, 11),
         "Hawk": (260, 25, 10, 27, 8, 28, 16, 25, 13), "Panther": (240, 23, 16, 35, 11, 32, 11, 29, 12),
-        "Wolf": (299, 27, 23, 31, 11, 27, 17, 27, 12)}
+        "Wolf": (290, 27, 23, 31, 11, 26, 17, 27, 12)}
+# (the list's Wolf has 299 HP and +27: 31 hit dice. It has 30, so 290 and +26, now, PGCC 2026-12-29)
 # the wiki's level 24 snapshot (the Dire Rat's and Panther's HP left out: d6 a level then, d8 in the newer list)
 _c24 = {"Badger": (288, 25, 16, 17, 16, 20, 17, 17, 9), "Boar": (240, 20, 40, 10, 13, 32, 15, 14, 9),
         "Brown Bear": (264, 20, 43, 13, 17, 33, 17, 15, 9), "Dire Wolf": (216, 29, 26, 34, 13, 25, 15, 26, 9),
@@ -5504,9 +5506,44 @@ check("Animal companions at 30 match a player's list (forum 2026-03-19)", {a: _c
 check("Animal companions at 24 match the wiki's snapshot", {a: _comp(a, 24) for a in _c24}, _c24)
 check("...and the Dire Rat's and Panther's too, but for HP", [_comp(a, 24)[1:] for a in ("Dire Rat", "Panther")],
       [(21, 10, 30, 12, 27, 9, 24, 9), (21, 16, 31, 11, 27, 8, 24, 9)])
-check("A Ranger's companion: Badger +4 Str, Dex and Con, Boar -6 Str, Giant Spider +6 Str (wiki)",
-      [[CP.Companion(a, 30, 30).ab[x] - CP.Companion(a, 30).ab[x] for x in ("Str", "Dex", "Con")] for a in ("Badger", "Boar", "Giant Spider")],
+check("A Ranger's companion as the wiki has it: Badger +4 Str, Dex and Con, Boar -6 Str, Giant Spider +6 Str",
+      [[CP.Companion(a, 30, 30, live=False).ab[x] - CP.Companion(a, 30).ab[x] for x in ("Str", "Dex", "Con")] for a in ("Badger", "Boar", "Giant Spider")],
       [[4, 4, 4], [-6, 0, 0], [6, 0, 0]])
+# the live game, bugs and all: PGCC 2026-12-29 (HP, sheet AC, Str, Dex, Con, sheet attack, Fort, Ref, Will)
+def _live(a, lv=30, ranger=30, training=()):
+    c = CP.Companion(a, lv, ranger, training)
+    return (c.hp, c.ac, c.ab["Str"], c.ab["Dex"], c.ab["Con"], c.sheet_ab, *c.saves.values())
+
+
+_l30 = {"Boar": (320, 27, 30, 10, 13, 30, 18, 17, 12), "Dire Wolf": (270, 26, 28, 14, 13, 29, 18, 19, 12),
+        "Brown Bear": (360, 27, 33, 13, 17, 31, 20, 18, 12), "Panther": (240, 29, 16, 35, 11, 32, 11, 29, 12),
+        "Giant Spider": (320, 26, 37, 17, 12, 33, 18, 14, 11), "Wolf": (290, 23, 23, 11, 11, 26, 17, 17, 12),
+        "Badger": (550, 31, 26, 25, 27, 28, 25, 24, 12), "Dire Rat": (320, 32, 10, 40, 12, 35, 12, 32, 12),
+        "Hawk": (260, 35, 10, 35, 8, 32, 16, 29, 13)}
+check("A Ranger 30's nine companions match their real sheets (PGCC 2026-12-29)", {a: _live(a) for a in _l30}, _l30)
+check("...and the fight log's attack and AC", {a: (CP.Companion(a, 30, 30).attack, CP.Companion(a, 30, 30).true_ac) for a in _l30},
+      {"Boar": (33, 27), "Dire Wolf": (31, 25), "Brown Bear": (33, 26), "Panther": (35, 29), "Giant Spider": (37, 25), "Wolf": (29, 23),
+       "Badger": (33, 33), "Dire Rat": (41, 33), "Hawk": (38, 36)})
+check("A Druid 30's match theirs, and aren't bugged", [_live(a, 30, 0) for a in ("Boar", "Giant Spider", "Dire Wolf")],
+      [(320, 27, 42, 10, 13, 36, 18, 17, 12), (320, 26, 25, 17, 12, 27, 18, 14, 11), (270, 36, 28, 34, 13, 32, 18, 29, 12)])
+_sets = [["Savage Assault", "Mauling Beast", "Quickened Beast", "Executioner's Fang", "Rampaging Beast", "Apex Predator", "Elusive Beast"],
+         ["Hardy Beast", "Iron Hide", "Savage Assault", "Unbreakable Beast", "Titanic Endurance", "Apex Predator", "Elusive Beast"],
+         ["Quickened Beast", "Razor Instincts", "Hardy Beast", "Elusive Beast", "Untouchable Hunter", "Apex Predator", "Rampaging Beast"],
+         ["Primal Fortune", "Bestial Resolve", "Hardy Beast", "Unbroken Instinct", "Apex Predator", "Unbreakable Beast", "Untouchable Hunter"]]
+check("Four full sets of training on the Boar match (PGCC 2026-12-29)", [_live("Boar", training=x) for x in _sets],
+      [(320, 31, 38, 18, 13, 35, 18, 21, 12), (710, 31, 30, 14, 21, 31, 29, 19, 13), (380, 31, 34, 18, 17, 33, 21, 27, 13),
+       (460, 27, 30, 10, 21, 31, 28, 26, 24)])
+check("...its criticals with Weapon Master too (about 115 in the log)", [(round((c.flat + 13) * c.mult + c.over), c.threat) for c in
+      [CP.Companion("Boar", 30, 30, _sets[0])]], [(115, 19)])
+_grow = ["Iron Hide", "Hardy Beast", "Primal Fortune", "Titanic Endurance", "Unbreakable Beast", "Apex Predator", "Untouchable Hunter"]
+check("The Boar level by level with Iron Hide: HP (PGCC 2026-12-29)",
+      [CP.Companion("Boar", lv, lv, _grow[:n]).hp for lv, n in ((4, 0), (7, 1), (13, 2), (14, 2), (23, 4), (24, 5), (30, 7))],
+      [36, 114, 238, 254, 398, 590, 710])
+check("...AC and Str at 4, 7 and 13", [(c.ac, c.ab["Str"]) for c in (CP.Companion("Boar", lv, lv) for lv in (4, 7, 13))], [(17, 5), (19, 9), (21, 17)])
+_bad = ["Iron Hide", "Hardy Beast", "Savage Assault", "Titanic Endurance", "Unbreakable Beast", "Apex Predator", "Executioner's Fang"]
+check("The biggest Badger (PGCC 2026-12-29)", _live("Badger", training=_bad), (1130, 33, 26, 25, 35, 29, 36, 24, 13))
+check("A Ranger's companion says what's bugged; a Druid's has nothing to say", [dict(CP.Companion("Boar", 30, r).lines()).get("Bugged: not what the wiki says")
+      for r in (30, 0)], ["Str 30 instead of 36", None])
 check("Companion training picks by Ranger level", [CP.tokens(x) for x in (6, 7, 13, 20, 21, 30)], [(0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, 4)])
 check("Every ready-made training fits Ranger 30's picks and earns its completion bonus",
       [(len(CP.picks(v, 30)), CP.Companion("Wolf", 30, 30, CP.picks(v, 30)).bonuses) for v in CP.STYLES.values()], [(7, [k]) for k in CP.STYLES])
@@ -5516,8 +5553,7 @@ _rb = bardb([("Ranger", 30)])
 _ct = lambda **s: (CP.save(_rb, **s), CP.Table(N.Numbers(R.Planner(D, _rb), 30), _rb))[1]
 check("Flanking makes the Panther the hardest hitter; face to face it isn't",
       [_ct(flank=True).rows[0][0].animal, _ct(flank=False).rows[0][0].animal == "Panther"], ["Panther", False])
-check("Toughness adds nothing to a companion that has it already",
-      [CP.Companion(a, 30, 30, ["Iron Hide"]).hp - CP.Companion(a, 30, 30).hp for a in ("Dire Wolf", "Boar")], [30, 0])
+check("The companions screen warns a Ranger, not a Druid", [bool(CP.Table(N.Numbers(R.Planner(D, b), 30), b).warning) for b in (_rb, bardb([("Druid", 30)]))], [True, False])
 phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _rb.to_json())
 phone("do:companion", {"style": CP.OWN, "own": ["Iron Hide", "Apex Predator", "Nonsense"], "ac": 0, "ab": 50})
 _cp = phone("companions")
