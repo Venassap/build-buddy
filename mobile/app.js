@@ -82,7 +82,7 @@ function keepViews() {
   clearTimeout(viewJob);
   viewJob = setTimeout(() => run(async () => {
     const kept = {};
-    for (const name of ["head", "problems", "colours", ...Object.keys(TABS)]) kept[name] = await ask(name);
+    for (const name of ["head", "problems", "next", "colours", ...Object.keys(TABS)]) kept[name] = await ask(name);
     try { localStorage.setItem("bb.views", JSON.stringify({ version: VERSION, id: current, views: kept })); } catch (e) { /* no room: it only starts slower */ }
   }), 1200);
 }
@@ -396,16 +396,17 @@ async function drawCharacter() {
   const name = h("input", { value: head.name, maxlength: 80, onchange: () => edit("set", "name", name.value) });
   const notes = h("textarea", { rows: 5, value: c.notes, onchange: () => edit("set", "notes", notes.value) });
   const [used, all] = c.points;
-  return [cols([h("label", { class: "field" }, h("span", {}, "Build name"), name), c.fields.map(field),
-    h("div", { class: "field" }, h("span", {}, "Deity"),
+  return [await nextLine(), cols([h("label", { class: "field" }, h("span", {}, "Build name"), name),
+    c.fields.map(f => h("div", { "data-at": f.key }, field(f))),
+    h("div", { class: "field", "data-at": "deity" }, h("span", {}, "Deity"),
       h("button", { class: "row", onclick: () => run(pickDeity) },
         h("span", { class: "grow" }, c.deity.name || "Choose…", c.deity.info && h("small", {}, c.deity.info)), "›"))],
-    [h("h2", {}, "Abilities", h("span", { class: used > all ? "error" : used < all ? "warning" : "ok" }, `${used} of ${all} points`)),
+    [h("h2", { "data-at": "abilities" }, "Abilities", h("span", { class: used > all ? "error" : used < all ? "warning" : "ok" }, `${used} of ${all} points`)),
     c.abilities.map(a => h("div", { class: "row" }, h("b", { class: "lv" }, a.name),
       h("span", { class: "grow" }, h("b", {}, `${a.end} (${a.mod < 0 ? "" : "+"}${a.mod})`), h("small", {}, `starts at ${a.start}, costs ${a.cost}`)),
       stepper(a.buy, a.name, v => edit("bump", a.name, v - a.buy), 8, 18))),
     h("p", { class: "dim small" }, "The big number is at level 30, before gear and buffs."),
-    h("h2", {}, "Gifts"), c.gift_warning && h("p", { class: "error" }, c.gift_warning), c.gifts.map(field),
+    h("h2", { "data-at": "gifts" }, "Gifts"), c.gift_warning && h("p", { class: "error" }, c.gift_warning), c.gifts.map(field),
     h("h2", {}, "Notes"), notes])];
 }
 
@@ -447,7 +448,7 @@ async function drawLevels() {
   const slot = (l, s) => s.feat && (!big.matches || !s.ask) ? s.feat
     : h("button", { class: s.feat ? "feat" : "feat ask", title: s.feat ? "Change this feat" : null, onclick: () => run(() => pickFeat(l.lv, s)) }, s.feat || s.ask);
   const open = l => run(() => openLevel(l.lv));
-  return [top, (await read("levels")).map(l => h("div", { class: "row level" + (tint[l.cls] ? " tint" : ""), style: tint[l.cls] && "--tint:" + tint[l.cls], "data-row": "level " + l.lv,
+  return [await nextLine(), top, (await read("levels")).map(l => h("div", { class: "row level" + (tint[l.cls] ? " tint" : ""), style: tint[l.cls] && "--tint:" + tint[l.cls], "data-row": "level " + l.lv,
     onclick: e => e.target.closest("button") || open(l) },
     h("span", { class: "lv" }, String(l.lv)),
     h("span", { class: "grow" }, h("button", { class: "name" + (l.class ? "" : " dim"), "aria-label": `Level ${l.lv}, ${l.class || "pick a class"}`, onclick: () => open(l) }, l.class || "Pick a class"),
@@ -1257,6 +1258,23 @@ const openProblems = () => sheet(async () => {
 const problemList = all => [all.some(x => x.fix) && h("div", { class: "buttons" }, h("button", { onclick: () => run(openFix) }, "Find me a legal fix")),
   all.map(x => h("button", { class: "row", onclick: () => run(() => x.go ? toTab(x.go) : openLevel(x.lv)) },
     h("span", { class: "lv" }, x.go ? "" : String(x.lv)), h("span", { class: "mark " + x.kind }, MARK[x.kind]), h("span", { class: "grow" }, x.text)))];
+/** The "Next" line over Character and Levels: the one thing to do next, and a tap that goes there. */
+const nextLine = async () => {
+  const x = await read("next"), say = { error: `✗ ${x.text}.`, step: `Next: ${x.text[0].toLowerCase()}${x.text.slice(1)}.`,
+    look: `All filled in. Worth a look: ${x.text}.`, done: "✓ Your build is complete, and no problems found." }[x.kind];
+  const there = async () => {
+    if (x.slot) return pickFeat(x.level, x.slot);
+    if (!x.go) return openLevel(x.level);
+    await toTab(x.go);
+    run(() => {                                   // after the tab is drawn: taps run one after another
+      const at = x.go === "character" && document.querySelector(`main [data-at="${x.where}"]`);
+      if (at) { at.scrollIntoView({ block: "center" }); at.classList.add("here"); setTimeout(() => at.classList.remove("here"), 1500); }
+    });
+  };
+  return h("div", { class: "next" }, h("span", { class: "grow" }, h("b", { class: { error: "error", look: "warning", done: "ok" }[x.kind] || "" }, say),
+    x.more > 0 && h("small", {}, `Then ${x.more} more thing${x.more > 1 ? "s" : ""} to do.`)),
+    x.kind !== "done" && h("button", { class: "main", onclick: () => run(there) }, "Take me there"));
+};
 /** Close what's open and show a tab: where a problem that isn't on a level is put right. */
 const toTab = async key => { await closeAll(); go(key); };
 /** What the importer's repairs would change in this build; applied as one change, so Undo puts it all back. */

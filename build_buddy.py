@@ -112,6 +112,10 @@ class App:
         self.dirty = False
         self._undo, self._redo, self._undo_build, self._last = [], [], None, None     # Undo / Redo (see _track)
         self.settings = load_settings()
+        # Simple (less on screen, and a "Next" line) or Full. New players start in Simple; whoever has used Build Buddy
+        # before keeps the window they know
+        self.settings.setdefault("view", "full" if self.settings else "simple")
+        self.num_open = {"Hit points"}          # Simple: the numbers that are folded open
         self.sel_level = 1
         try:
             ST.SCALE = max(1.0, root.winfo_fpixels("1i") / 96.0)
@@ -172,6 +176,8 @@ class App:
         self._toolbar()
         body = tk.PanedWindow(root, orient="horizontal", bg=BG, sashwidth=6, bd=0)
         body.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        self.body = body
+        self._next_line()
         # the character panel scrolls when the window is shorter than it
         outer = tk.Frame(body, bg=PANEL)
         self.left_canvas = tk.Canvas(outer, bg=PANEL, highlightthickness=0, bd=0)
@@ -197,6 +203,7 @@ class App:
         self._character_panel()
         self._levels_panel()
         self._right_panel()
+        self._apply_view()
         self.refresh()
 
     # ------------------------------------------------------------ look
@@ -296,14 +303,192 @@ class App:
         icon.bind("<Destroy>", close, add="+")
         return icon
 
+    # ------------------------------------------------------------ Simple and Full
+    @property
+    def simple(self):
+        return self.settings.get("view") == "simple"
+
+    def set_view(self, name):
+        if name != self.settings.get("view"):
+            self.settings["view"] = name
+            self._apply_view()
+            self.refresh()
+
+    def _apply_view(self):
+        """Shows what Simple or Full has on screen. The rules, the numbers and the build are the same in both."""
+        simple = self.simple
+        for name, b in self.view_btns.items():
+            on = name == self.settings["view"]
+            b.configure(bg=ACCENT if on else HOVER_BG, fg=BG if on else TEXT, activebackground=ACCENT if on else SELECTED_BG,
+                        activeforeground=BG if on else TEXT, font=self.bold if on else self.font)
+        # toolbar: the less used buttons are in the menu instead
+        for _, _, b in self.full_btns:
+            b.pack_forget()
+            if not simple:
+                b.pack(side="left", padx=(0, 6), before=self.share_btn)
+        if self.menu_extra:
+            self.more_menu.delete(0, self.menu_extra - 1)
+        self.menu_extra = 0
+        if simple:
+            for i, (text, cmd, _) in enumerate(self.full_btns):
+                self.more_menu.insert_command(i, label=text, command=cmd)
+            self.more_menu.insert_separator(len(self.full_btns))
+            self.menu_extra = len(self.full_btns) + 1
+            self.next_box.pack(fill="x", padx=8, pady=(0, 8), before=self.body)
+        else:
+            self.next_box.pack_forget()
+        self._note_room()
+        # character: abilities before Gifts, with only what you buy and where it ends
+        for w in (self.gift_box, self.ab_box, self.notes_box):
+            w.pack_forget()
+        for w in (self.ab_box, self.gift_box) if simple else (self.gift_box, self.ab_box):
+            w.pack(fill="x")
+        self.notes_box.pack(fill="both", expand=True)       # refresh() hides it in Simple while there are no notes
+        for w in self.ab_detail:
+            w.grid_remove() if simple else w.grid()
+        # levels
+        self.tree.configure(displaycolumns=("lvl", "class", "feats", "ok") if simple else "#all")
+        self.tree.heading("feats", text="Feats and +1s (click one to pick or change it)" if simple else
+                          "Feats (click one to pick or change it)")
+        if simple:
+            self.compact_btn.pack_forget()
+        else:
+            self.compact_btn.pack(side="right", before=self.split_box)
+        self._hint_room()
+        # tabs
+        for i, name in enumerate(("Problems", "Numbers", "Skills", "Gear", "Buffs", "Spells", "Feats") if simple else
+                                 ("Problems", "Numbers", "Gear", "Buffs", "Spells", "Skills", "Feats")):
+            self.nb.insert(i, self.tabs[name])
+        if simple and self.nb.select() == str(self.tabs["Problems"]):
+            self.nb.select(self.tabs["Numbers"])
+        # numbers
+        if simple:
+            self.num_row.pack_forget()
+            self.num_sum.pack_forget()
+        else:
+            self.num_row.pack(fill="x", padx=8, pady=(8, 2), before=self.num_head)
+            self.num_sum.pack(fill="x", padx=6, pady=(6, 0), before=self.pet_box)
+        self.num_head.pack_configure(pady=(8, 0) if simple else 0)
+        self.num_text.configure(tabs=(S(200),) if simple else "")
+
+    def _show_tabs(self, p=None):
+        """Simple hides the Problems and Feats tabs (while you're not on Problems), and Spells for builds that can't cast."""
+        casts = p is not None and any(self.data.classes[c]["name"] in self.data.spells.get("slots", {})
+                                      for c in p.classes_up_to(R.MAX_LEVEL))
+        for name, hide in (("Problems", self.nb.select() != str(self.tabs["Problems"]) or p is None), ("Feats", True),
+                           ("Spells", not casts)):
+            state = "hidden" if self.simple and hide else "normal"
+            if str(self.nb.tab(self.tabs[name], "state")) != state:
+                self.nb.tab(self.tabs[name], state=state)
+
+    def _next_line(self):
+        """Simple's line under the toolbar: the one thing to do next, and a button that goes there."""
+        self.next = None
+        f = self.next_box = tk.Frame(self.root, bg=PANEL)
+        self.next_lbl = self.label(f, "", font=self.bold, justify="left", anchor="w")
+        self.next_more = self.label(f, "", DIM)
+        self.next_btn = self.button(f, "Take me there", lambda: self._next_go())
+        self.next_btn.configure(bg=ACCENT, fg=BG, activebackground=ACCENT, activeforeground=BG, font=self.bold)
+        self.next_all = self.button(f, "See them all", lambda: self.show_problems())
+        self.next_fix = self.button(f, "Find me a legal fix", lambda: FixPreview(self))
+        f.bind("<Configure>", lambda e: self.next_lbl.configure(wraplength=max(S(200), e.width - S(620))))
+
+    def show_problems(self):
+        self.nb.tab(self.tabs["Problems"], state="normal")
+        self.nb.select(self.tabs["Problems"])
+
+    def _draw_next(self, p, probs):
+        x = self.next = R.next_step(p, probs)
+        kind, shown = x["kind"], R.problem_list(probs)
+        self.next_lbl.configure(text={"error": f"\u2717 {x['text']}.", "step": f"Next: {x['text'][0].lower() + x['text'][1:]}.",
+                                      "look": f"All filled in. Worth a look: {x['text']}.",
+                                      "done": "\u2713 Your build is complete, and no problems found."}[kind],
+                                fg={"error": ERROR, "look": WARN, "done": OK}.get(kind, TEXT))
+        self.next_more.configure(text=f"Then {x['more']} more thing{'s' if x['more'] > 1 else ''} to do." if x["more"] else "")
+        for w in (self.next_lbl, self.next_more):       # after the buttons, so a long line never squeezes them
+            w.pack_forget()
+        for b, on in ((self.next_btn, kind != "done"), (self.next_fix, R.fix_may_help(probs)), (self.next_all, len(shown) > 1)):
+            b.pack_forget()
+            if on:
+                b.pack(side="right", padx=(0, 8), pady=6)
+        self.next_lbl.pack(side="left", padx=(12, 8), pady=8)
+        self.next_more.pack(side="left")
+
+    def _next_go(self):
+        """Take me there: opens what the Next line is about."""
+        x = self.next or {}
+        where, lv = x.get("where"), x.get("level") or 1
+
+        def drop(cb):
+            def go():
+                if cb.winfo_exists():
+                    cb.focus_set()
+                    cb.event_generate("<Down>")     # opens its list
+            self.root.after(60, go)                 # once any scrolling is done: it would close the list again
+        at = R.FIX_AT.get(where)
+        if at == "character":
+            self.root.update_idletasks()
+            w = {"race": self.race_cb, "alignment": self.align_cb, "deity": self.deity_btn, "domains": self.domain_cbs[0],
+                 "school": self.school_cb, "gifts": self.gift_cbs[0], "status": self.status_cb}.get(where, self.points_lbl)
+            high = max(1, self.left.winfo_reqheight())
+            y = w.winfo_rooty() - self.left.winfo_rooty()
+            top, bottom = (v * high for v in self.left_canvas.yview())
+            if not top <= y <= bottom - S(40):
+                self.left_canvas.yview_moveto(max(0, y - S(40)) / high)
+                self.root.update_idletasks()
+            if where == "deity":
+                DeityPicker(self)
+            elif where == "abilities":
+                self._flash(self.ab_box)
+            elif x["kind"] != "error" or self.build.race is None:
+                drop(w)
+            else:
+                self._flash(w.master if w.master is not self.left else w)
+        elif at or where == "spells":
+            self.nb.select(self.tabs[(at or where).title()])
+        else:
+            self.tree.selection_set(str(lv))
+            self.tree.see(str(lv))
+            self.root.update()                      # the level's own boxes are drawn when its row is picked
+            slot = next((s for s in FH.level_slots(R.Planner(self.data, self.build), lv) if s["key"] == where and s["kind"]), None)
+            if x["kind"] == "error" and not (slot and not slot["feat"]):
+                self._flash(self.editor)
+            elif slot:
+                self.pick_feat(lv, slot["key"], slot["kind"], slot["cid"])
+            elif where == "increase":
+                self._pick_increase(lv)
+            elif where == "class":
+                drop(self.class_cb)
+
+    def _flash(self, w):
+        """A short outline around the part of the window you were taken to."""
+        try:
+            w.configure(highlightthickness=2, highlightbackground=ACCENT, highlightcolor=ACCENT)
+        except tk.TclError:
+            return
+        self.root.after(1500, lambda: w.winfo_exists() and w.configure(highlightthickness=0))
+
+    def _pick_increase(self, lv):
+        """The six abilities in a small menu, at the mouse."""
+        m = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG, activeforeground=TEXT,
+                    relief="flat", font=self.font)
+        for a in SHOWN_ABILITIES:
+            m.add_command(label=f"+1 {a}", command=lambda a=a: self.set_increase(lv, a))
+        box = self.tree.bbox(str(lv), "feats") or (0, 0, 0, 0)
+        m.tk_popup(self.tree.winfo_rootx() + box[0], self.tree.winfo_rooty() + box[1] + box[3])
+
     # ------------------------------------------------------------ toolbar
     def _toolbar(self):
         bar = tk.Frame(self.root, bg=BG)
         bar.pack(fill="x", padx=8, pady=8)
+        self.full_btns, self.menu_extra = [], 0       # (text, what it does, its button): in the menu in Simple
         for text, cmd in (("New", self.new), ("Open…", self.open), ("Save", self.save),
                           ("Save as…", self.save_as), ("Import build…", self.import_compendium),
                           ("Level-up guide…", lambda: LevelGuide(self)), ("Compare…", self.compare)):
-            self.button(bar, text, cmd).pack(side="left", padx=(0, 6))
+            b = self.button(bar, text, cmd)
+            b.pack(side="left", padx=(0, 6))
+            if text not in ("New", "Open…", "Save"):
+                self.full_btns.append((text, cmd, b))
         self.share_menu = sm = tk.Menu(self.root, tearoff=0, bg=PANEL, fg=TEXT, activebackground=SELECTED_BG,
                                        activeforeground=TEXT, relief="flat", font=self.font)
         sm.add_command(label="Share as text…", command=lambda: ShareText(self))
@@ -339,6 +524,12 @@ class App:
         self.more_btn = self.button(bar, "☰", lambda: m.tk_popup(self.more_btn.winfo_rootx(),
                                                                  self.more_btn.winfo_rooty() + self.more_btn.winfo_height()))
         self.more_btn.pack(side="right", padx=(6, 0))
+        sw = tk.Frame(bar, bg=BG)
+        sw.pack(side="right", padx=(6, 0))
+        self.view_btns = {}
+        for name, text in (("simple", "Simple"), ("full", "Full")):
+            self.view_btns[name] = self.button(sw, text, lambda n=name: self.set_view(n))
+            self.view_btns[name].pack(side="left")
         self.label(bar, "Build name", DIM).pack(side="left", padx=(14, 4))
         self.name_var = tk.StringVar(value=self.build.name)
         e = tk.Entry(bar, textvariable=self.name_var, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
@@ -359,6 +550,7 @@ class App:
             elif note.winfo_manager():
                 note.pack_forget()
         bar.bind("<Configure>", room)
+        self._note_room = lambda: self.root.after_idle(room, None)
 
     def _set_name(self):
         if self.build.name != self.name_var.get():
@@ -408,15 +600,16 @@ class App:
         faith.columnconfigure(2, weight=1)
         self.label(faith, "Alignment", DIM, self.small).grid(row=0, column=0, sticky="w", pady=1)
         self.align_var = tk.StringVar()
-        al = ttk.Combobox(faith, textvariable=self.align_var, state="readonly", height=10,
+        al = self.align_cb = ttk.Combobox(faith, textvariable=self.align_var, state="readonly", height=10,
                           values=[""] + [R.ALIGNMENT_NAMES[a] for a in R.ALIGNMENTS])
         al.grid(row=0, column=1, columnspan=2, sticky="ew", pady=1)
         al.bind("<<ComboboxSelected>>", lambda e: self.set_alignment())
         self.label(faith, "Deity", DIM, self.small).grid(row=1, column=0, sticky="w", pady=1)
         self.deity_btn = self.button(faith, "Choose…", lambda: DeityPicker(self), anchor="w")
         self.deity_btn.grid(row=1, column=1, columnspan=2, sticky="ew", pady=1)
-        self.label(faith, "Domains", DIM, self.small).grid(row=2, column=0, sticky="w", pady=1, padx=(0, 6))
-        self.domain_vars = []
+        dl = self.label(faith, "Domains", DIM, self.small)
+        dl.grid(row=2, column=0, sticky="w", pady=1, padx=(0, 6))
+        self.domain_vars, self.domain_cbs = [], []
         for i in range(2):
             v = tk.StringVar()
             d = ttk.Combobox(faith, textvariable=v, state="readonly", height=20, width=10,
@@ -424,19 +617,27 @@ class App:
             d.grid(row=2, column=1 + i, sticky="ew", pady=1, padx=(0 if i == 0 else 2, 0))
             d.bind("<<ComboboxSelected>>", lambda e: self.set_domains())
             self.domain_vars.append(v)
-        self.label(faith, "School", DIM, self.small).grid(row=3, column=0, sticky="w", pady=1)
+            self.domain_cbs.append(d)
+        cl = self.label(faith, "School", DIM, self.small)
+        cl.grid(row=3, column=0, sticky="w", pady=1)
         self.school_var = tk.StringVar()
-        sc = ttk.Combobox(faith, textvariable=self.school_var, state="readonly", values=("",) + R.WIZARD_SCHOOLS)
+        sc = self.school_cb = ttk.Combobox(faith, textvariable=self.school_var, state="readonly", values=("",) + R.WIZARD_SCHOOLS)
         sc.grid(row=3, column=1, columnspan=2, sticky="ew", pady=1)
         sc.bind("<<ComboboxSelected>>", lambda e: self.set_school())
-        self.label(faith, "Status", DIM, self.small).grid(row=4, column=0, sticky="w", pady=1)
+        tl = self.label(faith, "Status", DIM, self.small)
+        tl.grid(row=4, column=0, sticky="w", pady=1)
         self.status_var = tk.StringVar()
-        st = ttk.Combobox(faith, textvariable=self.status_var, state="readonly", values=("Free", "Slave", "Outcast"))
+        st = self.status_cb = ttk.Combobox(faith, textvariable=self.status_var, state="readonly", values=("Free", "Slave", "Outcast"))
         st.grid(row=4, column=1, columnspan=2, sticky="ew", pady=1)
         st.bind("<<ComboboxSelected>>", lambda e: self.set_status())
+        # rows Simple only shows for builds that use them
+        self.faith_rows = {"domains": [dl, *self.domain_cbs], "school": [cl, sc], "status": [tl, st]}
         self.faith_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.faith_info.pack(anchor="w", pady=(0, 8), **pad)
 
+        page = f
+        f = self.gift_box = tk.Frame(page, bg=PANEL)
+        f.pack(fill="x")
         self.label(f, "Gifts", DIM, self.small).pack(anchor="w", **pad)
         gifts = self.data.gifts.get("gifts", [])
         # the list shows what each gift gives: "Gift of Might   (+2 Str)"
@@ -454,6 +655,8 @@ class App:
         self.gift_info = self.label(f, "", DIM, self.small, justify="left", wraplength=S(250))
         self.gift_info.pack(anchor="w", pady=(2, 8), **pad)
 
+        f = self.ab_box = tk.Frame(page, bg=PANEL)
+        f.pack(fill="x")
         top = tk.Frame(f, bg=PANEL)
         top.pack(fill="x", **pad)
         self.label(top, "Abilities", DIM, self.small).pack(side="left")
@@ -463,8 +666,12 @@ class App:
         self.points_lbl.pack(side="right")
         grid = tk.Frame(f, bg=PANEL)
         grid.pack(fill="x", pady=(2, 8), **pad)
+        self.ab_detail = []                     # the columns Simple leaves out
         for c, h in enumerate(("", "Buy", "Cost", "Start", "Lvl 30")):
-            self.label(grid, h, DIM, self.small).grid(row=0, column=c, sticky="e" if c else "w", padx=3)
+            w = self.label(grid, h, DIM, self.small)
+            w.grid(row=0, column=c, sticky="e" if c else "w", padx=3)
+            if h in ("Cost", "Start"):
+                self.ab_detail.append(w)
         self.ab_rows = {}
         for r, a in enumerate(SHOWN_ABILITIES, start=1):
             self.label(grid, a, font=self.bold).grid(row=r, column=0, sticky="w", padx=3)
@@ -485,6 +692,9 @@ class App:
             end = self.label(grid, "8", ACCENT, self.bold)
             end.grid(row=r, column=4, sticky="e", padx=3)
             self.ab_rows[a] = (val, cost, start, end)
+            self.ab_detail += [cost, start]
+        f = self.notes_box = tk.Frame(page, bg=PANEL)
+        f.pack(fill="both", expand=True)
         self.label(f, "Notes", DIM, self.small).pack(anchor="w", pady=(10, 0), **pad)
         self.notes = tk.Text(f, height=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", wrap="word",
                              font=self.small)
@@ -582,9 +792,10 @@ class App:
         self.split_box = tk.Frame(head, bg=BG)       # the classes, each with its colour: click one to change it
         self.split_shown = None
         self.compact_var = tk.BooleanVar(value=bool(self.settings.get("compact_rows")))
-        tk.Checkbutton(head, text="Compact rows", variable=self.compact_var, command=self.set_compact,
-                       bg=BG, fg=DIM, selectcolor=BG, activebackground=BG, activeforeground=TEXT,
-                       font=self.small, bd=0, highlightthickness=0).pack(side="right")
+        self.compact_btn = tk.Checkbutton(head, text="Compact rows", variable=self.compact_var, command=self.set_compact,
+                                          bg=BG, fg=DIM, selectcolor=BG, activebackground=BG, activeforeground=TEXT,
+                                          font=self.small, bd=0, highlightthickness=0)
+        self.compact_btn.pack(side="right")
         self.split_box.pack(side="left", padx=12)
         self.drag_hint = self.label(head, "drag the bar under the list to resize", DIM, self.small)
         head.bind("<Configure>", lambda e: self._hint_room())
@@ -651,7 +862,7 @@ class App:
         """The hint only shows when it fits beside the classes."""
         head = self.split_box.master
         used = sum(w.winfo_reqwidth() for w in head.winfo_children() if w is not self.drag_hint) + S(24)
-        if used + self.drag_hint.winfo_reqwidth() + S(20) <= head.winfo_width():
+        if not self.simple and used + self.drag_hint.winfo_reqwidth() + S(20) <= head.winfo_width():
             self.drag_hint.pack(side="right", padx=10)
         else:
             self.drag_hint.pack_forget()
@@ -683,7 +894,7 @@ class App:
     def _feat_hover(self, e):
         """Which feat or empty slot of the Levels list the mouse is over, found by measuring the words before it."""
         t, row = self.tree, self.tree.identify_row(e.y)
-        box = t.bbox(row, "feats") if row and t.identify_column(e.x) == "#5" else ""
+        box = t.bbox(row, "feats") if row and t.column(t.identify_column(e.x), "id") == "feats" else ""
         if not box:
             return self._feat_unlink()
         f = tkfont.Font(root=self.root, font=self.font)
@@ -717,6 +928,8 @@ class App:
         self._feat_unlink()
         self.tree.selection_set(str(lv))
         self.root.update_idletasks()
+        if key == "increase":
+            return self._pick_increase(lv)
         self.pick_feat(lv, key, slot["kind"], slot["cid"])
 
     def _row_selected(self, e=None):
@@ -748,6 +961,7 @@ class App:
         cv = tk.StringVar(value=self.data.classes[cid]["name"] if cid is not None else "")
         cb = ttk.Combobox(row, textvariable=cv, values=names, state="readonly", width=24, height=24)
         cb.pack(side="left")
+        self.class_cb = cb
         self.label(row, "for", DIM).pack(side="left", padx=(10, 4))
         count = tk.Spinbox(row, from_=1, to=R.MAX_LEVEL, width=4, bg=BG, fg=TEXT, buttonbackground=HOVER_BG,
                            relief="flat", insertbackground=TEXT)
@@ -757,7 +971,7 @@ class App:
         self.label(row, "level(s)", DIM).pack(side="left", padx=4)
         self.button(row, "Set", lambda: self.set_class(lv, cv.get(), count.get())).pack(side="left", padx=6)
         here, end = self.build.levels[lv - 1], self.build.last_filled()
-        if here["class"] is not None or here["feats"] or here.get("increase"):
+        if (here["class"] is not None or here["feats"] or here.get("increase")) and not (self.simple and end > lv):
             self.button(row, "Clear level", lambda: self.clear_levels(lv, lv)).pack(side="left")
         if end > lv:
             self.button(row, f"Clear {lv}-{end}", lambda: self.clear_levels(lv, end)).pack(side="left", padx=6)
@@ -777,7 +991,7 @@ class App:
             self.label(f, "Pick a class for this level first.", DIM).pack(anchor="w", pady=6, **pad)
         elif not slots:
             self.label(f, "No feat to pick at this level.", DIM).pack(anchor="w", pady=4, **pad)
-        for key, kind, scid in slots:
+        for key, kind, scid in slots if cid is not None or not self.simple else ():
             row = tk.Frame(f, bg=PANEL)
             row.pack(fill="x", pady=2, **pad)
             what = "General" if kind == "general" and not key.startswith("race") else \
@@ -804,7 +1018,7 @@ class App:
             self.label(row, self.data.feat_name(fid), ERROR).pack(side="left")
             self.button(row, "✕ Remove", lambda k=key: self.clear_feat(lv, k)).pack(side="left", padx=8)
         granted = p.granted_at(lv)
-        if granted:
+        if granted and not self.simple:
             self.label(f, "Granted: " + ", ".join(self.data.feat_name(x) for x in granted), DIM, self.small,
                        justify="left", wraplength=S(600)).pack(anchor="w", pady=(4, 0), **pad)
         also = []
@@ -812,10 +1026,10 @@ class App:
             for n in p.pick_grants(fid):
                 if n not in also:
                     also.append(n)
-        if also:
+        if also and not self.simple:
             self.label(f, "Your picks here also give (once the level-up is done): " + ", ".join(also), DIM,
                        self.small, justify="left", wraplength=S(600)).pack(anchor="w", **pad)
-        probs = [x for x in p.problems() if x.level == lv]
+        probs = [x for x in p.problems() if x.level == lv and not (self.simple and (x.kind != "error" or x.where in R.FIX_AT))]
         for x in probs[:6]:
             self.label(f, f"{KIND_MARK[x.kind]} {x.text}", KIND_COLOR[x.kind], self.small, justify="left",
                        wraplength=S(600)).pack(anchor="w", **pad)
@@ -917,7 +1131,7 @@ class App:
         self.num_mode = "table" if self.settings.get("numbers_level") == "table" else "full"
         self.num_build = None
         self.num_newer = False                  # was Numbers' level picked after the Enchanter's? See craft_level()
-        nr = tk.Frame(nf, bg=PANEL)
+        nr = self.num_row = tk.Frame(nf, bg=PANEL)
         nr.pack(fill="x", padx=8, pady=(8, 2))
         self.label(nr, "Show numbers for", DIM, self.small).pack(side="left")
         self.num_pick = ttk.Combobox(nr, state="readonly", width=30, height=16)
@@ -964,6 +1178,8 @@ class App:
         self.search_detail = tk.Text(ff, height=14, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small)
         self.search_detail.pack(fill="both", expand=True, padx=8, pady=8)
         self.search_hits = []
+        self.tabs = {"Problems": pf, "Numbers": nf, "Gear": gf, "Buffs": bf, "Spells": spf, "Skills": sf, "Feats": ff}
+        nb.bind("<<NotebookTabChanged>>", lambda e: self.simple and self._show_tabs(R.Planner(self.data, self.build)), add="+")
 
     def buffs_on(self):
         return BF.any_on(self.build.buffs)
@@ -1933,6 +2149,8 @@ class App:
 
     def _num_level(self, last):
         """The level Numbers shows (0: no classes yet); fills the level picker too."""
+        if self.simple:                             # no level picker there: always the whole build
+            return last
         if self.num_build is not self.build:        # another build: back to the remembered choice
             self.num_build, self.num_newer = self.build, False
             if isinstance(self.num_mode, int):
@@ -2061,13 +2279,20 @@ class App:
         if getattr(n, "too_low", []):
             t.insert("end", "\n")
 
-        clicks = [0]
+        clicks, simple, folds = [0], self.simple, []        # folds: (line it starts on, its title), for Simple
+
+        def begin(title):
+            if simple:
+                folds.append((int(t.index("end-1c").split(".")[0]), title))
 
         def block(title, total, parts, notes=(), raises=None):
-            t.insert("end", f"{title}  ", "big")
+            if simple:                                      # one line: the title and the number
+                title, total = title.split("   ")[0].replace(" (naked)", ""), str(total).split("   ")[0]
+            begin(title)
+            t.insert("end", f"{title}\t" if simple else f"{title}  ", "big")
             t.insert("end", f"{total}", "big")
             if raises:
-                t.insert("end", "    ")
+                t.insert("end", "\n   " if simple else "    ")
                 link("What could raise this?", INFO, lambda: RaiseNumber(self, raises))
             t.insert("end", "\n")
             for w, v in parts:
@@ -2096,10 +2321,11 @@ class App:
             found = N.damage_lines([x for _, x in rows])
             picked = (self.build.overrides.get("damage_picks") or {}).get(key) or []
             on = [d[0] for d in found if d and d[1] in picked]
-            t.insert("end", f"   Damage  {wa['damage']}", "big")
+            begin(f"Damage {key}")
+            t.insert("end", f"Damage\t{wa['damage']}" if simple else f"   Damage  {wa['damage']}", "big")
             if on:
                 t.insert("end", f" (+{N.damage_total(wa['damage'], on)[0]})", "big")
-            t.insert("end", f"   {DM.short(DM.Weapon(n, key, wa, picked))}   ", "dim")
+            t.insert("end", "\n" * simple + f"   {DM.short(DM.Weapon(n, key, wa, picked))}   ", "dim")
             if on:
                 link("Clear", DIM, lambda: self._pick_damage(key, None))
             t.insert("end", "\n")
@@ -2119,13 +2345,14 @@ class App:
         def round_block(n=n):
             """Hit chance and damage per round against the target AC typed in the window."""
             ac, on = DM.setup(self.build)
-            t.insert("end", "   Damage per round  ", "big")
+            begin("Damage per round")
+            t.insert("end", "Damage per round\t" if simple else "   Damage per round  ", "big")
             if ac:
                 r = DM.per_round(self.build, n, ac, on)
                 first = DM.percent(r.attacks[0].hits) if r.attacks else "0%"
                 t.insert("end", (f"about {int(r.total)} " if r.damage_known else "") + f"against AC {ac}", "big")
                 t.insert("end", f"   first attack hits {first}   ", "dim")
-            link("Details\u2026" if ac else "Type a target's AC\u2026", INFO, lambda: DamageRound(self, n))
+            link("Details\u2026" if ac else "Type an AC\u2026" if simple else "Type a target's AC\u2026", INFO, lambda: DamageRound(self, n))
             t.insert("end", "\n\n")
         goals, full12 = GO.targets(self.build)
         if goals:
@@ -2196,7 +2423,8 @@ class App:
         block("Saves vs spells", versus, vs_parts,
               [] if vs_parts else ["The same as your saves: nothing adds to them against spells. Every 5 Spellcraft gives +1."],
               "WillS")
-        self._draw_summary(summary)
+        if not simple:
+            self._draw_summary(summary)
         CLL.draw(n, block, self._class_link, companion=False)
         self._draw_pet(CP.Table(n, self.build).card())
         if True:        # "Other" shows without gear too (class / gift immunities, saves vs, DR)
@@ -2208,7 +2436,39 @@ class App:
             extra = n.other_lines()
             if extra:
                 block("Other", "", [], extra)
+        self._fold_numbers(folds)
         t.configure(state="disabled")
+
+    def _fold_numbers(self, folds):
+        """Simple: each number is one line; click it to open or fold away where it comes from."""
+        t = self.num_text
+        for tag in t.tag_names():
+            if tag.startswith("fold"):
+                t.tag_delete(tag)
+        ends = [line for line, _ in folds[1:]] + [int(t.index("end-1c").split(".")[0]) + 1]
+        for i, ((line, title), end) in enumerate(zip(folds, ends)):
+            head, body = f"foldhead{i}", f"foldbody{i}"
+            t.tag_configure(head, spacing1=S(3), spacing3=S(3))
+            more = bool(t.get(f"{line + 1}.0", f"{end}.0").strip())
+            t.insert(f"{line}.0", ("\u25be  " if title in self.num_open else "\u25b8  ") if more else "    ", "big")
+            t.tag_add(head, f"{line}.0", f"{line + 1}.0")
+            t.tag_add(body, f"{line + 1}.0", f"{end}.0")
+            t.tag_configure(body, elide=not more or title not in self.num_open)
+            if not more:
+                continue
+
+            def flip(e, line=line, title=title, body=body):
+                if any(x.startswith("dmgpick") for x in t.tag_names(f"@{e.x},{e.y}")):      # a link on that line
+                    return
+                self.num_open ^= {title}
+                t.configure(state="normal")
+                t.delete(f"{line}.0")
+                t.insert(f"{line}.0", "\u25be" if title in self.num_open else "\u25b8", t.tag_names(f"{line}.0"))
+                t.configure(state="disabled")
+                t.tag_configure(body, elide=title not in self.num_open)
+            t.tag_bind(head, "<Button-1>", flip)
+            t.tag_bind(head, "<Enter>", lambda e, h=head: (t.configure(cursor="hand2"), t.tag_configure(h, background=HOVER_BG)))
+            t.tag_bind(head, "<Leave>", lambda e, h=head: (t.configure(cursor=""), t.tag_configure(h, background="")))
 
     def _problem_selected(self, e=None):
         sel = self.prob_tree.selection()
@@ -2411,6 +2671,15 @@ class App:
                 if bits:
                     lines.append(f"{dn}: " + "; ".join(bits))
         self.faith_info.configure(text="\n".join(lines))
+        mine = p.build_class_names()
+        for name, on in (("domains", "Cleric" in mine or any(b.domains)), ("school", "Wizard" in mine or b.school),
+                         ("status", (b.status or "Free") != "Free")):
+            for w in self.faith_rows[name]:
+                w.grid() if on or not self.simple else w.grid_remove()
+        if self.simple and not b.notes:
+            self.notes_box.pack_forget()
+        else:
+            self.notes_box.pack(fill="both", expand=True)
         for i, v in enumerate(self.gift_vars):
             v.set(self.gift_shown.get(b.gifts[i], b.gifts[i]) if i < len(b.gifts) else "")
             # only the Gifts the race still has room for (user, PGCC 2026-12-24: an Orog could pick 2 Major here)
@@ -2444,9 +2713,12 @@ class App:
         worst = {}
         rank = {"error": 3, "warning": 2, "info": 1}
         for x in probs:
+            if self.simple and x.where in R.FIX_AT:         # the Next line has it: it isn't about this level
+                continue
             if rank[x.kind] > rank.get(worst.get(x.level), 0):
                 worst[x.level] = x.kind
-        colours = p.class_colours() if self.colour_var.get() else {}
+        colours, simple, end = p.class_colours() if self.colour_var.get() else {}, self.simple, p.last_level()
+        self.tree.tag_configure("add", foreground=ACCENT)
         for lv in range(1, R.MAX_LEVEL + 1):
             cid, n = p.class_level_at(lv)
             lvd = b.levels[lv - 1]
@@ -2455,16 +2727,26 @@ class App:
                 if i:
                     parts.append((", " if s["feat"] else self.FEAT_GAP, None))
                 parts.append((s["feat"] or s["ask"], s if s["kind"] else None))
+            up = lvd.get("increase")
+            if simple and lv in R.ABILITY_INCREASE_LEVELS and cid is not None:      # no column of its own there
+                if parts:
+                    parts.append((", " if up and slots[-1]["feat"] else self.FEAT_GAP, None))
+                parts.append((f"+1 {up}" if up else "+ Raise an ability", {"key": "increase", "kind": "increase", "cid": None}))
             self.lv_feats[lv] = parts
             feats = "".join(w for w, _ in parts)
             mark = KIND_MARK.get(worst.get(lv), "✓" if cid is not None else "")
             tag = worst.get(lv, "empty" if cid is None else "")
+            if simple:
+                mark = mark if worst.get(lv) == "error" else ""
+                if cid is None and tag != "error":
+                    tag = "add" if lv == end + 1 else "empty"
             if colours and cid is not None:
                 row = CC.row_tint(colours[self.data.classes[cid]["name"]], ST.THEME)
                 self.tree.tag_configure(f"row{lv}", background=row,
                                         foreground=CC.readable(KIND_COLOR[tag], row, TEXT) if tag else TEXT)
                 tag = f"row{lv}"
-            self.tree.item(str(lv), values=(lv, f"{self.data.classes[cid]['name']} {n}" if cid is not None else "—",
+            self.tree.item(str(lv), values=(lv, f"{self.data.classes[cid]['name']} {n}" if cid is not None else
+                                            "—" if not simple else "+ Add levels" if lv == end + 1 else "",
                                             p.bab(lv) if cid is not None else "",
                                             lvd.get("increase") or ("?" if lv in R.ABILITY_INCREASE_LEVELS and cid is not None else ""),
                                             feats, mark), tags=(tag,) if tag else ())
@@ -2478,6 +2760,8 @@ class App:
         nw = sum(1 for x in shown if x.kind == "warning")
         self.nb.tab(0, text=f"Problems ({ne} ✗, {nw} !)" if probs else "Problems ✓")
         self.fix_btn.configure(state="normal" if R.fix_may_help(probs) else "disabled")
+        self._draw_next(p, probs)
+        self._show_tabs(p)
         # skills
         total, spent = p.skill_points_total(), p.skill_cost()
         self.skill_head.configure(text=f"Skill points: {spent} spent of {total}  ({total - spent} left)",

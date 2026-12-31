@@ -508,6 +508,51 @@ def problem_list(problems):
     return sorted(out, key=lambda x: (PROBLEM_ORDER[x.kind], x.level))
 
 
+def next_step(planner, problems):
+    """The one thing to do next, for new players (the "Next" line): {"kind", "text", "level", "where", "more"}. kind is
+    "error" (against the rules), "step" (still to pick), "look" (all filled in, but worth checking) or "done"; where says
+    what to open (a Problem's where, a feat slot's key, "class", "skills"...); more counts the steps after this one."""
+    p, b, d, last, steps = planner, planner.b, planner.d, planner.last_level(), []
+
+    def add(rank, text, level=1, where=None, kind="step"):
+        steps.append((rank, level, {"kind": kind, "text": text, "level": level, "where": where}))
+    for x in problems:
+        on_level = x.where not in FIX_AT and x.where != "spells"
+        if p.race() is None and x.where == "race" and x.kind == "error":
+            add(0, "Pick your race", where="race")
+        elif x.kind == "error":
+            add(1, (f"Level {x.level}: " if on_level else "") + x.text.rstrip("."), x.level, x.where, "error")
+        elif x.where == "abilities":
+            left = POINT_BUY - p.point_buy_used()
+            add(3, f"Spend your ability points: {left} left", where="abilities")
+        elif x.where in ("alignment", "deity", "domains", "school") and x.text.startswith("Pick "):
+            add(4, x.text.rstrip("."), where=x.where)
+        elif x.where == "increase":
+            add(6, f"Pick an ability to raise at level {x.level}", x.level, "increase")
+        elif x.text.startswith("Empty ") and x.text.endswith(" feat slot."):
+            kind, cid = next((k, c) for key, k, c in p.slots_at(x.level) if key == x.where)
+            what = "your race's bonus feat" if x.where.startswith("race") else \
+                f"a {d.classes[cid]['name']} bonus feat" if kind == "bonus" and cid is not None else "a feat"
+            add(6, f"Pick {what} at level {x.level}", x.level, x.where)
+        elif x.where == "class" and x.kind == "warning" and x.level > last:
+            add(6, x.text.rstrip("."), x.level, "class")
+        elif x.where == "spells" and x.kind == "info":
+            add(9, x.text.rstrip("."), x.level, "spells")
+        elif x.kind == "warning":
+            add(10, x.text.rstrip("."), x.level, x.where, "look")
+    if p.race() is not None and sum(p.gift_allowance() or ()) and not b.gifts:
+        add(5, "Pick your Gifts", where="gifts")
+    if not any(s[2]["where"] == "class" and s[1] == last + 1 for s in steps) and last < MAX_LEVEL:
+        add(7 if last else 2, f"Pick a class for level {last + 1}", last + 1, "class")
+    left = p.skill_points_total() - p.skill_cost() if last else 0
+    if left > 0:
+        add(8, f"Spend your skill points: {left} left", where="skills")
+    if not steps:
+        return {"kind": "done", "text": "Your build is complete", "level": 1, "where": None, "more": 0}
+    steps.sort(key=lambda s: s[:2])
+    return {**steps[0][2], "more": sum(s[2]["kind"] != "look" for s in steps[1:]) if last else 0}
+
+
 def fix_may_help(problems):
     """Whether "Find me a legal fix" has something to try: it moves feats and skill points, so not for a missing race."""
     return any(x.kind == "error" and FIX_AT.get(x.where) != "character" for x in problems)

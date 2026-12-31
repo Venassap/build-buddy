@@ -359,6 +359,14 @@ class Phone:
         return [{"lv": x.level, "kind": x.kind, "text": x.text, "go": R.FIX_AT.get(x.where), "fix": fix}
                 for x in R.problem_list(probs)]
 
+    def next(self):
+        """The one thing to do next (rules.next_step); go: the tab it's on, slot: the feat slot to pick for."""
+        p = self._p()
+        x = R.next_step(p, p.problems())
+        slot = next((s for s in FH.level_slots(p, x["level"]) if s["key"] == x["where"] and s["kind"] and not s["feat"]), None)
+        return {**x, "go": "spells" if x["where"] == "spells" else R.FIX_AT.get(x["where"]),
+                "slot": {k: slot[k] for k in ("key", "label")} if slot else None}
+
     # ------------------------------------------------------------ numbers
     def _nums(self, lv=None):
         """(Numbers with gear and buffs, naked Numbers, gear worn?, buffs on?), or None without classes."""
@@ -1237,7 +1245,7 @@ class Phone:
 
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
-READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "colours", "level", "feats", "feat", "problems",
+READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "colours", "level", "feats", "feat", "problems", "next",
          "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
          "gear_sets", "companions", "compare", "guide", "buffs", "compendium", "from_compendium",
          "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build", "shopping", "recipes", "recipe",

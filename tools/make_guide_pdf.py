@@ -149,6 +149,7 @@ def take_shots(out):
         pass
     root = tk.Tk()
     app = BB.App(root)
+    app.set_view("full")                                  # the guide shows everything
     root.state("normal")
     sc = BB.S(1)
     root.geometry(f"{BB.S(1500)}x{BB.S(900)}+20+20")

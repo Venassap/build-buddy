@@ -104,6 +104,9 @@ details[open] > summary .names { display: none; }
 .level .asks { display: flex; flex-direction: column; gap: 6px; flex: none; max-width: 45%; }
 .row.level .ask { padding: 8px 10px; min-height: 40px; background: var(--bg); color: var(--accent); border-radius: 8px; font-size: 14px; }
 @media (hover: hover) { .level .feat:hover { text-decoration: underline; } }
+.next { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 12px; background: var(--panel); border-radius: 10px; }
+.next .grow { flex: 1; min-width: 0; } .next b { font-weight: 600; } .next small { display: block; color: var(--dim); } .next button { flex: none; }
+.here { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
 .ticks { display: flex; flex-wrap: wrap; gap: 0 18px; } .ticks .tick { align-items: center; }
 .feats > .about { display: none; }
 .feats .fold { background: none; margin: 0; } .feats .fold > div { padding: 0 0 6px; } .feats .fold .fold > div { padding-left: 14px; }

@@ -5701,4 +5701,38 @@ check("Levels list: picked feats first, then what's still to pick; a pick with n
                                        [("Crippling Strike", "No slot for this any more")], []))
 check("...the web version gets the same slots", {k for x in phone("levels") for s in x["slots"] for k in s} <= {"key", "label", "ask", "feat"}, True)
 
+# the Next line (rules.next_step): one step at a time, in the order you make a character
+_nb = R.Build()
+
+
+def _next():
+    p = R.Planner(D, _nb)
+    x = R.next_step(p, p.problems())
+    return x["kind"], x["text"], x["where"]
+
+
+check("Next: race first", _next(), ("step", "Pick your race", "race"))
+_nb.race = D.race_by_name["Human"]["id"]
+check("Next: then a class", _next(), ("step", "Pick a class for level 1", "class"))
+for _x in _nb.levels:
+    _x["class"] = D.class_by_name["Fighter"]["id"]
+check("Next: then the ability points", _next(), ("step", "Spend your ability points: 30 left", "abilities"))
+_nb.base.update(Str=16, Dex=14, Con=14, Wis=10, Int=14, Cha=8)
+check("Next: 30 points spent", R.Planner(D, _nb).point_buy_used(), 30)
+check("Next: then Gifts", _next()[1], "Pick your Gifts")
+_nb.gifts = ["Gift of Might"]
+check("Next: then feats, by level", _next()[1:], ("Pick a feat at level 1", "general"))
+_nb.levels[3]["feats"] = {"general": D.feat_by_name["Toughness"]["id"]}
+check("Next: something against the rules comes before what's still to pick", _next()[0], "error")
+_nb.levels[3]["feats"] = {}
+for _lv in range(1, 31):
+    for _s in FH.level_slots(R.Planner(D, _nb), _lv):       # fill the slots with whatever the rules allow
+        _c = FH.Slot(R.Planner(D, _nb), _lv, _s["key"], _s["kind"], _s["cid"]).rows("", False, False)
+        _nb.levels[_lv - 1]["feats"][_s["key"]] = next(r["id"] for _, rs in _c for r in rs if "id" in r and r.get("can", True))
+    if _lv in R.ABILITY_INCREASE_LEVELS:
+        _nb.levels[_lv - 1]["increase"] = "Str"
+_nx = _next()
+check("Next: every slot filled, only skills are left", _nx[1:] if _nx[0] == "step" else _nx, (_nx[1], "skills"))
+check("...the web version says the same", {"kind", "text", "level", "where", "more", "go", "slot"} == set(phone("next")), True)
+
 print(f"\n{passed} passed, {failed} failed")
