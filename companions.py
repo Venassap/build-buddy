@@ -82,7 +82,7 @@ NOTES = ("Buffs count when they're ticked under Animal companion, at the bottom 
          "aren't counted. A Beast-Master's mark gives it half of your Favored Enemy and Bane of Enemies bonuses. Your own favored enemies give "
          "it double that in game, though its sheet shows it once, and a mark adds no more on top. Tested in the "
          "PGCC in December 2026: every animal at level 30, and the training on a Boar. Lower levels were only tested on the Boar: the "
-         "Wolf's and Dire Wolf's Dex below 30 is a guess. When the game gets fixed, these numbers will change.")
+         "Wolf's and Dire Wolf's Dex below 30 is a guess. If the game changes, these numbers will too.")
 # training that raises an ability. PGCC 2026-12-29: each gives +4 in game, the wiki says +2 for the ones that aren't epic
 RAISES = {"Mauling Beast": "Str", "Quickened Beast": "Dex", "Hardy Beast": "Con", "Rampaging Beast": "Str", "Elusive Beast": "Dex",
           "Unbreakable Beast": "Con"}
