@@ -1182,6 +1182,7 @@ class App:
         cv.bind("<Enter>", lambda e: cv.bind_all("<MouseWheel>", lambda ev: cv.yview_scroll(int(-ev.delta / 120), "units")))
         cv.bind("<Leave>", lambda e: cv.unbind_all("<MouseWheel>"))
         self.buff_vars, self.buff_desc, self.buff_src = {}, {}, {}
+        self.pet_rows = []
         cus = tk.Frame(self.buff_box, bg=PANEL)
         cus.pack(fill="x", pady=(6, 0))
         self.label(cus, "Custom buffs", ACCENT, self.bold).pack(side="left")
@@ -1192,6 +1193,8 @@ class App:
         self.custom_box = tk.Frame(self.buff_box, bg=PANEL)
         self.custom_box.pack(fill="x")
         self.buff_groups, self.buff_rows = {}, {}
+        # the companion's buffs, last in the list, for builds that have one (the user, 2026-12-31)
+        self.pet_buffs = tk.Frame(self.buff_box, bg=PANEL)
         opened = self.settings.get("buff_groups_open")
         self.buff_open = set(BF.GROUPS if opened is None else opened)
         for grp in BF.GROUPS:
@@ -1261,6 +1264,46 @@ class App:
                 for n in shown:
                     self.buff_rows[n].pack(fill="x")
                 body.pack(fill="x")
+        self._draw_pet_buffs(q, only_ticked)
+
+    def _draw_pet_buffs(self, q="", only_ticked=False):
+        """The Animal companion part, at the bottom of the Buffs tab."""
+        f = self.pet_buffs
+        f.pack_forget()
+        for w in f.winfo_children():
+            w.destroy()
+        rows = [r for r in self.pet_rows if (not only_ticked or r["on"]) and
+                (not q or any(q in x.lower() for x in (r["name"], r["text"], r["from"], "animal companion")))]
+        if not rows:
+            return
+        f.pack(fill="x", pady=(6, 0))
+        grp, on = "Animal companion", CP.buffs_on(self.build)
+        is_open = bool(q or only_ticked) or not self.settings.get("companion_buffs_closed", False)
+        top = tk.Frame(f, bg=PANEL)
+        top.pack(fill="x")
+        head = self.label(top, ("\u25be " if is_open else "\u25b8 ") + grp + (
+            f"  ({len(on)} on)" if on else ""), ACCENT, self.bold, cursor="hand2", anchor="w")
+        head.pack(side="left")
+        self.info(top, CP.BUFF_NOTES).pack(side="left", padx=4)
+
+        def fold(e):
+            self.settings["companion_buffs_closed"] = is_open
+            self._buffs_layout()
+        head.bind("<Button-1>", fold)
+        for r in rows if is_open else ():
+            row = tk.Frame(f, bg=PANEL)
+            row.pack(fill="x")
+            v = tk.BooleanVar(value=r["on"])
+            c = tk.Checkbutton(row, text=r["name"], variable=v, bg=PANEL, fg=TEXT, selectcolor=BG, activebackground=PANEL,
+                               activeforeground=TEXT, font=self.font, anchor="w", width=24,
+                               command=lambda n=r["name"], v=v: (CP.tick(self.build, n, v.get()), self.root.after_idle(self.mark_dirty)))
+            c.var = v
+            c.pack(side="left")
+            self.label(row, r["from"], OK if r["own"] else DIM, self.small, anchor="w", width=15).pack(side="left")
+            what = self.label(row, r["text"] + ("   (replaced by a later one)" if r["replaced"] else ""), WARN if r["replaced"] else DIM,
+                              self.small, anchor="w", justify="left")
+            what.pack(side="left", fill="x", expand=True)
+            what.bind("<Configure>", lambda e, w=what: w.configure(wraplength=max(100, e.width - 4)))
 
     def _buffs_fill(self):
         """Show the build's buffs (after opening a build, or a change)."""
@@ -1281,6 +1324,7 @@ class App:
         nums = N.Buffed(p, lv) if p.last_level() else None
         self.buff_hint.configure(text="Tick the buffs that are on." +
                                  (f" Your Use Magic Device: {SP.umd(nums)}" if nums else ""))
+        self.pet_rows = CP.buff_rows(self.data, self.build, nums)
         self.buff_usable = set()
         for name, (v, cb, needs) in self.buff_vars.items():
             v.set(name in ticked)
@@ -1869,7 +1913,10 @@ class App:
                 self.label(row, val, ACCENT, self.bold).grid(row=0, column=i, sticky="w")
                 self.label(row, cap, DIM, self.small).grid(row=1, column=i, sticky="w")
         say = f"Level {card['level']}" + (f", {card['training']}" if card["training"] else "") + "."
-        self.label(f, say, DIM, self.small).pack(anchor="w", padx=6, pady=(2, 0 if card["warning"] else 6))
+        self.label(f, say, DIM, self.small).pack(anchor="w", padx=6, pady=(2, 0))
+        on = self.label(f, card["buffs"], DIM, self.small, anchor="w", justify="left")
+        on.pack(fill="x", padx=6, pady=(0, 0 if card["warning"] else 6))
+        on.bind("<Configure>", lambda e: on.configure(wraplength=max(100, e.width - 4)))
         if card["warning"]:
             self.label(f, "Bugged in the game right now: these are its real numbers.", WARN, self.small).pack(anchor="w", padx=6, pady=(0, 6))
 

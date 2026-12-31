@@ -30,7 +30,7 @@ SIZE = {"Brown Bear": -1, "Dire Wolf": -1, "Giant Spider": -1, "Dire Rat": 1, "H
 OWN_FINESSE = ("Hawk", "Panther", "Dire Rat")      # creature files: these scale with Dex and damage, the others Str and AC
 GOOD_SAVES = {"Panther": ("Ref",), "Dire Rat": ("Ref",), "Giant Spider": ("Fort",)}     # the others are animals: Fort and Ref
 SPECIAL = {
-    "Badger": "In a fight it rages by itself: +9 Str and Con, so more HP and damage than shown here. About 20 damage reduction at level 30 "
+    "Badger": "In a fight it rages by itself: +9 Str and Con (tick it on the Buffs tab to count it). About 20 damage reduction at level 30 "
               "against the bears it was tested on, and regeneration. Pack Strike: fear (Will save).",
     "Wolf": "It howls to frighten enemies, and keeps howling instead of biting while they aren't afraid. Pack Strike: 2d6 bleeding for 2 rounds.",
     "Brown Bear": "Most HP. Pack Strike: knockdown (against Discipline).",
@@ -75,13 +75,116 @@ ENEMY_ATTACKS, ENEMY_HIT = 4, 30        # "how long it lasts": four attacks a ro
 LASTS = (f"Damage is the average a round. \"Lasts\" is how many rounds it stands against one enemy making {ENEMY_ATTACKS} attacks a round "
          f"for {ENEMY_HIT} each.")
 BUGGED = "Ranger companions are bugged in the game right now. These are the numbers they really have, not the ones on the wiki."
-NOTES = ("Damage and AC are without any spells on it. Pack Strike (it needs your mark on the enemy, and you attacking too) and poison "
+NOTES = ("Buffs count when they're ticked under Animal companion, at the bottom of the Buffs tab. Damage reduction isn't counted in how "
+         "long it lasts. Pack Strike (it needs your mark on the enemy, and you attacking too) and poison "
          "aren't counted. Against one of a Beast-Master's own favored enemies it gets about double the bonus of a mark. Tested in the "
          "PGCC in December 2026: every animal at level 30, and the training on a Boar. Lower levels were only tested on the Boar: the "
          "Wolf's and Dire Wolf's Dex below 30 is a guess. When the game gets fixed, these numbers will change.")
 # training that raises an ability. PGCC 2026-12-29: each gives +4 in game, the wiki says +2 for the ones that aren't epic
 RAISES = {"Mauling Beast": "Str", "Quickened Beast": "Dex", "Hardy Beast": "Con", "Rampaging Beast": "Str", "Elusive Beast": "Dex",
           "Unbreakable Beast": "Con"}
+
+
+# Buffs on the companion: ticked at the bottom of the Buffs tab, kept in build.buffs["companion"], and never on the player's own numbers.
+# wiki Summoning_Changes (read 2026-12-30): most single target spells don't work on companions, only these, an area spell, or a runic
+# sequencer; one sequencer at a time (wiki Runic_Sequencers: its spells, at the character's level, ability spells maximized).
+# PGCC 2026-12-29, the Badger with Awaken, Greater Magic Fang, a greater druidic sequencer and its rage: every number on its sheet but
+# Will (Awaken's Wisdom is a die roll) comes out as here. Its fourth attack (Awaken) and fifth (haste from the Ranger's own potion)
+# were in the log.
+# name: (one of a kind, where it's from, what it gives)
+BUFFS = {
+    "Greater Magic Fang": ("fang", "", ""),
+    "Magic Fang": ("fang", "", "+1 attack and damage"),
+    "Awaken": (None, "", ""),
+    "Greater druidic sequencer": ("sequencer", "item", ""),
+    "Lesser druidic sequencer": ("sequencer", "item", ""),
+    "Greater arcane sequencer": ("sequencer", "item", "+7 AC, 50% concealment, damage reduction 30/+5, stops spells of level 4 and lower"),
+    "Lesser arcane sequencer": ("sequencer", "item", "+7 AC, 50% concealment"),
+    "Greater divine sequencer": ("sequencer", "item", "+1 attack; no negative energy, death magic or fear auras; True Seeing; protection from an alignment"),
+    "Lesser divine sequencer": ("sequencer", "item", "+1 attack; no negative energy or fear auras; protection from an alignment"),
+    "Haste": (None, "haste on you", "+1 attack a round: haste on you hastes it too"),
+    "Bless": (None, "", "+1 attack"),
+    "Prayer": (None, "", "+1 attack, damage and saves"),
+    "Aura of Vitality": (None, "", "+4 Str, Dex and Con"),
+    "Badger's rage": (None, "by itself", ""),
+}
+CAP = 12                    # an ability can go up by 12 at most (PGCC 2026-12-29: "Maximum Strength reached")
+RAGE = 9                    # Str and Con, PGCC 2026-12-29 at level 30, calm and raging; not known below
+BUFF_NOTES = ("Most spells can't be cast on a companion. These can, or they come from a runic sequencer: an item that puts a set of spells on "
+              "it, one sequencer at a time. Ticking one changes your companion's numbers, never yours.\n\n"
+              "Greater Magic Fang, Awaken, the greater druidic sequencer, haste and the rage were checked together on a Badger in the PGCC at "
+              "level 30, December 2026. In game Greater Magic Fang gave +5 attack and damage, not the +10 its text says, and the AC fits +10. "
+              "The rest is from the wiki and the game's texts, not tested on a companion.\n\n"
+              "Not counted: Awaken's Wisdom (a die roll, so a little more Will), the AC haste may give, protection from an alignment, and songs "
+              "or auras from you and your friends.")
+
+
+def buffs_on(build):
+    """The companion's buffs that count, in the order ticked: of two of a kind, the last one."""
+    out = []
+    for n in (getattr(build, "buffs", None) or {}).get("companion") or []:
+        if n in BUFFS and n not in out:
+            out = [x for x in out if not BUFFS[n][0] or BUFFS[x][0] != BUFFS[n][0]] + [n]
+    return out
+
+
+def tick(build, name, on):
+    if name not in BUFFS:
+        raise ValueError(name)
+    now = [x for x in (build.buffs.get("companion") or []) if x != name] + [name] * bool(on)
+    build.buffs["companion"] = now
+    if not now:
+        del build.buffs["companion"]
+
+
+class Buffs:
+    """What the ticked buffs give one build's companion. nums: the player's numbers, with gear and buffs."""
+
+    def __init__(self, names, nums):
+        r, d = nums.classes.get("Ranger", 0), nums.classes.get("Druid", 0)
+        self.names, self.level, own = list(names), nums.level, max(r, d)
+        self.fang_ac = max(1, min(10, own // 3))        # the text: +1 per 3 levels, to +10
+        self.fang = min(5, self.fang_ac)                # PGCC 2026-12-29: +5 attack and damage at 30. Below that: the text, to 5
+        self.bark = 3 if nums.level <= 6 else 4 if nums.level <= 12 else 5
+        # the Ranger feats that make Awaken better (wiki Ranger page): Blood Lust from hard Con, Call of the Wild from Con with buffs
+        self.regen = max(0, N.R.mod(nums.hard["Con"])) if nums.has("Blood Lust") else 0
+        self.wild = max(0, nums.mods["Con"]) if nums.has("Call of the Wild") else None
+        self.wild_sr = 15 + own // 2
+
+    def text(self, name):
+        if name == "Greater Magic Fang":
+            return f"+{self.fang} attack and damage, +{self.fang_ac} AC"
+        if name == "Awaken":
+            return "+1 attack a round, +3 attack, +2 Str, +4 Con" + (f", regeneration +{self.regen} (Blood Lust)" if self.regen else "") + \
+                (f", +{self.wild} AC and spell resistance {self.wild_sr} (Call of the Wild)" if self.wild is not None else "")
+        if "druidic seq" in name:
+            return f"+5 Str and Dex, +{self.bark} AC, damage reduction " + ("20/+5, Energy Buffer, Freedom of Movement" if "Greater" in name else "10/+5")
+        if name == "Badger's rage":
+            return f"+{RAGE} Str and Con in a fight" if self.level == 30 else "only tested at level 30, so it doesn't count below that"
+        return BUFFS[name][2]
+
+
+def buff_rows(data, build, nums):
+    """The Buffs tab's Animal companion part, for the window and the web version; [] without a companion."""
+    if not nums or not level_of(nums.classes):
+        return []
+    import spells as SP
+    ticked, on, b = (build.buffs or {}).get("companion") or [], buffs_on(build), Buffs([], nums)
+    out = []
+    for name, (_, where, _) in BUFFS.items():
+        kind = ""
+        if not where:
+            kind, where, _ = SP.source(data, nums, name)
+            feat = {"Greater Magic Fang": 7, "Awaken": 15}.get(name)       # wiki Ranger page: free to use from these levels
+            if kind != "own" and feat and nums.classes.get("Ranger", 0) >= feat:
+                kind, where = "own", f"Ranger {feat}"
+            if kind != "own" and name in ("Greater Magic Fang", "Magic Fang", "Awaken"):
+                where = "Ranger / Druid"                        # only on the caster's own companion: no friend can help
+        if name == "Badger's rage" and setup(build)["animal"] not in ("", "Badger") and name not in ticked:
+            continue
+        out.append({"name": name, "on": name in ticked, "replaced": name in ticked and name not in on, "own": kind == "own", "from": where,
+                    "text": b.text(name)})
+    return out
 
 
 def level_of(classes):
@@ -109,7 +212,7 @@ class Companion:
     """One animal at one level. ranger: the summoner's Ranger levels (0 for a Druid). live: as in the game, bugs and all;
     False: as the wiki describes it."""
 
-    def __init__(self, animal, level, ranger=0, training=(), fe=0, bane=False, live=True):
+    def __init__(self, animal, level, ranger=0, training=(), fe=0, bane=False, live=True, buffs=None):
         self.animal, self.level, self.training = animal, level, list(training)
         row, t = ANIMALS[animal][level - 1], set(training)
         self.row, self.finesse = row, animal in OWN_FINESSE
@@ -138,6 +241,7 @@ class Companion:
         # every one of them has full Tumble (PGCC 2026-12-29: 33 ranks at 30; the Boar's AC fits it at 4, 7 and 13 too)
         self.tumble = (hd + 3) // 5
         self.ac = 10 + self.mods["Dex"] + row["ac"] + (0 if self.finesse else level // 6) + self.tumble + 2 * ("Titanic Endurance" in t)
+        self.regen, self.hidden = row["regen"], False       # hidden: 50% concealment
         self.size = SIZE.get(animal, 0)
         self.true_ac = self.ac + self.size
         low, epic = min(hd, 20), max(0, hd - 20)
@@ -152,15 +256,45 @@ class Companion:
                       for k, a in (("Fort", "Con"), ("Ref", "Dex"), ("Will", "Wis"))}
         self.attacks = max(1, min(4, -(-self.base_attacks // 5)))
         # all of them have Weapon Finesse now (wiki). The bite's and claws' enhancement counts in combat, not on the sheet
-        self.sheet_ab = self.bab + max(self.mods["Str"], self.mods["Dex"]) + ("Apex Predator" in t)
+        extra = self._buff(buffs) if buffs else (0, 0)
+        self.sheet_ab = extra[0] + self.bab + max(self.mods["Str"], self.mods["Dex"]) + ("Apex Predator" in t)
         self.attack = self.sheet_ab + row["enh"] + self.size
         self.magic = level // 6 if self.finesse else 0          # wiki: +1 damage per 6 levels (magical, the lists say)
-        self.flat = self.mods["Str"] + row["enh"] + self.magic + 2 * ("Savage Assault" in t) + 4 * ("Executioner's Fang" in t)
+        self.flat = extra[1] + self.mods["Str"] + row["enh"] + self.magic + 2 * ("Savage Assault" in t) + 4 * ("Executioner's Fang" in t)
         self.threat = 19 if "Savage Assault" in t else 20
         self.mult = 3 if "Weapon Master" in self.bonuses else 2
         self.over = 3.5 * (self.mult - 1) if "Executioner's Fang" in t else 0
-        self.wiki = Companion(animal, level, ranger, training, fe, bane, False) if live and ranger else None
+        self.wiki = Companion(animal, level, ranger, training, fe, bane, False, buffs) if live and ranger else None
         self.fe, self.bane = fe // 2, bane               # Beast-Master: half the Favored Enemy and Bane of Enemies bonuses
+
+    def _buff(self, b):
+        """The ticked buffs, on its abilities, HP, AC, saves and attacks. Returns (attack, damage) to add."""
+        on, up = set(b.names), dict.fromkeys(("Str", "Dex", "Con"), 0)
+        for name, more in (("Awaken", {"Str": 2, "Con": 4}), ("Greater druidic sequencer", {"Str": 5, "Dex": 5}),
+                           ("Lesser druidic sequencer", {"Str": 5, "Dex": 5}), ("Aura of Vitality", {"Str": 4, "Dex": 4, "Con": 4}),
+                           ("Badger's rage", {"Str": RAGE, "Con": RAGE} if self.animal == "Badger" and self.level == 30 else {})):
+            for a in more if name in on else ():
+                up[a] += more[a]
+        was = dict(self.mods)
+        for a, v in up.items():
+            self.ab[a] += min(CAP, v)
+            self.mods[a] = N.R.mod(self.ab[a])
+        fang, awake, prayer = "Greater Magic Fang" in on, "Awaken" in on, "Prayer" in on
+        self.hp += self.hd * (self.mods["Con"] - was["Con"])            # once, Iron Hide or not (PGCC: 1130, raging 1280)
+        ac = self.mods["Dex"] - was["Dex"] + b.fang_ac * fang + (b.wild or 0) * awake + \
+            b.bark * any("druidic seq" in x for x in on) + 7 * any("arcane seq" in x for x in on)
+        self.ac += ac                       # arcane: Mage Armor's four and Shield's 4 deflection, which replaces Mage Armor's 1
+        self.true_ac += ac
+        for k, a in (("Fort", "Con"), ("Ref", "Dex")):
+            self.saves[k] += self.mods[a] - was[a]
+        for k in self.saves:
+            self.saves[k] += prayer
+        self.attacks += awake + ("Haste" in on)         # the log: +50 / +45 / +40 / +35, and +30 with haste
+        self.regen += b.regen * awake
+        self.hidden = any("arcane seq" in x for x in on)
+        hit = "Magic Fang" in on
+        return (b.fang * fang + hit + 3 * awake + ("Bless" in on) + prayer + any("divine seq" in x for x in on),
+                b.fang * fang + hit + prayer)
 
     def dice(self, i):
         """The attack's weapon: claw, claw, bite in turn."""
@@ -178,13 +312,15 @@ class Companion:
     def lasts(self, ab):
         """Rounds it stands against one enemy with this attack bonus (ENEMY_ATTACKS, ENEMY_HIT)."""
         p = [min(19, max(1, 21 + ab - 5 * i - self.true_ac)) / 20 for i in range(ENEMY_ATTACKS)]
+        if self.hidden:
+            p = [x / 2 for x in p]
         hits = sum(p)
         if "Dodge Tank" in self.bonuses:                 # Epic Dodge: the first attack that would hit is avoided
             miss = 1
             for x in p:
                 miss *= 1 - x
             hits -= 1 - miss
-        taken = hits * (ENEMY_HIT - 9 * ("Soak Tank" in self.bonuses)) - self.row["regen"]
+        taken = hits * (ENEMY_HIT - 9 * ("Soak Tank" in self.bonuses)) - self.regen
         return self.hp / max(taken, 0.1)
 
     def sequence(self):
@@ -200,8 +336,8 @@ class Companion:
                ("A hit", " or ".join(weapons) + f" {self.flat:+d}" + (f", plus {sneak}d6 sneak attack" if sneak else "")),
                ("Criticals", f"{'19-20' if self.threat == 19 else '20'} / x{self.mult}"),
                ("Fort / Ref / Will", " / ".join(str(v) for v in self.saves.values()))]
-        if self.row["regen"]:
-            out.append(("Regeneration", f"+{self.row['regen']}"))
+        if self.regen:
+            out.append(("Regeneration", f"+{self.regen}"))
         if self.training:
             out.append(("Training", ", ".join(self.training)))
         if self.bonuses:
@@ -251,11 +387,13 @@ class Table:
         self.training = picks(want, self.ranger)
         self.warning = BUGGED if self.ranger and self.level else ""
         self.rows = []
+        self.on = buffs_on(build)
+        b = Buffs(self.on, nums) if self.on else None
         if not self.level:
             return
         for a in ANIMALS:
             c = Companion(a, self.level, self.ranger, self.training, nums.fe_bonus() if self.beast else 0,
-                          self.beast and nums.has("Bane of Enemies"))
+                          self.beast and nums.has("Bane of Enemies"), buffs=b)
             self.rows.append((c, c.damage(s["ac"], s["flank"], s["marked"] and self.beast), c.lasts(s["ab"])))
         self.rows.sort(key=lambda x: -x[1])
 
@@ -272,12 +410,19 @@ class Table:
                         say.format(top) + (", as long as its sneak attacks keep landing" if sneaks else "")))
         return out
 
+    def buffed(self, animal=None):
+        """The buffs that are on it, in words."""
+        a = animal or self.s["animal"]
+        on = [x for x in self.on if x != "Badger's rage" or (self.level == 30 and a in ("", "Badger"))]
+        return "Buffs on it: " + ", ".join(on) + "." if on else \
+            "No buffs on it. Tick them at the bottom of the Buffs tab."
+
     def card(self):
         """The Numbers tab's companion card, for the window and the web version: None without a companion. The animal is the
         one the player picked, "" before that."""
         if not self.level:
             return None
-        out = {"animal": "", "animals": sorted(ANIMALS), "level": self.level, "warning": self.warning, "tiles": [],
+        out = {"animal": "", "animals": sorted(ANIMALS), "level": self.level, "warning": self.warning, "tiles": [], "buffs": self.buffed(),
                "training": (f"{self.s['style']} training" if self.s["style"] not in (OWN, NONE) else "Your own training picks")
                if self.training else ""}
         for c, damage, _ in self.rows:

@@ -945,6 +945,13 @@ async function drawBuffs() {
   const cl = h("input", { type: "number", inputmode: "numeric", min: 1, max: 40, value: b.cl, placeholder: String(b.auto), onchange: () => edit("buff_level", cl.value) });
   const mine = h("input", { type: "checkbox", onchange: () => run(() => { onlyMine = mine.checked; return redraw(); }) });
   mine.checked = onlyMine;
+  const tickRow = (r, what) => {
+    const box = h("input", { type: "checkbox", disabled: r.can === false && !r.on, onchange: () => edit(what, r.name, box.checked) });
+    box.checked = r.on;
+    return h("label", { class: "tick" }, box, h("span", {}, r.label || r.name, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
+      h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
+  };
+  const petOn = b.companion.filter(r => r.on && !r.replaced), petKey = "Animal companion buffs";
   return [h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
     h("label", { class: "tick" }, mine, "Only what this build can cast or use"),
     cols(b.groups.map(g => {
@@ -952,15 +959,13 @@ async function drawBuffs() {
       const on = g.rows.filter(r => r.on);
       return rows.length > 0 && h("details", { open: opened.has(g.name), ontoggle: remember(g.name) },
         h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", {}, on.map(r => r.label).join(", "))),
-        h("div", {}, rows.map(r => {
-          const box = h("input", { type: "checkbox", disabled: !r.can && !r.on, onchange: () => edit("buff", r.name, box.checked) });
-          box.checked = r.on;
-          return h("label", { class: "tick" }, box, h("span", {}, r.label, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
-            h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
-        })));
+        h("div", {}, rows.map(r => tickRow(r, "buff"))));
     }),
     [h("details", { open: opened.has("Potions"), ontoggle: remember("Potions") }, h("summary", {}, h("b", {}, "Ability potions"), b.potions.filter(p => p[1]).map(([a, v]) => `${a} +${v}`).join(", ")),
       h("div", {}, b.potions.map(([a, v]) => h("div", { class: "line" }, h("span", { class: "grow" }, a), stepper(v, a, n => edit("potion", a, n), 0, 12))))),
+    b.companion.length > 0 && h("details", { open: opened.has(petKey), ontoggle: remember(petKey) },
+      h("summary", {}, h("b", {}, "Animal companion"), petOn.length ? `${petOn.length} on` : "", petOn.length > 0 && h("small", {}, petOn.map(r => r.name).join(", "))),
+      h("div", {}, b.companion.map(r => tickRow(r, "companion_buff")), b.companion_notes.split("\n\n").map(x => h("p", { class: "dim small" }, x)))),
     h("h2", {}, "Custom buffs"),
     b.custom.map((c, i) => {
       const box = h("input", { type: "checkbox", "aria-label": c.name, onchange: () => edit("custom", i, c.name, c.text, box.checked) });
@@ -1004,6 +1009,7 @@ function petCard(c) {
     h("div", {}, select("Yours", c.animal, [["", "Pick yours"], ...c.animals.map(a => [a, a])], v => edit("companion", { animal: v })),
       c.tiles.length > 0 && h("div", { class: "chips" }, c.tiles.map(([a, b]) => h("div", {}, h("b", {}, b), h("small", {}, a)))),
       h("p", { class: "dim small" }, `Level ${c.level}${c.training ? ", " + c.training : ""}.`),
+      h("p", { class: "dim small" }, c.buffs),
       c.warning && h("p", { class: "warning small" }, "Bugged in the game right now: these are its real numbers."),
       h("button", { onclick: () => run(openCompanions) }, "Compare all nine…")));
 }

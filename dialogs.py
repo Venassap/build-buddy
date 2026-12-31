@@ -1011,7 +1011,7 @@ class Companions(Dialog):
         for key in ("ac", "ab"):
             self.vars[key].trace_add("write", lambda *a: self.draw())
         p = R.Planner(app.data, app.build)
-        self.nums = N.Numbers(p, p.last_level()) if p.last_level() else None
+        self.nums = N.Buffed(p, p.last_level()) if p.last_level() else None      # Call of the Wild counts your Con with buffs
         self.draw_picks()
         self.draw()
 
@@ -1065,7 +1065,7 @@ class Companions(Dialog):
             self.best.configure(text="Animal companions are for Druids, and Rangers from level 4. Pick your classes on the Build tab first.")
             return
         self.marked.configure(state="normal" if t.beast else "disabled")
-        self.about.configure(text=t.about() + (f"  Training: {', '.join(t.training)}." if t.training and s["style"] != CP.OWN else ""))
+        self.about.configure(text=t.about() + (f"  Training: {', '.join(t.training)}." if t.training and s["style"] != CP.OWN else "") + "  " + t.buffed("Badger"))
         self.warning.configure(text=t.warning)
         self.best.configure(text="\n".join(f"{job}: {who}, {why}" for job, who, why in t.best()))
         for c, dmg, lasts in t.rows:

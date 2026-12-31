@@ -179,7 +179,7 @@ def draw(n, block, link=lambda what, text: None, companion=True):
         mine = t.card()
         block("Animal companion", f"level {t.level}", [(f"Your {mine['animal']}", ", ".join(f"{a} {b}" for a, b in mine["tiles"]))]
               * bool(mine["animal"]) + [(job, f"{who}: {why}") for job, who, why in t.best()],
-              [f"With {t.s['style']} training, against AC {t.s['ac']}." if t.training else f"Against AC {t.s['ac']}."] + ([t.warning] if t.warning else []))
+              [f"With {t.s['style']} training, against AC {t.s['ac']}." if t.training else f"Against AC {t.s['ac']}."] + ([t.buffed()] if t.on else []) + ([t.warning] if t.warning else []))
     if cls.get("Wizard") or cls.get("Sorcerer"):
         ap = (getattr(n.p.b, "overrides", None) or {}).get("arcane_path")
         link("path", (f"Path: {ap}" + (" (Shadow Magic at 2)" if ap == "Shadow Mage" else "") + ". Change..."

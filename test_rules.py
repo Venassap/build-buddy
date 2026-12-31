@@ -5561,6 +5561,44 @@ check("...the picked animal's numbers, kept with the build", _cd(R.Build.from_js
       [["HP", "320"], ["AC", "31"], ["Attack", "+35/+30/+25"], ["Damage vs AC 40", "92"]])
 CP.save(_cb1, animal="Dragon")
 check("...an animal that isn't one of the nine is refused", CP.setup(_cb1)["animal"], "")
+# buffs on the companion: the Badger "Big Boy Badger", PGCC 2026-12-29, calm / raging / raging with every buff
+class _Pet:
+    """A Ranger 30's numbers, as far as the buffs ask."""
+    def __init__(self, *feats, con=16):
+        self.classes, self.level, self.feats = {"Ranger": 30}, 30, feats
+        self.hard, self.mods = {"Con": con}, {"Con": R.mod(con + 4)}
+    def has(self, x):
+        return x in self.feats
+_all4 = ("Badger's rage", "Awaken", "Greater Magic Fang", "Greater druidic sequencer")
+def _bb(*on, nums=None, animal="Badger", training=_bad):
+    return CP.Companion(animal, 30, 30, training, buffs=CP.Buffs(on, nums or _Pet()))
+_sheet = lambda c: (c.hp, c.ac, c.ab["Str"], c.ab["Dex"], c.ab["Con"], c.sheet_ab, c.saves["Fort"], c.saves["Ref"])
+check("The Badger raging (PGCC 2026-12-29)", _sheet(_bb("Badger's rage")), (1280, 33, 35, 25, 44, 33, 41, 24))
+check("...with Awaken, Greater Magic Fang and the druidic sequencer too: its whole sheet", _sheet(_bb(*_all4)), (1310, 51, 38, 30, 47, 43, 42, 27))
+check("...4 attacks a round, 5 with haste, 1d10+20 and +5 on a hit (and its claws' 3)", (_bb(*_all4).attacks, _bb(*_all4, "Haste").sequence(), _bb(*_all4).flat),
+      (4, "+43/+38/+33/+28/+23", 28))
+check("Blood Lust and Call of the Wild work through Awaken: regeneration from hard Con, AC from Con with buffs",
+      [(c.regen, c.ac) for c in (_bb("Awaken", nums=_Pet("Blood Lust", "Call of the Wild")), _bb("Awaken"), _bb(nums=_Pet("Blood Lust", "Call of the Wild")))],
+      [(6, 38), (3, 33), (3, 33)])
+check("The Badger's rage does nothing for a Boar", _sheet(_bb("Badger's rage", animal="Boar")), _sheet(_bb(animal="Boar")))
+check("An arcane sequencer's concealment halves the hits it takes", _bb("Lesser arcane sequencer").lasts(200) > 1.9 * _bb().lasts(200), True)
+_cb2 = R.Build.from_json(json.loads(json.dumps(_rb.to_json())))
+for _x in ("Greater druidic sequencer", "Awaken", "Lesser arcane sequencer"):
+    CP.tick(_cb2, _x, True)
+_cb2 = R.Build.from_json(json.loads(json.dumps(_cb2.to_json())))
+import buffs as _BFc
+check("Companion buffs are kept with the build, one sequencer counts, and they aren't the player's own buffs",
+      (CP.buffs_on(_cb2), _BFc.any_on(_cb2.buffs), N.Buffed(R.Planner(D, _cb2), 30).hp()[0] == N.Buffed(R.Planner(D, _rb), 30).hp()[0]),
+      (["Awaken", "Lesser arcane sequencer"], False, True))
+for _x in list(_cb2.buffs["companion"]):
+    CP.tick(_cb2, _x, False)
+check("...and unticking them all leaves nothing behind", "companion" in _cb2.buffs, False)
+_bbf = bardb([("Fighter", 30)])
+check("The Buffs tab has them for a Ranger, not for a Fighter", [bool(CP.buff_rows(D, b, N.Buffed(R.Planner(D, b), 30))) for b in (_rb, _bbf)], [True, False])
+phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _rb.to_json())
+phone("do:companion_buff", "Awaken", True)
+check("Phone: a companion buff ticks and shows on the card", ([r["name"] for r in phone("buffs")["companion"] if r["on"]], "Awaken" in phone("numbers", None)["companion"]["buffs"]),
+      (["Awaken"], True))
 check("The companions screen warns a Ranger, not a Druid", [bool(CP.Table(N.Numbers(R.Planner(D, b), 30), b).warning) for b in (_rb, bardb([("Druid", 30)]))], [True, False])
 phone("load", json.loads(_rb.to_json()) if isinstance(_rb.to_json(), str) else _rb.to_json())
 phone("do:companion", {"style": CP.OWN, "own": ["Iron Hide", "Apex Predator", "Nonsense"], "ac": 0, "ab": 50})

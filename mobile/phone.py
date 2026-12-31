@@ -775,10 +775,10 @@ class Phone:
     def companions(self):
         p = self._p()
         last = p.last_level()
-        t = CP.Table(N.Numbers(p, last), self.b) if last else None
+        t = CP.Table(N.Buffed(p, last), self.b) if last else None
         if not t or not t.level:
             return {"rows": []}
-        return {"setup": t.s, "styles": CP.styles(), "own": CP.OWN, "beast": t.beast, "about": t.about(), "warning": t.warning, "training": t.training,
+        return {"setup": t.s, "styles": CP.styles(), "own": CP.OWN, "beast": t.beast, "about": t.about() + " " + t.buffed("Badger"), "warning": t.warning, "training": t.training,
                 "tokens": t.tokens, "best": t.best(), "notes": CP.NOTES, "lasts": CP.LASTS,
                 "feats": [[n, epic, cat, text] for n, (epic, cat, text) in CP.TRAINING.items()],
                 "rows": [{"name": c.animal, "damage": f"{d:.0f}", "lasts": f"{r:.1f}", "ac": c.ac, "hp": c.hp, "lines": c.lines()}
@@ -957,6 +957,7 @@ class Phone:
         return {"cl": st.get("cl") or "", "auto": auto,
                 "potions": [[a, (st.get("potions") or {}).get(a, 0)] for a in SHOWN_ABILITIES],
                 "groups": [{"name": g, "rows": rows} for g, rows in groups.items() if rows],
+                "companion": CP.buff_rows(self.d, self.b, nums), "companion_notes": CP.BUFF_NOTES,
                 "custom": [{"name": e.get("name") or "Custom buff", "text": e.get("text") or "", "on": e.get("on", True)}
                            for e in st.get("custom") or []]}
 
@@ -965,6 +966,9 @@ class Phone:
             raise ValueError(name)
         act = [x for x in (BF.RENAMED.get(x, x) for x in self.b.buffs.get("active", [])) if x != name]
         self.b.buffs["active"] = act + ([name] if on else [])           # ticked last = cast last
+
+    def do_companion_buff(self, name, on):
+        CP.tick(self.b, name, on)
 
     def do_buff_level(self, cl):
         self.b.buffs["cl"] = max(1, min(40, int(cl))) if cl else None
