@@ -261,12 +261,10 @@ class Phone:
         for lv in range(1, R.MAX_LEVEL + 1):
             cid, n = p.class_level_at(lv)
             row = self.b.levels[lv - 1]
-            slots = p.slots_at(lv) if cid is not None else []
             out.append({"lv": lv, "cls": self.d.classes[cid]["name"] if cid is not None else "", "class": f"{self.d.classes[cid]['name']} {n}" if cid is not None else "",
                         "bab": p.bab(lv) if cid is not None else "", "up": row.get("increase") or "",
                         "needs_up": lv in R.ABILITY_INCREASE_LEVELS and cid is not None and not row.get("increase"),
-                        "feats": [self.d.feat_name(f) for f in row["feats"].values()],
-                        "open": max(0, len(slots) - len(row["feats"])), "mark": worst.get(lv, "")})
+                        "slots": [{k: s[k] for k in ("key", "label", "ask", "feat")} for s in FH.level_slots(p, lv)], "mark": worst.get(lv, "")})
         return out
 
     def colours(self):
@@ -287,13 +285,12 @@ class Phone:
         cid, n = p.class_level_at(lv)
         picks = self.b.levels[lv - 1]["feats"]
         slots, have = [], set()
+        names = {s["key"]: s["label"] for s in FH.level_slots(p, lv)}
         for key, kind, scid in p.slots_at(lv) if cid is not None else []:
             have.add(key)
             fid = picks.get(key)
-            what = "Race bonus" if key.startswith("race") else "General" if kind == "general" else \
-                f"{self.d.classes[scid]['name']} bonus"
             why = self._why_not(p, lv, key, kind, scid, fid) if fid is not None else []
-            slots.append({"key": key, "label": what + " feat", "feat": self.d.feat_name(fid) if fid is not None else "",
+            slots.append({"key": key, "label": names[key], "feat": self.d.feat_name(fid) if fid is not None else "",
                           "bad": any(not w.startswith("~") for w in why)})
         slots += [{"key": k, "label": "No slot for this any more", "feat": self.d.feat_name(f), "bad": True, "gone": True}
                   for k, f in picks.items() if k not in have]

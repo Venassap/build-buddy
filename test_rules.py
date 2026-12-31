@@ -5693,4 +5693,12 @@ check("...short texts agree with the numbers: saves", [n for n, (a, b, c) in N.S
 check("Phone: the picker's list and one feat", ([g["group"] for g in phone("feats", 1, _slot["key"], "", False, True)][:1] != [""],
       phone("feat", 1, _slot["key"], D.feat_by_name["Power Attack"]["id"])["short"].startswith("A mode you switch on: +5 damage, -5 attack")), (True, True))
 
+_rg.levels[0]["feats"] = {"general": D.feat_by_name["Toughness"]["id"]}
+_rg.levels[1]["feats"] = {"bonus": D.feat_by_name["Crippling Strike"]["id"]}
+_ls = lambda lv: [(s["feat"] or s["ask"], s["label"]) for s in FH.level_slots(R.Planner(D, _rg), lv)]
+check("Levels list: picked feats first, then what's still to pick; a pick with no slot is kept in sight",
+      (_ls(1), _ls(10), _ls(2), _ls(5)), ([("Toughness", "General feat"), ("+ Race feat", "Race bonus feat")], [("+ Rogue feat", "Rogue bonus feat")],
+                                       [("Crippling Strike", "No slot for this any more")], []))
+check("...the web version gets the same slots", {k for x in phone("levels") for s in x["slots"] for k in s} <= {"key", "label", "ask", "feat"}, True)
+
 print(f"\n{passed} passed, {failed} failed")

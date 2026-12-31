@@ -235,6 +235,22 @@ def group(planner, level, feat):
     return IN_GROUP.get(fam) or (EPIC_SPELLS if fam.startswith("Epic Spell:") else OTHER)
 
 
+def level_slots(planner, level):
+    """The feat slots of a level, picked ones first, for the Levels list: [{"key", "kind", "cid", "label", "ask", "feat"}]. "ask" is
+    what an empty one says; a feat whose slot is gone (its class changed) has no kind."""
+    d, picks, out = planner.d, planner.b.levels[level - 1]["feats"], []
+    slots = planner.slots_at(level) if planner.class_level_at(level)[0] is not None else []
+    for key, kind, cid in slots:
+        race = key.startswith("race")
+        who = "" if kind == "general" and not race else "Race" if race else d.classes[cid]["name"]
+        out.append({"key": key, "kind": kind, "cid": cid, "label": f"{who} bonus feat" if who else "General feat",
+                    "ask": f"+ {who} feat" if who else "+ Pick a feat", "feat": d.feat_name(picks[key]) if picks.get(key) is not None else ""})
+    have = {s[0] for s in slots}
+    out += [{"key": k, "kind": None, "cid": None, "label": "No slot for this any more", "ask": "", "feat": d.feat_name(f)}
+            for k, f in picks.items() if k not in have]
+    return sorted(out, key=lambda s: not s["feat"])
+
+
 class Slot:
     """One feat slot of a build: what can go in it."""
 

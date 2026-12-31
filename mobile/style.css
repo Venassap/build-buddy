@@ -99,6 +99,11 @@ details > div { padding: 0 12px 10px; }
 .spell .pad { padding: 12px 0; }
 button.pick { width: 100%; border-radius: 0; margin: 0; }
 details[open] > summary .names { display: none; }
+.row.level { cursor: pointer; } .row.level button { background: none; min-height: 0; border-radius: 4px; }
+.level .name { display: block; padding: 0; font-weight: 600; text-align: left; } .level .feat { display: inline; padding: 0; color: inherit; font-size: inherit; text-align: left; }
+.level .asks { display: flex; flex-direction: column; gap: 6px; flex: none; max-width: 45%; }
+.row.level .ask { padding: 8px 10px; min-height: 40px; background: var(--bg); color: var(--accent); border-radius: 8px; font-size: 14px; }
+@media (hover: hover) { .level .feat:hover { text-decoration: underline; } }
 .ticks { display: flex; flex-wrap: wrap; gap: 0 18px; } .ticks .tick { align-items: center; }
 .feats > .about { display: none; }
 .feats .fold { background: none; margin: 0; } .feats .fold > div { padding: 0 0 6px; } .feats .fold .fold > div { padding-left: 14px; }

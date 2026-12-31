@@ -9,7 +9,7 @@ import os
 import sys
 import time
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import font as tkfont, ttk, filedialog, messagebox
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -19,6 +19,7 @@ import goals as GO
 import gear as G
 import buffs as BF
 import classcolours as CC
+import feathelp as FH
 import classlines as CLL
 import companions as CP
 import spells as SP
@@ -237,7 +238,6 @@ class App:
 
     def _row_height(self):
         """Table rows fit the text; Compact rows trims the space around it (the text stays the same size)."""
-        from tkinter import font as tkfont
         pad = S(1) if self.settings.get("compact_rows") else S(6)
         ttk.Style().configure("Treeview", rowheight=tkfont.Font(root=self.root, font=self.font).metrics("linespace") + pad)
 
@@ -597,7 +597,7 @@ class App:
         self.tree = ttk.Treeview(frame, columns=cols, show="headings", selectmode="browse", height=18)
         for c, h, w, anchor in (("lvl", "Lvl", 40, "center"), ("class", "Class", 150, "w"),
                                 ("bab", "BAB", 44, "center"), ("inc", "+1", 44, "center"),
-                                ("feats", "Feats (picked; granted in grey below)", 320, "w"),
+                                ("feats", "Feats (click one to pick or change it)", 320, "w"),
                                 ("ok", "", 30, "center")):
             self.tree.heading(c, text=h)
             self.tree.column(c, width=S(w), anchor=anchor, stretch=(c == "feats"))
@@ -609,6 +609,16 @@ class App:
             self.tree.tag_configure(k, foreground=c)
         self.tree.tag_configure("empty", foreground=DIM)
         self.tree.bind("<<TreeviewSelect>>", self._row_selected)
+        # a feat, or an empty slot, under the mouse: a link over its words, straight to the picker
+        self.lv_feats, self.link_at = {}, None
+        self.tk_pad = 4                                  # the space a Treeview leaves before a cell's words
+        self.feat_link = tk.Label(self.tree, cursor="hand2", bd=0, padx=0, pady=0, anchor="w", font=(*self.font, "underline"))
+        self.tree.bind("<Motion>", self._feat_hover)
+        self.tree.bind("<Leave>", self._feat_left)
+        self.tree.bind("<Configure>", lambda e: self._feat_unlink(), add="+")
+        self.feat_link.bind("<Leave>", self._feat_left)
+        self.feat_link.bind("<Button-1>", self._feat_click)
+        self.feat_link.bind("<MouseWheel>", lambda e: (self._feat_unlink(), self.tree.event_generate("<MouseWheel>", delta=e.delta)))
         for lv in range(1, R.MAX_LEVEL + 1):
             self.tree.insert("", "end", iid=str(lv), values=(lv, "", "", "", "", ""))
 
@@ -667,6 +677,47 @@ class App:
                 w.configure(cursor="hand2")
                 w.bind("<Button-1>", lambda e, c=name: ClassColour(self, c))
         self.root.after_idle(self._hint_room)
+
+    FEAT_GAP = "     "
+
+    def _feat_hover(self, e):
+        """Which feat or empty slot of the Levels list the mouse is over, found by measuring the words before it."""
+        t, row = self.tree, self.tree.identify_row(e.y)
+        box = t.bbox(row, "feats") if row and t.identify_column(e.x) == "#5" else ""
+        if not box:
+            return self._feat_unlink()
+        f = tkfont.Font(root=self.root, font=self.font)
+        x = box[0] + self.tk_pad
+        for words, slot in self.lv_feats.get(int(row), ()):
+            w = f.measure(words)
+            if slot and x <= e.x < min(x + w, box[0] + box[2]):
+                if self.link_at != (row, slot["key"]):
+                    self.link_at = (row, slot["key"])
+                    tag = (t.item(row, "tags") or ("",))[0]
+                    back = SELECTED_BG if row in t.selection() else str(t.tag_configure(tag, "background") or BG) if tag else BG
+                    self.feat_link.configure(text=words, bg=back, fg=TEXT)
+                    self.feat_link.place(x=x, y=box[1], width=min(w + 2, box[0] + box[2] - x), height=box[3] - 1)
+                return
+            x += w
+        self._feat_unlink()
+
+    def _feat_left(self, e):
+        if e.widget is self.feat_link or self.root.winfo_containing(e.x_root, e.y_root) is not self.feat_link:
+            self._feat_unlink()
+
+    def _feat_unlink(self):
+        self.link_at = None
+        self.feat_link.place_forget()
+
+    def _feat_click(self, e=None):
+        if not self.link_at:
+            return
+        lv, key = int(self.link_at[0]), self.link_at[1]
+        slot = next(s for _, s in self.lv_feats[lv] if s and s["key"] == key)
+        self._feat_unlink()
+        self.tree.selection_set(str(lv))
+        self.root.update_idletasks()
+        self.pick_feat(lv, key, slot["kind"], slot["cid"])
 
     def _row_selected(self, e=None):
         sel = self.tree.selection()
@@ -2388,6 +2439,7 @@ class App:
         if self.name_var.get() != b.name:
             self.name_var.set(b.name)
         # levels
+        self._feat_unlink()
         probs = p.problems()
         worst = {}
         rank = {"error": 3, "warning": 2, "info": 1}
@@ -2398,9 +2450,13 @@ class App:
         for lv in range(1, R.MAX_LEVEL + 1):
             cid, n = p.class_level_at(lv)
             lvd = b.levels[lv - 1]
-            picks = [self.data.feat_name(fid) for fid in lvd["feats"].values()]
-            nslots = len(p.slots_at(lv)) if cid is not None else 0
-            feats = ", ".join(picks) + ("  " if picks else "") + ("· " * max(0, nslots - len(picks))).strip()
+            parts, slots = [], FH.level_slots(p, lv)          # [(words, their slot, or None between them)]
+            for i, s in enumerate(slots):
+                if i:
+                    parts.append((", " if s["feat"] else self.FEAT_GAP, None))
+                parts.append((s["feat"] or s["ask"], s if s["kind"] else None))
+            self.lv_feats[lv] = parts
+            feats = "".join(w for w, _ in parts)
             mark = KIND_MARK.get(worst.get(lv), "✓" if cid is not None else "")
             tag = worst.get(lv, "empty" if cid is None else "")
             if colours and cid is not None:

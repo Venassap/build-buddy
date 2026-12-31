@@ -441,13 +441,19 @@ const openColour = cls => sheet(async () => {
 async function drawLevels() {
   const { classes } = await read("colours"), on = coloured(), tint = {};
   if (on) for (const c of classes) tint[c.name] = c.tint[shownTheme];
-  return [h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide"),
-    classes.map(c => h("button", { class: "class", title: "Change its colour", onclick: () => run(() => openColour(c.name)) }, on && square(c.colour), `${c.name} ${c.n}`))),
-  (await read("levels")).map(l => h("button", { class: "row" + (tint[l.cls] ? " tint" : ""), style: tint[l.cls] && "--tint:" + tint[l.cls], "data-row": "level " + l.lv, onclick: () => run(() => openLevel(l.lv)) },
+  const top = h("div", { class: "buttons" }, h("button", { onclick: () => run(openGuide) }, "Level-up guide"),
+    classes.map(c => h("button", { class: "class", title: "Change its colour", onclick: () => run(() => openColour(c.name)) }, on && square(c.colour), `${c.name} ${c.n}`)));
+  // the row opens the level; an empty feat slot in it goes straight to the picker (and with a mouse, a picked feat too)
+  const slot = (l, s) => s.feat && (!big.matches || !s.ask) ? s.feat
+    : h("button", { class: s.feat ? "feat" : "feat ask", title: s.feat ? "Change this feat" : null, onclick: () => run(() => pickFeat(l.lv, s)) }, s.feat || s.ask);
+  const open = l => run(() => openLevel(l.lv));
+  return [top, (await read("levels")).map(l => h("div", { class: "row level" + (tint[l.cls] ? " tint" : ""), style: tint[l.cls] && "--tint:" + tint[l.cls], "data-row": "level " + l.lv,
+    onclick: e => e.target.closest("button") || open(l) },
     h("span", { class: "lv" }, String(l.lv)),
-    h("span", { class: "grow" }, l.class ? h("b", {}, l.class) : h("span", { class: "dim" }, "Pick a class"),
-      l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.feats,
-        l.open && `${l.open} feat${l.open > 1 ? "s" : ""} to pick`].filter(Boolean).join(" · "))),
+    h("span", { class: "grow" }, h("button", { class: "name" + (l.class ? "" : " dim"), "aria-label": `Level ${l.lv}, ${l.class || "pick a class"}`, onclick: () => open(l) }, l.class || "Pick a class"),
+      l.class && h("small", {}, [`BAB ${l.bab}`, l.up && `+1 ${l.up}`, l.needs_up && "+1 ability to pick", ...l.slots.filter(s => s.feat).map(s => slot(l, s))]
+        .filter(Boolean).flatMap((x, i) => i ? [" · ", x] : [x]))),
+    l.slots.some(s => !s.feat) && h("span", { class: "asks" }, l.slots.filter(s => !s.feat).map(s => slot(l, s))),
     h("span", { class: "mark " + l.mark }, MARK[l.mark] || (l.class ? "" : "›"))))];
 }
 
@@ -541,7 +547,7 @@ const pickFeat = async (lv, slot) => {
     x.checked = kept[key]; return h("label", { class: "tick" }, x, label); };
   about.append(h("p", { class: "dim" }, "Point at a feat to see what it does, and click it to pick it."));
   await go();
-  await sheet(() => ({ title: `Level ${lv}: ${slot.label}`, body: [q, h("div", { class: "ticks" }, tick("groups", "In groups"), tick("all", "Also feats I can't take here"), tick("text", "Descriptions")), box] }), { live: false });
+  await sheet(s => ({ title: (s.row = "level " + lv, `Level ${lv}: ${slot.label}`), body: [q, h("div", { class: "ticks" }, tick("groups", "In groups"), tick("all", "Also feats I can't take here"), tick("text", "Descriptions")), box] }), { live: false });
 };
 
 // ---------------------------------------------------------------- Skills
