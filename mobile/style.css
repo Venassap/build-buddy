@@ -99,6 +99,17 @@ details > div { padding: 0 12px 10px; }
 .spell .pad { padding: 12px 0; }
 button.pick { width: 100%; border-radius: 0; margin: 0; }
 details[open] > summary .names { display: none; }
+.ticks { display: flex; flex-wrap: wrap; gap: 0 18px; } .ticks .tick { align-items: center; }
+.feats > .about { display: none; }
+.feats .fold { background: none; margin: 0; } .feats .fold > div { padding: 0 0 6px; } .feats .fold .fold > div { padding-left: 14px; }
+.feats summary { justify-content: flex-start; flex-wrap: nowrap; padding: 11px 4px; } .feats .fold .fold > summary { padding: 11px 10px; background: var(--panel); border-radius: 8px; }
+.feats summary::before { content: "▸"; color: var(--accent); } .feats [open] > summary::before { content: "▾"; }
+.feats .list > .row, .feats .fold .row { margin: 3px 0; } .feats .row.on { background: var(--on); }
+.about .main { width: 100%; margin: 10px 0 2px; } .about h2 { margin: 0 0 6px; }
+button.link { background: none; color: var(--info); padding: 0; min-height: 36px; }
+.body > .feats { max-width: none; } .feats:not(.side) > .list { max-width: 720px; margin: 0 auto; }
+.feats.side { display: flex; align-items: flex-start; gap: 14px; } .feats.side > * { flex: 1; min-width: 0; }
+.feats.side > .about { display: block; position: sticky; top: 0; margin: 4px 0; max-height: 75vh; overflow-y: auto; }
 .pet summary b::before { content: "▸ "; } .pet[open] summary b::before { content: "▾ "; }
 .pet .chips { grid-template-columns: 1fr 1fr; } .pet .chips div { background: var(--bg); }
 .card { background: var(--panel); border-radius: 8px; padding: 10px 12px; margin: 8px auto; }

@@ -20,7 +20,7 @@ import screens as SC
 import themes
 from sharetext import GITHUB, HOME, MADE_WITH_AI
 import bb_style as ST
-from bb_style import APP_NAME, BG, PANEL, TEXT, DIM, HOVER_BG, SELECTED_BG, ERROR, WARN, OK, ACCENT, S
+from bb_style import APP_NAME, BG, PANEL, TEXT, DIM, HOVER_BG, SELECTED_BG, ERROR, WARN, OK, INFO, ACCENT, S
 
 
 class Dialog(tk.Toplevel):
@@ -1490,105 +1490,212 @@ class SteedPicker(Dialog):
 
 
 class FeatPicker(Dialog):
-    """Choose a feat for one slot: legal ones first, the rest with the reason they don't fit."""
+    """Choose a feat for one slot (feathelp.py): the feats under headings on the left, and what the one you point at does on the
+    right. Three switches, remembered: headings, feats you can't take here, descriptions (agreed with the user, 2026-12-30)."""
 
     def __init__(self, app, level, key, kind, cid):
+        import feathelp
         what = "general" if kind == "general" else f"{app.data.classes[cid]['name']} bonus"
-        super().__init__(app, f"Level {level}: {what} feat", "820x600")
-        self.level, self.key, self.kind, self.cid = level, key, kind, cid
-        self.p = R.Planner(app.data, app.build)
-        self.owned = self.p.owned_for_pick(level, key)
+        super().__init__(app, f"Level {level}: {what} feat", "940x660")
+        self.level, self.key = level, key
+        self.slot = feathelp.Slot(R.Planner(app.data, app.build), level, key, kind, cid)
+        self.rows, self.shut, self.shown, self.more = {}, set(), None, False
         top = tk.Frame(self, bg=PANEL)
-        top.pack(fill="x", padx=10, pady=10)
+        top.pack(fill="x", padx=10, pady=(10, 4))
         app.label(top, "Search", DIM).pack(side="left")
         self.q = tk.StringVar()
         e = tk.Entry(top, textvariable=self.q, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font)
         e.pack(side="left", fill="x", expand=True, padx=8, ipady=3)
         e.focus_set()
-        self.show_all = tk.BooleanVar(value=False)
-        ttk.Checkbutton(top, text="Show feats I can't take here", variable=self.show_all,
-                        command=self.fill).pack(side="left")
-        body = tk.PanedWindow(self, orient="horizontal", bg=PANEL, sashwidth=5, bd=0)
-        body.pack(fill="both", expand=True, padx=10)
-        lf = tk.Frame(body, bg=PANEL)
-        self.lst = ttk.Treeview(lf, columns=("name",), show="headings", selectmode="browse")
-        self.lst.heading("name", text="Feat")
+        ticks = tk.Frame(self, bg=PANEL)
+        ticks.pack(fill="x", padx=10, pady=(0, 6))
+        self.vars = {}
+        for name, text, start in (("feat_groups", "In groups", True), ("feat_all", "Also feats I can't take here", False),
+                                  ("feat_text", "Descriptions", True)):
+            v = self.vars[name] = tk.BooleanVar(value=app.settings.get(name, start))
+            ttk.Checkbutton(ticks, text=text, variable=v, command=lambda n=name: self.switch(n)).pack(side="left", padx=(0, 16))
+        self.pane = tk.PanedWindow(self, orient="horizontal", bg=PANEL, sashwidth=5, bd=0)
+        self.pane.pack(fill="both", expand=True, padx=10)
+        lf = tk.Frame(self.pane, bg=PANEL)
+        self.lst = ttk.Treeview(lf, show="tree", selectmode="browse")
+        self.lst.tag_configure("head", foreground=ACCENT, font=app.bold)
         self.lst.tag_configure("bad", foreground=DIM)
         self.lst.tag_configure("warn", foreground=WARN)
+        self.lst.tag_configure("point", background=HOVER_BG)
         sb = ttk.Scrollbar(lf, orient="vertical", command=self.lst.yview)
         self.lst.configure(yscrollcommand=sb.set)
-        self.lst.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
-        self.detail = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.small)
+        self.lst.pack(side="left", fill="both", expand=True)
+        self.pane.add(lf, width=S(380), minsize=S(220), stretch="always")
+        self.detail = tk.Text(self.pane, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.font, padx=S(12), pady=S(8), cursor="arrow")
         self.detail.tag_configure("bad", foreground=ERROR)
-        self.detail.tag_configure("head", font=app.bold)
-        body.add(lf, width=S(330))
-        body.add(self.detail)
+        self.detail.tag_configure("dim", foreground=DIM, font=app.small)
+        self.detail.tag_configure("small", font=app.small)
+        self.detail.tag_configure("head", font=app.big, foreground=ACCENT, spacing3=S(6))
+        self.detail.tag_configure("link", foreground=INFO)
+        self.detail.tag_bind("link", "<Button-1>", lambda e: self.toggle_more())
+        self.detail.tag_bind("link", "<Enter>", lambda e: self.detail.configure(cursor="hand2"))
+        self.detail.tag_bind("link", "<Leave>", lambda e: self.detail.configure(cursor="arrow"))
         bot = tk.Frame(self, bg=PANEL)
         bot.pack(fill="x", padx=10, pady=10)
         self.keep_at_bottom(bot)
-        app.button(bot, "Take this feat", self.take).pack(side="right")
+        self.go = app.button(bot, "Take this feat", self.take)
+        self.go.pack(side="right")
         app.button(bot, "Cancel", self.destroy).pack(side="right", padx=8)
-        self.lst.bind("<<TreeviewSelect>>", self.show)
-        self.lst.bind("<Double-1>", lambda e: self.take())
+        self.hint = app.label(bot, "", DIM, app.small)
+        self.hint.pack(side="left")
+        self.lst.bind("<<TreeviewSelect>>", self.picked)
+        self.lst.bind("<Motion>", self.point)
+        self.lst.bind("<Leave>", lambda e: self.light(""))
+        self.lst.bind("<ButtonRelease-1>", self.fold)
+        self.lst.bind("<Double-1>", lambda e: self.take() if self.lst.identify_row(e.y) in self.rows else None)
+        self.lst.bind("<Return>", lambda e: self.take())
+        e.bind("<Return>", self.first)
+        e.bind("<Down>", self.first)
         self.q.trace_add("write", lambda *a: self.fill())
-        # what fits the slot (before requirements), once
-        self.candidates = []
-        for f in app.data.feats.values():
-            if (f["requires"].get("spell_level") or 0) >= 100:
-                continue
-            ok, why = self.p.slot_allows(kind, cid, f["id"], level)
-            if not ok and kind == "general" and not f["all_classes"] and f["id"] not in app.data.feat_classes:
-                continue        # never takeable by anyone (DM tools and the like)
-            self.candidates.append((f, ok, why))
+        self.layout()
         self.fill()
 
-    def reasons(self, f, ok, why):
-        r = [] if ok else [why]
-        r += self.p.check_feat(f["id"], self.level, self.owned)
-        return r
+    def switch(self, name):
+        self.app.settings[name] = bool(self.vars[name].get())
+        if name == "feat_text":
+            self.layout()
+        else:
+            self.fill()
+
+    def layout(self):
+        if self.vars["feat_text"].get():
+            self.pane.add(self.detail, minsize=S(240), stretch="always")
+        else:
+            self.pane.forget(self.detail)
+        self.hint.configure(text="Point at a feat to see what it does. Double-click to take it." if self.vars["feat_text"].get()
+                            else "Double-click a feat to take it.")
 
     def fill(self):
-        q = self.q.get().lower().strip()
-        self.lst.delete(*self.lst.get_children())
-        rows = []
-        for f, ok, why in self.candidates:
-            if q and q not in f["name"].lower():
-                continue
-            rs = self.reasons(f, ok, why)
-            hard = [x for x in rs if not x.startswith("~")]
-            if hard and not self.show_all.get():
-                continue
-            rows.append((bool(hard), f["name"], f, rs))
-        for hard, name, f, rs in sorted(rows, key=lambda r: (r[0], r[1])):
-            tag = "bad" if hard else ("warn" if rs else "")
-            self.lst.insert("", "end", iid=str(f["id"]), values=(name,), tags=(tag,) if tag else ())
-        cur = self.app.build.levels[self.level - 1]["feats"].get(self.key)
-        if cur is not None and self.lst.exists(str(cur)):
-            self.lst.selection_set(str(cur))
-            self.lst.see(str(cur))
+        t, q = self.lst, self.q.get().strip()
+        keep = (self.selected() or self.app.build.levels[self.level - 1]["feats"].get(self.key))
+        t.delete(*t.get_children())
+        self.rows = {}
 
-    def show(self, e=None):
-        sel = self.lst.selection()
-        if not sel:
+        def add(under, r):
+            missing = ("   " + "; ".join(r["why"])) if not r["can"] else ""
+            i = t.insert(under, "end", iid=str(r["id"]), text=(r["label"] if under.startswith("family") else r["name"]) + missing,
+                         tags=("bad",) if not r["can"] else ("warn",) if r["warn"] else ())
+            self.rows[i] = r
+        groups = self.slot.rows(q, self.vars["feat_all"].get(), self.vars["feat_groups"].get())
+        for g, rows in groups:
+            top = t.insert("", "end", iid="group " + g, text=g, open="group " + g not in self.shut, tags=("head",)) if g else ""
+            for r in rows:
+                if "family" in r:
+                    fam = t.insert(top, "end", iid="family " + r["family"], text=f"{r['family']}  ({len(r['rows'])} to choose from)",
+                                   open="open family " + r["family"] in self.shut, tags=() if r["can"] else ("bad",))
+                    for x in r["rows"]:
+                        add(fam, x)
+                else:
+                    add(top, r)
+        if not groups:
+            t.insert("", "end", iid="none", text="Nothing found." if q else "No feat fits here yet.", tags=("bad",))
+        if keep is not None and t.exists(str(keep)):
+            t.selection_set(str(keep))
+            t.see(str(keep))
+        else:
+            self.picked()
+
+    def fold(self, e):
+        """A click anywhere on a heading folds it, not only on its little arrow; and folded stays folded while you search."""
+        i = self.lst.identify_row(e.y)
+        if not i or i in self.rows or i == "none":
             return
-        f = self.app.data.feats[int(sel[0])]
-        ok, why = self.p.slot_allows(self.kind, self.cid, f["id"], self.level)
-        rs = self.reasons(f, ok, why)
+        if "indicator" not in str(self.lst.identify_element(e.x, e.y)):
+            self.lst.item(i, open=not self.lst.item(i, "open"))
+        is_open = bool(self.lst.item(i, "open"))
+        mark, on = (i, not is_open) if i.startswith("group") else ("open " + i, is_open)
+        (self.shut.add if on else self.shut.discard)(mark)
+        self.lst.selection_remove(i)
+
+    def selected(self):
+        sel = self.lst.selection()
+        return int(sel[0]) if sel and sel[0] in self.rows else None
+
+    def first(self, e=None):
+        """Enter or Down in the search box: on to the first feat found."""
+        i = next(iter(self.rows), None)
+        if i:
+            self.lst.focus_set()
+            self.lst.selection_set(i)
+            self.lst.focus(i)
+            self.lst.see(i)
+        return "break"
+
+    def point(self, e):
+        i = self.lst.identify_row(e.y)
+        self.light(i)
+        if i:
+            self.lst.configure(cursor="hand2")
+            self.show(i)
+
+    def light(self, i):
+        """Light up the row under the mouse. (tkinter has no method for a tree's tag add / remove.)"""
+        t = self.lst
+        t.tk.call(t, "tag", "remove", "point")
+        if i:
+            t.tk.call(t, "tag", "add", "point", (i,))
+
+    def picked(self, e=None):
+        fid = self.selected()
+        name = self.app.data.feat_name(fid) if fid is not None else ""
+        self.go.configure(text=f"Take {name}" if name else "Take this feat", state="normal" if name else "disabled")
+        if fid is not None:
+            self.show(str(fid))
+        elif self.shown is None:
+            self.write([("Point at a feat to see what it does.", "dim")])
+
+    def toggle_more(self):
+        self.more = not self.more
+        was, self.shown = self.shown, None
+        self.show(was)
+
+    def show(self, i):
+        """What the feat (or family, or heading) at this row does."""
+        if i == self.shown or i is None:
+            return
+        if i.startswith("family "):
+            name = i[7:]
+            import feathelp
+            words = feathelp.SHORT.get(name, "")
+            self.shown = i
+            return self.write([(name + "\n", "head"), (words + "\n\n" if words else "", ""), ("Click it to see them all.", "dim")])
+        if i not in self.rows:
+            return
+        self.shown = i
+        a = self.slot.about(int(i))
+        out = [(a["name"] + "\n", "head")]
+        out += [(("\u2717 " if not a["can"] else "! ") + r + "\n", "bad") for r in a["why"]]
+        out += [("\n", "")] * bool(a["why"])
+        if a["short"]:
+            out.append((a["short"] + "\n\n", ""))
+        out.append(("Needs: " + a["requires"] + "\n\n", "dim"))
+        if a["short"]:
+            out.append(("Less" if self.more else "More\u2026", "link"))
+            if self.more:
+                out += [("\n\nThe game's own words:\n", "dim"), (a["text"], "small")]
+        else:
+            out.append((a["text"], "small"))
+        self.write(out)
+
+    def write(self, parts):
         t = self.detail
+        t.configure(state="normal")
         t.delete("1.0", "end")
-        t.insert("end", f["name"] + "\n", "head")
-        for r in rs:
-            t.insert("end", ("! " + r[1:] if r.startswith("~") else "✗ " + r) + "\n", "bad")
-        req = self.p.describe_requirements(f["id"])
-        t.insert("end", "\nRequires: " + ("; ".join(req) if req else "nothing") + "\n\n")
-        t.insert("end", f["description"])
+        for words, tag in parts:
+            t.insert("end", words, tag)
+        t.configure(state="disabled")
 
     def take(self):
-        sel = self.lst.selection()
-        if not sel:
+        fid = self.selected()
+        if fid is None:
             return
-        self.app.build.levels[self.level - 1]["feats"][self.key] = int(sel[0])
+        self.app.build.levels[self.level - 1]["feats"][self.key] = fid
         self.destroy()
         self.app.mark_dirty()
 

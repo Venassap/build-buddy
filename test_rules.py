@@ -4387,7 +4387,7 @@ phone("do:set", "alignment", "LG")
 [phone("do:bump", "Str", 1) for _ in range(20)]
 check("...point buy stops at 18", phone("character")["abilities"][0]["buy"], 18)
 _slot = phone("level", 1)["slots"][0]
-_pa = next(f["id"] for f in phone("feats", 1, _slot["key"], "power attack"))
+_pa = next(f["id"] for g in phone("feats", 1, _slot["key"], "power attack") for f in g["rows"])
 phone("do:feat", 1, _slot["key"], _pa)
 check("...a feat in its slot", phone("level", 1)["slots"][0]["feat"], "Power Attack")
 phone("undo")
@@ -5662,5 +5662,35 @@ _rc = R.Build.from_json(_rb.to_json())
 _rc.class_colours = {"Ranger": CCO.PALETTE["Pink"]}
 _sx = _SEX.Maker(D, _rc)
 check("The spreadsheet uses the same colours", _sx.fills.get("Ranger"), CCO.sheet_fill(CCO.PALETTE["Pink"]))
+
+# ---- the feat picker's list (feathelp.py)
+import feathelp as FH
+_pickable = [f for f in D.feats.values() if (f["requires"].get("spell_level") or 0) < 100 and (f["all_classes"] or f["id"] in D.feat_classes)
+             and not re.match(r"(DM|Player) Tool", f["name"])]
+_known = {f["name"] for f in _pickable} | {FH.family(f["name"]) for f in _pickable}
+check("Feat picker: every short text and heading is for a feat that exists", [x for x in list(FH.SHORT) + list(FH.IN_GROUP) if x not in _known], [])
+_rg = bardb([("Rogue", 30)])
+_fs = lambda lv, kind: FH.Slot(R.Planner(D, _rg), lv, *next(s for s in R.Planner(D, _rg).slots_at(lv) if s[1] == kind))
+_names = lambda groups: [x["name"] for _, rows in groups for r in rows for x in r.get("rows", [r])]
+_f1 = _fs(1, "general")
+check("...every feat that fits is under one heading, once, the same ones as without headings",
+      sorted(_names(_f1.rows())) == sorted(_names(_f1.rows(grouped=False))) and len(set(_names(_f1.rows()))) == len(_names(_f1.rows())) > 70, True)
+check("...in the headings' order, and Toughness is Defence",
+      ([g for g, _ in _f1.rows()], [g for g, rows in _f1.rows() if "Toughness" in [r.get("name") for r in rows]]),
+      (["Attack and damage", "Combat moves", "Defence and hit points", "Saving throws", "Skills", "Magic"], ["Defence and hit points"]))
+check("...the 29 Skill Focuses are one line that opens, named by their skill",
+      [(len(r["rows"]), r["rows"][0]["label"]) for _, rows in _f1.rows() for r in rows if r.get("family") == "Skill Focus"], [(29, "Animal Empathy")])
+check("...a bonus slot starts with the class's own feats", _fs(10, "bonus").rows()[0][0], "Rogue feats")
+check("...feats you can't take only when asked for, with what's missing", ("Divine Might" in _names(_f1.rows()),
+      [r["why"][0] for _, rows in _f1.rows("divine might", True) for r in rows if r["name"] == "Divine Might"]), (False, ["needs Turn Undead"]))
+check("...a search finds names first, then what feats do", (_names(_f1.rows("iron")), _names(_f1.rows("will saves"))[:3], _f1.rows("zzz")),
+      (["Iron Will"], ["Bullheaded", "Iron Will", "Strong Soul"], []))
+check("...each feat's game text is there without the lines shown elsewhere", [x in _f1.about(D.feat_by_name["Toughness"]["id"])["text"]
+      for x in ("Prerequisite", "Type of Feat", "bonus hit point per level")], [False, False, True])
+# the short texts say the same as the maths
+check("...short texts agree with the numbers: saves", [n for n, (a, b, c) in N.SAVE_FEATS.items() if n in FH.SHORT and f"+{max(a, b, c)}" not in FH.SHORT[n]]
+      , [])
+check("Phone: the picker's list and one feat", ([g["group"] for g in phone("feats", 1, _slot["key"], "", False, True)][:1] != [""],
+      phone("feat", 1, _slot["key"], D.feat_by_name["Power Attack"]["id"])["short"].startswith("A mode you switch on: +5 damage, -5 attack")), (True, True))
 
 print(f"\n{passed} passed, {failed} failed")

@@ -481,20 +481,68 @@ async function openLevel(lv) {
   });
 }
 
+/** Choose a feat for a slot. Beside the list on a wide sheet, under the feat you tap on a narrow one: what it does. */
 const pickFeat = async (lv, slot) => {
-  const find = finder((q, all) => ask("feats", lv, slot.key, q, all), f => h("button", { class: "row", onclick: () => run(() => showFeat(lv, slot, f.id)) },
-    h("span", { class: "grow" + (f.bad.length ? " dim" : f.warn ? " warning" : "") }, f.name, f.bad.length > 0 && h("small", {}, f.bad.join("; "))), "›"),
-  "Search feats", "Show feats I can't take here");
-  await find.ready;
-  await sheet(() => ({ title: `Level ${lv}: ${slot.label}`, body: find.body }), { live: false });
+  const kept = { groups: true, all: false, text: true, ...JSON.parse(localStorage.getItem("bb.feats") || "{}") };
+  const list = h("div", { class: "list" }), about = h("div", { class: "card about" }), box = h("div", { class: "feats" }, list, about);
+  const q = h("input", { type: "search", placeholder: "Search feats", "aria-label": "Search feats", autocomplete: "off" });
+  const shut = new Set(), known = new Map();
+  let job, turn = 0, more = false, open = null, pointed = null, chosen = null;
+  const wide = () => box.classList.contains("side");
+  new ResizeObserver(() => { if (box.classList.toggle("side", box.clientWidth >= 520)) { open?.box.remove(); open = null; } }).observe(box);
+  const know = async id => { if (!known.has(id)) known.set(id, await ask("feat", lv, slot.key, id)); return known.get(id); };
+  const take = id => { history.go(-1); edit("feat", lv, slot.key, id); };
+  const words = (f, button) => {
+    const rest = h("p", { class: "feattext small", hidden: f.short && !more }, f.text);
+    const link = f.short && h("button", { class: "link", onclick: () => { more = !more; rest.hidden = !more; link.textContent = more ? "Less" : "More…"; } }, more ? "Less" : "More…");
+    return [f.why.map(x => h("p", { class: (f.can ? "warning" : "error") + " small" }, x)), f.short && h("p", {}, f.short),
+      h("p", { class: "dim small" }, "Needs: " + f.requires), link, rest, button && h("button", { class: "main", onclick: () => take(f.id) }, "Take " + f.name)].flat().filter(Boolean);
+  };
+  const panel = async (id, button) => {
+    pointed = id;
+    const f = await know(id);
+    if (pointed === id) about.replaceChildren(h("h2", {}, f.name), ...words(f, button));
+  };
+  const point = r => { if (wide() && kept.text && matchMedia("(hover: hover)").matches && pointed !== r.id) run(() => panel(r.id, r.id === chosen)); };
+  const tap = (r, line) => run(async () => {
+    if (!kept.text) return take(r.id);
+    if (wide()) {
+      chosen = r.id;
+      for (const x of list.querySelectorAll(".row.on")) x.classList.remove("on");
+      line.classList.add("on");
+      return panel(r.id, true);
+    }
+    const again = open?.id === r.id;
+    open?.box.remove();
+    open?.line.setAttribute("aria-expanded", "false");
+    open = null;
+    if (again) return;
+    const f = await know(r.id);
+    open = { id: r.id, line, box: h("div", { class: "card about" }, words(f, true)) };
+    line.setAttribute("aria-expanded", "true");
+    line.after(open.box);
+    open.box.scrollIntoView({ block: "nearest" });
+  });
+  const row = r => { const b = h("button", { class: "row" + (r.id === chosen ? " on" : ""), onclick: () => tap(r, b), onmouseenter: () => point(r) },
+    h("span", { class: "grow" + (!r.can ? " dim" : r.warn ? " warning" : "") }, r.label, !r.can && h("small", {}, r.why.join("; ")))); return b; };
+  const fold = (name, title, rows, start) => h("details", { class: "fold", open: shut.has(name) !== start, ontoggle: e => (e.target.open === start ? shut.delete(name) : shut.add(name)) },
+    h("summary", {}, title), h("div", {}, rows));
+  const draw = rows => rows.map(r => r.family ? fold("family " + r.family, h("span", { class: r.can ? "" : "dim" }, r.family, h("span", { class: "dim small" }, ` (${r.rows.length} to choose from)`)), r.rows.map(row), false) : row(r));
+  const go = async () => {
+    const mine = ++turn, got = await ask("feats", lv, slot.key, q.value, kept.all, kept.groups);
+    if (mine !== turn) return;
+    open = null;
+    about.hidden = !kept.text;
+    list.replaceChildren(...(got.length ? got.flatMap(g => g.group ? [fold("group " + g.group, h("b", {}, g.group), draw(g.rows), true)] : draw(g.rows))
+      : [h("p", { class: "dim" }, q.value ? "Nothing found." : "No feat fits here yet.")]));
+  };
+  q.addEventListener("input", () => { clearTimeout(job); job = setTimeout(() => run(go), 150); });
+  const tick = (key, label) => { const x = h("input", { type: "checkbox", onchange: () => { kept[key] = x.checked; localStorage.setItem("bb.feats", JSON.stringify(kept)); run(go); } });
+    x.checked = kept[key]; return h("label", { class: "tick" }, x, label); };
+  about.append(h("p", { class: "dim" }, "Point at a feat to see what it does, and click it to pick it."));
+  await go();
+  await sheet(() => ({ title: `Level ${lv}: ${slot.label}`, body: [q, h("div", { class: "ticks" }, tick("groups", "In groups"), tick("all", "Also feats I can't take here"), tick("text", "Descriptions")), box] }), { live: false });
 };
-
-async function showFeat(lv, slot, id) {
-  const f = await ask("feat", lv, slot.key, id);
-  await sheet(() => ({ title: f.name, body: [f.why.map(x => h("p", { class: "error small" }, x)),
-    h("p", {}, h("b", {}, "Requires: "), f.requires), h("p", { class: "feattext" }, f.text)],
-  foot: [h("button", { class: "main", onclick: () => { history.go(-2); edit("feat", lv, slot.key, id); } }, "Take this feat")] }), { live: false });
-}
 
 // ---------------------------------------------------------------- Skills
 async function drawSkills() {

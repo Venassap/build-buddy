@@ -17,6 +17,7 @@ import compendiums as CM
 import damage as DM
 import enchant as EN
 import essences as ES
+import feathelp as FH
 import classcolours as CC
 import gear as G
 import goals as GO
@@ -337,30 +338,16 @@ class Phone:
         ok, why = p.slot_allows(kind, cid, fid, lv)
         return ([] if ok else [why]) + p.check_feat(fid, lv, p.owned_for_pick(lv, key) if owned is None else owned)
 
-    def feats(self, lv, key, q="", every=False):
-        """The feats for one slot: the ones that fit, or all of them with why not."""
-        p, q = self._p(), (q or "").lower().strip()
-        kind, cid = self._slot(p, lv, key)
-        owned, rows = p.owned_for_pick(lv, key), []
-        for f in self.d.feats.values():
-            if (q and q not in f["name"].lower()) or (f["requires"].get("spell_level") or 0) >= 100:
-                continue
-            fits = p.slot_allows(kind, cid, f["id"], lv)[0]
-            nobody = kind == "general" and not f["all_classes"] and f["id"] not in self.d.feat_classes   # DM tools
-            if not fits and (not every or nobody):
-                continue
-            rs = self._why_not(p, lv, key, kind, cid, f["id"], owned)
-            hard = any(not x.startswith("~") for x in rs)
-            if hard and not every:
-                continue
-            rows.append({"id": f["id"], "name": f["name"], "bad": rs if hard else [], "warn": bool(rs) and not hard})
-        return sorted(rows, key=lambda r: (bool(r["bad"]), r["name"]))
+    def feats(self, lv, key, q="", every=False, grouped=True):
+        """The feats for one slot under headings (feathelp.py): the ones that fit, or all of them with why not."""
+        return [{"group": g, "rows": rows} for g, rows in self._feat_slot(lv, key).rows(q or "", every, grouped)]
 
     def feat(self, lv, key, fid):
-        p, f = self._p(), self.d.feats[fid]
-        kind, cid = self._slot(p, lv, key)
-        return {"id": fid, "name": f["name"], "why": [x.lstrip("~") for x in self._why_not(p, lv, key, kind, cid, fid)],
-                "requires": "; ".join(p.describe_requirements(fid)) or "nothing", "text": f["description"]}
+        return self._feat_slot(lv, key).about(fid)
+
+    def _feat_slot(self, lv, key):
+        p = self._p()
+        return FH.Slot(p, lv, key, *self._slot(p, lv, key))
 
     def do_feat(self, lv, key, fid):
         if fid is None:
