@@ -741,7 +741,8 @@ breaks Divine Might and Divine Shield too.</p></div></div>""", version))
         "Your <b>average normal hit and critical</b>, before the target's resistances.",
         "Tick the damage lines that apply (songs, sneak attack, essences…) and Build Buddy adds them up. "
         "Your ticks are saved with the build."]) + """
-<p><b>Damage per round</b>, under your attacks: click the link and type a target's AC. You see each attack's
+<p><b>Damage per round</b>, under your attacks: click <b>Set AC</b> or <b>Set concealment</b>. Concealment starts at 0%;
+many opponents have 50%, from Improved Invisibility. You see each attack's
 chance to hit and crit, and your average damage a round. It works for fists too.</p>
 <div class="tip"><b>Gear and buffs</b> count only when you've filled them in (Gear and Buffs tabs). The
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>

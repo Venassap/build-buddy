@@ -602,7 +602,7 @@ class DamageGraph(Dialog):
         app.label(row, dict(self.CO.MODES)[self.count] + ".", DIM, app.small).pack(side="left")
         import damage as DM
         self.levels = {t: c for c, t in DM.CONCEALMENT}
-        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(g["conceal"], "None"))
+        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(g["conceal"], DM.CONCEALMENT[0][1]))
         self.sneak = tk.BooleanVar(value=False)
         if g["sneaks"]:
             tk.Checkbutton(row, text="Every hit is a sneak attack", variable=self.sneak, command=self.fill, bg=PANEL, fg=TEXT,
@@ -1108,7 +1108,8 @@ class DamageRound(Dialog):
     """Hit chance and damage per round against a target's AC (the user's idea, 2026-12-18). The maths is damage.py; the
     damage lines are the ones ticked on the Numbers tab."""
 
-    def __init__(self, app, numbers):
+    def __init__(self, app, numbers, concealment=False):
+        """concealment: start on the concealment list instead of the AC."""
         import damage as DM
         super().__init__(app, "Damage per round", "820x600")
         self.DM, self.n = DM, numbers
@@ -1138,10 +1139,12 @@ class DamageRound(Dialog):
         row.pack(fill="x", padx=14, pady=(2, 0))
         app.label(row, "Target's concealment").pack(side="left")
         self.levels = {t: c for c, t in DM.CONCEALMENT}
-        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(DM.target_concealment(app.build), "None"))
+        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(DM.target_concealment(app.build), DM.CONCEALMENT[0][1]))
         cb = ttk.Combobox(row, textvariable=self.conceal, state="readonly", width=38, values=[t for _, t in DM.CONCEALMENT], font=app.small)
         cb.pack(side="left", padx=8)
         cb.bind("<<ComboboxSelected>>", lambda ev: self.draw())
+        if concealment:
+            cb.focus_set()
         self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(780))
         self.head.pack(fill="x", padx=14, pady=(6, 0))
         self.blind = app.label(self, "", TEXT, app.small, anchor="w", justify="left", wraplength=S(780))

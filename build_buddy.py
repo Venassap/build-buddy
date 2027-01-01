@@ -2359,9 +2359,15 @@ class App:
             if ac:
                 r = DM.per_round(self.build, n, ac, on, conceal=conceal)
                 first = DM.percent(r.attacks[0].hits) if r.attacks else "0%"
-                t.insert("end", (f"about {int(r.total)} " if r.damage_known else "") + DM.against(ac, conceal), "big")
-                t.insert("end", f"   first attack hits {first}   ", "dim")
-            link("Details\u2026" if ac else "Type an AC\u2026" if simple else "Type a target's AC\u2026", INFO, lambda: DamageRound(self, n))
+                t.insert("end", f"about {int(r.total)}  " if r.damage_known else "", "big")
+                t.insert("end", "   " + ("" if simple else "first attack ") + f"hits {first}", "dim")
+            # real buttons, so they're easy to spot (the user, 2027-01-02), on a line of their own that never folds away
+            t.insert("end", "\n")
+            begin("")
+            t.insert("end", "" if simple else "   ", "big")
+            for text, at in ((f"Target's AC: {ac}" if ac else "Set AC\u2026", False),
+                             (f"Concealment: {conceal}%" if ac else "Set concealment\u2026", True)):
+                t.window_create("end", window=self.button(t, text, lambda at=at: DamageRound(self, n, at)), padx=3)
             t.insert("end", "\n\n")
         goals, full12 = GO.targets(self.build)
         if goals:

@@ -228,12 +228,12 @@ def graph_acs(*levels):
     return list(range(lo, lo + (61 if lo == 20 else 41)))
 
 
-def graph(data, build_a, build_b, mode="full", sneak=False, conceal=None):
+def graph(data, build_a, build_b, mode="full", sneak=False, conceal=0):
     """{"acs", "a", "b": the damage at each AC, or None when it isn't known, "weapons": what each fights with, "say": who's ahead
     where, "ticks": the numbers up the side, "sneaks": has either sneak attack, "guess": whose weapon
     is made up, "note", "conceal", "blind": what concealment does to each}. sneak: count it on every hit. conceal: the target's
-    concealment in %, or None for the one saved with the first build."""
-    conceal = DM.target_concealment(build_a) if conceal is None else int(conceal)
+    concealment in %."""
+    conceal = int(conceal)
     a, b = Side(data, build_a, mode), Side(data, build_b, mode)
     acs = graph_acs(a.last, b.last)
     ya, yb = (DM.best_rounds(s.b, s.armed, acs, sneak, conceal) for s in (a, b))

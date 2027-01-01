@@ -834,7 +834,7 @@ let compared = null;            // what it was last compared with, to change som
 let onlyDiffers = true, graphOpen = false;
 async function openCompare(source) {
   if (source) compared = source;
-  let mode = null, mine = false, sneak = false, conceal = null;
+  let mode = null, mine = false, sneak = false, conceal = 0;
   await sheet(async s => {
     const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
     const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
@@ -1094,7 +1094,7 @@ function block(b) {
   if (b.round) inside.push(round(b.round));
   if (b.raises) inside.push(h("button", { class: "link", onclick: () => run(() => openRaise(b.raises)) }, "What could raise this?"));
   if (b.choice) inside.push(h("button", { class: "link", onclick: () => run(() => choose(b.choice)) }, b.choice_text));
-  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "type a target's AC") : ""),
+  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "set AC and concealment") : ""),
     b.damage && h("small", {}, `${b.damage.dice}, ${b.damage.average}`)), h("div", {}, inside));
 }
 const damage = d => [h("h2", {}, "Damage " + d.dice), h("p", { class: "small" }, d.average), d.parts.map(part),
@@ -1111,7 +1111,7 @@ function round(r) {
   let conceal = r.conceal;
   function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name), conceal); }
   return [h("label", { class: "field" }, h("span", {}, "Target's AC"), ac),
-    r.ac && select("Target's concealment", r.conceal, r.levels, v => { conceal = +v; send(); }), r.blind && h("p", { class: "small" }, r.blind),
+    select("Target's concealment", r.conceal, r.levels, v => { conceal = +v; if (ac.value) send(); }), r.blind && h("p", { class: "small" }, r.blind),
     r.modes.map((m, i) => h("label", { class: "tick" }, boxes[i], `${m.name} (${m.less} to hit)`)),
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];

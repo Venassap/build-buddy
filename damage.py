@@ -28,7 +28,8 @@ NOT_COUNTED = ("Not counted: the target's damage reduction, resistances and immu
 # rolled on every attack before AC, so natural 20s are lost to it too (1,227 attacks lost, their d20s spread evenly from 1 to 20).
 # Blind-Fight (feat text): "gets to reroll its miss chance percentile one time". The text doesn't say melee only, and ranged
 # attacks aren't tested: BLIND_FIGHT_RANGED says so on screen.
-CONCEALMENT = ((0, "None"), (10, "10% (Ghostly Visage)"), (20, "20%"), (25, "25% (Ethereal Visage)"), (30, "30% (Blur)"), (40, "40%"),
+# It starts at 0 everywhere (the user, 2027-01-02): a new player who sees low numbers would think the build is broken.
+CONCEALMENT = ((0, "0% (none)"), (10, "10% (Ghostly Visage)"), (20, "20%"), (25, "25% (Ethereal Visage)"), (30, "30% (Blur)"), (40, "40%"),
                (50, "50% (Improved Invisibility, Displacement)"), (80, "80% (Empty Body, ranged attacks only)"))
 BLIND_FIGHT_RANGED = "Blind-Fight is counted for ranged attacks too, but that isn't tested in game yet."
 

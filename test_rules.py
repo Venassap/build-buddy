@@ -5505,7 +5505,7 @@ check("...says what Blind-Fight does for you, or would do", (DM.about_concealmen
       ("Blind-Fight rerolls the 50% concealment, so 75% of your attacks get past it.",
        "50% concealment stops 50% of your attacks. With the Blind-Fight feat it would stop only 25%.", ""))
 _g50 = CO.graph(D, _ga, _gb, "gear", conceal=50)
-check("...the damage graph counts it, by each build's own Blind-Fight", (_g50["a"], _g50["conceal"], _gg["conceal"]),
+check("...the damage graph counts it, by each build's own Blind-Fight, and always starts at 0", (_g50["a"], _g50["conceal"], CO.graph(D, *[(DM.save_setup(x, 55, [], 50), x)[1] for x in (CO.GO.clone(_ga), _gb)], "gear")["conceal"]),
       (DM.best_rounds(_gs.b, _gs.armed, _g50["acs"], conceal=50), 50, 0))
 check("...and says who has Blind-Fight", [CO.blind_fight(x, y).split(",")[0] for x in (_by, _bn) for y in (_by, _bn)],
       ["Both have Blind-Fight", "Yours has Blind-Fight", "The other one has Blind-Fight", "Neither has Blind-Fight"])

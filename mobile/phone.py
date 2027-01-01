@@ -781,10 +781,10 @@ class Phone:
         CP.save(self.b, **changes)
 
     # ------------------------------------------------------------ Compare (compare.py)
-    def compare(self, source, mode=None, mine=False, sneak=False, conceal=None):
+    def compare(self, source, mode=None, mine=False, sneak=False, conceal=0):
         """Beside another build. source: ["set", gear set], ["build", its json] or ["top" / "other", number in the Compendium].
         mode None: the fullest way that's fair. mine: both in this build's gear and buffs. sneak: for the damage graph, every hit is
-        a sneak attack; conceal, the target's concealment (None: the one saved with this build)."""
+        a sneak attack; conceal, the target's concealment."""
         if source[0] == "set":
             b, name = CO.in_set(self.b, source[1]), f"Gear set: {source[1]}"
         else:
