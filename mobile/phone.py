@@ -464,12 +464,13 @@ class Phone:
                           for (lead, x), d in zip(rows, found)]}
 
     def _round(self, n):
-        ac, on = DM.setup(self.b)
-        rd = {"ac": ac, "modes": [{"name": m, "less": v, "on": m in on} for m, v in DM.modes(n).items()], "attacks": []}
+        (ac, on), conceal = DM.setup(self.b), DM.target_concealment(self.b)
+        rd = {"ac": ac, "conceal": conceal, "levels": DM.CONCEALMENT, "blind": DM.about_concealment(n, conceal) if ac else "",
+              "modes": [{"name": m, "less": v, "on": m in on} for m, v in DM.modes(n).items()], "attacks": []}
         out = {"title": "Damage per round", "total": "", "parts": [], "notes": [], "round": rd}
         if ac:
-            r = DM.per_round(self.b, n, ac, on)
-            out["total"] = (f"about {int(r.total)} " if r.damage_known else "") + f"against AC {ac}"
+            r = DM.per_round(self.b, n, ac, on, conceal=conceal)
+            out["total"] = (f"about {int(r.total)} " if r.damage_known else "") + DM.against(ac, conceal)
             rd["attacks"] = [[a.what, f"{a.ab:+d}", DM.percent(a.hits), DM.percent(a.crits),
                               f"{a.average:.1f}" if r.damage_known else ""] for a in r.attacks]
             out["notes"] = list(r.notes)
@@ -481,9 +482,9 @@ class Phone:
         picks[key] = [x for x in old if x != name] if name in old else old + [name]
         self._override("damage_picks", {k: v for k, v in picks.items() if v})
 
-    def do_round(self, ac, on):
+    def do_round(self, ac, on, conceal=0):
         if ac:
-            DM.save_setup(self.b, max(0, min(200, int(ac))), on)
+            DM.save_setup(self.b, max(0, min(200, int(ac))), on, max(0, min(100, int(conceal))))
         else:
             self.b.overrides.pop("round", None)
 
@@ -780,10 +781,10 @@ class Phone:
         CP.save(self.b, **changes)
 
     # ------------------------------------------------------------ Compare (compare.py)
-    def compare(self, source, mode=None, mine=False, sneak=False):
+    def compare(self, source, mode=None, mine=False, sneak=False, conceal=None):
         """Beside another build. source: ["set", gear set], ["build", its json] or ["top" / "other", number in the Compendium].
         mode None: the fullest way that's fair. mine: both in this build's gear and buffs. sneak: for the damage graph, every hit is
-        a sneak attack."""
+        a sneak attack; conceal, the target's concealment (None: the one saved with this build)."""
         if source[0] == "set":
             b, name = CO.in_set(self.b, source[1]), f"Gear set: {source[1]}"
         else:
@@ -796,7 +797,8 @@ class Phone:
         mine_name, sections, graph = (self.b.name or "").strip() or "My build", [], None
         if all(R.Planner(self.d, x).last_level() for x in (self.b, b)):
             sections = CO.rows(self.d, self.b, b, mode)
-            graph = CO.graph(self.d, self.b, b, mode, bool(sneak))
+            graph = CO.graph(self.d, self.b, b, mode, bool(sneak), conceal)
+            graph["levels"] = DM.CONCEALMENT
         return {"name": name, "graph": graph, "mode": mode, "modes": CO.MODES, "say": CO.remarks(self.d, self.b, b, name, mode),
                 "worn": source[0] == "set" and self.b.gear == b.gear,
                 "text": [CO.text(sections, mine_name, name, mode, only) for only in (False, True)],

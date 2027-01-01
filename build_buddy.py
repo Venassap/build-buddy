@@ -2353,13 +2353,13 @@ class App:
             t.insert("end", "\n")
         def round_block(n=n):
             """Hit chance and damage per round against the target AC typed in the window."""
-            ac, on = DM.setup(self.build)
+            (ac, on), conceal = DM.setup(self.build), DM.target_concealment(self.build)
             begin("Damage per round")
             t.insert("end", "Damage per round\t" if simple else "   Damage per round  ", "big")
             if ac:
-                r = DM.per_round(self.build, n, ac, on)
+                r = DM.per_round(self.build, n, ac, on, conceal=conceal)
                 first = DM.percent(r.attacks[0].hits) if r.attacks else "0%"
-                t.insert("end", (f"about {int(r.total)} " if r.damage_known else "") + f"against AC {ac}", "big")
+                t.insert("end", (f"about {int(r.total)} " if r.damage_known else "") + DM.against(ac, conceal), "big")
                 t.insert("end", f"   first attack hits {first}   ", "dim")
             link("Details\u2026" if ac else "Type an AC\u2026" if simple else "Type a target's AC\u2026", INFO, lambda: DamageRound(self, n))
             t.insert("end", "\n\n")

@@ -21,8 +21,16 @@ import bb_numbers as N
 ONCE = ("sneak attack", "only sneak attack", "Assassinate")       # names from N.damage_line that don't multiply
 SINGLE = ("Divine Smite", "Assassinate")                          # one attack now and then, not every attack of a round
 SINGLE_NOTE = "Divine Smite and Assassinate are left out of the round: they aren't on every attack."
-NOT_COUNTED = ("Not counted: the target's concealment, damage reduction, resistances and immunities; attacks of "
+NOT_COUNTED = ("Not counted: the target's damage reduction, resistances and immunities; attacks of "
                "opportunity; one-off attacks (Divine Smite, Assassinate, Spirited Charge, Eviscerate); bleeding over time.")
+
+# The target's concealment (the user, 2027-01-02: most opponents have Improved Invisibility on). Combat logs, December 2026: it's
+# rolled on every attack before AC, so natural 20s are lost to it too (1,227 attacks lost, their d20s spread evenly from 1 to 20).
+# Blind-Fight (feat text): "gets to reroll its miss chance percentile one time". The text doesn't say melee only, and ranged
+# attacks aren't tested: BLIND_FIGHT_RANGED says so on screen.
+CONCEALMENT = ((0, "None"), (10, "10% (Ghostly Visage)"), (20, "20%"), (25, "25% (Ethereal Visage)"), (30, "30% (Blur)"), (40, "40%"),
+               (50, "50% (Improved Invisibility, Displacement)"), (80, "80% (Empty Body, ranged attacks only)"))
+BLIND_FIGHT_RANGED = "Blind-Fight is counted for ranged attacks too, but that isn't tested in game yet."
 
 
 def is_single(name):
@@ -111,10 +119,32 @@ def chances(ab, ac, threat):
     return len(hits) / 20, sum(1 for r in hits if r >= threat) / 20 * confirm
 
 
+def gets_through(n, conceal):
+    """The share of attacks the target's concealment (a percentage) doesn't stop."""
+    lost = conceal / 100
+    return 1 - (lost * lost if n.has("Blind-Fight") else lost)
+
+
+def about_concealment(n, conceal):
+    """What the target's concealment does to this build's attacks, in words."""
+    if not conceal:
+        return ""
+    if n.has("Blind-Fight"):
+        return f"Blind-Fight rerolls the {conceal}% concealment, so {percent(gets_through(n, conceal))} of your attacks get past it."
+    return (f"{conceal}% concealment stops {percent(conceal / 100)} of your attacks. With the Blind-Fight feat it would stop only "
+            f"{percent((conceal / 100) ** 2)}.")
+
+
+def against(ac, conceal):
+    return f"against AC {ac}" + (f" and {conceal}% concealment" if conceal else "")
+
+
 class Attack:
-    def __init__(self, what, ab, ac, threat, hit, crit, share=1.0, can_crit=True):
+    """through: the share of attacks that gets past the target's concealment."""
+
+    def __init__(self, what, ab, ac, threat, hit, crit, share=1.0, can_crit=True, through=1.0):
         self.what, self.ab, self.share = what, ab, share
-        self.hits, self.crits = chances(ab, ac, threat)
+        self.hits, self.crits = (x * through for x in chances(ab, ac, threat))
         if not can_crit:
             self.crits = 0.0
         self.average = share * ((self.hits - self.crits) * hit + self.crits * crit)
@@ -172,18 +202,21 @@ def main_attacks(n):
     return count
 
 
-def per_round(build, n, ac, on=(), held=None):
+def per_round(build, n, ac, on=(), held=None, conceal=0):
     """The Round against a target AC with the lines ticked on the Numbers tab. on: the modes() switched on. held: weapons(), to
-    count other lines than the ticked ones, or to work them out only once."""
+    count other lines than the ticked ones, or to work them out only once. conceal: the target's concealment, a percentage."""
     out = Round(ac)
+    through = gets_through(n, conceal)
     have = modes(n)
     on = [m for m in have if m in on]
     less = sum(have[m] for m in on)
     extras = on + extra_attacks(n)
     held = weapons(build, n) if held is None else held
     if not held or held[0].slot == "Unarmed":
-        unarmed(out, n, ac, less, extras, held[0] if held else None)
+        unarmed(out, n, ac, less, extras, held[0] if held else None, through)
         return out
+    if conceal and n.has("Blind-Fight") and set(held[0].wa.get("groups") or ()) & {"Missile", "Thrown"}:
+        out.notes.append(BLIND_FIGHT_RANGED)
     missed = {}                                            # the chance that every attack of a hand misses
     for w in held:
         wa = w.wa
@@ -199,22 +232,23 @@ def per_round(build, n, ac, on=(), held=None):
         # 45/40/35/30/45), each 5 lower than the last (2026-11-27: Brawler with a Potion of Speed 33/28/23/18/33/28/23)
         steps = [(label, i) for i in range(count)] + [(f"{label}: {x}", i) for i, x in enumerate(more)]
         for what, i in steps:
-            out.attacks.append(Attack(what, ab - 5 * i, ac, wa["threat"], w.round_hit, w.round_crit))
+            out.attacks.append(Attack(what, ab - 5 * i, ac, wa["threat"], w.round_hit, w.round_crit, through=through))
             missed[w.slot] = missed.get(w.slot, 1) * (1 - out.attacks[-1].hits)
         if main and n.has("Manyshot") and w.name in ("Longbow", "Shortbow"):
             # Ranger rework post: the second arrow at -5 AB, every 2nd round; feat text: no criticals, no sneak attack
-            out.attacks.append(Attack(f"{label}: Manyshot (every 2nd round)", ab - 5, ac, 21, w.plain_hit, 0, 0.5, False))
+            out.attacks.append(Attack(f"{label}: Manyshot (every 2nd round)", ab - 5, ac, 21, w.plain_hit, 0, 0.5, False,
+                                      through))
         if any(is_single(name) for _, name in w.lines):
             out.notes.append(SINGLE_NOTE)
         if not main and n.has("Greater Two-Weapon Fighting"):
             # feat text and wiki Ranger page: once both hands have hit in the round, an off-hand attack at -10 (-5 from Ranger 24)
             out.attacks.append(Attack(f"{label}: Greater Two-Weapon Fighting (if both hands hit)",
                                       ab - (5 if n.ranger_level() >= 24 else 10), ac, wa["threat"], w.round_hit, w.round_crit,
-                                      (1 - missed["Main hand"]) * (1 - missed[w.slot])))
+                                      (1 - missed["Main hand"]) * (1 - missed[w.slot]), through=through))
     return out
 
 
-def unarmed(out, n, ac, less, extras, w):
+def unarmed(out, n, ac, less, extras, w, through=1.0):
     """Fists. w: the Weapon, or None in a Druid shape."""
     out.damage_known = w is not None
     top = n.attack_unarmed()[0] + less
@@ -223,21 +257,21 @@ def unarmed(out, n, ac, less, extras, w):
     more = ["Brawler"] * (n.brawler_attacks()[0] if w else 0) + list(extras)
     steps = [("Unarmed", i) for i in range(main_attacks(n))] + [(f"Unarmed: {x}", i) for i, x in enumerate(more)]
     for what, i in steps:
-        out.attacks.append(Attack(what, top - 5 * i, ac, threat, hit, crit))
+        out.attacks.append(Attack(what, top - 5 * i, ac, threat, hit, crit, through=through))
     if not w:
         out.notes.append("This shape's damage isn't covered yet, so this shows your chance to hit.")
     elif any(is_single(name) for _, name in w.lines):
         out.notes.append(SINGLE_NOTE)
 
 
-def best_rounds(build, n, acs, sneak=False):
+def best_rounds(build, n, acs, sneak=False, conceal=0):
     """Average damage a round against each AC, with every line that always counts, and Rapid Shot and Flurry of Blows only where
-    they add damage. sneak: every hit is a sneak attack. None when the damage isn't known (some shapes)."""
+    they add damage. sneak: every hit is a sneak attack. conceal: the target's concealment. None when the damage isn't known (some shapes)."""
     held, have = weapons(build, n, ticks=False, sneak=sneak), list(modes(n))
     ways = [[m for i, m in enumerate(have) if k >> i & 1] for k in range(1 << len(have))]
     if not per_round(build, n, acs[0], held=held).damage_known:
         return None
-    return [max(per_round(build, n, ac, on, held).total for on in ways) for ac in acs]
+    return [max(per_round(build, n, ac, on, held, conceal).total for on in ways) for ac in acs]
 
 
 def setup(build):
@@ -246,8 +280,13 @@ def setup(build):
     return s.get("ac"), list(s.get("on") or [])
 
 
-def save_setup(build, ac, on):
-    build.overrides["round"] = {"ac": int(ac), "on": list(on)}
+def target_concealment(build):
+    """The target's concealment the player last chose, a percentage."""
+    return int(((build.overrides or {}).get("round") or {}).get("conceal") or 0)
+
+
+def save_setup(build, ac, on, conceal=0):
+    build.overrides["round"] = {"ac": int(ac), "on": list(on), **({"conceal": int(conceal)} if conceal else {})}
 
 
 def percent(x):

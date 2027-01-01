@@ -834,7 +834,7 @@ let compared = null;            // what it was last compared with, to change som
 let onlyDiffers = true, graphOpen = false;
 async function openCompare(source) {
   if (source) compared = source;
-  let mode = null, mine = false, sneak = false;
+  let mode = null, mine = false, sneak = false, conceal = null;
   await sheet(async s => {
     const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
     const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
@@ -849,7 +849,7 @@ async function openCompare(source) {
         h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openCompendium((key, i) => choose([key, i]))) }, "From the Compendium"),
           openFile("Open a file", build => choose(["build", build])))] };
     }
-    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak);
+    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak, conceal);
     const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => run(() => { change(x.checked); return s.draw(); }) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
     const sections = c.sections.map(x => ({ ...x, rows: x.rows.filter(r => !(onlyDiffers && r.same)) })).filter(x => x.rows.length);
     return { title: "Compare", body: [
@@ -858,7 +858,8 @@ async function openCompare(source) {
       compared[0] !== "set" && tick(mine, "Same gear and buffs on both (yours)", v => { mine = v; mode = null; }),
       tick(onlyDiffers, "Only what differs", v => { onlyDiffers = v; }),
       c.say && h("p", { class: "warning small" }, c.say),
-      c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })),
+      c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], [select("Target's concealment", c.graph.conceal, c.graph.levels, v => run(() => { conceal = +v; return s.draw(); })),
+        c.graph.blind && h("p", { class: "dim small" }, c.graph.blind), c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })]),
       sections.length > 0 && h("p", { class: "dim small" }, `Green: the other one is higher. Red: it's lower. ${TAP} a line to see where the difference comes from.`),
       c.sections.length > 0 && !sections.length && h("p", {}, "No differences."),
       sections.map(x => [h("h2", {}, x.title), h("div", { class: "card cmps" },
@@ -1107,8 +1108,10 @@ const damage = d => [h("h2", {}, "Damage " + d.dice), h("p", { class: "small" },
 function round(r) {
   const boxes = r.modes.map(m => { const c = h("input", { type: "checkbox", onchange: send }); c.checked = m.on; return c; });
   const ac = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: r.ac ?? "", placeholder: "such as 45", onchange: send });
-  function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name)); }
+  let conceal = r.conceal;
+  function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name), conceal); }
   return [h("label", { class: "field" }, h("span", {}, "Target's AC"), ac),
+    r.ac && select("Target's concealment", r.conceal, r.levels, v => { conceal = +v; send(); }), r.blind && h("p", { class: "small" }, r.blind),
     r.modes.map((m, i) => h("label", { class: "tick" }, boxes[i], `${m.name} (${m.less} to hit)`)),
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];

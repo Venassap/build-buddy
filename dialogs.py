@@ -600,11 +600,22 @@ class DamageGraph(Dialog):
         row = tk.Frame(self, bg=PANEL)
         row.pack(fill="x", padx=14, pady=(4, 0))
         app.label(row, dict(self.CO.MODES)[self.count] + ".", DIM, app.small).pack(side="left")
+        import damage as DM
+        self.levels = {t: c for c, t in DM.CONCEALMENT}
+        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(g["conceal"], "None"))
         self.sneak = tk.BooleanVar(value=False)
         if g["sneaks"]:
             tk.Checkbutton(row, text="Every hit is a sneak attack", variable=self.sneak, command=self.fill, bg=PANEL, fg=TEXT,
                            selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=app.small).pack(side="left", padx=(12, 0))
         app.info(row, g["note"]).pack(side="left", padx=8)
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(6, 0))
+        app.label(row, "Target's concealment", TEXT, app.small).pack(side="left")
+        cb = ttk.Combobox(row, textvariable=self.conceal, state="readonly", width=38, values=[t for _, t in DM.CONCEALMENT], font=app.small)
+        cb.pack(side="left", padx=8)
+        cb.bind("<<ComboboxSelected>>", lambda e: self.fill())
+        self.blind = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(860))
+        self.blind.pack(fill="x", padx=14, pady=(2, 0))
         self.say = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(860))
         self.say.pack(fill="x", padx=14, pady=(6, 0))
         self.guess = app.label(self, "", WARN, app.small, anchor="w", justify="left", wraplength=S(860))
@@ -627,7 +638,8 @@ class DamageGraph(Dialog):
 
     def fill(self):
         app = self.app
-        g = self.g = self.CO.graph(app.data, app.build, self.other, self.count, self.sneak.get())
+        g = self.g = self.CO.graph(app.data, app.build, self.other, self.count, self.sneak.get(), self.levels[self.conceal.get()])
+        self.blind.configure(text=g["blind"])
         self.say.configure(text=g["say"])
         self.guess.configure(text=g["guess"])
         for w in self.table.winfo_children():
@@ -1119,10 +1131,21 @@ class DamageRound(Dialog):
                 .pack(side="left", padx=(8, 0))
         app.info(top, "How it's worked out: a 1 always misses and a 20 always hits. A roll in your critical range needs a "
                       "second roll that reaches the target's AC.\n\n"
+                      "Concealment is a separate roll on every attack, even a 20. With Blind-Fight you get a second try at it.\n\n"
                       "On a critical, your weapon's damage and its bonuses multiply, elemental damage too. Sneak attack and "
                       "massive criticals are added once.\n\n" + DM.NOT_COUNTED).pack(side="left", padx=8)
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(2, 0))
+        app.label(row, "Target's concealment").pack(side="left")
+        self.levels = {t: c for c, t in DM.CONCEALMENT}
+        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(DM.target_concealment(app.build), "None"))
+        cb = ttk.Combobox(row, textvariable=self.conceal, state="readonly", width=38, values=[t for _, t in DM.CONCEALMENT], font=app.small)
+        cb.pack(side="left", padx=8)
+        cb.bind("<<ComboboxSelected>>", lambda ev: self.draw())
         self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(780))
         self.head.pack(fill="x", padx=14, pady=(6, 0))
+        self.blind = app.label(self, "", TEXT, app.small, anchor="w", justify="left", wraplength=S(780))
+        self.blind.pack(fill="x", padx=14)
         self.sub = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(780))
         self.sub.pack(fill="x", padx=14, pady=(0, 6))
         bar = tk.Frame(self, bg=PANEL)
@@ -1161,12 +1184,14 @@ class DamageRound(Dialog):
         self.tree.delete(*self.tree.get_children())
         if ac is None:
             self.head.configure(text="Type the target's AC: a whole number, like 50.")
-            for w in (self.sub, self.notes, self.other):
+            for w in (self.sub, self.notes, self.other, self.blind):
                 w.configure(text="")
             return
-        r = DM.per_round(b, self.n, ac, self.on())
-        self.head.configure(text=f"About {int(r.total)} damage a round against AC {ac}" if r.damage_known else
-                            f"Your chance to hit AC {ac}")
+        conceal = self.levels[self.conceal.get()]
+        r = DM.per_round(b, self.n, ac, self.on(), conceal=conceal)
+        self.head.configure(text=f"About {int(r.total)} damage a round {DM.against(ac, conceal)}" if r.damage_known else
+                            f"Your chance to hit {DM.against(ac, conceal)}")
+        self.blind.configure(text=DM.about_concealment(self.n, conceal))
         held = DM.weapons(b, self.n)
         said = [f"{w.name}{'' if w.slot in ('Main hand', 'Unarmed') else ' (' + w.slot.lower() + ')'}: {DM.short(w)}" for w in held]
         if held and not any(w.ticked for w in held):
@@ -1178,14 +1203,14 @@ class DamageRound(Dialog):
         near = [x for x in range(ac - 10, ac + 11, 5) if x > 0]
         if r.damage_known:
             self.other.configure(text="Other ACs:   " + "     ".join(
-                f"{x}: {int(DM.per_round(b, self.n, x, self.on()).total)}" for x in near))
+                f"{x}: {int(DM.per_round(b, self.n, x, self.on(), conceal=conceal).total)}" for x in near))
         self.notes.configure(text=" ".join(dict.fromkeys(r.notes + [DM.NOT_COUNTED])))
 
     def save(self):
         ac = self.target()
         if ac is None:
             return
-        self.DM.save_setup(self.app.build, ac, self.on())
+        self.DM.save_setup(self.app.build, ac, self.on(), self.levels[self.conceal.get()])
         self.destroy()
         self.app.mark_dirty()
 

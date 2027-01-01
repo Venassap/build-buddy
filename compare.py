@@ -228,13 +228,15 @@ def graph_acs(*levels):
     return list(range(lo, lo + (61 if lo == 20 else 41)))
 
 
-def graph(data, build_a, build_b, mode="full", sneak=False):
+def graph(data, build_a, build_b, mode="full", sneak=False, conceal=None):
     """{"acs", "a", "b": the damage at each AC, or None when it isn't known, "weapons": what each fights with, "say": who's ahead
     where, "ticks": the numbers up the side, "sneaks": has either sneak attack, "guess": whose weapon
-    is made up, "note"}. sneak: count it on every hit."""
+    is made up, "note", "conceal", "blind": what concealment does to each}. sneak: count it on every hit. conceal: the target's
+    concealment in %, or None for the one saved with the first build."""
+    conceal = DM.target_concealment(build_a) if conceal is None else int(conceal)
     a, b = Side(data, build_a, mode), Side(data, build_b, mode)
     acs = graph_acs(a.last, b.last)
-    ya, yb = (DM.best_rounds(s.b, s.armed, acs, sneak) for s in (a, b))
+    ya, yb = (DM.best_rounds(s.b, s.armed, acs, sneak, conceal) for s in (a, b))
     held = [DM.weapons(s.b, s.armed, ticks=False) for s in (a, b)]
     names = []
     for s, ws in zip((a, b), held):
@@ -243,7 +245,16 @@ def graph(data, build_a, build_b, mode="full", sneak=False):
     return {"acs": acs, "a": ya, "b": yb, "weapons": names, "say": overtakes(acs, ya, yb), "ticks": scale(max((ya or [0]) + (yb or [0]))),
             "guess": " ".join(f"{who} has no weapon in it, so it's drawn with a plain {ws[0].name} and nothing in the off hand."
                               for who, s, ws in zip(("Your build", "The other build"), (a, b), held) if s.assumed and ws),
-            "sneaks": any(w.sneaks for ws in held for w in ws), "note": GRAPH_NOTE}
+            "sneaks": any(w.sneaks for ws in held for w in ws), "note": GRAPH_NOTE,
+            "conceal": conceal, "blind": blind_fight(a.armed, b.armed) if conceal else ""}
+
+
+def blind_fight(a, b):
+    """Who has Blind-Fight, in words: it decides how much of the target's concealment counts."""
+    return {(True, True): "Both have Blind-Fight, which rerolls concealment once.", (False, False): "Neither has Blind-Fight, which rerolls concealment once.",
+            (True, False): "Yours has Blind-Fight, which rerolls concealment once. The other one doesn't.",
+            (False, True): "The other one has Blind-Fight, which rerolls concealment once. Yours doesn't."}[
+                a.has("Blind-Fight"), b.has("Blind-Fight")]
 
 
 def scale(top):

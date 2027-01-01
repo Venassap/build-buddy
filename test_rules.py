@@ -5488,6 +5488,27 @@ _gr = R.Build.from_json(json.loads(json.dumps(_ca.to_json())))
 _gr.levels = [dict(x, **{"class": next(k for k, c in D.classes.items() if c["name"] == "Rogue"), "feats": {}}) for x in _gr.levels]
 _g0, _g1 = (CO.graph(D, _gr, _ga, "gear", s) for s in (False, True))
 check("...sneak attack only when it's ticked, once on a critical", (_g0["sneaks"], _g1["a"][0] > _g0["a"][0] + 20), (True, True))
+# the target's concealment and Blind-Fight (feat text: one reroll; combat logs, December 2026: rolled on every attack)
+class _Bf:
+    """The same numbers with or without Blind-Fight."""
+    def __init__(self, n, yes): self._n, self._yes = n, yes
+    def has(self, f): return self._yes if f == "Blind-Fight" else self._n.has(f)
+    def __getattr__(self, k): return getattr(self._n, k)
+_bn, _by = (_Bf(_gs.armed, y) for y in (False, True))
+_cr = lambda n, c, ac=50: DM.per_round(_gs.b, n, ac, held=_gh, conceal=c)
+check("Concealment 50%: half the attacks are lost, a quarter with Blind-Fight, none at 0%",
+      [round(_cr(n, c).total / _cr(n, 0).total, 6) for n, c in ((_bn, 50), (_by, 50), (_bn, 20), (_by, 20), (_by, 0))], [0.5, 0.75, 0.8, 0.96, 1.0])
+check("...it stops natural 20s and criticals the same", [round(x, 6) for x in (_cr(_by, 50, 200).attacks[0].hits, _cr(_by, 50, 20).attacks[0].crits / _cr(_by, 0, 20).attacks[0].crits)], [0.0375, 0.75])
+check("...saved with the build, and builds saved before it have none", (lambda b: (DM.save_setup(b, 55, [], 50), DM.setup(R.Build.from_json(b.to_json())), DM.target_concealment(R.Build.from_json(b.to_json())),
+      DM.target_concealment(R.Build.from_json(_db.to_json())))[1:])(CO.GO.clone(_ga)), ((55, []), 50, 0))
+check("...says what Blind-Fight does for you, or would do", (DM.about_concealment(_by, 50), DM.about_concealment(_bn, 50), DM.about_concealment(_by, 0)),
+      ("Blind-Fight rerolls the 50% concealment, so 75% of your attacks get past it.",
+       "50% concealment stops 50% of your attacks. With the Blind-Fight feat it would stop only 25%.", ""))
+_g50 = CO.graph(D, _ga, _gb, "gear", conceal=50)
+check("...the damage graph counts it, by each build's own Blind-Fight", (_g50["a"], _g50["conceal"], _gg["conceal"]),
+      (DM.best_rounds(_gs.b, _gs.armed, _g50["acs"], conceal=50), 50, 0))
+check("...and says who has Blind-Fight", [CO.blind_fight(x, y).split(",")[0] for x in (_by, _bn) for y in (_by, _bn)],
+      ["Both have Blind-Fight", "Yours has Blind-Fight", "The other one has Blind-Fight", "Neither has Blind-Fight"])
 check("The graph's lines stand out on every theme's panel (3:1)",
       [n for n, t in THM.THEMES.items() if min(THM.contrast(c, t["PANEL"]) for c in THM.LINES[t["LIGHT"]]) < 3], [])
 # a player's list, forum 2026-03-19 (its hawk's and panther's saves are swapped: Hawk 16 / 25 / 13 fits its Dex and Wis)
