@@ -37,3 +37,27 @@ SCALE = 1.0          # Windows display scaling (1.0 at 100%, 1.5 at 150%), set w
 def S(n):
     """A size in pixels at 100% scaling, for this screen."""
     return int(round(n * SCALE))
+
+
+def links_dont_select(t):
+    """Pressing on something clickable in a Text never starts selecting text. Without this, a tick redraws the text under the mouse,
+    and a click that moves a little highlights everything below it (the user's screenshot, 2027-01-02). Other text still selects."""
+    over = [False]
+
+    def clickable(e):
+        return any(t.tk.call(t, "tag", "bind", tag, "<Button-1>") for tag in t.tag_names(f"@{e.x},{e.y}"))
+
+    def moved(e):
+        over[0] = clickable(e)
+
+    def press(e):
+        over[0] = over[0] or clickable(e)            # the click may have redrawn the line already: what it was on before counts
+        if over[0]:
+            t.focus_set()
+            t.tag_remove("sel", "1.0", "end")
+            return "break"
+    t.bind("<Motion>", moved)
+    for ev in ("<Button-1>", "<Double-Button-1>", "<Triple-Button-1>"):
+        t.bind(ev, press)
+    for ev in ("<B1-Motion>", "<B1-Leave>"):
+        t.bind(ev, lambda e: "break" if over[0] else None)

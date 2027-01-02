@@ -5608,6 +5608,35 @@ check("The web version's Buffs: a friend's buffs, the debuffs, and what only oth
       ("Knight's Rallying Cry" in _rows["From a friend"], any("Rallying Cry" == r["name"] for r in _bf["rest"]), any(r["name"] == "Barbarian Rage" for r in _bf["rest"]),
        [r["name"] for r in _bf["foe"]["rows"] if r["on"]], "Bard Song: Sea Shanty" in _rows["Bard Song"]),
       (True, False, True, ["Oath of Wrath (Knight Protector)"], True))
+# a click on a line that redraws the text doesn't highlight what's below it (the user, 2027-01-02)
+try:
+    import tkinter as _tk
+    _tr = _tk.Tk()
+except Exception:
+    _tr = None                     # no screen here
+if _tr:
+    import bb_style as _ST
+    _tt = _tk.Text(_tr, width=30, height=8)
+    _tt.pack()
+    _ST.links_dont_select(_tt)
+    _hits = []
+    def _fill(e=None):
+        _hits.append(1)
+        _tt.delete("1.0", "end")
+        _tt.insert("end", "a line to tick\n", "tick")
+        _tt.insert("end", "plain text\n" * 5)
+    _tt.tag_bind("tick", "<Button-1>", _fill)
+    _fill()
+    _tr.update()
+    def _drag(line):
+        x, y, w, h = _tt.bbox(f"{line}.2")
+        _tt.event_generate("<Motion>", x=x, y=y + 3)
+        for ev, at in (("<Button-1>", 0), ("<B1-Motion>", 40), ("<ButtonRelease-1>", 40)):
+            _tt.event_generate(ev, x=x + at, y=y + 3)
+            _tr.update()
+        return bool(_tt.tag_ranges("sel"))
+    check("Clicking a tick line ticks and selects nothing; plain text still selects", (_drag(1), len(_hits), _drag(3)), (False, 2, True))
+    _tr.destroy()
 _eb = R.Build()
 _eb.levels = [dict(x, **{"class": next(k for k, c in D.classes.items() if c["name"] == "Fighter")}) for x in _eb.levels]
 _eb.gear = {"Main hand": {"base": "Longsword", "text": ""}}

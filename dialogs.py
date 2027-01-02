@@ -1770,6 +1770,7 @@ class FeatPicker(Dialog):
         self.lst.pack(side="left", fill="both", expand=True)
         self.pane.add(lf, width=S(380), minsize=S(220), stretch="always")
         self.detail = tk.Text(self.pane, bg=BG, fg=TEXT, relief="flat", wrap="word", font=app.font, padx=S(12), pady=S(8), cursor="arrow")
+        ST.links_dont_select(self.detail)
         self.detail.tag_configure("bad", foreground=ERROR)
         self.detail.tag_configure("dim", foreground=DIM, font=app.small)
         self.detail.tag_configure("small", font=app.small)

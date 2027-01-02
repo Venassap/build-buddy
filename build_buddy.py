@@ -1158,6 +1158,7 @@ class App:
         self.pet_box.pack(fill="x", padx=6)
         self.num_text = tk.Text(nf, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6)
         self.num_text.pack(fill="both", expand=True, padx=6, pady=6)
+        ST.links_dont_select(self.num_text)
         self.num_text.tag_configure("big", font=self.bold, foreground=ACCENT)
         self.num_text.tag_configure("dim", foreground=DIM)
         self.num_text.tag_configure("bad", foreground=ERROR)
@@ -1801,6 +1802,7 @@ class App:
         self.gear_editor = ed
         self.gear_overview = tk.Text(body, bg=BG, fg=TEXT, relief="flat", wrap="word", font=self.small, padx=8, pady=6,
                                      cursor="arrow")
+        ST.links_dont_select(self.gear_overview)
         for tag, kw in (("h", dict(font=self.bold, foreground=ACCENT)), ("slot", dict(foreground=ACCENT)),
                         ("dim", dict(foreground=DIM)), ("big", dict(font=self.bold))):
             self.gear_overview.tag_configure(tag, **kw)
