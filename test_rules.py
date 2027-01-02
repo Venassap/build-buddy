@@ -5568,6 +5568,17 @@ check("...a Fighter's comes from a friend, at level 30", (lambda r: (r.who, r.ac
 check("Knight's Fear: 1, 2 from Knight 8 (feat text), and Hex of Rust 1 per 8 Harbinger levels, at most 2",
       [_row(_dbn(s), x).ac for s, x in (([("Fighter", 25), ("Knight", 5)], "Knight's Fear"), ([("Fighter", 20), ("Knight", 10)], "Knight's Fear"),
                                         ([("Fighter", 20), ("Harbinger", 10)], "Hex of Rust"), ([("Harbinger", 30)], "Hex of Rust"))], [1, 2, 1, 2])
+_kn = lambda path, k: _dbn([("Fighter", 30 - k), ("Knight", k)], [path] if path else [])
+check("Oath of Wrath takes 2 AC (feat text), and a Protector's 1 AB per 5 Knight levels too", [(r.name, r.ac, r.ab) for x in (_kn(None, 4), _kn("Knight Protector", 10), _kn("Knight Protector", 5))
+      for r in DB.listing(*x) if r.who == "own" and "Wrath" in r.name], [("Oath of Wrath", 2, 0), ("Oath of Wrath (Knight Protector)", 2, 2), ("Oath of Wrath (Knight Protector)", 2, 1)])
+check("...a Vanguard's Fear doubles at Knight 7", [(r.name, r.ac, r.ab) for k in (6, 7, 10) for r in DB.listing(*_kn("Knight Vanguard", k)) if r.who == "own" and "Fear" in r.name],
+      [("Knight's Fear", 1, 1), ("Knight's Fear (Knight Vanguard)", 2, 2), ("Knight's Fear (Knight Vanguard)", 4, 4)])
+_kb = _dbn([("Fighter", 30)])
+DB.save(_kb[0], {"Oath of Wrath": "friend", "Oath of Wrath (Knight Protector)": "friend"})
+check("...and the same Oath never counts twice", DB.totals(*_kb), (2, 2))
+_wd = _dbn([("Ranger", 30)], ["Ranger Path: Warden"])
+check("Warden's shield and torch: the Ranger block's own numbers, and the most a friend's can be", ([(r.ac, r.ab) for r in DB.listing(*_wd) if "Warden" in r.name],
+      [d[1] for d in DB.ALL if "Warden" in d[0]]), ([(2 + _wd[1].fe_bonus() // 3, 0), (0, 1 + _wd[1].fe_bonus() // 3)],) * 2)
 check("...and a Cleric casts Doom, a Fighter's friend does", [_row(x, "Doom").who for x in (_dbn([("Cleric", 30)], wis=16), _dbn([("Fighter", 30)]))], ["own", "friend"])
 _fb, _fn = _dbn([("Fighter", 30)])
 check("Nothing is on the enemy to start with", DB.totals(_fb, _fn), (0, 0))

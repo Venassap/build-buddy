@@ -501,6 +501,8 @@ class Phone:
         picks, ac, ab = DB.saved(self.b)
         row = next(r for r in DB.listing(self.b, self._nums(level)[0]) if r.name == name)
         picks.pop(name, None)
+        if not row.on:
+            picks.pop(DB.PAIRS.get(name), None)            # the same ability from another Knight: one or the other
         DB.save(self.b, picks if row.on else dict(picks, **{name: row.who}), ac, ab)
 
     def do_debuff_extra(self, ac, ab):

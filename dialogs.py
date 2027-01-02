@@ -1316,7 +1316,7 @@ class Debuffs(Dialog):
 
     def __init__(self, app, numbers, done=None):
         import debuffs as DB
-        super().__init__(app, "Debuffs on the enemy", "760x640")
+        super().__init__(app, "Debuffs on the enemy", "860x680")
         self.DB, self.done, self.rows = DB, done, {}
         picks, ac, ab = DB.saved(app.build)
         top = tk.Frame(self, bg=PANEL)
@@ -1372,8 +1372,13 @@ class Debuffs(Dialog):
 
     def toggle(self, iid):
         if iid in self.rows:
-            self.rows[iid].on = not self.rows[iid].on
+            r = self.rows[iid]
+            r.on = not r.on
             self.show(iid)
+            for other, x in self.rows.items():             # the same ability from another Knight: one or the other
+                if r.on and x.on and x.name == self.DB.PAIRS.get(r.name):
+                    x.on = False
+                    self.show(other)
             self.add_up()
 
     def clear(self):
