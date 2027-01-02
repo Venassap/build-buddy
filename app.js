@@ -48,7 +48,7 @@ function h(tag, props, ...kids) {
 // ---------------------------------------------------------------- Python
 /** Start a Python of its own: {ready, ask(name, ...args), stop()}. said(text) hears what it's busy with. */
 function startPython(said) {
-  const worker = new Worker("worker.js?v=bc57c017cbac", { type: "module" });
+  const worker = new Worker("worker.js?v=2a5da4a74e69", { type: "module" });
   const waiting = new Map();
   let asked = 0;
   const ready = new Promise((ok, fail) => {
@@ -74,7 +74,7 @@ const { ready: python, ask } = startPython(text => { const s = $("step"); if (s)
 
 // What the screens showed last time, kept so they can be read while Python starts (about 5 seconds on a phone).
 // Only for the same version of Build Buddy and the same build; every change throws it away first.
-const VERSION = "bc57c017cbac";
+const VERSION = "2a5da4a74e69";
 let views = null;
 const read = (name, ...args) => views ? Promise.resolve(views[name]) : ask(name, ...args);
 let viewJob;
@@ -831,10 +831,11 @@ const openCompanions = () => sheet(async () => {
 
 // ---------------------------------------------------------------- Compare
 let compared = null;            // what it was last compared with, to change something and look again
-let onlyDiffers = true, graphOpen = false;
+let onlyDiffers = true;
+const graphsOpen = new Set();
 async function openCompare(source) {
   if (source) compared = source;
-  let mode = null, mine = false, sneak = false;
+  let mode = null, mine = false, sneak = false, conceal = 0, blind = false;
   await sheet(async s => {
     const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
     const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
@@ -849,7 +850,7 @@ async function openCompare(source) {
         h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openCompendium((key, i) => choose([key, i]))) }, "From the Compendium"),
           openFile("Open a file", build => choose(["build", build])))] };
     }
-    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak);
+    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak, conceal, blind);
     const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => run(() => { change(x.checked); return s.draw(); }) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
     const sections = c.sections.map(x => ({ ...x, rows: x.rows.filter(r => !(onlyDiffers && r.same)) })).filter(x => x.rows.length);
     return { title: "Compare", body: [
@@ -858,7 +859,9 @@ async function openCompare(source) {
       compared[0] !== "set" && tick(mine, "Same gear and buffs on both (yours)", v => { mine = v; mode = null; }),
       tick(onlyDiffers, "Only what differs", v => { onlyDiffers = v; }),
       c.say && h("p", { class: "warning small" }, c.say),
-      c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })),
+      c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], [select("Target's concealment", c.graph.conceal, c.graph.levels, v => run(() => { conceal = +v; return s.draw(); })),
+        c.graph.blind && h("p", { class: "dim small" }, c.graph.blind), c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })]),
+      c.hits && damageGraph(c.hits, [head.name || "Your build", c.name], [c.hits.hides && tick(blind, "The enemy has Blind-Fight", v => { blind = v; })]),
       sections.length > 0 && h("p", { class: "dim small" }, `Green: the other one is higher. Red: it's lower. ${TAP} a line to see where the difference comes from.`),
       c.sections.length > 0 && !sections.length && h("p", {}, "No differences."),
       sections.map(x => [h("h2", {}, x.title), h("div", { class: "card cmps" },
@@ -867,34 +870,35 @@ async function openCompare(source) {
       compared[0] === "set" && !c.worn && h("button", { class: "main", onclick: () => run(async () => wearSet(compared[1], (await ask("gear_sets")).kept)) }, "Wear this set")] };
   });
 }
-/** Damage a round against every AC, as two lines (compare.py's graph()). more: what to tick under it. */
+/** Two lines: damage a round against every AC, or how often each AB hits you (compare.py's graph() and hit_graph()). more: what to tick under it. */
 function damageGraph(g, names, more) {
   const draw = (tag, props, ...kids) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
   const W = big.matches ? 760 : 360, H = big.matches ? 300 : 240, L = 36, R = 12, T = 10, B = 40, acs = g.acs, first = acs[0], last = acs[acs.length - 1], top = g.ticks[g.ticks.length - 1];
   const X = ac => L + (ac - first) / (last - first) * (W - L - R), Y = v => H - B - v / top * (H - T - B);
   const lines = [["a", g.a], ["b", g.b]].filter(([, y]) => y), at = draw("g", {});
-  const read = h("p", { class: "small dim" }, `${TAP} the graph to see the numbers at one AC.`);
-  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "img", "aria-label": "Average damage a round against each AC. " + g.say },
+  const read = h("p", { class: "small dim" }, `${TAP} the graph to see the numbers at one ${g.x}.`);
+  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "img", "aria-label": `${g.side} against each ${g.x}. ${g.say}` },
     ...g.ticks.flatMap(t => [draw("line", { class: "grid", x1: L, x2: W - R, y1: Y(t), y2: Y(t) }), draw("text", { x: L - 6, y: Y(t) + 4, "text-anchor": "end" }, String(t))]),
     ...acs.filter((_, i) => i % 10 === 0).map(ac => draw("text", { x: X(ac), y: H - B + 17, "text-anchor": "middle" }, String(ac))),
-    draw("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, "Target's AC (up the side: damage a round)"),
+    draw("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, `${g.axis} (up the side: ${g.unit || "damage a round"})`),
     ...lines.map(([k, y]) => draw("polyline", { class: k, points: y.map((v, i) => `${X(acs[i])},${Y(v)}`).join(" ") })), at);
   const point = e => {
     const box = svg.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * W;
     const i = Math.max(0, Math.min(acs.length - 1, Math.round((x - L) / (W - L - R) * (last - first))));
     at.replaceChildren(draw("line", { class: "at", x1: X(acs[i]), x2: X(acs[i]), y1: T, y2: H - B }), ...lines.map(([k, y]) => draw("circle", { class: k, cx: X(acs[i]), cy: Y(y[i]), r: 5 })));
-    read.textContent = `Against AC ${acs[i]}: ${lines.map(([k, y]) => `${k === "a" ? "yours" : "the other one"} ${Math.round(y[i])}`).join(", ")} damage a round`;
+    read.textContent = `Against ${g.x} ${acs[i]}: ${lines.map(([k, y]) => `${k === "a" ? "yours" : "the other one"} ${Math.round(y[i])}${g.unit}`).join(", ")}${g.after}`;
     read.className = "small";
   };
   svg.addEventListener("pointermove", point);
   svg.addEventListener("pointerdown", point);
   const key = (k, i) => h("div", { class: "key" }, draw("svg", { viewBox: "0 0 30 10" }, draw("line", { class: k, x1: 0, x2: 30, y1: 5, y2: 5 })), h("span", {}, `${names[i]}: ${g.weapons[i]}`));
-  const some = acs.map((_, i) => i).filter(i => i % 10 === 0), line = (name, y) => h("tr", {}, h("th", {}, name), some.map(i => h("td", {}, y ? String(Math.round(y[i])) : "–")));
-  const box = h("details", { ontoggle: () => { graphOpen = box.open; } }, h("summary", {}, h("b", {}, "Damage graph"), h("small", {}, "Damage a round against every AC, and who does more where")),
+  const some = acs.map((_, i) => i).filter(i => i % 10 === 0), line = (name, y) => h("tr", {}, h("th", {}, name), some.map(i => h("td", {}, y ? Math.round(y[i]) + g.unit : "–")));
+  const box = h("details", { ontoggle: () => graphsOpen[box.open ? "add" : "delete"](g.x) }, h("summary", {}, h("b", {}, g.x === "AC" ? "Damage graph" : "How often you're hit"),
+    h("small", {}, g.x === "AC" ? "Damage a round against every AC, and who does more where" : "By an enemy of any AB, and who's hit less where")),
     h("div", {}, key("a", 0), key("b", 1), h("p", {}, g.say), g.guess && h("p", { class: "warning small" }, g.guess), svg, read, more,
-      h("table", { class: "nums" }, h("thead", {}, h("tr", {}, h("th", {}, "AC"), some.map(i => h("th", {}, String(acs[i]))))), h("tbody", {}, line("Yours", g.a), line("Other", g.b))),
+      h("table", { class: "nums" }, h("thead", {}, h("tr", {}, h("th", {}, g.x), some.map(i => h("th", {}, String(acs[i]))))), h("tbody", {}, line("Yours", g.a), line("Other", g.b))),
       h("p", { class: "dim small" }, g.note)));
-  box.open = graphOpen;
+  box.open = graphsOpen.has(g.x);
   return box;
 }
 function compareRow(r) {
@@ -992,8 +996,8 @@ const pickAspects = (now, st, bench) => sheet(async s => {
 
 // ---------------------------------------------------------------- Buffs
 const opened = new Set(["Hit points", "Problems"]);
-const remember = key => e => opened[e.target.open ? "add" : "delete"](key);
-let onlyMine = false;
+const remember = key => e => buffQuery && e.target.dataset.key ? null : opened[e.target.open ? "add" : "delete"](key);
+let onlyMine = false, buffQuery = "";
 
 async function drawBuffs() {
   const b = await read("buffs");
@@ -1001,26 +1005,41 @@ async function drawBuffs() {
   const mine = h("input", { type: "checkbox", onchange: () => run(() => { onlyMine = mine.checked; return redraw(); }) });
   mine.checked = onlyMine;
   const tickRow = (r, what) => {
-    const box = h("input", { type: "checkbox", disabled: r.can === false && !r.on, onchange: () => edit(what, r.name, box.checked) });
+    const box = h("input", { type: "checkbox", disabled: r.can === false && !r.on, onchange: () => what === "debuff" ? edit(what, r.name) : edit(what, r.name, box.checked) });
     box.checked = r.on;
     return h("label", { class: "tick" }, box, h("span", {}, r.label || r.name, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
       h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
   };
+  const foeKey = "Debuffs on the enemy", restKey = "Only for other classes", foeRows = b.foe ? b.foe.rows.filter(r => r.on || !onlyMine || r.own) : [];
+  const fold = (key, head, ...body) => h("details", { "data-key": key, open: opened.has(key), ontoggle: remember(key) }, h("summary", {}, h("b", {}, key), head), h("div", {}, body));
+  const q = h("input", { type: "search", value: buffQuery, placeholder: "Search buffs and debuffs", "aria-label": "Search buffs and debuffs", autocomplete: "off", oninput: () => { buffQuery = q.value.trim().toLowerCase(); look(); } });
+  /** A search shows the lines that match, in every group, open or not. */
+  const look = () => { for (const d of page.querySelectorAll("details[data-key]")) {
+    const all = d.dataset.key.toLowerCase().includes(buffQuery);
+    let some = all;
+    for (const r of d.querySelectorAll("label.tick")) { r.hidden = !all && !r.textContent.toLowerCase().includes(buffQuery); some ||= !r.hidden; }
+    d.hidden = !some;
+    d.open = buffQuery ? some : opened.has(d.dataset.key);
+  } };
+  const song = h("input", { type: "number", inputmode: "numeric", min: 1, max: 30, value: b.song, onchange: () => edit("song_level", song.value) });
   const petOn = b.companion.filter(r => r.on && !r.replaced), petKey = "Animal companion buffs";
-  return [h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
+  const page = h("div", {}, q, h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
     h("label", { class: "tick" }, mine, "Only what this build can cast or use"),
     cols(b.groups.map(g => {
       const rows = g.rows.filter(r => r.on || !onlyMine || (r.can && (r.own || !r.from)));
       const on = g.rows.filter(r => r.on);
-      return rows.length > 0 && h("details", { open: opened.has(g.name), ontoggle: remember(g.name) },
+      return rows.length > 0 && h("details", { "data-key": g.name, open: opened.has(g.name), ontoggle: remember(g.name) },
         h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", { class: "names" }, on.map(r => r.label).join(", "))),
-        h("div", {}, rows.map(r => tickRow(r, "buff"))));
+        h("div", {}, g.name === b.friends && h("label", { class: "field" }, h("span", {}, "A friend's Bard Song: sung at level"), song), rows.map(r => tickRow(r, "buff"))));
     }),
     [h("details", { open: opened.has("Potions"), ontoggle: remember("Potions") }, h("summary", {}, h("b", {}, "Ability potions"), b.potions.filter(p => p[1]).map(([a, v]) => `${a} +${v}`).join(", ")),
       h("div", {}, b.potions.map(([a, v]) => h("div", { class: "line" }, h("span", { class: "grow" }, a), stepper(v, a, n => edit("potion", a, n), 0, 12))))),
-    b.companion.length > 0 && h("details", { open: opened.has(petKey), ontoggle: remember(petKey) },
+    b.companion.length > 0 && h("details", { "data-key": petKey, open: opened.has(petKey), ontoggle: remember(petKey) },
       h("summary", {}, h("b", {}, "Animal companion"), petOn.length ? `${petOn.length} on` : "", petOn.length > 0 && h("small", { class: "names" }, petOn.map(r => r.name).join(", "))),
       h("div", {}, b.companion.map(r => tickRow(r, "companion_buff")), b.companion_notes.split("\n\n").map(x => h("p", { class: "dim small" }, x)))),
+    foeRows.length > 0 && fold(foeKey, b.foe.sum, b.foe.effective && h("p", { class: "ok small" }, b.foe.effective), foeRows.map(r => tickRow(r, "debuff")),
+      h("div", { class: "buttons" }, h("button", { onclick: () => run(openDebuffs) }, b.foe.other ? `Anything else: ${b.foe.other}` : "Anything else…")), h("p", { class: "dim small" }, b.foe.note)),
+    !onlyMine && b.rest.length > 0 && fold(restKey, "", b.rest.map(r => tickRow(r, "buff"))),
     h("h2", {}, "Custom buffs"),
     b.custom.map((c, i) => {
       const box = h("input", { type: "checkbox", "aria-label": c.name, onchange: () => edit("custom", i, c.name, c.text, box.checked) });
@@ -1028,7 +1047,9 @@ async function drawBuffs() {
       return h("div", { class: "row" }, box, h("button", { class: "plain grow", onclick: () => run(() => customBuff(i, c)) }, c.name, h("small", {}, c.text)));
     }),
     h("div", { class: "buttons" }, h("button", { onclick: () => run(() => customBuff(null, { name: "", text: "", on: true })) }, "Add a custom buff…"),
-      h("button", { onclick: () => edit("no_buffs") }, "Clear all buffs"))])];
+      h("button", { onclick: () => edit("no_buffs") }, "Clear all buffs"))]));
+  if (buffQuery) look();
+  return [page];
 }
 
 async function customBuff(i, c) {
@@ -1089,11 +1110,13 @@ function block(b) {
   if (b.goals) inside.unshift(b.goals.map(g => g.now >= g.goal ? h("p", { class: "ok" }, `✓ ${g.name} ${g.now} (goal ${g.goal})`) :
     h("button", { class: "row", onclick: () => run(() => openRaise(g.key)) }, h("span", { class: "grow" }, h("span", { class: "error" }, `✗ ${g.name} ${g.now}: ${g.goal - g.now} short of ${g.goal}`),
       h("small", {}, "What could raise this?")), "›")));
+  if (b.groups) inside.unshift(b.groups.map(([what, total, parts]) => [h("h2", {}, `${what} ${total}`), parts.map(part)]));
   if (b.damage) inside.push(damage(b.damage));
   if (b.round) inside.push(round(b.round));
+  if (b.foe) inside.unshift(foe(b.foe));
   if (b.raises) inside.push(h("button", { class: "link", onclick: () => run(() => openRaise(b.raises)) }, "What could raise this?"));
   if (b.choice) inside.push(h("button", { class: "link", onclick: () => run(() => choose(b.choice)) }, b.choice_text));
-  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "type a target's AC") : ""),
+  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "set AC and concealment") : b.foe ? h("span", { class: "info" }, "set the enemy's AB") : ""),
     b.damage && h("small", {}, `${b.damage.dice}, ${b.damage.average}`)), h("div", {}, inside));
 }
 const damage = d => [h("h2", {}, "Damage " + d.dice), h("p", { class: "small" }, d.average), d.parts.map(part),
@@ -1107,12 +1130,34 @@ const damage = d => [h("h2", {}, "Damage " + d.dice), h("p", { class: "small" },
 function round(r) {
   const boxes = r.modes.map(m => { const c = h("input", { type: "checkbox", onchange: send }); c.checked = m.on; return c; });
   const ac = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: r.ac ?? "", placeholder: "such as 45", onchange: send });
-  function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name)); }
+  let conceal = r.conceal;
+  function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name), conceal); }
   return [h("label", { class: "field" }, h("span", {}, "Target's AC"), ac),
+    select("Target's concealment", r.conceal, r.levels, v => { conceal = +v; if (ac.value) send(); }), r.blind && h("p", { class: "small" }, r.blind), debuffButton(r.debuffs),
     r.modes.map((m, i) => h("label", { class: "tick" }, boxes[i], `${m.name} (${m.less} to hit)`)),
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 }
+const debuffButton = on => h("div", { class: "buttons" }, h("button", { onclick: () => run(openDebuffs) }, on ? `Debuffs: ${on}` : "Debuffs on the enemy"));
+/** What you or a friend put on the enemy to lower their AC and AB. */
+const openDebuffs = () => sheet(async () => {
+  const level = numberNewer ? numberLevel : null, d = await ask("debuffs", level);
+  const extra = (label, v) => { const e = h("input", { type: "number", inputmode: "numeric", min: 0, max: 50, value: v || "", placeholder: "0", onchange: () => edit("debuff_extra", +ac[1].value || 0, +ab[1].value || 0) }); return [h("label", { class: "field" }, h("span", {}, label), e), e]; };
+  const ac = extra("Anything else: off their AC", d.ac), ab = extra("Anything else: off their AB", d.ab);
+  const list = own => d.rows.filter(r => r.own === own).map(r => {
+    const box = h("input", { type: "checkbox", onchange: () => edit("debuff", r.name, level) });
+    box.checked = r.on;
+    return h("label", { class: "tick" }, box, h("span", { class: "grow" }, r.name + " ", h("small", {}, `${r.worth}. ${r.about}`)));
+  });
+  return { title: "Debuffs on the enemy", body: [h("p", { class: "dim small" }, "Lower AC makes you hit more often, and lower AB makes them hit you less. Your own AC and AB don't change."),
+    h("p", {}, h("b", {}, d.sum ? "Together: " + d.sum : "Nothing on the enemy yet.")),
+    d.rows.some(r => r.own) && [h("h2", {}, "From your build"), list(true)], h("h2", {}, "From a friend, at their best"), list(false), ac[0], ab[0], h("p", { class: "dim small" }, d.note)],
+  foot: [h("button", { class: "main", onclick: back }, "Done")] };
+});
+const foe = f => [h("label", { class: "field" }, h("span", {}, "Enemy's AB"),
+  h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: f.ab ?? "", placeholder: "such as 50", onchange: e => edit("enemy_ab", +e.target.value || null) })), debuffButton(f.debuffs),
+  f.rows.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Their AB", "Hits you", "With Blind-Fight"].map(x => h("th", {}, x))),
+    f.rows.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
   foot: [h("button", { class: "main", onclick: back }, "Done")] }));
 
@@ -1228,12 +1273,15 @@ function planLines(p) {
 }
 
 async function openRaise(key) {
-  const g = await ask("goals"), names = g.rows.map(r => [r.key, r.name]);
+  const g = await ask("goals"), names = g.raises;
   const full = h("input", { type: "checkbox", onchange: () => find() });
+  const ac = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: g.ac, onchange: () => find() });
+  let conceal = g.conceal;
+  const target = h("div", {}, h("label", { class: "field" }, h("span", {}, "Target's AC"), ac), select("Target's concealment", conceal, g.levels, v => { conceal = +v; find(); }));
   full.checked = g.full;
   const which = select("Raise", key, names, v => { key = v; find(); });
-  const go = await searchSheet("What could raise this?", [which, h("label", { class: "tick" }, full, "Assume +12 to every ability from gear and buffs")], null);
-  const find = () => go(r => raiseLines(r, g.not_covered), "raising", key, full.checked);
+  const go = await searchSheet("What could raise this?", [which, target, h("label", { class: "tick" }, full, "Assume +12 to every ability from gear and buffs")], null);
+  const find = () => { target.hidden = key !== "DPR"; return go(r => raiseLines(r, g.not_covered), "raising", key, full.checked, +ac.value || null, conceal); };
   find();
 }
 function raiseLines(r, not) {
