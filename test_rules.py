@@ -5575,6 +5575,22 @@ check("...a Vanguard's Fear doubles at Knight 7", [(r.name, r.ac, r.ab) for k in
       [("Knight's Fear", 1, 1), ("Knight's Fear (Knight Vanguard)", 2, 2), ("Knight's Fear (Knight Vanguard)", 4, 4)])
 _kb = _dbn([("Fighter", 30)])
 DB.save(_kb[0], {"Oath of Wrath": "friend", "Oath of Wrath (Knight Protector)": "friend"})
+_eb = R.Build()
+_eb.levels = [dict(x, **{"class": next(k for k, c in D.classes.items() if c["name"] == "Fighter")}) for x in _eb.levels]
+_eb.gear = {"Main hand": {"base": "Longsword", "text": ""}}
+_en = N.Geared(R.Planner(D, _eb), 30)
+_eab, _eac = int(_en.weapon_attack("Main hand")["seq"].split("/")[0]), _en.ac()[0]
+_er, _ew = DB.effective(_eb, _en)
+check("Effective AB and AC are your own with nothing on the enemy, and it says so",
+      (_er[0][1], _er[1][1], "Nothing is on the enemy" in _ew[0]), (_en.weapon_attack("Main hand")["seq"], str(_eac), True))
+DB.save(_eb, {"Curse Song": "friend", "Oath of Wrath": "friend"}, 1, 0)
+_er, _ew = DB.effective(_eb, _en)
+check("...debuffs on their AC add to your AB, on every attack, and those on their AB to your AC",
+      ([int(x) for x in _er[0][1].split("/")], _er[1][1], _ew),
+      ([int(x) + 8 for x in _en.weapon_attack("Main hand")["seq"].split("/")], str(_eac + 3), []))
+check("...with each one named, adding up to it", [(len(x[2]), sum(v for _, v in x[2])) for x in _er], [(4, _eab + 8), (2, _eac + 3)])
+check("...and hit chances agree: effective AB against their own AC is the same",
+      DM.chances(_eab + 8, 50, 20), DM.chances(_eab, 50 - DB.totals(_eb, _en)[0], 20))
 check("...and the same Oath never counts twice", DB.totals(*_kb), (2, 2))
 _wd = _dbn([("Ranger", 30)], ["Ranger Path: Warden"])
 check("Warden's shield and torch: the Ranger block's own numbers, and the most a friend's can be", ([(r.ac, r.ab) for r in DB.listing(*_wd) if "Warden" in r.name],

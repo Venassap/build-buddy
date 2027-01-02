@@ -2,6 +2,7 @@
 
     listing(build, numbers) -> [Row]: every debuff, whether this build can do it itself, and whether it's ticked
     totals(build, numbers)  -> (AC, AB) the ticked ones take off the enemy
+    effective(build, numbers) -> your AB and AC with that added: what a fight really comes down to
     save(build, picks, ac, ab)    -> keep them with the build; picks: {name: "own" or "friend"}
 
 Nothing is ever ticked to start with. The numbers are for a debuff that lands: a saving throw can stop most of them, and a few
@@ -14,6 +15,7 @@ Debuffs are added up. Which of them stack with each other isn't tested in game: 
 """
 
 import casting as CA
+import damage as DM
 import songs as SO
 import spells as SP
 
@@ -155,14 +157,43 @@ def listing(build, n):
     return sorted(out, key=lambda r: r.who != "own")
 
 
-def totals(build, n):
-    """(AC, AB) the ticked debuffs take off the enemy."""
+def ticked(build, n):
+    """[(name, AC, AB)] for what's on the enemy."""
     picks, ac, ab = saved(build)
+    out = []
     for d in ALL if picks else ():
         who = picks.get(d[0])
         got = d[1] if who == "friend" else who == "own" and _own(n, d) or (0, 0)
-        ac, ab = ac + got[0], ab + got[1]
-    return ac, ab
+        out.append((d[0], *got))
+    return [x for x in out + [("Anything else", ac, ab)] if x[1] or x[2]]
+
+
+def totals(build, n):
+    """(AC, AB) the ticked debuffs take off the enemy."""
+    on = ticked(build, n)
+    return sum(x[1] for x in on), sum(x[2] for x in on)
+
+
+EFFECTIVE = "Effective AB and AC"            # its title on the Numbers tab, which also remembers whether it's open
+
+
+def effective(build, n):
+    """([(title, total, [(what, value)])], [note]): your AB and AC with the debuffs on the enemy added. 7 off their AC hits as often
+    as 7 more AB would, and 3 off their AB protects like 3 more AC. Your size is already in both (Numbers.stature)."""
+    held = [n.weapon_attack(s, double_offhand=x) for _, s, x in DM.slots(n)]
+    weapon = next((w for w in held if w), None)
+    seq = weapon["seq"] if weapon else n.attack_unarmed()[2]
+    on, (less_ac, less_ab), ac = ticked(build, n), totals(build, n), n.ac()[0]
+    more = "/".join(f"{int(x) + less_ac:+d}" for x in seq.split("/"))
+    rows = [("Effective AB", more, [(f"Your AB ({weapon['weapon'] if weapon else 'unarmed'})", int(seq.split("/")[0]))] +
+             [(f"{name}, off the enemy's AC", a) for name, a, _ in on if a]),
+            ("Effective AC", str(ac + less_ab), [("Your AC", ac)] + [(f"{name}, off the enemy's AB", b) for name, _, b in on if b])]
+    notes = [] if on else ["Nothing is on the enemy, so these are the same as your AB and AC. Tick some under Debuffs to see the difference."]
+    notes += [x for x in (DM.about_size(n, "AB and AC").replace(" counts ", " count "),) if x]
+    hidden = n.concealment()[0]
+    if hidden:
+        notes.append(f"Your {hidden}% concealment isn't in this: it's a roll of its own, before your AC.")
+    return rows, notes
 
 
 def words(ac, ab):

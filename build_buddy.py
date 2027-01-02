@@ -2314,7 +2314,7 @@ class App:
             if tag.startswith("dmgpick"):
                 t.tag_delete(tag)
 
-        def link(text, colour, cmd):
+        def link(text, colour, cmd, *tags):
             """Clickable text (brighter under the mouse)."""
             clicks[0] += 1
             tag = f"dmgpick{clicks[0]}"
@@ -2322,7 +2322,7 @@ class App:
             t.tag_bind(tag, "<Button-1>", lambda e: cmd())
             t.tag_bind(tag, "<Enter>", lambda e: (t.configure(cursor="hand2"), t.tag_configure(tag, foreground=ACCENT)))
             t.tag_bind(tag, "<Leave>", lambda e: (t.configure(cursor=""), t.tag_configure(tag, foreground=colour)))
-            t.insert("end", text, tag)
+            t.insert("end", text, (*tags, tag))
 
         def damage_block(key, wa, vs):
             """A weapon's damage: tick the lines that apply, and they're added to its damage."""
@@ -2385,6 +2385,31 @@ class App:
             if less or not simple:
                 t.window_create("end", window=self.button(t, f"Debuffs: -{less} AB" if less else "Debuffs\u2026", lambda: Debuffs(self, n)), padx=3)
             t.insert("end", "\n\n")
+        def effective_block(n):
+            """Your AB and AC with the debuffs on the enemy added: one line, folded away until it's clicked (the user, 2027-01-02)."""
+            if simple and not any(DB.totals(self.build, n)):       # as with its Debuffs button: once it's used
+                return
+            title, is_open = DB.EFFECTIVE, DB.EFFECTIVE in self.num_open
+            if simple:                                             # Simple folds every number the same way
+                begin(title)
+                t.insert("end", title + "\n", "big")
+            else:
+                def flip():
+                    self.num_open ^= {title}
+                    y = t.yview()[0]
+                    self.draw_numbers()
+                    t.yview_moveto(y)
+                link(("\u25be  " if is_open else "\u25b8  ") + title, ACCENT, flip, "big")
+                t.insert("end", "\n")
+            if simple or is_open:
+                rows, notes = DB.effective(self.build, n)
+                for what, total, parts in rows:
+                    t.insert("end", f"   {what}  {total}\n", "big")
+                    for w, v in parts:
+                        t.insert("end", f"   {v:+d}  {w}\n")
+                for x in notes:
+                    t.insert("end", f"   {x}\n", "dim")
+            t.insert("end", "\n")
         goals, full12 = GO.targets(self.build)
         if goals:
             now, weapon = GO.progress_to(self.data, self.build, list(goals), full12)
@@ -2445,6 +2470,7 @@ class App:
         summary.append(("AC", str(ac), t.index("end-1c")))
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes, "AC")
         hit_block(n if geared else N.Geared(p, lv))
+        effective_block(n if geared else N.Geared(p, lv))
         summary.append(("Fort/Ref/Will", "/".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
         for name, total, parts in n.saves():
             block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])

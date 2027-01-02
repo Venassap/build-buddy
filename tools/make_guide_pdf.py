@@ -747,8 +747,8 @@ chance to hit and crit, and your average damage a round. It works for fists too.
 what would add the most damage.</p>
 <p><b>How often you're hit</b>, under Armour class: type an enemy's AB to see how often their attacks land,
 with your AC and concealment, and with or without Blind-Fight on their side.</p>
-<p><b>Debuffs</b>, beside both: tick what lowers the enemy's AC and AB, like Curse Song or Doom, from you or a friend. Your own
-AC and AB stay as they are.</p>
+<p><b>Debuffs</b>, beside both: tick what lowers the enemy's AC and AB, like Curse Song or Doom, from you or a friend.
+<b>Effective AB and AC</b> (click its arrow) is what yours are worth with those debuffs.</p>
 <div class="tip"><b>Gear and buffs</b> count only when you've filled them in (Gear and Buffs tabs). The
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>
 </div></div>""", version))

@@ -1093,6 +1093,7 @@ function block(b) {
   if (b.goals) inside.unshift(b.goals.map(g => g.now >= g.goal ? h("p", { class: "ok" }, `✓ ${g.name} ${g.now} (goal ${g.goal})`) :
     h("button", { class: "row", onclick: () => run(() => openRaise(g.key)) }, h("span", { class: "grow" }, h("span", { class: "error" }, `✗ ${g.name} ${g.now}: ${g.goal - g.now} short of ${g.goal}`),
       h("small", {}, "What could raise this?")), "›")));
+  if (b.groups) inside.unshift(b.groups.map(([what, total, parts]) => [h("h2", {}, `${what} ${total}`), parts.map(part)]));
   if (b.damage) inside.push(damage(b.damage));
   if (b.round) inside.push(round(b.round));
   if (b.foe) inside.unshift(foe(b.foe));

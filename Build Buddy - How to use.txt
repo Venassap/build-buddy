@@ -43,6 +43,8 @@ WHAT'S NEW IN 1.12
   - Debuffs on the enemy: tick what lowers their AC and AB, such as
     Curse Song, Oath of Wrath or Doom, from you or a friend. Not
     tested in game yet: whether all of them stack with each other.
+  - Effective AB and AC: click the arrow under "How often you're hit"
+    to see what yours are worth with those debuffs on the enemy.
   - "Raise it" finds the feats, buffs and other changes that add the
     most damage a round.
   - Compare > "Graphs": the damage graph can count concealment, and a

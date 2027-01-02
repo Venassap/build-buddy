@@ -436,6 +436,8 @@ class Phone:
         chips.append(["AC", ac])
         block("Armour class", f"{ac}" + (f" (naked {n0.ac()[0]})" if more else ""), parts, notes, raises="AC")
         blocks.append(self._hits(n))
+        rows, said = DB.effective(self.b, n)
+        block(DB.EFFECTIVE, "", [], said, groups=[[a, b, [[w, f"{v:+d}"] for w, v in parts]] for a, b, parts in rows])
         chips.append(["Fort / Ref / Will", " / ".join(str(x[1]) for x in n.saves())])
         for name, total, parts in n.saves():
             block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])
