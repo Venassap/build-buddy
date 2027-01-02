@@ -1,6 +1,6 @@
 =====================================================================
                     BUILD BUDDY - HOW TO USE
-                        (Alpha 1.11)
+                        (Alpha 1.12)
 =====================================================================
 
 THE FULL GUIDE, WITH PICTURES, IS "Build Buddy - How to use.pdf", next
@@ -30,6 +30,28 @@ Builds are kept in that browser, on that device only, and clearing the
 browser's data deletes them. So save the ones you care about as a file
 (click the build's name, then "Share this build"). It opens the same
 build files as this desktop version.
+
+WHAT'S NEW IN 1.12
+  What really happens in a fight
+  - Concealment: "Damage per round" on the Numbers tab can count the
+    target's concealment, and Blind-Fight's second try at it. Click
+    "Set AC" or "Set concealment". It starts at 0%, but many opponents
+    have 50%, from Improved Invisibility. Blind-Fight was tested in
+    the PGCC: it works for ranged attacks too.
+  - How often you're hit: type an enemy's AB to see how often their
+    attacks land, with your AC and concealment.
+  - Debuffs on the enemy: tick what lowers their AC and AB, such as
+    Curse Song, Oath of Wrath or Doom, from you or a friend. Not
+    tested in game yet: whether all of them stack with each other.
+  - "Raise it" finds the feats, buffs and other changes that add the
+    most damage a round.
+  - Compare > "Graphs": the damage graph can count concealment, and a
+    second graph shows how often each build is hit.
+  Arelith update, 2 January 2027
+  - Award races: Gnoll is free, and you pick it from level 1. Grodd
+    Goblin is a Minor Award now, Green Hag a Normal one, Firbolg and
+    the Half-Giants a Greater one.
+  - Knight: the game's updated description.
 
 WHAT'S NEW IN 1.11
   Easier for new players
@@ -79,19 +101,6 @@ WHAT'S NEW IN 1.10.3
   - Menu > "Report a problem, and credits": where to send a report,
     the browser version and the newest download.
   - Shared builds say where to find Build Buddy.
-
-WHAT'S NEW IN 1.10.2
-  - Top-Rated builds: the latest sheets from 26 December 2026, with
-    their builder's own fixes and newer notes. Weapon Masters 2h SD
-    is back.
-  - Fixed: after updating the Top-Rated builds, Build Buddy could undo
-    fixes the builder had already made, such as moving a feat back to
-    the wrong level. It now only corrects a sheet that has an error.
-  - Reading a sheet: when it gives a choice of races, or needs a race
-    Bloodline it doesn't name, Build Buddy picks the one the starting
-    stats fit.
-  - Some builds are listed twice for now, because only one of their
-    two sheets has the builder's fix so far.
 
 ---------------------------------------------------------------------
 STEP 1 - INSTALL PYTHON (one time only)
