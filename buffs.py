@@ -40,7 +40,8 @@ user's PGCC tests.
 import gear as G
 
 GROUPS = ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen", "Class and feats", "Bard Song",
-          "Combat modes", "Druid shapes")
+          "Combat modes", "Druid shapes", "From a friend")
+FRIENDS = GROUPS[-1]
 # Ioun stones and the Skleens that copy them (wiki recipe tables, 2026-11-24): the same bonus; an Ioun stone is only
 # usable by these classes (or UMD 15), a Skleen by anyone. One at a time.
 IOUN = {  # name: (what it gives, (kind, value), Ioun stone classes, Skleen colour)
@@ -135,10 +136,10 @@ BUFFS = {
     "Mounted": ("Class and feats", None, None),
     "Blinding Speed": ("Class and feats", "haste", "Blinding Speed"),
     "Barbarian Rage": ("Class and feats", None, "Barbarian Rage (1x per day)"),
-    "Rallying Cry": ("Class and feats", None, "Rallying Cry"),
-    "Inspire Courage (Knight)": ("Class and feats", None, "Inspire Courage"),
+    "Rallying Cry": ("Class and feats", "rallying cry", "Rallying Cry"),
+    "Inspire Courage (Knight)": ("Class and feats", "inspire courage", "Inspire Courage"),
     "Oath of Wrath (on your target)": ("Class and feats", None, "Oath of Wrath"),
-    "Heroic Shield (you're a Knight 10's Ward)": ("Class and feats", None, None),
+    "Heroic Shield (you're a Knight 10's Ward)": ("From a friend", None, None),
     "Empty Body": ("Class and feats", None, "Empty Body"),
     "Shadow Evade": ("Class and feats", None, "Shadow Evade"),
     "Imbue Weapon: Fire": ("Class and feats", "imbue weapon", "Imbue Weapon"),
@@ -160,11 +161,11 @@ BUFFS = {
     "Sprint (Skirmisher 21)": ("Class and feats", None, "Ranger Path: Skirmisher"),
     "Deflect (Martial Katas)": ("Class and feats", None, "Martial Katas"),
     "Remove Disease (Oath of the Ancients)": ("Class and feats", "barkskin", "Greater Oath of the Ancients"),
-    "Tymora's Smile": ("Class and feats", None, "Tymora's Smile"),
-    "Final Stand (Knight 10 path bonus)": ("Class and feats", None, "Final Stand"),
+    "Tymora's Smile": ("Class and feats", "tymora", "Tymora's Smile"),
+    "Final Stand (Knight 10 path bonus)": ("Class and feats", "final stand", "Final Stand"),
     "Divine Might": ("Class and feats", None, "Divine Might"),
     "Divine Wrath": ("Class and feats", None, "Divine Wrath"),
-    "Dirge of Harvest": ("Class and feats", None, "Dirge of Harvest"),
+    "Dirge of Harvest": ("Class and feats", "harvest", "Dirge of Harvest"),
     "Defensive Stance": ("Class and feats", None, "Defensive Stance"),
     "Red Harvest empowerment (10 Blood Stacks)": ("Class and feats", None, "Red Harvest"),
     "Weapon Hex: Mortality": ("Class and feats", "weapon enhancement", "Weapon Hex: Mortality"),
@@ -174,9 +175,9 @@ BUFFS = {
     "Epic Second Wind (HP 25-50%)": ("Class and feats", "second wind", "Epic Second Wind"),
     "Epic Second Wind (HP under 25%)": ("Class and feats", "second wind", "Epic Second Wind"),
     "Banner (Earthkin Defender)": ("Class and feats", "banner", "Banner"),
-    "Safeguard": ("Class and feats", None, "Safeguard"),
-    "Aegis": ("Class and feats", None, "Aegis"),
-    "Dirge of Reprisal": ("Class and feats", None, "Dirge of Reprisal"),
+    "Safeguard": ("Class and feats", "safeguard", "Safeguard"),
+    "Aegis": ("Class and feats", "aegis", "Aegis"),
+    "Dirge of Reprisal": ("Class and feats", "reprisal", "Dirge of Reprisal"),
     "Power Attack": ("Combat modes", "power attack", "Power Attack"),
     "Improved Power Attack": ("Combat modes", "power attack", "Improved Power Attack"),
     "Expertise": ("Combat modes", "expertise", "Expertise"),
@@ -194,6 +195,44 @@ for _c, (_what, _, _, _sk) in IOUN.items():
 import songs as SONGS
 for _n in SONGS.SONGS:                      # one Bard Song at a time (the last one ticked counts)
     BUFFS[f"Bard Song: {_n}"] = ("Bard Song", "bard song", "Bard Song")
+# Class buffs another player puts on you (the user, 2027-01-02: a Bard who plays with a Knight couldn't count Rallying Cry).
+# Only those whose text in the game files says allies, friendly targets or "a target" get them. Left out because the text doesn't say
+# so: Selfish Solo, Imbue Weapon, Corrupt Weapon, a Paladin's Remove Disease.
+# name: (the buff of your own it's the same as, whose it is, what it gives). One of a kind counts, the one ticked last.
+FRIEND = {
+    "Knight's Rallying Cry": ("Rallying Cry", "Knight", "+1 AB and damage"),
+    "Knight Valiant's Rallying Cry": ("Rallying Cry", "Knight", "+3 AB and damage at Knight 10 with 16 Cha or more (+2 at Knight 7)"),
+    "Rallying Cry as the Knight's Ward": (None, "Knight", "+2 damage more, on top of Rallying Cry"),
+    "Knight's Inspire Courage": ("Inspire Courage (Knight)", "Knight", "+2 to all saves, 2 regeneration, removes fear"),
+    "Knight Protector's Inspire Courage": ("Inspire Courage (Knight)", "Knight", "+4 to all saves, 6 regeneration at Knight 10 (4 at Knight 7)"),
+    "Knight Valiant's Oath of Wrath": (None, "Knight", "3 magic damage against the Oath target's race at Knight 10 (2 at Knight 5)"),
+    "Knight Valiant's Final Stand": ("Final Stand (Knight 10 path bonus)", "Knight", "Knight 10: 10 regeneration for 1 turn"),
+    "Knight Protector's Final Stand": ("Final Stand (Knight 10 path bonus)", "Knight", "Knight 10: 20% immunity to the elements, 5/+10 damage reduction, 1 turn"),
+    "Harper Scout's Tymora's Smile": ("Tymora's Smile", "Harper Scout", "+2 to all saves for 5 turns"),
+    "Dirgesinger's Dirge of Harvest": ("Dirge of Harvest", "Dirgesinger", "3 magic damage and 5 vampiric regeneration at Dirgesinger 10"),
+    "Dirgesinger's Dirge of Reprisal": ("Dirge of Reprisal", "Dirgesinger", "attackers take 1d4 + 10 magic damage at Dirgesinger 10"),
+    "Earthkin Defender's Banner": ("Banner (Earthkin Defender)", "Earthkin Defender", "+1 AB, saves, skills and damage, near the banner"),
+    "Earthkin Defender's Improved Banner": ("Banner (Earthkin Defender)", "Earthkin Defender", "+2 AB, saves, skills and damage, near the banner"),
+    "Earthkin Defender's Greater Banner": ("Banner (Earthkin Defender)", "Earthkin Defender", "+3 AB, saves, skills and damage, near the banner"),
+    "Earthkin Defender's Safeguard": ("Safeguard", "Earthkin Defender", "10% physical immunity"),
+    "Earthkin Defender's Improved Safeguard": ("Safeguard", "Earthkin Defender", "15% physical immunity"),
+    "Earthkin Defender's Greater Safeguard": ("Safeguard", "Earthkin Defender", "20% physical immunity"),
+    "Earthkin Defender's Aegis": ("Aegis", "Earthkin Defender", "126 temporary HP at Earthkin Defender 21, and 6 more a level"),
+}
+SONG_BY = "Bard's "                         # "Bard's Classic Chorus": a friend's song, at the level in friend_song()
+for _n in SONGS.SONGS:
+    if _n != "Selfish Solo":
+        FRIEND[SONG_BY + _n] = (f"Bard Song: {_n}", "Bard", "")
+for _n, (_same, _, _) in FRIEND.items():
+    BUFFS[_n] = (FRIENDS, BUFFS[_same][1] if _same else None, None)
+SHARED = {x[0] for x in FRIEND.values()}    # your own buffs a friend can give you too
+
+
+def friend_song(state):
+    """The level a friend's Bard Song is sung at: theirs, as typed on the Buffs tab, else 30."""
+    return max(1, min(30, int((state or {}).get("song_level") or 30)))
+
+
 import shapes as SHAPES
 BUFFS["Totem shape"] = ("Druid shapes", "shape", "Wild Shape")
 for _n in SHAPES.ANIMAL:
@@ -234,8 +273,14 @@ def _domain(nums, name):
     return bool(nums.classes.get("Cleric")) and name in (getattr(nums.p.b, "domains", None) or [])
 
 
-def describe(name, cl, level, feats=()):
-    """A short line saying what the buff gives at this caster level (and Cleric path)."""
+def describe(name, cl, level, feats=(), song=30):
+    """A short line saying what the buff gives at this caster level (and Cleric path). song: a friend's song level."""
+    if name in FRIEND:
+        if FRIEND[name][1] != "Bard":
+            return FRIEND[name][2]
+        b = {k: SONGS.num(SONGS.at(v, song)) for k, v in SONGS.BASELINE.items()}
+        more = describe(FRIEND[name][0], cl, level).partition(";")[0].replace("baseline + ", "")
+        return f"Bard Song: +{b['AB']} AB, +{b['Dodge']} AC, +{b['Saves']} saves, +{b['Skills']} skills; also {more}"
     path = cleric_path(feats)
     if name == "Barkskin (spell)":
         return f"+{_barkskin(cl)} natural AC"
@@ -326,7 +371,7 @@ def describe(name, cl, level, feats=()):
     if name == "Inspire Courage (Knight)":
         return "+2 saves (Knight Protector 7: +4), regeneration, removes fear"
     if name == "Oath of Wrath (on your target)":
-        return "target -2 AC; Valiant: magic damage vs its race; Protector: its AB down; Vanguard: it's vulnerable"
+        return "its -2 AC: tick it under Debuffs on the enemy; Valiant: magic damage vs its race; Protector: its AB down; Vanguard: it's vulnerable"
     if name == "Heroic Shield (you're a Knight 10's Ward)":
         return "from an ally Knight 10: 10% immunity to all damage types, 1/+1 DR (5% + 1% per 2 Knight levels)"
     if name == "Final Stand (Knight 10 path bonus)":
@@ -472,6 +517,62 @@ def _song(it, nums, feats, song):
     it.notes.insert(0, f"sung at {why}")
 
 
+def _friend(n, it, nums, state):
+    """A class buff another player puts on you: the numbers in FRIEND, by the rules of _knight(), _earthkin() and songs.py."""
+    if n.startswith(SONG_BY):
+        lvl = friend_song(state)
+        # their Epic Skill Focus (Perform) and Song of the Heart would add a little: not counted
+        SONGS.apply(it, n[len(SONG_BY):], lvl, set(), list(nums.d.skill_by_name), dict(nums.p.b.skills), nums.level)
+        it.notes.insert(0, f"a friend's, sung at level {lvl}")
+    elif n.endswith("Rallying Cry"):
+        v = 3 if "Valiant" in n else 1
+        it.ab_bonus, it.dmg_bonus = v, [f"{v} physical"]
+    elif n == "Rallying Cry as the Knight's Ward":
+        it.dmg_bonus = ["2 physical"]
+    elif n.endswith("Inspire Courage"):
+        for s in it.saves:
+            it.saves[s] += 4 if "Protector" in n else 2
+        it.regen = 6 if "Protector" in n else 2
+    elif n.endswith("Oath of Wrath"):
+        it.vs.append("3 Magical vs the Knight's Oath target's race")
+    elif n == "Knight Valiant's Final Stand":
+        it.regen = 10
+    elif n == "Knight Protector's Final Stand":
+        it.immunities += [f"{t} 20%" for t in ("Acid", "Cold", "Electrical", "Fire")]
+        it.dr.append("5/+10")
+    elif n.endswith("Tymora's Smile"):
+        for s in it.saves:
+            it.saves[s] += 2
+    elif n.endswith("Harvest"):
+        it.vampiric, it.dmg_bonus = 5, ["3 Magical"]
+    elif n.endswith("Banner"):
+        _banner(it, 3 if "Greater" in n else 2 if "Improved" in n else 1)
+    elif n.endswith("Safeguard"):
+        _safeguard(it, 3 if "Greater" in n else 2 if "Improved" in n else 1)
+    elif n.endswith("Aegis"):
+        it.temp_hp = str(6 * 21)
+    if not n.startswith(SONG_BY):
+        it.notes.append(FRIEND[n][2])
+
+
+def _banner(it, t):
+    it.ab_bonus = t
+    for k in ("Fort", "Ref", "Will"):
+        it.saves[k] += t
+    it.sr = (10, 16, 26)[t - 1]
+    # PGCC (user, 2026-12-25), Banner I: Discipline 4 -> 5, 1 Magical damage, +1 AB and saves, +10% speed: the wiki is
+    # right and the feat's text (+2 damage, +2 skills) isn't. II and III follow the wiki, not tested.
+    it.dmg_bonus = [f"{t} Magical"]
+    it.skills = {s: t for s in G.SKILLS}
+    it.notes.append(f"+{(10, 20, 40)[t - 1]}% movement speed; all of it only near the banner (60 s)")
+
+
+def _safeguard(it, t):
+    it.immunities += [f"{x} {(10, 15, 20)[t - 1]}%" for x in ("Bludgeoning", "Piercing", "Slashing")]
+    if t > 1:
+        it.sr = (0, 16, 26)[t - 1]
+
+
 def _harbinger(n, it, nums, feats):
     """Harbinger abilities (wiki Harbinger page, 2026-11-27). Untested."""
     hb = nums.classes.get("Harbinger", 0)
@@ -544,21 +645,9 @@ def _earthkin(n, it, nums, feats):
             it.regen = max(it.regen, 3 * mr)
         it.notes.append(f"lasts {2 * ed} turns; slower movement" + (" (Iron Stance)" if iron else ""))
     elif n == "Banner (Earthkin Defender)":
-        t = tier("Banner") or 1
-        it.ab_bonus = t
-        for k in ("Fort", "Ref", "Will"):
-            it.saves[k] += t
-        it.sr = (10, 16, 26)[t - 1]
-        # PGCC (user, 2026-12-25), Banner I: Discipline 4 -> 5, 1 Magical damage, +1 AB and saves, +10% speed: the wiki is
-        # right and the feat's text (+2 damage, +2 skills) isn't. II and III follow the wiki, not tested.
-        it.dmg_bonus = [f"{t} Magical"]
-        it.skills = {s: t for s in G.SKILLS}
-        it.notes.append(f"+{(10, 20, 40)[t - 1]}% movement speed; all of it only near the banner (60 s)")
+        _banner(it, tier("Banner") or 1)
     elif n == "Safeguard":
-        t = tier("Safeguard") or 1
-        it.immunities += [f"{x} {(10, 15, 20)[t - 1]}%" for x in ("Bludgeoning", "Piercing", "Slashing")]
-        if t > 1:
-            it.sr = (0, 16, 26)[t - 1]
+        _safeguard(it, tier("Safeguard") or 1)
         it.notes.append("30 s, 2-minute cooldown, also on allies")
     elif n == "Aegis":
         it.temp_hp = str(6 * ed)
@@ -818,7 +907,9 @@ def items(state, nums):
         if n in RESTRICTED and magical:
             it.notes.append("restricted enchantment: your weapon is already magical, so it doesn't take")
             continue
-        if n == "Haste":
+        if n in FRIEND:
+            _friend(n, it, nums, state)
+        elif n == "Haste":
             if any(SHAPES.HASTED.get(x.split(": ", 1)[-1]) for x in names if x.startswith("Elemental shape: ")):
                 it.notes.append("the shape is hasted already: Haste doesn't add to it")
                 continue

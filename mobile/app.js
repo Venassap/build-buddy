@@ -996,8 +996,8 @@ const pickAspects = (now, st, bench) => sheet(async s => {
 
 // ---------------------------------------------------------------- Buffs
 const opened = new Set(["Hit points", "Problems"]);
-const remember = key => e => opened[e.target.open ? "add" : "delete"](key);
-let onlyMine = false;
+const remember = key => e => buffQuery && e.target.dataset.key ? null : opened[e.target.open ? "add" : "delete"](key);
+let onlyMine = false, buffQuery = "";
 
 async function drawBuffs() {
   const b = await read("buffs");
@@ -1005,26 +1005,41 @@ async function drawBuffs() {
   const mine = h("input", { type: "checkbox", onchange: () => run(() => { onlyMine = mine.checked; return redraw(); }) });
   mine.checked = onlyMine;
   const tickRow = (r, what) => {
-    const box = h("input", { type: "checkbox", disabled: r.can === false && !r.on, onchange: () => edit(what, r.name, box.checked) });
+    const box = h("input", { type: "checkbox", disabled: r.can === false && !r.on, onchange: () => what === "debuff" ? edit(what, r.name) : edit(what, r.name, box.checked) });
     box.checked = r.on;
     return h("label", { class: "tick" }, box, h("span", {}, r.label || r.name, r.from && h("span", { class: r.own ? "ok small" : "dim small" }, "  " + r.from),
       h("div", { class: "dim small" }, r.text, r.replaced && h("span", { class: "warning" }, " (replaced by a later one)"))));
   };
+  const foeKey = "Debuffs on the enemy", restKey = "Only for other classes", foeRows = b.foe ? b.foe.rows.filter(r => r.on || !onlyMine || r.own) : [];
+  const fold = (key, head, ...body) => h("details", { "data-key": key, open: opened.has(key), ontoggle: remember(key) }, h("summary", {}, h("b", {}, key), head), h("div", {}, body));
+  const q = h("input", { type: "search", value: buffQuery, placeholder: "Search buffs and debuffs", "aria-label": "Search buffs and debuffs", autocomplete: "off", oninput: () => { buffQuery = q.value.trim().toLowerCase(); look(); } });
+  /** A search shows the lines that match, in every group, open or not. */
+  const look = () => { for (const d of page.querySelectorAll("details[data-key]")) {
+    const all = d.dataset.key.toLowerCase().includes(buffQuery);
+    let some = all;
+    for (const r of d.querySelectorAll("label.tick")) { r.hidden = !all && !r.textContent.toLowerCase().includes(buffQuery); some ||= !r.hidden; }
+    d.hidden = !some;
+    d.open = buffQuery ? some : opened.has(d.dataset.key);
+  } };
+  const song = h("input", { type: "number", inputmode: "numeric", min: 1, max: 30, value: b.song, onchange: () => edit("song_level", song.value) });
   const petOn = b.companion.filter(r => r.on && !r.replaced), petKey = "Animal companion buffs";
-  return [h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
+  const page = h("div", {}, q, h("label", { class: "field" }, h("span", {}, "Caster level (blank: your own)"), cl),
     h("label", { class: "tick" }, mine, "Only what this build can cast or use"),
     cols(b.groups.map(g => {
       const rows = g.rows.filter(r => r.on || !onlyMine || (r.can && (r.own || !r.from)));
       const on = g.rows.filter(r => r.on);
-      return rows.length > 0 && h("details", { open: opened.has(g.name), ontoggle: remember(g.name) },
+      return rows.length > 0 && h("details", { "data-key": g.name, open: opened.has(g.name), ontoggle: remember(g.name) },
         h("summary", {}, h("b", {}, g.name), on.length ? `${on.length} on` : "", on.length > 0 && h("small", { class: "names" }, on.map(r => r.label).join(", "))),
-        h("div", {}, rows.map(r => tickRow(r, "buff"))));
+        h("div", {}, g.name === b.friends && h("label", { class: "field" }, h("span", {}, "A friend's Bard Song: sung at level"), song), rows.map(r => tickRow(r, "buff"))));
     }),
     [h("details", { open: opened.has("Potions"), ontoggle: remember("Potions") }, h("summary", {}, h("b", {}, "Ability potions"), b.potions.filter(p => p[1]).map(([a, v]) => `${a} +${v}`).join(", ")),
       h("div", {}, b.potions.map(([a, v]) => h("div", { class: "line" }, h("span", { class: "grow" }, a), stepper(v, a, n => edit("potion", a, n), 0, 12))))),
-    b.companion.length > 0 && h("details", { open: opened.has(petKey), ontoggle: remember(petKey) },
+    b.companion.length > 0 && h("details", { "data-key": petKey, open: opened.has(petKey), ontoggle: remember(petKey) },
       h("summary", {}, h("b", {}, "Animal companion"), petOn.length ? `${petOn.length} on` : "", petOn.length > 0 && h("small", { class: "names" }, petOn.map(r => r.name).join(", "))),
       h("div", {}, b.companion.map(r => tickRow(r, "companion_buff")), b.companion_notes.split("\n\n").map(x => h("p", { class: "dim small" }, x)))),
+    foeRows.length > 0 && fold(foeKey, b.foe.sum, b.foe.effective && h("p", { class: "ok small" }, b.foe.effective), foeRows.map(r => tickRow(r, "debuff")),
+      h("div", { class: "buttons" }, h("button", { onclick: () => run(openDebuffs) }, b.foe.other ? `Anything else: ${b.foe.other}` : "Anything else…")), h("p", { class: "dim small" }, b.foe.note)),
+    !onlyMine && b.rest.length > 0 && fold(restKey, "", b.rest.map(r => tickRow(r, "buff"))),
     h("h2", {}, "Custom buffs"),
     b.custom.map((c, i) => {
       const box = h("input", { type: "checkbox", "aria-label": c.name, onchange: () => edit("custom", i, c.name, c.text, box.checked) });
@@ -1032,7 +1047,9 @@ async function drawBuffs() {
       return h("div", { class: "row" }, box, h("button", { class: "plain grow", onclick: () => run(() => customBuff(i, c)) }, c.name, h("small", {}, c.text)));
     }),
     h("div", { class: "buttons" }, h("button", { onclick: () => run(() => customBuff(null, { name: "", text: "", on: true })) }, "Add a custom buff…"),
-      h("button", { onclick: () => edit("no_buffs") }, "Clear all buffs"))])];
+      h("button", { onclick: () => edit("no_buffs") }, "Clear all buffs"))]));
+  if (buffQuery) look();
+  return [page];
 }
 
 async function customBuff(i, c) {

@@ -802,7 +802,8 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         "<b>Caster level</b> for your buffs (blank: your own) and potions.",
         f"Tick what's on. {ui('Add…')} makes a custom buff, written like item properties. Two of a kind "
         "(War Cry and Battletide…) don't stack: the one ticked last counts. Spells say if your build casts them or if they come from an item "
-        "or a friend; you can tick them all."]) +
+        "or a friend; you can tick them all. At the bottom: <b>From a friend</b> (a Knight's Rallying Cry, another Bard's song…), "
+        "<b>Debuffs on the enemy</b>, and what only works for other classes. The search finds them too."]) +
                   f'</div><div class="col">{S("skills", 86)}' + key([
         "Skill points spent and left.",
         "Double-click a skill (or select it and type) to set its ranks at level 30.",

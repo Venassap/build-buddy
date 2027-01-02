@@ -45,6 +45,11 @@ WHAT'S NEW IN 1.12
     tested in game yet: whether all of them stack with each other.
   - Effective AB and AC: click the arrow under "How often you're hit"
     to see what yours are worth with those debuffs on the enemy.
+  - The debuffs are on the Buffs tab too, at the bottom.
+  - Buffs from a friend, also on the Buffs tab: a Knight's Rallying
+    Cry, another Bard's song and more, on a build without that class.
+    What only works for other classes is listed under them, and the
+    search finds it all.
   - "Raise it" finds the feats, buffs and other changes that add the
     most damage a round.
   - Compare > "Graphs": the damage graph can count concealment, and a

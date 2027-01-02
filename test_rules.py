@@ -5575,6 +5575,39 @@ check("...a Vanguard's Fear doubles at Knight 7", [(r.name, r.ac, r.ab) for k in
       [("Knight's Fear", 1, 1), ("Knight's Fear (Knight Vanguard)", 2, 2), ("Knight's Fear (Knight Vanguard)", 4, 4)])
 _kb = _dbn([("Fighter", 30)])
 DB.save(_kb[0], {"Oath of Wrath": "friend", "Oath of Wrath (Knight Protector)": "friend"})
+# class buffs from a friend, and the debuffs, on the Buffs tab (the user, 2027-01-02)
+_tb = R.Build()
+_tb.levels = [dict(x, **{"class": next(k for k, c in D.classes.items() if c["name"] == "Bard")}) for x in _tb.levels]
+_tb.gear = {"Main hand": {"base": "Longsword", "text": ""}}
+def _with(*on, **more):
+    _tb.buffs = dict({"active": list(on)}, **more)
+    return N.Buffed(R.Planner(D, _tb), 30)
+_t0 = _with()
+_ab0, _ac0, _wi0 = int(_t0.weapon_attack()["seq"].split("/")[0]), _t0.ac()[0], _t0.saves()[2][1]
+_got = lambda n: (int(n.weapon_attack()["seq"].split("/")[0]) - _ab0, n.ac()[0] - _ac0, n.saves()[2][1] - _wi0)
+check("A Knight friend's Rallying Cry counts on a Bard: +1 AB, a Valiant 10's +3 (feat texts)",
+      [_got(_with(x)) for x in ("Knight's Rallying Cry", "Knight Valiant's Rallying Cry")], [(1, 0, 0), (3, 0, 0)])
+check("...and its damage, with the Ward's 2 more", [x for x in _with("Knight's Rallying Cry", "Rallying Cry as the Knight's Ward").weapon_attack()["extra"] if "Rallying" in x],
+      ["1 physical (Knight's Rallying Cry)", "2 physical (Rallying Cry as the Knight's Ward)"])
+check("...two Rallying Cries don't add up: the last one ticked counts", _got(_with("Knight's Rallying Cry", "Knight Valiant's Rallying Cry")), (3, 0, 0))
+check("A friend's Inspire Courage and Banner", [_got(_with(x)) for x in ("Knight Protector's Inspire Courage", "Earthkin Defender's Greater Banner")], [(0, 0, 4), (3, 0, 3)])
+check("A friend's Bard Song: at 30, and at the level typed in", [_got(_with("Bard's Sea Shanty")), _got(_with("Bard's Sea Shanty", song_level=12))], [(3, 5, 2), (2, 2, 1)])
+check("...one song at a time, yours or theirs", BF.active({"active": ["Bard Song: Sea Shanty", "Bard's Classic Chorus"]}), ["Bard's Classic Chorus"])
+check("Every friend's buff says what it gives and whose it is",
+      [x for x in BF.FRIEND if not BF.describe(x, 30, 30) or not __import__("spells").source(D, _t0, x)[2].startswith("from a friend who's a")], [])
+check("Selfish Solo isn't offered as a friend's", "Bard's Selfish Solo" in BF.BUFFS, False)
+_tb.buffs = {"active": []}
+DB.toggle(_tb, _t0, "Oath of Wrath")
+DB.toggle(_tb, _t0, "Oath of Wrath (Knight Protector)")
+check("Ticking a debuff on the Buffs tab is the same list, and one Oath at a time", sorted(DB.saved(_tb)[0]), ["Oath of Wrath (Knight Protector)"])
+_phb = PH.Phone.__new__(PH.Phone)
+_phb.d, _phb.b = D, _tb
+_bf = _phb.buffs()
+_rows = {g["name"]: [r["name"] for r in g["rows"]] for g in _bf["groups"]}
+check("The web version's Buffs: a friend's buffs, the debuffs, and what only other classes have",
+      ("Knight's Rallying Cry" in _rows["From a friend"], any("Rallying Cry" == r["name"] for r in _bf["rest"]), any(r["name"] == "Barbarian Rage" for r in _bf["rest"]),
+       [r["name"] for r in _bf["foe"]["rows"] if r["on"]], "Bard Song: Sea Shanty" in _rows["Bard Song"]),
+      (True, False, True, ["Oath of Wrath (Knight Protector)"], True))
 _eb = R.Build()
 _eb.levels = [dict(x, **{"class": next(k for k, c in D.classes.items() if c["name"] == "Fighter")}) for x in _eb.levels]
 _eb.gear = {"Main hand": {"base": "Longsword", "text": ""}}

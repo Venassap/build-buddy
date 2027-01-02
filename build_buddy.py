@@ -37,6 +37,7 @@ VERSION = "Alpha 1.12"
 SETTINGS = os.path.join(HERE, "build_buddy_settings.json")
 # the order of Arelith's character creation window (Wisdom before Intelligence)
 SHOWN_ABILITIES = ("Str", "Dex", "Con", "Wis", "Int", "Cha")
+FOE_BUFFS, OTHER_BUFFS = "Debuffs on the enemy", "Only for other classes"       # the last two groups on the Buffs tab
 
 
 def load_settings():
@@ -1488,12 +1489,9 @@ class App:
                      font=self.font)
         q.pack(side="left", padx=(4, 10), ipady=2)
         self.buff_q.trace_add("write", lambda *a: self._buffs_layout())
-        self.buff_can = tk.BooleanVar(value=self.settings.get("buffs_can_use", True))
         self.buff_ticked_only = tk.BooleanVar(value=False)
-        for text, var in (("Usable only", self.buff_can), ("Ticked only", self.buff_ticked_only)):
-            tk.Checkbutton(flt, text=text, variable=var, command=self._buffs_filter_changed, bg=PANEL, fg=TEXT,
-                           selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small
-                           ).pack(side="left", padx=(0, 8))
+        tk.Checkbutton(flt, text="Ticked only", variable=self.buff_ticked_only, command=self._buffs_layout, bg=PANEL, fg=TEXT,
+                       selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=self.small).pack(side="left", padx=(0, 8))
         outer = tk.Frame(f, bg=PANEL)
         outer.pack(fill="both", expand=True, padx=6, pady=4)
         # The list is drawn on the canvas, not made of widgets: hundreds of them smeared while scrolling and lost your place at every
@@ -1511,9 +1509,20 @@ class App:
                                  "properties: \"+2 Attack Bonus\", \"+4 dodge AC\", \"Str +4\", "
                                  "\"Saving Throw Bonus: +2 Will\".").pack(side="left")
         self.pet_info = self.info(cv, CP.BUFF_NOTES)
-        self.buff_info, self.pet_rows, self.buff_hits, self.buff_width = {}, [], [], 0
+        # a friend's Bard Song depends on their level
+        self.song_bar = tk.Frame(cv, bg=PANEL)
+        self.label(self.song_bar, "A friend's Bard Song: sung at level", DIM, self.small).pack(side="left")
+        self.song_lv = tk.StringVar()
+        e = tk.Spinbox(self.song_bar, from_=1, to=30, width=4, textvariable=self.song_lv, bg=BG, fg=TEXT, relief="flat",
+                       buttonbackground=HOVER_BG, insertbackground=TEXT, command=self._buffs_changed)
+        e.pack(side="left", padx=6)
+        e.bind("<KeyRelease>", lambda ev: self._buffs_changed())
+        self.foe_info = self.info(cv, "What lowers the enemy's AC makes you hit more often, and what lowers their AB makes them hit you "
+                                      "less. It counts in Damage per round and How often you're hit, on the Numbers tab. Your own AC "
+                                      "and AB don't change.\n\n" + DB.STACKS)
+        self.buff_info, self.pet_rows, self.foe_rows, self.buff_hits, self.buff_width = {}, [], [], [], 0
         opened = self.settings.get("buff_groups_open")
-        self.buff_open = set(BF.GROUPS if opened is None else opened)
+        self.buff_open = set(BF.GROUPS[:-1] if opened is None else opened)      # a friend's buffs, debuffs and the rest start closed
         cv.bind("<Configure>", lambda e: e.width != self.buff_width and self._buffs_layout())
         cv.bind("<Button-1>", self._buff_click)
         cv.bind("<Double-1>", self._buff_click)            # two quick clicks: tick and untick
@@ -1538,15 +1547,11 @@ class App:
         self.settings["buff_groups_open"] = sorted(self.buff_open)
         self._buffs_layout()
 
-    def _buffs_filter_changed(self):
-        self.settings["buffs_can_use"] = bool(self.buff_can.get())
-        self._buffs_layout()
-
     def _buffs_layout(self):
         """Draw the groups and rows the search and filters leave, with each group's ticked buffs in its header, and stay where
         the list was scrolled to. A search or 'Ticked only' opens every group that has a match."""
         cv, q = self.buff_box, self.buff_q.get().strip().lower()
-        only_ticked, can_use = self.buff_ticked_only.get(), self.buff_can.get()
+        only_ticked = self.buff_ticked_only.get()
         width = self.buff_width = max(cv.winfo_width(), S(300))
         cv.delete("all")
         self.buff_hits, y = [], S(6)
@@ -1589,41 +1594,81 @@ class App:
         for i, entry in enumerate(self.build.buffs.get("custom") or []):
             y = row(y, entry.get("name") or "Custom buff", entry.get("on", True), True, lambda i=i: self._custom_toggle(i),
                     words=self._custom_summary(BF.custom_item(entry)), x=src_x, edit=lambda i=i: CustomBuff(self, i))
-        act = BF.active(self.build.buffs or {})
+        act, info = BF.active(self.build.buffs or {}), self.buff_info
+
+        def pet_part(y):
+            """The companion's buffs, for builds that have one (the user, 2026-12-31)."""
+            rows = [r for r in self.pet_rows if (not only_ticked or r["on"]) and
+                    (not q or any(q in x.lower() for x in (r["name"], r["text"], r["from"], "animal companion")))]
+            if not rows:
+                return y
+            on, is_open = CP.buffs_on(self.build), bool(q or only_ticked) or not self.settings.get("companion_buffs_closed", False)
+            words = ("\u25be " if is_open else "\u25b8 ") + "Animal companion" + (f"  ({len(on)} on)" if on else "")
+
+            def fold(shut=is_open):
+                self.settings["companion_buffs_closed"] = shut
+                self._buffs_layout()
+            y = head_info(y, words, fold, self.pet_info)
+            for r in rows if is_open else ():
+                y = row(y, r["name"], r["on"], True, lambda r=r: self._pet_ticked(r["name"], not r["on"]), r["from"], r["own"],
+                        r["text"] + ("   (replaced by a later one)" if r["replaced"] else ""), r["replaced"])
+            return y
+
+        def head_info(y, words, cmd, button):
+            """A header with an info button behind it."""
+            i, h = text(S(4), y + S(6), words, ACCENT, self.bold, width - S(40))
+            end = cv.bbox(i)[2] + S(4)
+            cv.create_window(end, y + S(6) + h / 2, window=button, anchor="w")
+            self.buff_hits.append((0, y + S(4), end, y + S(6) + h, cmd))
+            return y + S(8) + h
+
+        # without the class or feat: a friend's version is ticked under "From a friend", the rest waits at the bottom
+        hidden = {n for n in BF.BUFFS if not info[n]["ok"] and not info[n]["on"]}
         for grp in BF.GROUPS:
+            if grp == BF.FRIENDS:
+                y = pet_part(y)
             names = [n for n, (g, _, _) in BF.BUFFS.items() if g == grp]
             on = [n for n in names if n in act]
-            info = self.buff_info
             shown = [n for n in names if (not q or any(q in x.lower() for x in (n, info[n]["text"], info[n]["from"])))
-                     and (not only_ticked or n in act) and (not can_use or info[n]["ok"] or n in act)]
+                     and (not only_ticked or n in act) and n not in hidden]
             if not shown:
                 continue
             is_open = bool(q or only_ticked) or grp in self.buff_open
             tail = f"  ({len(on)} on: {', '.join(BF.short_name(n) for n in on[:3])}{'...' if len(on) > 3 else ''})" if on else ""
             y = head(y, ("\u25be " if is_open else "\u25b8 ") + grp + tail, lambda g=grp: self._buff_group_toggle(g))
             sources = grp in ("Arcane", "Divine", "Weapon", "Abilities", "Ioun stone / Skleen")
+            if is_open and any(n.startswith(BF.SONG_BY) for n in shown):
+                cv.create_window(S(26), y, window=self.song_bar, anchor="nw")
+                y += self.song_bar.winfo_reqheight() + S(2)
             for n in shown if is_open else ():
                 r = info[n]
-                y = row(y, BF.short_name(n), r["on"], r["ok"], (lambda n=n: self._buff_ticked(n)) if r["ok"] else None,
+                y = row(y, BF.short_name(n), r["on"], r["ok"], lambda n=n: self._buff_ticked(n),
                         r["from"] if sources else "", r["own"], r["text"], r["replaced"], text_x if sources else src_x)
-        # the companion's buffs, last in the list, for builds that have one (the user, 2026-12-31)
-        rows = [r for r in self.pet_rows if (not only_ticked or r["on"]) and
-                (not q or any(q in x.lower() for x in (r["name"], r["text"], r["from"], "animal companion")))]
-        if rows:
-            on, is_open = CP.buffs_on(self.build), bool(q or only_ticked) or not self.settings.get("companion_buffs_closed", False)
-            words = ("\u25be " if is_open else "\u25b8 ") + "Animal companion" + (f"  ({len(on)} on)" if on else "")
-            i, h = text(S(4), y + S(6), words, ACCENT, self.bold, width - S(40))
-            end = cv.bbox(i)[2] + S(4)
-            cv.create_window(end, y + S(6) + h / 2, window=self.pet_info, anchor="w")
-
-            def fold(shut=is_open):
-                self.settings["companion_buffs_closed"] = shut
-                self._buffs_layout()
-            self.buff_hits.append((0, y + S(4), end, y + S(6) + h, fold))
-            y += S(8) + h
+        # what's on the enemy: the same list as the Debuffs window (the user, 2027-01-02, looked for it here)
+        rows = [r for r in self.foe_rows if (not only_ticked or r.on) and
+                (not q or any(q in x.lower() for x in (r.name, r.about, FOE_BUFFS)))]
+        _, ac, ab = DB.saved(self.build)
+        other = (ac or ab or not only_ticked) and (not q or q in FOE_BUFFS.lower())
+        if self.foe_rows and (rows or other):
+            is_open = bool(q or only_ticked) or FOE_BUFFS in self.buff_open
+            y = head_info(y, ("\u25be " if is_open else "\u25b8 ") + FOE_BUFFS + (f"  ({self.foe_sum})" if self.foe_sum else ""),
+                          lambda: self._buff_group_toggle(FOE_BUFFS), self.foe_info)
+            if self.foe_sum and is_open:
+                _, h = text(S(28), y, self.foe_eff, OK, self.small, width - S(34))
+                y += h + S(4)
             for r in rows if is_open else ():
-                y = row(y, r["name"], r["on"], True, lambda r=r: self._pet_ticked(r["name"], not r["on"]), r["from"], r["own"],
-                        r["text"] + ("   (replaced by a later one)" if r["replaced"] else ""), r["replaced"])
+                y = row(y, r.name, r.on, True, lambda r=r: self._foe_ticked(r.name), "yours" if r.who == "own" else "friend", r.who == "own",
+                        f"{DB.words(r.ac, r.ab)}. {r.about[0].upper()}{r.about[1:]}")
+            if is_open and other:
+                y = row(y, "Anything else\u2026", bool(ac or ab), True, lambda: Debuffs(self, self.buff_nums), x=src_x,
+                        words=DB.words(ac, ab) or "something that isn't listed: type in how much it takes off")
+        rest = [n for n in BF.BUFFS if n in hidden and n not in BF.SHARED and not only_ticked and
+                (not q or any(q in x.lower() for x in (n, info[n]["text"])))]
+        if rest:
+            is_open = bool(q) or OTHER_BUFFS in self.buff_open
+            y = head(y, ("\u25be " if is_open else "\u25b8 ") + OTHER_BUFFS, lambda: self._buff_group_toggle(OTHER_BUFFS))
+            for n in rest if is_open else ():
+                y = row(y, BF.short_name(n), False, False, None, words=info[n]["text"], x=src_x)
         self.buff_scroll.sized(width, y + S(8))
 
     def _buffs_fill(self):
@@ -1646,10 +1691,19 @@ class App:
         self.buff_hint.configure(text="Tick the buffs that are on." +
                                  (f" Your Use Magic Device: {SP.umd(nums)}" if nums else ""))
         self.pet_rows = CP.buff_rows(self.data, self.build, nums)
+        self.buff_nums = nums
+        self.foe_rows = DB.listing(self.build, nums) if nums else []
+        self.foe_sum = DB.words(*DB.totals(self.build, nums)) if nums else ""
+        if self.foe_sum:
+            (_, hit, _), (_, guard, _) = DB.effective(self.build, nums)[0]
+            self.foe_eff = f"Effective AB {hit.split('/')[0]}, effective AC {guard}"
+        song = BF.friend_song(st)
+        if self.song_lv.get() != str(song):
+            self.song_lv.set(str(song))
         self.buff_info = {}
         for name, (_, _, needs) in BF.BUFFS.items():
             ok = not needs or needs in feats
-            txt, replaced = BF.describe(name, cl, lv, feats | classes), name in ticked and name not in act
+            txt, replaced = BF.describe(name, cl, lv, feats | classes, song), name in ticked and name not in act
             if replaced:
                 txt += "   (replaced by a later one)"
             elif not ok:
@@ -1666,6 +1720,10 @@ class App:
         if name not in was:
             act.append(name)                  # ticked last = cast last
         st["active"] = act
+        self.mark_dirty()
+
+    def _foe_ticked(self, name):
+        DB.toggle(self.build, self.buff_nums, name)
         self.mark_dirty()
 
     def _pet_ticked(self, name, on):
@@ -1689,6 +1747,12 @@ class App:
             st["cl"] = int(self.buff_cl.get()) if self.buff_cl.get().strip() else None
         except ValueError:
             return
+        song = self.song_lv.get().strip()
+        if song.isdigit() and 1 <= int(song) <= 30:
+            if int(song) != BF.friend_song(st):
+                st["song_level"] = int(song)
+        else:                       # blank or not a level yet: wait for the rest of it
+            return
         pots = {}
         for a, v in self.pot_vars.items():
             try:
@@ -1702,6 +1766,7 @@ class App:
 
     def _buffs_clear(self):
         self.build.buffs = {}
+        DB.save(self.build, {})
         self.mark_dirty()
 
     def _gear_panel(self, f):

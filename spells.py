@@ -17,7 +17,8 @@ SPELL_OF = {"Barkskin (spell)": "Barkskin", "Magic Vestment (armour)": "Magic Ve
 DOMAIN_BUFFS = {"Bless Weapon (Sun domain)": ("Bless Weapon", "Sun"),
                 "Bless Weapon (Moon domain)": ("Bless Weapon", "Moon")}
 ITEM_BUFFS = ("Barkskin (wand, +4)", "Barkskin (potion, +3)", "Bless Weapon (scroll, +3)")
-FRIEND_BUFFS = {"Heroic Shield (you're a Knight 10's Ward)": "from a Knight friend"}
+FRIEND_BUFFS = {"Heroic Shield (you're a Knight 10's Ward)": "from a Knight friend",
+                **{n: f"from a friend who's {'an' if who[0] == 'E' else 'a'} {who}" for n, (_, who, _) in BF.FRIEND.items()}}
 
 
 def highest(data, cls, classes, score):

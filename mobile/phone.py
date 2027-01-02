@@ -499,13 +499,7 @@ class Phone:
         return {"rows": rows, "ac": ac, "ab": ab, "sum": DB.words(*DB.totals(self.b, n)), "note": DB.STACKS}
 
     def do_debuff(self, name, level=None):
-        """Tick or untick one. It's yours when the build can do it, else a friend's."""
-        picks, ac, ab = DB.saved(self.b)
-        row = next(r for r in DB.listing(self.b, self._nums(level)[0]) if r.name == name)
-        picks.pop(name, None)
-        if not row.on:
-            picks.pop(DB.PAIRS.get(name), None)            # the same ability from another Knight: one or the other
-        DB.save(self.b, picks if row.on else dict(picks, **{name: row.who}), ac, ab)
+        DB.toggle(self.b, self._nums(level)[0], name)
 
     def do_debuff_extra(self, ac, ab):
         DB.save(self.b, DB.saved(self.b)[0], ac, ab)
@@ -986,15 +980,28 @@ class Phone:
         auto = BF.best_caster_level(N.Numbers(p, last)) if last else 1
         cl, act = st.get("cl") or auto, BF.active(st)
         ticked = [BF.RENAMED.get(x, x) for x in st.get("active") or []]
-        groups = {g: [] for g in BF.GROUPS}
+        song = BF.friend_song(st)
+        groups, rest = {g: [] for g in BF.GROUPS}, []
         for name, (grp, _, needs) in BF.BUFFS.items():
             can = not needs or needs in feats
             kind, short, _ = SP.source(self.d, nums, name, needs) if nums else ("", "", "")
+            if not can and name not in ticked:             # as on the desktop: a friend's version is under "From a friend"
+                if name not in BF.SHARED:
+                    rest.append({"name": name, "label": BF.short_name(name), "on": False, "can": False, "text": f"needs {needs}"})
+                continue
             groups[grp].append({
                 "name": name, "label": BF.short_name(name), "on": name in ticked, "can": can, "own": kind == "own",
                 "from": short, "replaced": name in ticked and name not in act,
-                "text": BF.describe(name, cl, last or 1, feats | classes) if can else f"needs {needs}"})
-        return {"cl": st.get("cl") or "", "auto": auto,
+                "text": BF.describe(name, cl, last or 1, feats | classes, song) if can else f"needs {needs}"})
+        foe = None
+        if nums:
+            less = DB.words(*DB.totals(self.b, nums))
+            (_, hit, _), (_, guard, _) = DB.effective(self.b, nums)[0]
+            _, ac, ab = DB.saved(self.b)
+            foe = {"sum": less, "effective": f"Effective AB {hit.split('/')[0]}, effective AC {guard}" if less else "", "other": DB.words(ac, ab),
+                   "note": DB.STACKS, "rows": [{"name": r.name, "on": r.on, "own": r.who == "own", "from": "yours" if r.who == "own" else "friend",
+                                                "text": f"{DB.words(r.ac, r.ab)}. {r.about[0].upper()}{r.about[1:]}"} for r in DB.listing(self.b, nums)]}
+        return {"cl": st.get("cl") or "", "auto": auto, "song": song, "friends": BF.FRIENDS, "rest": rest, "foe": foe,
                 "potions": [[a, (st.get("potions") or {}).get(a, 0)] for a in SHOWN_ABILITIES],
                 "groups": [{"name": g, "rows": rows} for g, rows in groups.items() if rows],
                 "companion": CP.buff_rows(self.d, self.b, nums), "companion_notes": CP.BUFF_NOTES,
@@ -1012,6 +1019,9 @@ class Phone:
 
     def do_buff_level(self, cl):
         self.b.buffs["cl"] = max(1, min(40, int(cl))) if cl else None
+
+    def do_song_level(self, level):
+        self.b.buffs["song_level"] = BF.friend_song({"song_level": level})
 
     def do_potion(self, ability, n):
         pots = dict(self.b.buffs.get("potions") or {})
@@ -1032,6 +1042,7 @@ class Phone:
 
     def do_no_buffs(self):
         self.b.buffs = {}
+        DB.save(self.b, {})
 
     # ------------------------------------------------------------ more gear: shopping list, recipes, properties, ammo, templates
     def _level_now(self, level=None):

@@ -145,6 +145,17 @@ def save(build, picks, ac=0, ab=0):
         build.overrides.pop("debuffs", None)
 
 
+def toggle(build, n, name):
+    """Tick or untick one. It's yours when the build can do it, else a friend's."""
+    picks, ac, ab = saved(build)
+    row = next(r for r in listing(build, n) if r.name == name)
+    picks.pop(name, None)
+    if not row.on:
+        picks.pop(PAIRS.get(name), None)               # the same ability from another Knight: one or the other
+        picks[name] = row.who
+    save(build, picks, ac, ab)
+
+
 def listing(build, n):
     """Every debuff: yours first. One ticked as a friend's stays a friend's, even once the build can do it."""
     picks, _, _ = saved(build)

@@ -405,7 +405,7 @@ class Maker:
         sh.row(2, 1, ["Buff", "What it gives", "Where from"], **HEADER)
         st, n = self.b.buffs or {}, self.n
         cl = st.get("cl") or BF.best_caster_level(self.naked)
-        rows = [(x, BF.describe(x, cl, self.last, n.feats | set(n.classes)), SP.source(self.d, n, x, BF.BUFFS[x][2])[1])
+        rows = [(x, BF.describe(x, cl, self.last, n.feats | set(n.classes), BF.friend_song(st)), SP.source(self.d, n, x, BF.BUFFS[x][2])[1])
                 for x in BF.active(st)]
         rows += [(e.get("name") or "Custom buff", "; ".join(x.strip() for x in e["text"].splitlines() if x.strip()), "custom")
                  for e in BF.custom_on(st)]

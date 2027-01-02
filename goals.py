@@ -530,7 +530,7 @@ class Search:
 
     # -------------------------------------------------------- buffs
     def buffs(self):
-        out = []
+        out, song = [], 0
         on = BF.active(self.start.buffs or {})
         nums = N.Buffed(self.p, self.last)
         umd = SP.umd(nums)
@@ -556,6 +556,10 @@ class Search:
                         cost += f"; your Use Magic Device: {umd}"
             else:
                 cost = "not ticked on the Buffs tab: check you can have it"
+            if name.startswith(BF.SONG_BY):                # a friend's songs mostly give the same: only the best one
+                if g <= song:
+                    continue
+                song, out = g, [x for x in out if not x.title.startswith(BF.SONG_BY)]
             out.append(self.option(where, name, g, cost + (f"; replaces {', '.join(gone)}" if gone else ""), b, others))
         return out
 
