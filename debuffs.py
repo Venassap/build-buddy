@@ -79,8 +79,8 @@ def _warden(shield):
 #  or the spells that do it)
 ALL = (
     ("Curse Song", (5, 3), "no save, but not on the deaf", "Curse Song", _curse),
-    ("Dirge of Terror", (3, 3), "Will save: only 1 and 1", "Dirge of Terror", lambda n: (3, 3)),
-    ("Dirge of Woe", (0, 3), "Will save: only 1", "Dirge of Woe", _ten((0, 2), (0, 3))),
+    ("Dirge of Terror", (3, 3), "Will save: then only -1 AC and -1 AB", "Dirge of Terror", lambda n: (3, 3)),
+    ("Dirge of Woe", (0, 3), "Will save: then only -1 AB", "Dirge of Woe", _ten((0, 2), (0, 3))),
     ("Dirge of Damnation", (2, 0), "Fortitude save", "Dirge of Damnation", _ten((1, 0), (2, 0))),
     ("Oath of Wrath", (2, 0), "no save, but it makes them attack the Knight", "Oath of Wrath", _wrath(False)),
     ("Oath of Wrath (Knight Protector)", (2, 2), "no save, but it makes them attack the Knight", "Oath of Wrath", _wrath(True)),

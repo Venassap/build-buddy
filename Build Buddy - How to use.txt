@@ -54,6 +54,8 @@ WHAT'S NEW IN 1.12
     most damage a round.
   - Compare > "Graphs": the damage graph can count concealment, and a
     second graph shows how often each build is hit.
+  - Fixed: clicking a tick on the Numbers tab sometimes highlighted
+    all the text below it.
   Arelith update, 2 January 2027
   - Award races: Gnoll is free, and you pick it from level 1. Grodd
     Goblin is a Minor Award now, Green Hag a Normal one, Firbolg and
@@ -77,8 +79,8 @@ WHAT'S NEW IN 1.11
   Animal companions and shapes
   - Animal companions: a card on the Numbers tab for builds that have
     one, with its AB, AC, HP and damage (and for a Beast-Master, also
-    against marked and favored enemies). Its own buffs are at the
-    bottom of the Buffs tab.
+    against marked and favored enemies). Its own buffs are on the
+    Buffs tab.
     Menu > "Animal companions" puts all nine side by side.
   - Ranger companions are bugged in the game right now. Build Buddy
     shows the numbers they really have in the PGCC, not the wiki's.

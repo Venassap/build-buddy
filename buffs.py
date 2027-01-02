@@ -205,7 +205,7 @@ FRIEND = {
     "Rallying Cry as the Knight's Ward": (None, "Knight", "+2 damage more, on top of Rallying Cry"),
     "Knight's Inspire Courage": ("Inspire Courage (Knight)", "Knight", "+2 to all saves, 2 regeneration, removes fear"),
     "Knight Protector's Inspire Courage": ("Inspire Courage (Knight)", "Knight", "+4 to all saves, 6 regeneration at Knight 10 (4 at Knight 7)"),
-    "Knight Valiant's Oath of Wrath": (None, "Knight", "3 magic damage against the Oath target's race at Knight 10 (2 at Knight 5)"),
+    "Knight Valiant's Oath of Wrath": ("Oath of Wrath (on your target)", "Knight", "3 magic damage against the Oath target's race at Knight 10 (2 at Knight 5)"),
     "Knight Valiant's Final Stand": ("Final Stand (Knight 10 path bonus)", "Knight", "Knight 10: 10 regeneration for 1 turn"),
     "Knight Protector's Final Stand": ("Final Stand (Knight 10 path bonus)", "Knight", "Knight 10: 20% immunity to the elements, 5/+10 damage reduction, 1 turn"),
     "Harper Scout's Tymora's Smile": ("Tymora's Smile", "Harper Scout", "+2 to all saves for 5 turns"),

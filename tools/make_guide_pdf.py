@@ -325,9 +325,17 @@ def all_shots(out):
     # 10 Buffs
     tab(app, "Buffs")
     s.settle()
-    s.snap("buffs", W, crop=right_crop(app, s, 620))
+    was, app.buff_open = app.buff_open, {"Arcane", BB.BF.FRIENDS}
+    app._buffs_layout()
+    s.snap("buffs", W, crop=right_crop(app, s, None))
     s.mark(app.buff_cl_hint, "r")
     s.mark(app.buff_box, "tl", 20, 10)
+    cv = app.buff_box
+    i = next(i for i in cv.find_all() if cv.type(i) == "text" and BB.BF.FRIENDS in cv.itemcget(i, "text"))
+    x0, y0, x1, y1 = cv.bbox(i)
+    s.mark((cv.winfo_rootx() + x0, int(cv.winfo_rooty() + y0 - cv.canvasy(0)), x1 - x0, y1 - y0), "r")
+    app.buff_open = was
+    app._buffs_layout()
 
     # 11 Skills
     tab(app, "Skills")
@@ -442,6 +450,30 @@ def all_shots(out):
     s.mark(co.detail, "c", 80)
     s.mark(co.wear_btn, "r")
     co.destroy()
+    # 8 In a fight
+    DM = BB.DM
+    DM.save_setup(b, 45, [], 50)
+    DM.save_enemy_ab(b, 50)
+    BB.DB.save(b, {"Curse Song": "friend", "Oath of Wrath": "friend"})
+    b.buffs["active"].append("Displacement")
+    app.num_open.add(BB.DB.EFFECTIVE)
+    tab(app, "Numbers")
+    app.refresh()
+    s.settle()
+    i = app.num_text.search("How often you're hit", "1.0", "end")
+    app.num_text.yview(i.split(".")[0] + ".0")
+    s.snap("effective", W, crop=right_crop(app, s, 390))
+    app.num_open.discard(BB.DB.EFFECTIVE)
+    nums = BB.N.Buffed(R.Planner(app.data, b), R.Planner(app.data, b).last_level())
+    for name, cls in (("round", dialogs.DamageRound), ("hits", dialogs.EnemyHits), ("debuffs", dialogs.Debuffs)):
+        w = cls(app, nums)
+        s.settle()
+        s.snap(name, w)
+        w.destroy()
+    b.buffs["active"].remove("Displacement")
+    for k in ("round", "debuffs"):
+        b.overrides.pop(k, None)
+    DM.save_enemy_ab(b, 0)
     # the damage graph: against a gear set with a bigger, less accurate weapon
     big = json.loads(json.dumps(b.gear))
     big["Main hand"] = {"name": "Greatsword", "base": "Greatsword", "text": "Damage Bonus: Fire 1d6\nMassive Criticals 2d6"}
@@ -453,7 +485,13 @@ def all_shots(out):
     s.settle()
     dg = dialogs.DamageGraph(app, co)
     s.settle()
+    dg.point(dg.cv.winfo_width() * .5)
     s.snap("graph", dg)
+    dg.hits.set(True)
+    dg.fill()
+    s.settle()
+    dg.point(dg.cv.winfo_width() * .5)
+    s.snap("hitgraph", dg)
     dg.destroy()
     co.destroy()
     # the animal companion's card
@@ -613,8 +651,8 @@ def pages(shots, out, version):
     S = lambda name, mm, numbers=True: shot_html(name, shots, mm, out, numbers)   # noqa: E731
     logo = "file:///" + os.path.join(HERE, "build_buddy_logo.png").replace("\\", "/")
     toc = ["Getting started", "The main window", "Simple and Full", "Your character", "Levels and feats", "Problems", "Numbers",
-           "Goals", "Gear", "Enchanting and the shopping list", "Buffs and skills", "Spells", "Feats and deities",
-           "Importing builds", "Comparing and sharing", "Damage graph and companions", "Good to know"]
+           "In a fight", "Goals", "Gear", "Enchanting and the shopping list", "Buffs and skills", "Spells", "Feats and deities",
+           "Importing builds", "Comparing and sharing", "Graphs and companions", "Good to know"]
     p = [f"""<section class="page cover">
 <img src="{logo}" style="width:46mm">
 <h1>Build Buddy</h1>
@@ -668,7 +706,7 @@ comes back.</p>""", version))
         f"{ui('Import build…')}: a Top-Rated build (the Build Compendium Revamped), one from the older Build Compendium, or your own spreadsheet.",
         f"{ui('↶ Undo')} and {ui('↷ Redo')} (<span class=\"k\">Ctrl+Z</span>, <span class=\"k\">Ctrl+Y</span>): "
         "your last 100 changes to the build. Before them: the " f"{ui('Level-up guide…')} (what to pick at each level, to follow in "
-        f"game), and {ui('Compare…')} and {ui('Share ▾')} (page 15).",
+        f"game), and {ui('Compare…')} and {ui('Share ▾')} (page 16).",
         f"{ui('☰')}: {ui('Fit to screen')}, {ui('Full screen')} (<span class=\"k\">F11</span>) and "
         f"{ui('Make shortcut')} (Desktop and Start menu), {ui('Animal companions…')}, the colour {ui('Theme')}, and {ui('Report a problem, and credits…')}.",
         "<b>Character</b>: race, alignment, deity, Gifts and ability scores.",
@@ -696,7 +734,7 @@ comes back.</p>""", version))
         f"Bloodline (Ogre, Orog, Firbolg, the Half-Giants, Gith…) get a {ui('Bloodline')} drop-down here too.",
         "<b>Alignment</b>, with the Deity, Domains (Clerics), School (Wizards) and Status (Free, Slave, "
         "Outcast) under it.",
-        f"<b>Deity</b>: {ui('Choose…')} lists the deities your build can follow (see page 13).",
+        f"<b>Deity</b>: {ui('Choose…')} lists the deities your build can follow (see page 14).",
         "<b>Gifts</b>, checked against your race's allowance.",
         "<b>Abilities</b>: point buy with − and +, 30 points as in the PGCC. <b>Start</b> is with your race and "
         "Gifts; <b>Lvl 30</b> your hard scores at level 30 with every ability increase.",
@@ -741,19 +779,26 @@ breaks Divine Might and Divine Shield too.</p></div></div>""", version))
         "Your <b>average normal hit and critical</b>, before the target's resistances.",
         "Tick the damage lines that apply (songs, sneak attack, essences…) and Build Buddy adds them up. "
         "Your ticks are saved with the build."]) + """
-<p><b>Damage per round</b>, under your attacks: click <b>Set AC</b> or <b>Set concealment</b>. Concealment starts at 0%;
-many opponents have 50%, from Improved Invisibility. You see each attack's
-chance to hit and crit, and your average damage a round. It works for fists too. <b>Raise it</b> finds
-what would add the most damage.</p>
-<p><b>How often you're hit</b>, under Armour class: type an enemy's AB to see how often their attacks land,
-with your AC and concealment, and with or without Blind-Fight on their side.</p>
-<p><b>Debuffs</b>, beside both: tick what lowers the enemy's AC and AB, like Curse Song or Doom, from you or a friend.
-<b>Effective AB and AC</b> (click its arrow) is what yours are worth with those debuffs.</p>
+<p>Under your attacks and your Armour class are <b>Damage per round</b> and <b>How often you're hit</b>: see the next page.</p>
 <div class="tip"><b>Gear and buffs</b> count only when you've filled them in (Gear and Buffs tabs). The
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>
 </div></div>""", version))
 
-    p.append(page(8, "Goals", "Say what you want to reach, and see what could get you there.",
+    p.append(page(8, "In a fight", "What your numbers mean against a real enemy. All of it starts on the Numbers tab.",
+                  f"""<div class="row"><div class="col"><h2>Damage per round</h2>{S("round", 85, False)}
+<p>Click {ui("Set AC…")} or {ui("Set concealment…")} under your attacks. You see each attack's chance to hit and crit, and your average
+damage a round. Concealment starts at 0%; many opponents have 50%, from Improved Invisibility. {ui("Raise it…")} finds what would
+add the most damage.</p></div>
+<div class="col"><h2>How often you're hit</h2>{S("hits", 85, False)}
+<p>Click {ui("Set enemy's AB…")} under your Armour class: how often their attacks land, with your AC and concealment, and with or
+without Blind-Fight on their side.</p></div></div>
+<div class="row"><div class="col"><h2>Debuffs on the enemy</h2>{S("debuffs", 85, False)}
+<p>Click {ui("Debuffs…")} beside either of them, or open the same list at the bottom of the Buffs tab. Tick what lowers the enemy's
+AC and AB, like Curse Song or Oath of Wrath, from you or a friend.</p></div>
+<div class="col"><h2>Effective AB and AC</h2>{S("effective", 85, False)}
+<p>Click its arrow, under How often you're hit: what your AB and AC are worth with those debuffs on the enemy.</p></div></div>""", version))
+
+    p.append(page(9, "Goals", "Say what you want to reach, and see what could get you there.",
                   S("goals", 96) + key([
         f"{ui('Goals…')} on the Numbers tab: type the numbers you want, such as AB 50. Leave the rest blank. "
         "They're saved with the build.",
@@ -770,7 +815,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"{ui('Try it')} puts the change in your build. <span class=\"k\">Ctrl+Z</span> in the main window takes it "
         "back."]), version))
 
-    p.append(page(9, "Gear", "Your items, slot by slot, read from their properties.",
+    p.append(page(10, "Gear", "Your items, slot by slot, read from their properties.",
                   f'<div class="row"><div style="width:84mm">{S("gear", 84)}</div><div class="col">' + key([
         f"<b>Slots</b>. {ui('Overview')} at the top shows every item and the totals.",
         "<b>The weapon</b> (or armour's base AC, or shield).",
@@ -785,7 +830,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         f"{ui('Enchant…')}: the Enchanter (next page).",
         f"{ui('Shopping list…')}: everything to get in the game (next page)."]) + "</div></div>", version))
 
-    p.append(page(10, "Enchanting and the shopping list", "Dweomercraft within each item's motes, and a list "
+    p.append(page(11, "Enchanting and the shopping list", "Dweomercraft within each item's motes, and a list "
                   "of what to craft and enchant.", S("enchanter", 100) + key([
         "<b>The mote cap</b>: your level and Dweomercraft tier, minus what the item already uses.",
         f"Choose an aspect and {ui('Add to the list')}.",
@@ -797,19 +842,20 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
         "Items to craft from a recipe, with the crafting skill and the recipe's level.",
         "Items made from a plain base item, with what to enchant on and its motes and gold."], 1), version))
 
-    p.append(page(11, "Buffs and skills", "What's on, and where your skill points go.",
+    p.append(page(12, "Buffs and skills", "What's on, and where your skill points go.",
                   f'<div class="row"><div class="col">{S("buffs", 86)}' + key([
         "<b>Caster level</b> for your buffs (blank: your own) and potions.",
         f"Tick what's on. {ui('Add…')} makes a custom buff, written like item properties. Two of a kind "
         "(War Cry and Battletide…) don't stack: the one ticked last counts. Spells say if your build casts them or if they come from an item "
-        "or a friend; you can tick them all. At the bottom: <b>From a friend</b> (a Knight's Rallying Cry, another Bard's song…), "
-        "<b>Debuffs on the enemy</b>, and what only works for other classes. The search finds them too."]) +
+        "or a friend; you can tick them all.",
+        "<b>From a friend</b>: class buffs another player puts on you, like a Knight's Rallying Cry or a Bard's song. Under it are "
+        "<b>Debuffs on the enemy</b> and what only works for other classes. The search finds them all."]) +
                   f'</div><div class="col">{S("skills", 86)}' + key([
         "Skill points spent and left.",
         "Double-click a skill (or select it and type) to set its ranks at level 30.",
         "Click a skill for its total with every bonus."]) + "</div></div>", version))
 
-    p.append(page(12, "Spells", "What your character can cast. Buffs you have on are ticked on the Buffs tab.",
+    p.append(page(13, "Spells", "What your character can cast. Buffs you have on are ticked on the Buffs tab.",
                   f'<div class="row"><div style="width:100mm">{S("spells", 100)}</div><div class="col">' + key([
         f"<b>Search</b> by name or by what a spell does, pick a school, or show only what you {ui('Can cast now')} or "
         f"{ui('My picks')}.",
@@ -822,7 +868,7 @@ numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and 
 <p>Grey spells can't be cast yet: the list says which level or ability score they need. A Cleric's domain spells are
 here too, and a specialist Wizard's barred school is grey.</p></div></div>""", version))
 
-    p.append(page(13, "Feats and deities", "Look anything up.",
+    p.append(page(14, "Feats and deities", "Look anything up.",
                   f'<div class="row"><div style="width:72mm">{S("search", 72)}</div><div class="col">' + key([
         "<b>Feats</b> tab: type part of a feat's name.",
         "Every feat that matches.",
@@ -832,7 +878,7 @@ here too, and a specialist Wizard's barred school is grey.</p></div></div>""", v
         "Only the deities this build can follow (alignment, race, domains). Untick to see them all.",
         "Every deity with its alignment and races; click one for its details."]), version))
 
-    p.append(page(14, "Importing builds", "Start from a build that's already written down.",
+    p.append(page(15, "Importing builds", "Start from a build that's already written down.",
                   S("import", 130) + key([
         "Top-Rated builds (the Build Compendium Revamped) and Other builds (the older Compendium), saved in "
         "Build Buddy. Search, then double-click a build.",
@@ -844,7 +890,7 @@ in the build's Notes. <b>Update from Google Sheets</b> fetches the newest Top-Ra
 <div class="tip"><b>Sheets can be out of date.</b> Arelith changes; old sheets don't. Check the Problems tab
 after importing.</div>""", version))
 
-    p.append(page(15, "Comparing and sharing", "See what changes between two builds, and show yours to others.",
+    p.append(page(16, "Comparing and sharing", "See what changes between two builds, and show yours to others.",
                   S("compare", 118) + key([
         f"{ui('Compare…')} at the top puts your build beside a saved build, a Compendium build, your last saved version or "
         "one of your gear sets.",
@@ -860,22 +906,23 @@ after importing.</div>""", version))
                   "Excel, LibreOffice or Google Sheets (there: File › Import › Upload). Tick what to include. Import it with "
                   f"{ui('My own spreadsheet…')} and the build comes back, gear and buffs too.</p></div></div>", version))
 
-    p.append(page(16, "Damage graph and companions", "Damage against every AC, and what your animal companion can do.",
-                  f"<h2>The damage graph</h2>" + S("graph", 122) + f"""
-<p>In {ui("Compare…")}, click {ui("Graphs…")}. It shows the damage a round of both builds (or gear sets) against
+    p.append(page(17, "Graphs and companions", "Two builds against every AC and AB, and what your animal companion can do.",
+                  f"""<h2>The graphs</h2><div class="row"><div class="col">{S("graph", 85, False)}</div>
+<div class="col">{S("hitgraph", 85, False)}</div></div>
+<p>In {ui("Compare…")}, click {ui("Graphs…")}. <b>Damage you do</b> shows the damage a round of both builds (or gear sets) against
 every AC, and where one overtakes the other. Point at the graph for the numbers at one AC.
-It counts the damage that always applies, not the lines you ticked on the Numbers tab. Switch to <b>How often you're hit</b>
-to compare the defence of both builds the same way.</p>
+It counts the damage that always applies, not the lines you ticked on the Numbers tab. <b>How often you're hit</b>
+compares the defence of both builds the same way, at every enemy AB.</p>
 <h2>Animal companions</h2>
 <div class="row"><div style="width:92mm">{S("pet", 92, False)}</div><div class="col">
 <p>Builds with a companion get this card on the Numbers tab. Pick your animal there. For a Beast-Master it
 also shows its attack on marked and favored enemies. The arrow folds the card away.</p>
-<p>Its own buffs are at the bottom of the <b>Buffs</b> tab. {ui("☰")} › {ui("Animal companions…")} puts all nine side by
+<p>Its own buffs are on the <b>Buffs</b> tab. {ui("☰")} › {ui("Animal companions…")} puts all nine side by
 side, and says which is best at what.</p>
 <div class="tip"><b>Ranger companions are bugged</b> in the game right now. Build Buddy shows the numbers they really have,
 measured in the PGCC, not the ones on the wiki.</div></div></div>""", version))
 
-    p.append(page(17, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
+    p.append(page(18, "Good to know", "What Build Buddy knows, what it doesn't yet, and how to report a problem.",
                   f"""
 <h2>Gear tips</h2>
 <ul>
@@ -898,6 +945,8 @@ critical range all match.</p>
 <h2>Not covered yet</h2>
 <ul><li>Open Hand of Deliverance's Force damage above Spiritual Novice.</li>
 <li>Summons and familiars. Some of the buffs for animal companions aren't tested in the game yet.</li>
+<li>Whether all debuffs stack with each other. Buffs from a friend follow the game's own descriptions; they aren't tested in
+the PGCC yet.</li>
 <li>Spells from a Warlock pact or a path. The number of spells a class knows is from the wiki.</li>
 <li>Some spells' exact numbers: if one is off, use a custom buff and please report it.</li>
 <li>Server-side rules the game files don't show. The PGCC decides.</li></ul>

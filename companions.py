@@ -77,7 +77,7 @@ ENEMY_ATTACKS, ENEMY_HIT = 4, 30        # "how long it lasts": four attacks a ro
 LASTS = (f"Damage is the average a round. \"Lasts\" is how many rounds it stands against one enemy making {ENEMY_ATTACKS} attacks a round "
          f"for {ENEMY_HIT} each.")
 BUGGED = "Ranger companions are bugged in the game right now. These are the numbers they really have, not the ones on the wiki."
-NOTES = ("Buffs count when they're ticked under Animal companion, at the bottom of the Buffs tab. Damage reduction isn't counted in how "
+NOTES = ("Buffs count when they're ticked under Animal companion, on the Buffs tab. Damage reduction isn't counted in how "
          "long it lasts. Pack Strike (it needs your mark on the enemy, and you attacking too) and poison "
          "aren't counted. A Beast-Master's mark gives it half of your Favored Enemy and Bane of Enemies bonuses. Your own favored enemies give "
          "it double that in game, though its sheet shows it once, and a mark adds no more on top. Tested in the "
@@ -88,7 +88,7 @@ RAISES = {"Mauling Beast": "Str", "Quickened Beast": "Dex", "Hardy Beast": "Con"
           "Unbreakable Beast": "Con"}
 
 
-# Buffs on the companion: ticked at the bottom of the Buffs tab, kept in build.buffs["companion"], and never on the player's own numbers.
+# Buffs on the companion: ticked on the Buffs tab, kept in build.buffs["companion"], and never on the player's own numbers.
 # wiki Summoning_Changes (read 2026-12-30): most single target spells don't work on companions, only these, an area spell, or a runic
 # sequencer; one sequencer at a time (wiki Runic_Sequencers: its spells, at the character's level, ability spells maximized).
 # PGCC 2026-12-29, the Badger with Awaken, Greater Magic Fang, a greater druidic sequencer and its rage: every number on its sheet but
@@ -434,7 +434,7 @@ class Table:
         a = animal or self.s["animal"]
         on = [x for x in self.on if x != "Badger's rage" or (self.level == 30 and a in ("", "Badger"))]
         return "Buffs on it: " + ", ".join(on) + "." if on else \
-            "No buffs on it. Tick them at the bottom of the Buffs tab."
+            "No buffs on it. Tick them on the Buffs tab."
 
     def card(self):
         """The Numbers tab's companion card, for the window and the web version: None without a companion. The animal is the
