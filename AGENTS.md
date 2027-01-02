@@ -25,6 +25,7 @@ English.
 | `sheetexport.py`, `xlsxwrite.py` | "Export to spreadsheet": the build as an `.xlsx` (written with `zipfile`). The first tab keeps the Compendium's layout; a hidden tab holds the whole build, which `importer.from_export()` reads back. |
 | `compare.py` | "Compare": two builds, or two gear sets on one build (`Build.gear_sets`), side by side, with where each difference comes from, and the damage graph (`graph()`: damage a round against every AC). The window and the phone both use it. |
 | `damage.py` | Average hits and criticals (what multiplies and what doesn't), and damage per round against a target's AC and concealment (with Blind-Fight). `Taken` is the other way round: how often an enemy with a given AB hits you. |
+| `debuffs.py` | What you or a friend can put on the enemy to lower their AC and AB (Curse Song, Curse of Doubt...), for `damage.py`'s numbers. Ticks are in `build.overrides["debuffs"]`; none are on to start with. |
 | `classlines.py` | What each class brings besides the plain numbers (songs, mounts, dragon breath...), for the Numbers tab and the spreadsheet. |
 | `importer.py` | Reads Build Compendium spreadsheets (`.xlsx` / `.csv`) into a `Build`: levels, feats, starting stats, Gifts, skills (as points) and the sheet's notes. |
 | `compendiums.py` | The two saved build libraries in `data/builds`: Top-Rated (Build Compendium Revamped, updatable from Google Sheets) and Other (the older Compendium). |

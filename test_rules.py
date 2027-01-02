@@ -5532,6 +5532,7 @@ class _Def:
     def concealment(self): return self._x[1], "Displacement"
     def ranged_concealment(self): return max((self._x[2], "Empty Body"), self.concealment())
     def has(self, f): return f == "Epic Dodge" and self._x[3]
+    def stature(self): return []
 _t0, _t50, _td = DM.Taken(_Def(55), 50), DM.Taken(_Def(55, 50), 50), DM.Taken(_Def(55, 0, 80, True), 50)
 check("AB 50 against AC 55 hits 80%, 55%, 30% and 5% of the time", [round(x[1], 4) for x in _t0.rows], [0.8, 0.55, 0.3, 0.05])
 check("...half of that against 50% concealment, three quarters with Blind-Fight", [tuple(round(y, 4) for y in x[1:]) for x in _t50.rows[:2]], [(0.4, 0.6), (0.275, 0.4125)])
@@ -5543,6 +5544,68 @@ DM.save_enemy_ab(_eb, 50)
 check("...the enemy's AB is saved with the build, and Compare shows it then", (DM.enemy_ab(R.Build.from_json(_eb.to_json())), DM.enemy_ab(_ga),
       [any("first attack hits you" in r.label for _, rs in CO.rows(D, x, _gb, "gear") for r in rs) for x in (_eb, _ga)]), (50, None, [True, False]))
 check("Concealment that only works against ranged attacks is read from buffs", (_inv.concealment()[0], _inv.ranged_concealment()[0]), (0, 50))
+# debuffs on the enemy (debuffs.py)
+import debuffs as DB
+def _dbn(split, feats=(), perform=0, wis=8):
+    """(build, numbers) for these classes, with these feats put in at their last levels."""
+    b = CO.GO.clone(_ga)
+    ids = {c["name"]: k for k, c in D.classes.items()}
+    order = [c for c, k in split for _ in range(k)]
+    b.levels = [dict(x, **{"class": ids[c], "feats": {}}) for x, c in zip(b.levels, order)]
+    for i, f in enumerate(feats):
+        b.levels[-1]["feats"][f"try{i}"] = D.feat_by_name[f]["id"]
+    b.skills = dict(b.skills, Perform=perform)
+    b.base = dict(b.base, Wis=wis)
+    return b, N.Geared(R.Planner(D, b), 30)
+def _row(x, name): return next(r for r in DB.listing(*x) if r.name == name)
+_bd = _dbn([("Bard", 20), ("Dirgesinger", 10)], perform=33)
+check("Curse Song by level (wiki table; PGCC 2026-11-24, level 30: -3 AB and -5 dodge AC)",
+      [(SG.num(SG.at(DB.CURSE_AC, x)), SG.num(SG.at(DB.CURSE_AB, x))) for x in (4, 9, 14, 15, 27, 28, 30)], [(0, 1), (1, 1), (2, 2), (3, 2), (4, 2), (5, 3), (5, 3)])
+_bl = DB.curse_level(_bd[1])
+check("...yours counts your own level, as far as your Perform allows", ((_row(_bd, "Curse Song").ac, _row(_bd, "Curse Song").who), _bl <= 30, SG.perform_needed(_bl) <= _bd[1].skill("Perform")[0]),
+      ((SG.num(SG.at(DB.CURSE_AC, _bl)), "own"), True, True))
+check("...a Fighter's comes from a friend, at level 30", (lambda r: (r.who, r.ac, r.ab, r.on))(_row(_dbn([("Fighter", 30)]), "Curse Song")), ("friend", 5, 3, False))
+check("Knight's Fear: 1, 2 from Knight 8 (feat text), and Hex of Rust 1 per 8 Harbinger levels, at most 2",
+      [_row(_dbn(s), x).ac for s, x in (([("Fighter", 25), ("Knight", 5)], "Knight's Fear"), ([("Fighter", 20), ("Knight", 10)], "Knight's Fear"),
+                                        ([("Fighter", 20), ("Harbinger", 10)], "Hex of Rust"), ([("Harbinger", 30)], "Hex of Rust"))], [1, 2, 1, 2])
+check("...and a Cleric casts Doom, a Fighter's friend does", [_row(x, "Doom").who for x in (_dbn([("Cleric", 30)], wis=16), _dbn([("Fighter", 30)]))], ["own", "friend"])
+_fb, _fn = _dbn([("Fighter", 30)])
+check("Nothing is on the enemy to start with", DB.totals(_fb, _fn), (0, 0))
+DB.save(_fb, {"Curse Song": "friend", "Doom": "friend", "Knight's Fear": "own", "Not a debuff": "own"}, 1, 0)
+_fb2 = R.Build.from_json(json.loads(json.dumps(_fb.to_json())))
+check("...ticked ones add up, are saved with the build, and one you can't do any more counts nothing", (DB.totals(_fb2, _fn), sorted(DB.saved(_fb2)[0])), ((6, 5), ["Curse Song", "Doom", "Knight's Fear"]))
+DB.save(_fb, {})
+check("...and clearing them leaves nothing in the build", "debuffs" in _fb.overrides, False)
+check("Every debuff's feat and spells exist", [x for d in DB.ALL for x in ((d[3],) if d[3] else d[4]) if x not in (D.feat_by_name if d[3] else D.spell_by_name)], [])
+_tw = DM.Taken(_Def(55), 50, 5)
+check("-5 AB on the enemy: AB 50 hits AC 55 as AB 45 would", ([x[:2] for x in _tw.rows] == [x[:2] for x in DM.Taken(_Def(55), 45).rows], _tw.lines()[0]), (True, "Your debuffs take 5 off their AB: 50 becomes 45."))
+check("...and the words for the target", (DM.against(50, 50, 5), DM.against(50, 0)), ("against AC 50 (your debuffs make it 45) and 50% concealment", "against AC 50"))
+_sm = CO.GO.clone(_ga)
+DB.save(_sm, {}, 5, 0)
+DM.save_setup(_sm, 45, [])
+_s5 = CO.GO.measure(R.Planner(D, _sm), 30, "DPR")["DPR"]
+DB.save(_sm, {})
+DM.save_setup(_sm, 40, [])
+check("...raising your damage counts the debuffs too", _s5, CO.GO.measure(R.Planner(D, _sm), 30, "DPR")["DPR"])
+# the web version's Debuffs sheet
+_pw = PH.Phone()
+_pd = lambda name, *a: json.loads(PH.call(_pw, name, json.dumps(a)))
+_pd("load", _dbn([("Cleric", 30)], wis=16)[0].to_json())
+_pd("do:round", 50, [], 0), _pd("do:enemy_ab", 50), _pd("do:debuff", "Curse Song", None), _pd("do:debuff", "Doom", None), _pd("do:debuff_extra", 1, 0)
+_ps, _pb = _pd("debuffs", None), {x["title"]: x for x in _pd("numbers")["blocks"]}
+check("Phone: debuffs are ticked as yours or a friend's, and add up", (_ps["sum"], [(r["name"], r["own"]) for r in _ps["rows"] if r["on"]]), ("-6 AC, -5 AB", [("Doom", True), ("Curse Song", False)]))
+check("...both blocks count them", (_pb["Damage per round"]["round"]["debuffs"], "make it 44" in _pb["Damage per round"]["total"], _pb["How often you're hit"]["foe"]["debuffs"], _pb["How often you're hit"]["foe"]["rows"][0][0]),
+      ("-6 AC", True, "-5 AB", "+45"))
+_pd("do:debuff", "Doom", None)
+check("...and a second click takes one off", _pd("debuffs", None)["sum"], "-6 AC, -3 AB")
+# how often you're hit, as a graph
+_ha = CO.hit_graph(D, _ga, _gb, "gear")
+check("The other graph: each point is the same as the window's own answer", (_ha["acs"], _ha["a"]),
+      (CO.hit_abs(_gs.n.ac()[0], _gs.n.ac()[0]), [round(100 * DM.Taken(_gs.n, x).rows[0][1], 1) for x in _ha["acs"]]))
+check("...drawn where the builds differ: from hit only on a 20 to almost always", [(x[0], x[-1]) for x in (CO.hit_abs(12, 17), CO.hit_abs(55, 68), CO.hit_abs(60, 60))], [(0, 30), (30, 70), (40, 70)])
+check("...a higher AB never hits less, and the lower line is the better one", (all(x <= y for x, y in zip(_ha["a"], _ha["a"][1:])),
+      CO.overtakes([40, 41, 42], [50, 50, 50], [30, 50, 60], CO.HIT_WORDS), CO.overtakes([40, 41], [30, 30], [30, 30], CO.HIT_WORDS)),
+      (True, "AB 40: the other one is hit less. AB 41: they're about the same. AB 42: yours is hit less.", "They are hit about equally often at every AB shown."))
 # "What could raise my damage?" (goals.py's DPR)
 def _dpr(conceal):
     b = CO.GO.clone(_ga)

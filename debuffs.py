@@ -1,0 +1,134 @@
+"""Debuffs on the enemy: what lowers their AC (damage.per_round) and their AB (damage.Taken). The user, 2027-01-02.
+
+    listing(build, numbers) -> [Row]: every debuff, whether this build can do it itself, and whether it's ticked
+    totals(build, numbers)  -> (AC, AB) the ticked ones take off the enemy
+    save(build, picks, ac, ab)    -> keep them with the build; picks: {name: "own" or "friend"}
+
+Nothing is ever ticked to start with. The numbers are for a debuff that lands: a saving throw can stop most of them, and a few
+that are weaker on a made save say so.
+
+Sources: feat and spell descriptions in the game files (data/feats.json, data/spells.json), and for Curse Song the table on the
+wiki's Bard page, read with its merged cells (data/wiki/synergy_notes.md). PGCC test 2d, 2026-11-24: a Bard 20 / Dirgesinger 10's
+curse took 3 AB and 5 dodge AC off the target, as the table says for level 28 and up.
+Debuffs are added up. Which of them stack with each other isn't tested in game: STACKS says so on screen.
+"""
+
+import casting as CA
+import songs as SO
+import spells as SP
+
+CURSE_AC = "1-4:0;5-9:1;10-14:2;15-24:3;25-27:4;28-30:5"           # dodge AC, every Curse Song
+CURSE_AB = "1-9:1;10-27:2;28-30:3"
+STACKS = ("It counts every debuff you tick as landed, and adds them up. Not tested in game yet: whether all of them stack with each "
+          "other. An enemy with more dodge AC than the cap of 20 loses less to Curse Song.")
+
+
+def curse_level(n):
+    """The level your Curse Song acts at: your classes', as far as your Perform allows."""
+    return SO.level_for_perform(CA.song_level(n.classes, n.feats, curse=True)[0], n.skill("Perform")[0])
+
+
+def _curse(n):
+    lv = curse_level(n)
+    return SO.num(SO.at(CURSE_AC, lv)), SO.num(SO.at(CURSE_AB, lv))
+
+
+def _ten(low, high):
+    """Dirgesinger: stronger from 10 levels."""
+    return lambda n: high if n.classes.get("Dirgesinger", 0) >= 10 else low
+
+
+def _hex(ac):
+    """Harbinger: 1 per 8 levels, at most 2."""
+    def worth(n):
+        v = max(0, min(2, n.classes.get("Harbinger", 0) // 8))
+        return (v, 0) if ac else (0, v)
+    return worth
+
+
+def _fear(n):
+    """Knight: 1, 2 from 8 levels; the Vanguard's doubles at 7."""
+    k = n.classes.get("Knight", 0)
+    v = (2 if k >= 8 else 1) * (2 if k >= 7 and n.has("Knight Vanguard") else 1)
+    return v, v
+
+
+# (name, what a friend's best takes off: (AC, AB), what stops it, the feat that gives it, what yours takes off by your levels,
+#  or the spells that do it)
+ALL = (
+    ("Curse Song", (5, 3), "no save, but not on the deaf", "Curse Song", _curse),
+    ("Dirge of Terror", (3, 3), "Will save: only 1 and 1", "Dirge of Terror", lambda n: (3, 3)),
+    ("Dirge of Woe", (0, 3), "Will save: only 1", "Dirge of Woe", _ten((0, 2), (0, 3))),
+    ("Dirge of Damnation", (2, 0), "Fortitude save", "Dirge of Damnation", _ten((1, 0), (2, 0))),
+    ("Knight's Fear", (2, 2), "Will save", "Fear", _fear),
+    ("Hex of Rust", (2, 0), "part of Dark Claim", "Hex of Rust", _hex(True)),
+    ("Hex of Hallucination", (0, 2), "part of Dark Claim", "Hex of Hallucination", _hex(False)),
+    ("Curse of Doubt", (2, 2), "Bestow Curse, Will save; or Evil Blight, Fortitude save", None, ("Bestow Curse", "Evil Blight")),
+    ("Otto's Irresistible Dance", (4, 0), "Will save", None, ("Otto's Irresistible Dance",)),
+    ("Doom", (0, 2), "Will save", None, ("Doom",)),
+    ("Bane", (0, 1), "Will save", None, ("Bane",)),
+    ("Prayer", (0, 1), "no save", None, ("Prayer",)),
+    ("Crushing Despair", (0, 2), "Will save", None, ("Crushing Despair",)),
+    ("Battletide", (0, 2), "no save, while they're near you", None, ("Battletide",)),
+    ("Acid Fog", (0, 2), "no save, while they're in the cloud", None, ("Acid Fog",)),
+    ("Eyebite", (0, 2), "Fortitude save", None, ("Eyebite",)),
+    ("Hell Inferno", (0, 4), "Reflex save", None, ("Hell Inferno",)),
+    ("Bigby's Interposing Hand", (0, 10), "Reflex save", None, ("Bigby's Interposing Hand",)),
+    ("Called Shot: Arms", (0, 2), "Discipline check; each one adds another -2", "Called Shot", lambda n: (0, 2)),
+)
+
+
+class Row:
+    def __init__(self, name, ac, ab, about, who, on):
+        self.name, self.ac, self.ab, self.about, self.who, self.on = name, ac, ab, about, who, on
+
+
+def _own(n, d):
+    """(AC, AB) this build takes off with it itself, or None when it can't."""
+    name, best, about, feat, how = d
+    if feat:
+        got = how(n) if n.has(feat) else (0, 0)
+        return got if any(got) else None
+    return best if any(not why for s in how for _, _, why in SP.casters(n.d, n, s)) else None
+
+
+def saved(build):
+    """({name: "own" or "friend"}, extra AC, extra AB) as the player last chose."""
+    s = (build.overrides or {}).get("debuffs") or {}
+    return dict(s.get("on") or {}), int(s.get("ac") or 0), int(s.get("ab") or 0)
+
+
+def save(build, picks, ac=0, ab=0):
+    ac, ab = (max(0, min(50, int(x or 0))) for x in (ac, ab))
+    picks = {d[0]: picks[d[0]] for d in ALL if picks.get(d[0]) in ("own", "friend")}
+    if picks or ac or ab:
+        build.overrides["debuffs"] = {"on": picks, "ac": ac, "ab": ab}
+    else:
+        build.overrides.pop("debuffs", None)
+
+
+def listing(build, n):
+    """Every debuff: yours first. One ticked as a friend's stays a friend's, even once the build can do it."""
+    picks, _, _ = saved(build)
+    out = []
+    for d in ALL:
+        own, pick = _own(n, d), picks.get(d[0])
+        who = "own" if own and pick != "friend" else "friend"
+        ac, ab = own if who == "own" else d[1]
+        out.append(Row(d[0], ac, ab, d[2], who, pick == who))
+    return sorted(out, key=lambda r: r.who != "own")
+
+
+def totals(build, n):
+    """(AC, AB) the ticked debuffs take off the enemy."""
+    picks, ac, ab = saved(build)
+    for d in ALL if picks else ():
+        who = picks.get(d[0])
+        got = d[1] if who == "friend" else who == "own" and _own(n, d) or (0, 0)
+        ac, ab = ac + got[0], ab + got[1]
+    return ac, ab
+
+
+def words(ac, ab):
+    """"-5 AC, -3 AB", or "" for nothing."""
+    return ", ".join(f"-{v} {k}" for v, k in ((ac, "AC"), (ab, "AB")) if v)

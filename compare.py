@@ -9,6 +9,7 @@ import bb_numbers as N
 import buffs as BF
 import casting as CA
 import damage as DM
+import debuffs as DB
 import gear as G
 import goals as GO
 import rules as R
@@ -162,7 +163,7 @@ def rows(data, build_a, build_b, mode="full"):
             sec.append(_num(name, f(na) or None, f(nb) or None))
     foe = DM.enemy_ab(a.b)
     if foe:
-        sec.append(_num(f"AB {foe}: first attack hits you %", *[round(100 * DM.Taken(m, foe).rows[0][1]) for m in (na, nb)]))
+        sec.append(_num(f"AB {foe}: first attack hits you %", *[round(100 * DM.Taken(m, foe, DB.totals(a.b, m)[1]).rows[0][1]) for m in (na, nb)]))
     ia, ib = na.immunity_totals(), nb.immunity_totals()
     sec += [_num(f"{t} immunity %", ia.get(t), ib.get(t)) for t in sorted(set(ia) | set(ib))]
     if sec:
@@ -225,10 +226,27 @@ GRAPH_NOTE = ("Only damage that always applies is counted, not damage against on
               "tab. Rapid Shot and Flurry of Blows are used where they help. " + DM.NOT_COUNTED)
 
 
+HIT_NOTE = ("This is their first attack of a round. Each one after it is 5 AB lower: look 5 to the left. Epic Dodge isn't drawn: it avoids "
+            "the first hit of a round. ")
+# what each graph's axis is called, and how a point on it reads: "AC 45: yours 120, the other one 90 damage a round"
+DAMAGE_AXIS = {"x": "AC", "axis": "Target's AC", "side": "average damage a round", "unit": "", "after": " damage a round"}
+HIT_AXIS = {"x": "AB", "axis": "Enemy's AB", "side": "how often their first attack hits, in %", "unit": "%", "after": " of first attacks hit"}
+# overtakes()'s words: which way is better, and how to say it
+DAMAGE_WORDS = ("AC", 1, "do about the same damage", "does more damage", "does the same or more damage", "does more")
+HIT_WORDS = ("AB", -1, "are hit about equally often", "is hit less often", "is hit as often or less", "is hit less")
+
+
 def graph_acs(*levels):
     """The ACs worth showing: 20 to 80, or lower ones for low-level characters."""
     lo = 20 if max(levels) > 15 else 10
     return list(range(lo, lo + (61 if lo == 20 else 41)))
+
+
+def hit_abs(*acs):
+    """The ABs worth showing for these ACs, in whole tens: from where the lower one is hit only on a 20 to where the higher one is
+    always hit (but for a 1)."""
+    lo, hi = max(0, (min(acs) - 20) // 10 * 10), -(-max(acs) // 10) * 10
+    return list(range(lo, max(hi, lo + 30) + 1))
 
 
 def graph(data, build_a, build_b, mode="full", sneak=False, conceal=0):
@@ -248,8 +266,20 @@ def graph(data, build_a, build_b, mode="full", sneak=False, conceal=0):
     return {"acs": acs, "a": ya, "b": yb, "weapons": names, "say": overtakes(acs, ya, yb), "ticks": scale(max((ya or [0]) + (yb or [0]))),
             "guess": " ".join(f"{who} has no weapon in it, so it's drawn with a plain {ws[0].name} and nothing in the off hand."
                               for who, s, ws in zip(("Your build", "The other build"), (a, b), held) if s.assumed and ws),
-            "sneaks": any(w.sneaks for ws in held for w in ws), "note": GRAPH_NOTE,
+            "sneaks": any(w.sneaks for ws in held for w in ws), "note": GRAPH_NOTE, **DAMAGE_AXIS,
             "conceal": conceal, "blind": blind_fight(a.armed, b.armed) if conceal else ""}
+
+
+def hit_graph(data, build_a, build_b, mode="full", blind=False):
+    """How often an enemy's first attack hits you, for every AB: graph()'s keys, with "acs" the enemy's AB and "a" and "b" the
+    chance in %. blind: the enemy has Blind-Fight. (the user, 2027-01-02)"""
+    a, b = Side(data, build_a, mode), Side(data, build_b, mode)
+    abs_ = hit_abs(a.n.ac()[0], b.n.ac()[0])
+    ya, yb = ([round(100 * DM.Taken(s.n, ab).rows[0][1 + bool(blind)], 1) for ab in abs_] for s in (a, b))
+    hides = [s.n.concealment()[0] for s in (a, b)]
+    return {"acs": abs_, "a": ya, "b": yb, "weapons": [f"AC {s.n.ac()[0]}" + (f", {c}% concealment" if c else "") for s, c in zip((a, b), hides)],
+            "say": overtakes(abs_, ya, yb, HIT_WORDS), "ticks": [0, 20, 40, 60, 80, 100], "guess": "", "hides": any(hides), "blind": bool(blind),
+            "note": HIT_NOTE + DM.TAKEN_NOT_COUNTED, **HIT_AXIS}
 
 
 def blind_fight(a, b):
@@ -271,14 +301,15 @@ def scale(top):
         size *= 10
 
 
-def overtakes(acs, a, b):
-    """Who does more damage at which ACs, in words. Less than 1 point of difference counts as the same."""
+def overtakes(acs, a, b, words=DAMAGE_WORDS):
+    """Who does better at which ACs (or ABs), in words. Less than 1 point of difference counts as the same."""
+    what, way, even, better, as_good, short = words
     if a is None or b is None:
         return " and ".join(w for w, y in (("Yours", a), ("The other one", b)) if y is None) + \
             " can't be drawn: that shape's damage isn't covered yet."
     runs = []                                              # [who, first AC, last AC]; "" is about the same
     for ac, x, y in zip(acs, a, b):
-        who = "" if abs(x - y) < 1 else "a" if x > y else "b"
+        who = "" if abs(x - y) < 1 else "a" if (x - y) * way > 0 else "b"
         if runs and runs[-1][0] == who:
             runs[-1][2] = ac
         else:
@@ -286,19 +317,19 @@ def overtakes(acs, a, b):
     ahead = {w for w, _, _ in runs if w}
     name = {"a": "yours", "b": "the other one", "": "they're about the same"}
     if not ahead:
-        return "They do about the same damage at every AC shown."
+        return f"They {even} at every {what} shown."
     if len(ahead) == 1:
         who = name[ahead.pop()]
         same = sum(z - y + 1 for w, y, z in runs if not w)
-        return f"{who.capitalize()} does {'more' if not same else 'the same or more'} damage at every AC shown."
+        return f"{who.capitalize()} {as_good if same else better} at every {what} shown."
     if len(runs) > 5:
         total = {k: sum(z - y + 1 for w, y, z in runs if w == k) for k in "ab"}
         more = max(total, key=total.get)
-        return f"They swap places several times. {name[more].capitalize()} does more at {total[more]} of the {len(acs)} ACs shown."
+        return f"They swap places several times. {name[more].capitalize()} {short} at {total[more]} of the {len(acs)} {what}s shown."
     bits = []
     for w, y, z in runs:
-        where = f"AC {y}" if y == z else f"AC {y} to {z}"
-        bits.append(f"{where}: {name[w]}{' does more' if w else ''}")
+        where = f"{what} {y}" if y == z else f"{what} {y} to {z}"
+        bits.append(f"{where}: {name[w]}{' ' + short if w else ''}")
     return ". ".join(bits) + "."
 
 

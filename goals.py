@@ -15,6 +15,7 @@ import re
 import bb_numbers as N
 import buffs as BF
 import damage as DM
+import debuffs as DB
 import gear as G
 import rules as R
 import spells as SP
@@ -154,7 +155,7 @@ def _measure(p, level, key):
         st["active"] = list(st.get("active") or []) + ([mode] if mode else [])
         out["ACx"] = N.Buffed(p, level, state=st).ac()[0]
     if key == "DPR":
-        found = DM.best_rounds(p.b, n, [DM.setup(p.b)[0] or DEFAULT_AC], conceal=DM.target_concealment(p.b), ticks="both")
+        found = DM.best_rounds(p.b, n, [(DM.setup(p.b)[0] or DEFAULT_AC) - DB.totals(p.b, n)[0]], conceal=DM.target_concealment(p.b), ticks="both")
         out["DPR"] = round(found[0], 1) if found else 0
     if isinstance(key, Together):
         out[key] = key.score(out)

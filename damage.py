@@ -138,8 +138,15 @@ def about_concealment(n, conceal):
             f"{percent((conceal / 100) ** 2)}.")
 
 
-def against(ac, conceal):
-    return f"against AC {ac}" + (f" and {conceal}% concealment" if conceal else "")
+def against(ac, conceal, less=0):
+    """less: what your debuffs take off the target's AC (debuffs.totals)."""
+    return f"against AC {ac}" + (f" (your debuffs make it {ac - less})" if less else "") + (f" and {conceal}% concealment" if conceal else "")
+
+
+def about_size(n, what):
+    """"AC" or "AB" counts your size, which the character sheet leaves out (PGCC 2026-12-25: Small and Large, both ways)."""
+    return "".join(f"Your {what} here counts {v:+d} for your {name.split(' stature')[0]} size. Your character sheet doesn't show that."
+                   for name, v in n.stature())
 
 
 class Attack:
@@ -281,9 +288,12 @@ TAKEN_NOT_COUNTED = ("Not counted: AC you lose while flat-footed or AC that only
 
 
 class Taken:
-    """An enemy's attacks on you, each 5 AB lower than the last. rows: [(AB, chance to hit, chance with Blind-Fight)]."""
+    """An enemy's attacks on you, each 5 AB lower than the last. rows: [(AB, chance to hit, chance with Blind-Fight)].
+    less: what your debuffs take off their AB (debuffs.totals)."""
 
-    def __init__(self, n, ab, attacks=4):
+    def __init__(self, n, ab, less=0, attacks=4):
+        self.normal, self.less, self.size = ab, less, about_size(n, "AC")
+        ab -= less
         self.ab, self.ac = ab, n.ac()[0]
         self.conceal, self.source = n.concealment()
         self.ranged, self.ranged_source = n.ranged_concealment()
@@ -308,7 +318,10 @@ class Taken:
 
     def lines(self):
         """What decides it, in words."""
-        out = [f"Your AC is {self.ac}." + (f" An enemy with AB {self.ac - 20} or less only hits you on a 20." if self.ac > 20 else "")]
+        out = [f"Your debuffs take {self.less} off their AB: {self.normal} becomes {self.ab}."] if self.less else []
+        out += [f"Your AC is {self.ac}." + (f" An enemy with AB {self.ac - 20} or less only hits you on a 20." if self.ac > 20 else "")]
+        if self.size:
+            out.append(self.size)
         if self.conceal:
             out.append(f"Your {self.conceal}% concealment ({self.source}) stops {percent(self.conceal / 100)} of all attacks, or "
                        f"{percent((self.conceal / 100) ** 2)} if the enemy has Blind-Fight.")

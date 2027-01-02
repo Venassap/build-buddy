@@ -26,7 +26,8 @@ import spells as SP
 import screens as SC
 import shortcuts
 import damage as DM
-from dialogs import (About, Companions, DamageRound, EnemyHits, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, ClassColour, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
+import debuffs as DB
+from dialogs import (About, Companions, DamageRound, Debuffs, EnemyHits, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, ClassColour, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
 
 import bb_style as ST
 import themes
@@ -2353,11 +2354,11 @@ class App:
             t.insert("end", "\n")
         def round_block(n=n):
             """Hit chance and damage per round against the target AC typed in the window."""
-            (ac, on), conceal = DM.setup(self.build), DM.target_concealment(self.build)
+            (ac, on), conceal, less = DM.setup(self.build), DM.target_concealment(self.build), DB.totals(self.build, n)[0]
             begin("Damage per round")
             t.insert("end", "Damage per round\t" if simple else "   Damage per round  ", "big")
             if ac:
-                r = DM.per_round(self.build, n, ac, on, conceal=conceal)
+                r = DM.per_round(self.build, n, ac - less, on, conceal=conceal)
                 first = DM.percent(r.attacks[0].hits) if r.attacks else "0%"
                 t.insert("end", f"about {int(r.total)}  " if r.damage_known else "", "big")
                 t.insert("end", "   " + ("" if simple else "first attack ") + f"hits {first}", "dim")
@@ -2368,17 +2369,21 @@ class App:
             for text, at in ((f"Target's AC: {ac}" if ac else "Set AC\u2026", False),
                              (f"Concealment: {conceal}%" if ac else "Set concealment\u2026", True)):
                 t.window_create("end", window=self.button(t, text, lambda at=at: DamageRound(self, n, at)), padx=3)
+            if less or not simple:                         # Simple shows it once it's used: the window has it too
+                t.window_create("end", window=self.button(t, f"Debuffs: -{less} AC" if less else "Debuffs\u2026", lambda: Debuffs(self, n)), padx=3)
             t.window_create("end", window=self.button(t, "Raise it\u2026", lambda: RaiseNumber(self, "DPR")), padx=3)
             t.insert("end", "\n\n")
         def hit_block(n):
             """How often an enemy hits you, at the AB typed in the window."""
-            ab = DM.enemy_ab(self.build)
+            ab, less = DM.enemy_ab(self.build), DB.totals(self.build, n)[1]
             begin("How often you're hit")
             t.insert("end", "How often you're hit" + ("\t" if simple else "  "), "big")
             if ab:
-                t.insert("end", DM.Taken(n, ab).first + "  ", "big")
+                t.insert("end", DM.Taken(n, ab, less).first + "  ", "big")
+                t.insert("end", "" if simple else "of first attacks  ", "dim")
             t.window_create("end", window=self.button(t, f"Enemy's AB: {ab}" if ab else "Set enemy's AB\u2026", lambda: EnemyHits(self, n)), padx=3)
-            t.insert("end", "   of first attacks" if ab and not simple else "", "dim")
+            if less or not simple:
+                t.window_create("end", window=self.button(t, f"Debuffs: -{less} AB" if less else "Debuffs\u2026", lambda: Debuffs(self, n)), padx=3)
             t.insert("end", "\n\n")
         goals, full12 = GO.targets(self.build)
         if goals:

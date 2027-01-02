@@ -15,6 +15,7 @@ import companions as CP
 import compare as CO
 import compendiums as CM
 import damage as DM
+import debuffs as DB
 import enchant as EN
 import essences as ES
 import feathelp as FH
@@ -465,28 +466,45 @@ class Phone:
                           for (lead, x), d in zip(rows, found)]}
 
     def _round(self, n):
-        (ac, on), conceal = DM.setup(self.b), DM.target_concealment(self.b)
-        rd = {"ac": ac, "conceal": conceal, "levels": DM.CONCEALMENT, "blind": DM.about_concealment(n, conceal) if ac else "",
+        (ac, on), conceal, less = DM.setup(self.b), DM.target_concealment(self.b), DB.totals(self.b, n)[0]
+        rd = {"ac": ac, "debuffs": DB.words(less, 0), "conceal": conceal, "levels": DM.CONCEALMENT, "blind": DM.about_concealment(n, conceal) if ac else "",
               "modes": [{"name": m, "less": v, "on": m in on} for m, v in DM.modes(n).items()], "attacks": []}
         out = {"title": "Damage per round", "total": "", "parts": [], "notes": [], "round": rd, "raises": "DPR"}
         if ac:
-            r = DM.per_round(self.b, n, ac, on, conceal=conceal)
-            out["total"] = (f"about {int(r.total)} " if r.damage_known else "") + DM.against(ac, conceal)
+            r = DM.per_round(self.b, n, ac - less, on, conceal=conceal)
+            out["total"] = (f"about {int(r.total)} " if r.damage_known else "") + DM.against(ac, conceal, less)
             rd["attacks"] = [[a.what, f"{a.ab:+d}", DM.percent(a.hits), DM.percent(a.crits),
                               f"{a.average:.1f}" if r.damage_known else ""] for a in r.attacks]
-            out["notes"] = list(r.notes)
+            out["notes"] = [x for x in (DM.about_size(n, "AB"),) if x] + r.notes
         return out
 
     def _hits(self, n):
         """How often an enemy hits you, as the desktop's EnemyHits."""
-        ab = DM.enemy_ab(self.b)
-        out = {"title": "How often you're hit", "total": "", "parts": [], "notes": [], "foe": {"ab": ab, "rows": []}}
+        ab, less = DM.enemy_ab(self.b), DB.totals(self.b, n)[1]
+        out = {"title": "How often you're hit", "total": "", "parts": [], "notes": [], "foe": {"ab": ab, "rows": [], "debuffs": DB.words(0, less)}}
         if ab:
-            hits = DM.Taken(n, ab)
+            hits = DM.Taken(n, ab, less)
             out["total"] = f"{hits.first} of first attacks at AB {ab}"
             out["notes"] = [hits.round_text()] + hits.lines() + [DM.TAKEN_NOT_COUNTED]
             out["foe"]["rows"] = [[f"{a:+d}", DM.percent(x), DM.percent(y)] for a, x, y in hits.rows]
         return out
+
+    def debuffs(self, level=None):
+        """The Debuffs sheet: what the enemy can have on them, yours first."""
+        n = self._nums(level)[0]
+        _, ac, ab = DB.saved(self.b)
+        rows = [{"name": r.name, "worth": DB.words(r.ac, r.ab), "about": r.about, "own": r.who == "own", "on": r.on} for r in DB.listing(self.b, n)]
+        return {"rows": rows, "ac": ac, "ab": ab, "sum": DB.words(*DB.totals(self.b, n)), "note": DB.STACKS}
+
+    def do_debuff(self, name, level=None):
+        """Tick or untick one. It's yours when the build can do it, else a friend's."""
+        picks, ac, ab = DB.saved(self.b)
+        row = next(r for r in DB.listing(self.b, self._nums(level)[0]) if r.name == name)
+        picks.pop(name, None)
+        DB.save(self.b, picks if row.on else dict(picks, **{name: row.who}), ac, ab)
+
+    def do_debuff_extra(self, ac, ab):
+        DB.save(self.b, DB.saved(self.b)[0], ac, ab)
 
     def do_enemy_ab(self, ab):
         DM.save_enemy_ab(self.b, max(0, min(200, int(ab or 0))))
@@ -804,10 +822,10 @@ class Phone:
         CP.save(self.b, **changes)
 
     # ------------------------------------------------------------ Compare (compare.py)
-    def compare(self, source, mode=None, mine=False, sneak=False, conceal=0):
+    def compare(self, source, mode=None, mine=False, sneak=False, conceal=0, blind=False):
         """Beside another build. source: ["set", gear set], ["build", its json] or ["top" / "other", number in the Compendium].
         mode None: the fullest way that's fair. mine: both in this build's gear and buffs. sneak: for the damage graph, every hit is
-        a sneak attack; conceal, the target's concealment."""
+        a sneak attack; conceal, the target's concealment. blind: for the other graph, the enemy has Blind-Fight."""
         if source[0] == "set":
             b, name = CO.in_set(self.b, source[1]), f"Gear set: {source[1]}"
         else:
@@ -817,12 +835,13 @@ class Phone:
             b = CO.with_gear_of(b, self.b)
         if mode not in dict(CO.MODES):
             mode = CO.best_mode(self.b, b)
-        mine_name, sections, graph = (self.b.name or "").strip() or "My build", [], None
+        mine_name, sections, graph, hits = (self.b.name or "").strip() or "My build", [], None, None
         if all(R.Planner(self.d, x).last_level() for x in (self.b, b)):
             sections = CO.rows(self.d, self.b, b, mode)
             graph = CO.graph(self.d, self.b, b, mode, bool(sneak), conceal)
             graph["levels"] = DM.CONCEALMENT
-        return {"name": name, "graph": graph, "mode": mode, "modes": CO.MODES, "say": CO.remarks(self.d, self.b, b, name, mode),
+            hits = CO.hit_graph(self.d, self.b, b, mode, bool(blind))
+        return {"name": name, "graph": graph, "hits": hits, "mode": mode, "modes": CO.MODES, "say": CO.remarks(self.d, self.b, b, name, mode),
                 "worn": source[0] == "set" and self.b.gear == b.gear,
                 "text": [CO.text(sections, mine_name, name, mode, only) for only in (False, True)],
                 "sections": [{"title": t, "rows": [{"label": r.label, "a": str(r.a), "b": str(r.b), "diff": r.diff or 0, "same": r.same,
@@ -1271,7 +1290,7 @@ class Phone:
 
 SHARE_PARTS = [[key, label] for key, label, _ in ST.PARTS]
 READS = ("load", "dump", "undo", "redo", "head", "character", "deities", "levels", "colours", "level", "feats", "feat", "problems", "next",
-         "numbers", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
+         "numbers", "debuffs", "choice", "goals", "raising", "reach", "found", "spells", "spell", "skills", "skill", "gear", "item", "read_lines", "enchanting", "aspects",
          "gear_sets", "companions", "compare", "guide", "buffs", "compendium", "from_compendium",
          "share_text", "sheet_parts", "make_sheet", "read_sheet", "sheet_build", "shopping", "recipes", "recipe",
          "properties", "property", "custom_lines", "ammo", "template", "legal_fix", "read_pasted", "sheet_url",

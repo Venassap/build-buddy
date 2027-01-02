@@ -831,10 +831,11 @@ const openCompanions = () => sheet(async () => {
 
 // ---------------------------------------------------------------- Compare
 let compared = null;            // what it was last compared with, to change something and look again
-let onlyDiffers = true, graphOpen = false;
+let onlyDiffers = true;
+const graphsOpen = new Set();
 async function openCompare(source) {
   if (source) compared = source;
-  let mode = null, mine = false, sneak = false, conceal = 0;
+  let mode = null, mine = false, sneak = false, conceal = 0, blind = false;
   await sheet(async s => {
     const choose = x => { compared = x; mode = null; mine = false; run(() => s.draw(true)); };
     const sets = (await ask("gear_sets")).sets, kept = Object.entries(store.list()).filter(([id]) => id !== current).sort((a, b) => b[1].when - a[1].when);
@@ -849,7 +850,7 @@ async function openCompare(source) {
         h("div", { class: "buttons" }, h("button", { onclick: () => run(() => openCompendium((key, i) => choose([key, i]))) }, "From the Compendium"),
           openFile("Open a file", build => choose(["build", build])))] };
     }
-    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak, conceal);
+    const c = await ask("compare", compared[0] === "kept" ? ["build", store.get(compared[1])] : compared, mode, mine, sneak, conceal, blind);
     const tick = (on, text, change) => { const x = h("input", { type: "checkbox", onchange: () => run(() => { change(x.checked); return s.draw(); }) }); x.checked = on; return h("label", { class: "tick" }, x, text); };
     const sections = c.sections.map(x => ({ ...x, rows: x.rows.filter(r => !(onlyDiffers && r.same)) })).filter(x => x.rows.length);
     return { title: "Compare", body: [
@@ -860,6 +861,7 @@ async function openCompare(source) {
       c.say && h("p", { class: "warning small" }, c.say),
       c.graph && damageGraph(c.graph, [head.name || "Your build", c.name], [select("Target's concealment", c.graph.conceal, c.graph.levels, v => run(() => { conceal = +v; return s.draw(); })),
         c.graph.blind && h("p", { class: "dim small" }, c.graph.blind), c.graph.sneaks && tick(sneak, "Every hit is a sneak attack", v => { sneak = v; })]),
+      c.hits && damageGraph(c.hits, [head.name || "Your build", c.name], [c.hits.hides && tick(blind, "The enemy has Blind-Fight", v => { blind = v; })]),
       sections.length > 0 && h("p", { class: "dim small" }, `Green: the other one is higher. Red: it's lower. ${TAP} a line to see where the difference comes from.`),
       c.sections.length > 0 && !sections.length && h("p", {}, "No differences."),
       sections.map(x => [h("h2", {}, x.title), h("div", { class: "card cmps" },
@@ -868,34 +870,35 @@ async function openCompare(source) {
       compared[0] === "set" && !c.worn && h("button", { class: "main", onclick: () => run(async () => wearSet(compared[1], (await ask("gear_sets")).kept)) }, "Wear this set")] };
   });
 }
-/** Damage a round against every AC, as two lines (compare.py's graph()). more: what to tick under it. */
+/** Two lines: damage a round against every AC, or how often each AB hits you (compare.py's graph() and hit_graph()). more: what to tick under it. */
 function damageGraph(g, names, more) {
   const draw = (tag, props, ...kids) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
   const W = big.matches ? 760 : 360, H = big.matches ? 300 : 240, L = 36, R = 12, T = 10, B = 40, acs = g.acs, first = acs[0], last = acs[acs.length - 1], top = g.ticks[g.ticks.length - 1];
   const X = ac => L + (ac - first) / (last - first) * (W - L - R), Y = v => H - B - v / top * (H - T - B);
   const lines = [["a", g.a], ["b", g.b]].filter(([, y]) => y), at = draw("g", {});
-  const read = h("p", { class: "small dim" }, `${TAP} the graph to see the numbers at one AC.`);
-  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "img", "aria-label": "Average damage a round against each AC. " + g.say },
+  const read = h("p", { class: "small dim" }, `${TAP} the graph to see the numbers at one ${g.x}.`);
+  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "img", "aria-label": `${g.side} against each ${g.x}. ${g.say}` },
     ...g.ticks.flatMap(t => [draw("line", { class: "grid", x1: L, x2: W - R, y1: Y(t), y2: Y(t) }), draw("text", { x: L - 6, y: Y(t) + 4, "text-anchor": "end" }, String(t))]),
     ...acs.filter((_, i) => i % 10 === 0).map(ac => draw("text", { x: X(ac), y: H - B + 17, "text-anchor": "middle" }, String(ac))),
-    draw("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, "Target's AC (up the side: damage a round)"),
+    draw("text", { x: (L + W - R) / 2, y: H - 5, "text-anchor": "middle" }, `${g.axis} (up the side: ${g.unit || "damage a round"})`),
     ...lines.map(([k, y]) => draw("polyline", { class: k, points: y.map((v, i) => `${X(acs[i])},${Y(v)}`).join(" ") })), at);
   const point = e => {
     const box = svg.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * W;
     const i = Math.max(0, Math.min(acs.length - 1, Math.round((x - L) / (W - L - R) * (last - first))));
     at.replaceChildren(draw("line", { class: "at", x1: X(acs[i]), x2: X(acs[i]), y1: T, y2: H - B }), ...lines.map(([k, y]) => draw("circle", { class: k, cx: X(acs[i]), cy: Y(y[i]), r: 5 })));
-    read.textContent = `Against AC ${acs[i]}: ${lines.map(([k, y]) => `${k === "a" ? "yours" : "the other one"} ${Math.round(y[i])}`).join(", ")} damage a round`;
+    read.textContent = `Against ${g.x} ${acs[i]}: ${lines.map(([k, y]) => `${k === "a" ? "yours" : "the other one"} ${Math.round(y[i])}${g.unit}`).join(", ")}${g.after}`;
     read.className = "small";
   };
   svg.addEventListener("pointermove", point);
   svg.addEventListener("pointerdown", point);
   const key = (k, i) => h("div", { class: "key" }, draw("svg", { viewBox: "0 0 30 10" }, draw("line", { class: k, x1: 0, x2: 30, y1: 5, y2: 5 })), h("span", {}, `${names[i]}: ${g.weapons[i]}`));
-  const some = acs.map((_, i) => i).filter(i => i % 10 === 0), line = (name, y) => h("tr", {}, h("th", {}, name), some.map(i => h("td", {}, y ? String(Math.round(y[i])) : "–")));
-  const box = h("details", { ontoggle: () => { graphOpen = box.open; } }, h("summary", {}, h("b", {}, "Damage graph"), h("small", {}, "Damage a round against every AC, and who does more where")),
+  const some = acs.map((_, i) => i).filter(i => i % 10 === 0), line = (name, y) => h("tr", {}, h("th", {}, name), some.map(i => h("td", {}, y ? Math.round(y[i]) + g.unit : "–")));
+  const box = h("details", { ontoggle: () => graphsOpen[box.open ? "add" : "delete"](g.x) }, h("summary", {}, h("b", {}, g.x === "AC" ? "Damage graph" : "How often you're hit"),
+    h("small", {}, g.x === "AC" ? "Damage a round against every AC, and who does more where" : "By an enemy of any AB, and who's hit less where")),
     h("div", {}, key("a", 0), key("b", 1), h("p", {}, g.say), g.guess && h("p", { class: "warning small" }, g.guess), svg, read, more,
-      h("table", { class: "nums" }, h("thead", {}, h("tr", {}, h("th", {}, "AC"), some.map(i => h("th", {}, String(acs[i]))))), h("tbody", {}, line("Yours", g.a), line("Other", g.b))),
+      h("table", { class: "nums" }, h("thead", {}, h("tr", {}, h("th", {}, g.x), some.map(i => h("th", {}, String(acs[i]))))), h("tbody", {}, line("Yours", g.a), line("Other", g.b))),
       h("p", { class: "dim small" }, g.note)));
-  box.open = graphOpen;
+  box.open = graphsOpen.has(g.x);
   return box;
 }
 function compareRow(r) {
@@ -1112,13 +1115,29 @@ function round(r) {
   let conceal = r.conceal;
   function send() { edit("round", +ac.value || null, r.modes.filter((m, i) => boxes[i].checked).map(m => m.name), conceal); }
   return [h("label", { class: "field" }, h("span", {}, "Target's AC"), ac),
-    select("Target's concealment", r.conceal, r.levels, v => { conceal = +v; if (ac.value) send(); }), r.blind && h("p", { class: "small" }, r.blind),
+    select("Target's concealment", r.conceal, r.levels, v => { conceal = +v; if (ac.value) send(); }), r.blind && h("p", { class: "small" }, r.blind), debuffButton(r.debuffs),
     r.modes.map((m, i) => h("label", { class: "tick" }, boxes[i], `${m.name} (${m.less} to hit)`)),
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 }
+const debuffButton = on => h("div", { class: "buttons" }, h("button", { onclick: () => run(openDebuffs) }, on ? `Debuffs: ${on}` : "Debuffs on the enemy"));
+/** What you or a friend put on the enemy to lower their AC and AB. */
+const openDebuffs = () => sheet(async () => {
+  const level = numberNewer ? numberLevel : null, d = await ask("debuffs", level);
+  const extra = (label, v) => { const e = h("input", { type: "number", inputmode: "numeric", min: 0, max: 50, value: v || "", placeholder: "0", onchange: () => edit("debuff_extra", +ac[1].value || 0, +ab[1].value || 0) }); return [h("label", { class: "field" }, h("span", {}, label), e), e]; };
+  const ac = extra("Anything else: off their AC", d.ac), ab = extra("Anything else: off their AB", d.ab);
+  const list = own => d.rows.filter(r => r.own === own).map(r => {
+    const box = h("input", { type: "checkbox", onchange: () => edit("debuff", r.name, level) });
+    box.checked = r.on;
+    return h("label", { class: "tick" }, box, h("span", { class: "grow" }, r.name + " ", h("small", {}, `${r.worth}. ${r.about}`)));
+  });
+  return { title: "Debuffs on the enemy", body: [h("p", { class: "dim small" }, "Lower AC makes you hit more often, and lower AB makes them hit you less. Your own AC and AB don't change."),
+    h("p", {}, h("b", {}, d.sum ? "Together: " + d.sum : "Nothing on the enemy yet.")),
+    d.rows.some(r => r.own) && [h("h2", {}, "From your build"), list(true)], h("h2", {}, "From a friend, at their best"), list(false), ac[0], ab[0], h("p", { class: "dim small" }, d.note)],
+  foot: [h("button", { class: "main", onclick: back }, "Done")] };
+});
 const foe = f => [h("label", { class: "field" }, h("span", {}, "Enemy's AB"),
-  h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: f.ab ?? "", placeholder: "such as 50", onchange: e => edit("enemy_ab", +e.target.value || null) })),
+  h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: f.ab ?? "", placeholder: "such as 50", onchange: e => edit("enemy_ab", +e.target.value || null) })), debuffButton(f.debuffs),
   f.rows.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Their AB", "Hits you", "With Blind-Fight"].map(x => h("th", {}, x))),
     f.rows.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),

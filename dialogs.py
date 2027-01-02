@@ -445,7 +445,7 @@ class Compare(Dialog):
         bar.pack(fill="x", padx=14, pady=10)
         self.copy_btn = app.button(bar, "Copy as text", self.copy, state="disabled")
         self.copy_btn.pack(side="left")
-        self.graph_btn = app.button(bar, "Damage graph…", lambda: DamageGraph(app, self), state="disabled")
+        self.graph_btn = app.button(bar, "Graphs…", lambda: DamageGraph(app, self), state="disabled")
         self.graph_btn.pack(side="left", padx=(8, 0))
         self.wear_btn = app.button(bar, "Wear this set", self.wear)
         self.msg = app.label(bar, "", OK, app.small)
@@ -578,49 +578,61 @@ class Compare(Dialog):
 
 class DamageGraph(Dialog):
     """Average damage a round against every AC, for the two builds in the Compare window (the user, 2026-12-28; the idea is from
-    The Figure's Character Planner). The numbers and words are compare.graph()'s."""
+    The Figure's Character Planner), or how often each is hit by every AB (the user, 2027-01-02). The numbers and words are
+    compare.graph()'s and compare.hit_graph()'s."""
 
     def __init__(self, app, compare):
-        super().__init__(app, "Damage graph", "900x640")
+        super().__init__(app, "Graphs", "900x680")
         self.CO, self.at = compare.CO, None
         self.other, name, self.count = compare.shown
         self.lines = themes.LINES[themes.theme(ST.THEME)["LIGHT"]]
         self.names = [(app.build.name or "Your build").strip(), name]
         g = self.g = self.CO.graph(app.data, app.build, self.other, self.count)
+        row = tk.Frame(self, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(12, 0))
+        self.hits = tk.BooleanVar(value=False)
+        for text, v in (("Damage you do", False), ("How often you're hit", True)):
+            tk.Radiobutton(row, text=text, variable=self.hits, value=v, command=self.fill, bg=PANEL, fg=TEXT, selectcolor=BG,
+                           activebackground=PANEL, activeforeground=TEXT, font=app.bold).pack(side="left", padx=(0, 14))
+        self.named = []
         top = tk.Frame(self, bg=PANEL)
-        top.pack(fill="x", padx=14, pady=(12, 0))
+        top.pack(fill="x", padx=14, pady=(6, 0))
         for i, dash in enumerate(((), (6, 4))):
             row = tk.Frame(top, bg=PANEL)
             row.pack(fill="x")
             c = tk.Canvas(row, width=S(34), height=S(18), bg=PANEL, highlightthickness=0)
             c.create_line(0, S(9), S(30), S(9), fill=self.lines[i], width=S(2), dash=dash)
             c.pack(side="left")
-            n = self.names[i]
-            app.label(row, f"{n if len(n) < 70 else n[:68] + '…'}: {g['weapons'][i]}", TEXT, app.font).pack(side="left", padx=4)
+            self.named.append(app.label(row, "", TEXT, app.font))
+            self.named[i].pack(side="left", padx=4)
         row = tk.Frame(self, bg=PANEL)
         row.pack(fill="x", padx=14, pady=(4, 0))
         app.label(row, dict(self.CO.MODES)[self.count] + ".", DIM, app.small).pack(side="left")
         import damage as DM
         self.levels = {t: c for c, t in DM.CONCEALMENT}
         self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(g["conceal"], DM.CONCEALMENT[0][1]))
-        self.sneak = tk.BooleanVar(value=False)
-        if g["sneaks"]:
-            tk.Checkbutton(row, text="Every hit is a sneak attack", variable=self.sneak, command=self.fill, bg=PANEL, fg=TEXT,
-                           selectcolor=BG, activebackground=PANEL, activeforeground=TEXT, font=app.small).pack(side="left", padx=(12, 0))
-        app.info(row, g["note"]).pack(side="left", padx=8)
-        row = tk.Frame(self, bg=PANEL)
-        row.pack(fill="x", padx=14, pady=(6, 0))
+        self.sneak, self.seen = tk.BooleanVar(value=False), tk.BooleanVar(value=False)
+        app.info(row, lambda: self.g["note"]).pack(side="left", padx=8)
+        box = tk.Frame(self, bg=PANEL)                     # what each graph can count: one of these two rows shows
+        box.pack(fill="x", padx=14, pady=(6, 0))
+        self.choices = [tk.Frame(box, bg=PANEL) for _ in range(2)]
+        def tick(parent, text, var):
+            tk.Checkbutton(parent, text=text, variable=var, command=self.fill, bg=PANEL, fg=TEXT, selectcolor=BG,
+                           activebackground=PANEL, activeforeground=TEXT, font=app.small).pack(side="left", padx=(0, 12))
+        tick(self.choices[1], "The enemy has Blind-Fight (it only matters when you have concealment)", self.seen)
+        row = self.choices[0]
         app.label(row, "Target's concealment", TEXT, app.small).pack(side="left")
         cb = ttk.Combobox(row, textvariable=self.conceal, state="readonly", width=38, values=[t for _, t in DM.CONCEALMENT], font=app.small)
         cb.pack(side="left", padx=8)
         cb.bind("<<ComboboxSelected>>", lambda e: self.fill())
+        if g["sneaks"]:
+            tick(row, "Every hit is a sneak attack", self.sneak)
         self.blind = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(860))
         self.blind.pack(fill="x", padx=14, pady=(2, 0))
         self.say = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(860))
         self.say.pack(fill="x", padx=14, pady=(6, 0))
         self.guess = app.label(self, "", WARN, app.small, anchor="w", justify="left", wraplength=S(860))
-        if g["guess"]:
-            self.guess.pack(fill="x", padx=14)
+        self.guess.pack(fill="x", padx=14)
         bar = tk.Frame(self, bg=PANEL)
         bar.pack(fill="x", padx=14, pady=10)
         app.button(bar, "Close", self.destroy).pack(side="right")
@@ -638,17 +650,25 @@ class DamageGraph(Dialog):
 
     def fill(self):
         app = self.app
-        g = self.g = self.CO.graph(app.data, app.build, self.other, self.count, self.sneak.get(), self.levels[self.conceal.get()])
-        self.blind.configure(text=g["blind"])
+        hits = self.hits.get()
+        if hits:
+            g = self.g = self.CO.hit_graph(app.data, app.build, self.other, self.count, self.seen.get())
+        else:
+            g = self.g = self.CO.graph(app.data, app.build, self.other, self.count, self.sneak.get(), self.levels[self.conceal.get()])
+        self.choices[not hits].pack_forget()
+        self.choices[hits].pack(fill="x")
+        for lbl, n, what in zip(self.named, self.names, g["weapons"]):
+            lbl.configure(text=f"{n if len(n) < 70 else n[:68] + '…'}: {what}")
+        self.blind.configure(text="" if hits else g["blind"])
         self.say.configure(text=g["say"])
         self.guess.configure(text=g["guess"])
         for w in self.table.winfo_children():
             w.destroy()
         some = range(0, len(g["acs"]), 10)                 # the same numbers without a mouse
-        for r, (head, vals) in enumerate((("AC", g["acs"]), ("Yours", g["a"]), ("The other one", g["b"]))):
+        for r, (head, vals) in enumerate(((g["x"], g["acs"]), ("Yours", g["a"]), ("The other one", g["b"]))):
             app.label(self.table, head, DIM, app.small).grid(row=r, column=0, sticky="w", padx=(0, 14))
             for c, i in enumerate(some):
-                app.label(self.table, f"{vals[i]:.0f}" if vals else "-", TEXT if r else DIM, app.small).grid(row=r, column=c + 1, sticky="e", padx=S(14))
+                app.label(self.table, f"{vals[i]:.0f}{g['unit'] if r else ''}" if vals else "-", TEXT if r else DIM, app.small).grid(row=r, column=c + 1, sticky="e", padx=S(14))
         self.draw()
         self.point(None)
 
@@ -671,7 +691,7 @@ class DamageGraph(Dialog):
         for ac in acs[::10]:
             x, y = self.spot(ac)
             cv.create_text(x, y + S(12), text=ac, fill=DIM, font=small)
-        cv.create_text(self.spot((acs[0] + acs[-1]) / 2)[0], self.spot(0)[1] + S(30), text="Target's AC   (up the side: average damage a round)",
+        cv.create_text(self.spot((acs[0] + acs[-1]) / 2)[0], self.spot(0)[1] + S(30), text=f"{g['axis']}   (up the side: {g['side']})",
                        fill=DIM, font=small)
         for k, colour, dash in (("a", self.lines[0], ()), ("b", self.lines[1], (6, 4))):
             if g[k]:
@@ -682,7 +702,7 @@ class DamageGraph(Dialog):
         cv, g = self.cv, self.g
         cv.delete("at")
         if x is None:
-            self.read.configure(text="Point at the graph to see the numbers at one AC.", fg=DIM)
+            self.read.configure(text=f"Point at the graph to see the numbers at one {g['x']}.", fg=DIM)
             return
         acs = g["acs"]
         i = min(range(len(acs)), key=lambda i: abs(self.spot(acs[i])[0] - x))
@@ -693,8 +713,8 @@ class DamageGraph(Dialog):
             if g[k]:
                 y, r = self.spot(acs[i], g[k][i])[1], S(4)
                 cv.create_oval(px - r, y - r, px + r, y + r, fill=colour, outline=PANEL, width=S(2), tags="at")
-                said.append(f"{who} {g[k][i]:.0f}")
-        self.read.configure(text=f"Against AC {acs[i]}: {', '.join(said)} damage a round", fg=TEXT)
+                said.append(f"{who} {g[k][i]:.0f}{g['unit']}")
+        self.read.configure(text=f"Against {g['x']} {acs[i]}: {', '.join(said)}{g['after']}", fg=TEXT)
 
 
 class FixPreview(Dialog):
@@ -1145,6 +1165,8 @@ class DamageRound(Dialog):
         cb.bind("<<ComboboxSelected>>", lambda ev: self.draw())
         if concealment:
             cb.focus_set()
+        self.weak = app.button(row, "", lambda: Debuffs(app, numbers, self.draw))
+        self.weak.pack(side="left", padx=8)
         self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(780))
         self.head.pack(fill="x", padx=14, pady=(6, 0))
         self.blind = app.label(self, "", TEXT, app.small, anchor="w", justify="left", wraplength=S(780))
@@ -1183,7 +1205,10 @@ class DamageRound(Dialog):
         return [m for m, v in self.modes.items() if v.get()]
 
     def draw(self):
+        import debuffs as DB
         DM, b, ac = self.DM, self.app.build, self.target()
+        less = DB.totals(b, self.n)[0]
+        self.weak.configure(text=f"Debuffs: -{less} AC" if less else "Debuffs…")
         self.tree.delete(*self.tree.get_children())
         if ac is None:
             self.head.configure(text="Type the target's AC: a whole number, like 50.")
@@ -1191,9 +1216,9 @@ class DamageRound(Dialog):
                 w.configure(text="")
             return
         conceal = self.levels[self.conceal.get()]
-        r = DM.per_round(b, self.n, ac, self.on(), conceal=conceal)
-        self.head.configure(text=f"About {int(r.total)} damage a round {DM.against(ac, conceal)}" if r.damage_known else
-                            f"Your chance to hit {DM.against(ac, conceal)}")
+        r = DM.per_round(b, self.n, ac - less, self.on(), conceal=conceal)
+        self.head.configure(text=f"About {int(r.total)} damage a round {DM.against(ac, conceal, less)}" if r.damage_known else
+                            f"Your chance to hit {DM.against(ac, conceal, less)}")
         self.blind.configure(text=DM.about_concealment(self.n, conceal))
         held = DM.weapons(b, self.n)
         said = [f"{w.name}{'' if w.slot in ('Main hand', 'Unarmed') else ' (' + w.slot.lower() + ')'}: {DM.short(w)}" for w in held]
@@ -1206,8 +1231,8 @@ class DamageRound(Dialog):
         near = [x for x in range(ac - 10, ac + 11, 5) if x > 0]
         if r.damage_known:
             self.other.configure(text="Other ACs:   " + "     ".join(
-                f"{x}: {int(DM.per_round(b, self.n, x, self.on(), conceal=conceal).total)}" for x in near))
-        self.notes.configure(text=" ".join(dict.fromkeys(r.notes + [DM.NOT_COUNTED])))
+                f"{x}: {int(DM.per_round(b, self.n, x - less, self.on(), conceal=conceal).total)}" for x in near))
+        self.notes.configure(text=" ".join(dict.fromkeys([x for x in (DM.about_size(self.n, "AB"),) if x] + r.notes + [DM.NOT_COUNTED])))
 
     def save(self):
         ac = self.target()
@@ -1223,7 +1248,7 @@ class EnemyHits(Dialog):
 
     def __init__(self, app, numbers):
         import damage as DM
-        super().__init__(app, "How often you're hit", "720x400")
+        super().__init__(app, "How often you're hit", "720x440")
         self.DM, self.n = DM, numbers
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=14, pady=(12, 4))
@@ -1237,6 +1262,8 @@ class EnemyHits(Dialog):
         app.info(top, "An enemy hits when a d20 roll plus their AB reaches your AC. A 1 always misses and a 20 always hits. Each of their "
                       "attacks in a round is 5 AB lower than the last.\n\nConcealment is a separate roll on every attack, even a 20. "
                       "An enemy with Blind-Fight gets a second try at it.\n\n" + DM.TAKEN_NOT_COUNTED).pack(side="left", padx=8)
+        self.weak = app.button(top, "", lambda: Debuffs(app, numbers, self.draw))
+        self.weak.pack(side="left", padx=8)
         self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(680))
         self.head.pack(fill="x", padx=14, pady=(6, 6))
         bar = tk.Frame(self, bg=PANEL)
@@ -1260,13 +1287,15 @@ class EnemyHits(Dialog):
         return int(t) if t.isdigit() and 0 < int(t) < 1000 else None
 
     def draw(self):
-        DM, ab = self.DM, self.enemy()
+        import debuffs as DB
+        DM, ab, less = self.DM, self.enemy(), DB.totals(self.app.build, self.n)[1]
+        self.weak.configure(text=f"Debuffs: -{less} AB" if less else "Debuffs…")
         self.tree.delete(*self.tree.get_children())
         if ab is None:
             self.head.configure(text="Type the enemy's AB: a whole number, like 50.")
             self.notes.configure(text="")
             return
-        hits = DM.Taken(self.n, ab)
+        hits = DM.Taken(self.n, ab, less)
         self.head.configure(text=hits.round_text())
         for name, row in zip(("First", "Second", "Third", "Fourth"), hits.rows):
             self.tree.insert("", "end", text=name, values=(f"{row[0]:+d}", DM.percent(row[1]), DM.percent(row[2])))
@@ -1279,6 +1308,96 @@ class EnemyHits(Dialog):
         self.DM.save_enemy_ab(self.app.build, ab)
         self.destroy()
         self.app.mark_dirty()
+
+
+class Debuffs(Dialog):
+    """What you and your friends put on the enemy to lower their AC and AB (the user, 2027-01-02). The list and the numbers are
+    debuffs.py's. done: called once it's saved, for the window this was opened from."""
+
+    def __init__(self, app, numbers, done=None):
+        import debuffs as DB
+        super().__init__(app, "Debuffs on the enemy", "760x640")
+        self.DB, self.done, self.rows = DB, done, {}
+        picks, ac, ab = DB.saved(app.build)
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 6))
+        app.label(top, "Click what the enemy has on them.", TEXT, app.font).pack(side="left")
+        app.info(top, "Lower AC makes you hit more often, and lower AB makes them hit you less. Your own AC and AB don't change.\n\n" +
+                 DB.STACKS).pack(side="left", padx=8)
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        app.button(bar, "Save with the build", self.save).pack(side="left")
+        app.button(bar, "Clear all", self.clear).pack(side="left", padx=8)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.sum = app.label(self, "", TEXT, app.bold, anchor="w")
+        self.sum.pack(fill="x", padx=14, pady=(8, 0))
+        more = tk.Frame(self, bg=PANEL)
+        more.pack(fill="x", padx=14, pady=(8, 0))
+        app.label(more, "Anything else:", TEXT, app.small).pack(side="left")
+        self.more = []
+        for v, text in ((ac, "off their AC"), (ab, "off their AB")):
+            var = tk.StringVar(value=str(v or ""))
+            tk.Entry(more, textvariable=var, width=4, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font,
+                     justify="center").pack(side="left", padx=(12, 4), ipady=2)
+            app.label(more, text, TEXT, app.small).pack(side="left")
+            var.trace_add("write", lambda *a: self.add_up())
+            self.more.append(var)
+        self.keep_at_bottom(bar, self.sum, more)
+        box = tk.Frame(self, bg=PANEL)
+        box.pack(fill="both", expand=True, padx=14)
+        t = self.tree = ttk.Treeview(box, columns=("ac", "ab", "about"), show="tree headings", selectmode="browse", height=8)
+        for c, text, w in (("#0", "Debuff", 250), ("ac", "AC", 50), ("ab", "AB", 50), ("about", "What can stop it", 320)):
+            t.heading(c, text=text, anchor="w")
+            t.column(c, width=S(w), anchor="w", stretch=c == "about")
+        sb = ttk.Scrollbar(box, orient="vertical", command=t.yview)
+        t.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        t.pack(side="left", fill="both", expand=True)
+        t.tag_configure("group", foreground=ACCENT, font=app.bold)
+        t.tag_configure("on", foreground=OK)
+        groups = {}
+        for r in DB.listing(app.build, numbers):
+            if r.who not in groups:
+                groups[r.who] = t.insert("", "end", text="From your build, at this level" if r.who == "own" else "From a friend, at their best", open=True, tags=("group",))
+            iid = t.insert(groups[r.who], "end", values=(f"-{r.ac}" if r.ac else "", f"-{r.ab}" if r.ab else "", r.about))
+            self.rows[iid] = r
+            self.show(iid)
+        t.bind("<Button-1>", lambda e: self.toggle(t.identify_row(e.y)))
+        t.bind("<space>", lambda e: self.toggle(t.focus()))
+        self.add_up()
+
+    def show(self, iid):
+        r = self.rows[iid]
+        self.tree.item(iid, text=("\u2611 " if r.on else "\u2610 ") + r.name, tags=("on",) if r.on else ())
+
+    def toggle(self, iid):
+        if iid in self.rows:
+            self.rows[iid].on = not self.rows[iid].on
+            self.show(iid)
+            self.add_up()
+
+    def clear(self):
+        for iid, r in self.rows.items():
+            r.on = False
+            self.show(iid)
+        for v in self.more:
+            v.set("")
+
+    def extra(self):
+        return [min(50, int(v.get())) if v.get().strip().isdigit() else 0 for v in self.more]
+
+    def add_up(self):
+        on = [r for r in self.rows.values() if r.on]
+        ac, ab = self.extra()
+        said = self.DB.words(ac + sum(r.ac for r in on), ab + sum(r.ab for r in on))
+        self.sum.configure(text=f"Together: {said}" if said else "Nothing on the enemy yet.")
+
+    def save(self):
+        self.DB.save(self.app.build, {r.name: r.who for r in self.rows.values() if r.on}, *self.extra())
+        self.destroy()
+        self.app.mark_dirty()
+        if self.done:
+            self.done()
 
 
 class RaiseNumber(Dialog):
