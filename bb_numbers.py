@@ -2120,6 +2120,12 @@ class Geared(Numbers):
             lurk.append((10 * own, "Self-Concealment"))
         return max([(it.concealment, it.name or it.slot) for it in self.gear.all_items()] + lurk + [(0, "")])
 
+    def ranged_concealment(self):
+        """Concealment against ranged attacks: some only works there (Empty Body, the Elementalist's Air path)."""
+        only = [(int(m.group(1)), it.name or it.slot) for it in self.gear.all_items() for x in it.notes
+                for m in [re.match(r"(\d+)% concealment vs ranged attacks", x)] if m]
+        return max(only + [self.concealment()])
+
     def feat_resistances(self):
         """Energy resistance from feats: Resist X Energy +5 (the Favored Soul's free ones at 4 / 8 / 12 / 16 / 20),
         Epic Energy Resistance +10 a tier (game text); the epic one supersedes, they don't stack (wiki)."""

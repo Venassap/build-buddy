@@ -3,6 +3,7 @@ to know 'Crits for 200!'").
 
     weapons(build, numbers)            -> [Weapon]: each weapon's average hit and critical
     per_round(build, numbers, ac, ...) -> Round: every attack's chance to hit and to crit, and the damage a round
+    Taken(numbers, ab)                 -> how often an enemy with that AB hits you
 
 What multiplies on a critical (combat logs in "Build tests for Claude", 2026-11-25 to 27):
 - The weapon's dice, Str, enhancement and every other flat bonus: Cavalry Hammer x3 hit for 14 to 19 and crit for 53
@@ -55,14 +56,14 @@ def always(text, name):
 class Weapon:
     """A weapon's damage with the lines that count: hit and crit are exact averages."""
 
-    def __init__(self, n, slot, wa, picked, sneak=False):
+    def __init__(self, n, slot, wa, picked, sneak=False, also=()):
         self.n, self.slot, self.wa, self.name = n, slot, wa, wa["weapon"]
         item = "Main hand" if slot == "Other end" else slot
         vs = [] if slot == "Unarmed" else list(n.gear.items[item].vs)         # the gloves' are in extra already
         texts = list(wa["extra"]) + [f"Critical {wa['crit']}"] + vs + list(wa["notes"])
         found = N.damage_lines(texts)
         if picked is None:
-            self.lines = [d for x, d in zip(texts, found) if d and (always(x, d[1]) or sneak and is_sneak(d[1]))]
+            self.lines = [d for x, d in zip(texts, found) if d and (always(x, d[1]) or sneak and is_sneak(d[1]) or d[1] in also)]
         else:
             self.lines = [d for d in found if d and d[1] in picked]
         self.sneaks = any(d and is_sneak(d[1]) for d in found)
@@ -99,7 +100,8 @@ def slots(n):
 
 def weapons(build, n, ticks=True, sneak=False):
     """[Weapon] for the weapons held, or your fists. ticks: count the lines ticked on the Numbers tab. False: every line that always
-    counts. "auto": the ticks when there are any, else every line that always counts. sneak: sneak attack too, without its tick."""
+    counts. "auto": the ticks when there are any, else every line that always counts. "both": every line that always counts, and the
+    ticked ones. sneak: sneak attack too, without its tick."""
     out = []
     held = [(key, n.weapon_attack(slot, double_offhand=double)) for key, slot, double in slots(n)]
     if not any(wa for _, wa in held):
@@ -107,7 +109,8 @@ def weapons(build, n, ticks=True, sneak=False):
     for key, wa in held:
         if wa:
             picked = list(((build.overrides or {}).get("damage_picks") or {}).get(key) or [])
-            out.append(Weapon(n, key, wa, None if ticks is False or (ticks == "auto" and not picked) else picked, sneak))
+            out.append(Weapon(n, key, wa, None if ticks in (False, "both") or (ticks == "auto" and not picked) else picked, sneak,
+                              picked if ticks == "both" else ()))
     return out
 
 
@@ -265,14 +268,79 @@ def unarmed(out, n, ac, less, extras, w, through=1.0):
         out.notes.append(SINGLE_NOTE)
 
 
-def best_rounds(build, n, acs, sneak=False, conceal=0):
+def best_rounds(build, n, acs, sneak=False, conceal=0, ticks=False):
     """Average damage a round against each AC, with every line that always counts, and Rapid Shot and Flurry of Blows only where
-    they add damage. sneak: every hit is a sneak attack. conceal: the target's concealment. None when the damage isn't known (some shapes)."""
-    held, have = weapons(build, n, ticks=False, sneak=sneak), list(modes(n))
+    they add damage. sneak: every hit is a sneak attack. conceal: the target's concealment. ticks: as in weapons(). None when the damage isn't known (some shapes)."""
+    held, have = weapons(build, n, ticks=ticks, sneak=sneak), list(modes(n))
     ways = [[m for i, m in enumerate(have) if k >> i & 1] for k in range(1 << len(have))]
     if not per_round(build, n, acs[0], held=held).damage_known:
         return None
     return [max(per_round(build, n, ac, on, held, conceal).total for on in ways) for ac in acs]
+
+
+# ---------------------------------------------------------------- how often you're hit (the user, 2027-01-02)
+TAKEN_NOT_COUNTED = ("Not counted: AC you lose while flat-footed or AC that only works against some enemies, parrying, Deflect Arrows, "
+                     "and what a critical or damage reduction does to the damage.")
+
+
+class Taken:
+    """An enemy's attacks on you, each 5 AB lower than the last. rows: [(AB, chance to hit, chance with Blind-Fight)]."""
+
+    def __init__(self, n, ab, attacks=4):
+        self.ab, self.ac = ab, n.ac()[0]
+        self.conceal, self.source = n.concealment()
+        self.ranged, self.ranged_source = n.ranged_concealment()
+        self.dodges = n.has("Epic Dodge")                  # feat text: "avoids the first attack each round"
+        self.rows = [(ab - 5 * i, *self.chance(ab - 5 * i, self.conceal)) for i in range(attacks)]
+
+    def chance(self, ab, conceal):
+        """(the chance that one attack hits you, the same with Blind-Fight)"""
+        hit, lost = chances(ab, self.ac, 21)[0], conceal / 100
+        return hit * (1 - lost), hit * (1 - lost * lost)
+
+    def average(self, blind=False):
+        """Hits a round. Epic Dodge avoids the first attack that would hit."""
+        every, none = 0, 1
+        for row in self.rows:
+            every, none = every + row[1 + blind], none * (1 - row[1 + blind])
+        return every - (1 - none if self.dodges else 0)
+
+    @property
+    def first(self):
+        return percent(self.rows[0][1])
+
+    def lines(self):
+        """What decides it, in words."""
+        out = [f"Your AC is {self.ac}." + (f" An enemy with AB {self.ac - 20} or less only hits you on a 20." if self.ac > 20 else "")]
+        if self.conceal:
+            out.append(f"Your {self.conceal}% concealment ({self.source}) stops {percent(self.conceal / 100)} of all attacks, or "
+                       f"{percent((self.conceal / 100) ** 2)} if the enemy has Blind-Fight.")
+        else:
+            out.append("You have no concealment. Improved Invisibility or Displacement (50%) would halve these, for enemies without Blind-Fight.")
+        if self.ranged > self.conceal:
+            plain, blind = self.chance(self.ab, self.ranged)
+            out.append(f"Against ranged attacks it's {self.ranged}% ({self.ranged_source}): their first one hits {percent(plain)}, or "
+                       f"{percent(blind)} with Blind-Fight. {BLIND_FIGHT_RANGED}")
+        if self.dodges:
+            out.append("Epic Dodge: you avoid the first attack that would hit you each round. It's counted in the hits a round.")
+        return out
+
+    def round_text(self):
+        plain, blind = self.average(), self.average(True)
+        return f"About {plain:.1f} of {len(self.rows)} attacks hit you each round" + \
+            (f", or {blind:.1f} if the enemy has Blind-Fight" if self.conceal else "") + "."
+
+
+def enemy_ab(build):
+    """The enemy's AB the player last chose, or None."""
+    return (build.overrides or {}).get("enemy_ab")
+
+
+def save_enemy_ab(build, ab):
+    if ab:
+        build.overrides["enemy_ab"] = int(ab)
+    else:
+        build.overrides.pop("enemy_ab", None)
 
 
 def setup(build):

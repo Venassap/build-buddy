@@ -1218,6 +1218,69 @@ class DamageRound(Dialog):
         self.app.mark_dirty()
 
 
+class EnemyHits(Dialog):
+    """How often an enemy hits you, by their AB (the user, 2027-01-02). The maths is damage.Taken."""
+
+    def __init__(self, app, numbers):
+        import damage as DM
+        super().__init__(app, "How often you're hit", "720x400")
+        self.DM, self.n = DM, numbers
+        top = tk.Frame(self, bg=PANEL)
+        top.pack(fill="x", padx=14, pady=(12, 4))
+        app.label(top, "Enemy's AB").pack(side="left")
+        self.ab = tk.StringVar(value=str(DM.enemy_ab(app.build) or 50))
+        e = tk.Entry(top, textvariable=self.ab, width=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font, justify="center")
+        e.pack(side="left", padx=8, ipady=2)
+        e.focus_set()
+        e.select_range(0, "end")
+        e.bind("<Return>", lambda ev: self.save())
+        app.info(top, "An enemy hits when a d20 roll plus their AB reaches your AC. A 1 always misses and a 20 always hits. Each of their "
+                      "attacks in a round is 5 AB lower than the last.\n\nConcealment is a separate roll on every attack, even a 20. "
+                      "An enemy with Blind-Fight gets a second try at it.\n\n" + DM.TAKEN_NOT_COUNTED).pack(side="left", padx=8)
+        self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(680))
+        self.head.pack(fill="x", padx=14, pady=(6, 6))
+        bar = tk.Frame(self, bg=PANEL)
+        bar.pack(fill="x", padx=14, pady=10)
+        app.button(bar, "Save with the build", self.save).pack(side="left")
+        app.label(bar, "Shows it on the Numbers tab.", DIM, app.small).pack(side="left", padx=8)
+        app.button(bar, "Close", self.destroy).pack(side="right")
+        self.notes = app.label(self, "", TEXT, app.small, anchor="nw", justify="left", wraplength=S(680))
+        self.notes.pack(fill="x", padx=14, pady=(8, 0))
+        self.keep_at_bottom(bar, self.notes)
+        self.tree = ttk.Treeview(self, columns=("ab", "hit", "blind"), show="tree headings", selectmode="none", height=4)
+        for c, t, w in (("#0", "Their attack", 160), ("ab", "AB", 70), ("hit", "Hits you", 110), ("blind", "Hits you, with Blind-Fight", 240)):
+            self.tree.heading(c, text=t, anchor="w")
+            self.tree.column(c, width=S(w), anchor="w", stretch=c == "#0")
+        self.tree.pack(fill="both", expand=True, padx=14)
+        self.ab.trace_add("write", lambda *a: self.draw())
+        self.draw()
+
+    def enemy(self):
+        t = self.ab.get().strip().lstrip("+")
+        return int(t) if t.isdigit() and 0 < int(t) < 1000 else None
+
+    def draw(self):
+        DM, ab = self.DM, self.enemy()
+        self.tree.delete(*self.tree.get_children())
+        if ab is None:
+            self.head.configure(text="Type the enemy's AB: a whole number, like 50.")
+            self.notes.configure(text="")
+            return
+        hits = DM.Taken(self.n, ab)
+        self.head.configure(text=hits.round_text())
+        for name, row in zip(("First", "Second", "Third", "Fourth"), hits.rows):
+            self.tree.insert("", "end", text=name, values=(f"{row[0]:+d}", DM.percent(row[1]), DM.percent(row[2])))
+        self.notes.configure(text="\n".join(hits.lines()))
+
+    def save(self):
+        ab = self.enemy()
+        if ab is None:
+            return
+        self.DM.save_enemy_ab(self.app.build, ab)
+        self.destroy()
+        self.app.mark_dirty()
+
+
 class RaiseNumber(Dialog):
     """"What could raise this?" (the user's idea, 2026-12-18): every legal change goals.py finds that raises AB, AC or a
     save, with what it costs. The search runs in the background; "Try it" applies one as an undoable change."""
@@ -1230,7 +1293,7 @@ class RaiseNumber(Dialog):
         top = tk.Frame(self, bg=PANEL)
         top.pack(fill="x", padx=14, pady=(12, 4))
         app.label(top, "Raise").pack(side="left")
-        self.keys = {GO.NAMES[k][0].upper() + GO.NAMES[k][1:]: k for k in GO.METRICS}
+        self.keys = {GO.NAMES[k][0].upper() + GO.NAMES[k][1:]: k for k in GO.RAISES}
         self.which = tk.StringVar(value=next(t for t, k in self.keys.items() if k == key))
         cb = ttk.Combobox(top, textvariable=self.which, state="readonly", width=22, values=list(self.keys))
         cb.pack(side="left", padx=8)
@@ -1247,6 +1310,20 @@ class RaiseNumber(Dialog):
                       "Each gain is for that change alone, on top of the build as it is now. They don't all add up: "
                       "many buffs don't stack with each other, and two feats can want the same slot.\n\n"
                       + GO.NOT_COVERED).pack(side="left", padx=4)
+        import damage as DM
+        self.DM, self.target = DM, tk.Frame(self, bg=PANEL)          # only for damage per round
+        app.label(self.target, "Target's AC").pack(side="left")
+        self.ac = tk.StringVar(value=str(DM.setup(app.build)[0] or GO.DEFAULT_AC))
+        e = tk.Entry(self.target, textvariable=self.ac, width=6, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", font=app.font, justify="center")
+        e.pack(side="left", padx=8, ipady=2)
+        app.label(self.target, "Concealment").pack(side="left")
+        self.levels = {t: c for c, t in DM.CONCEALMENT}
+        self.conceal = tk.StringVar(value=dict(DM.CONCEALMENT).get(DM.target_concealment(app.build), DM.CONCEALMENT[0][1]))
+        cc = ttk.Combobox(self.target, textvariable=self.conceal, state="readonly", width=38, values=list(self.levels), font=app.small)
+        cc.pack(side="left", padx=8)
+        cc.bind("<<ComboboxSelected>>", lambda ev: self.search())
+        app.button(self.target, "Search", self.search).pack(side="left")
+        e.bind("<Return>", lambda ev: self.search())
         self.head = app.label(self, "", TEXT, app.bold, anchor="w", justify="left", wraplength=S(860))
         self.head.pack(fill="x", padx=14, pady=(4, 0))
         self.sub = app.label(self, "", DIM, app.small, anchor="w", justify="left", wraplength=S(860))
@@ -1290,6 +1367,13 @@ class RaiseNumber(Dialog):
         key = self.keys[self.which.get()]
         build = GO.clone(self.app.build)               # the search never touches the build on screen
         full, data = self.full.get(), self.app.data
+        self.target.pack_forget()
+        if key == "DPR":
+            self.target.pack(fill="x", padx=14, pady=4, before=self.head)
+            ac = self.ac.get().strip()
+            if not ac.isdigit() or not 0 < int(ac) < 1000:
+                self.ac.set(str(GO.DEFAULT_AC))
+            self.DM.save_setup(build, int(self.ac.get()), [], self.levels[self.conceal.get()])
         self.options = {}
         self.tree.delete(*self.tree.get_children())
         self.try_btn.configure(state="disabled")
@@ -1341,6 +1425,12 @@ class RaiseNumber(Dialog):
         if key in ("AC", "ACx") and not (self.app.build.gear.get("Armour") or {}).get("text") and \
                 not (self.app.build.gear.get("Armour") or {}).get("base"):
             said.append("no armour on the Gear tab: armour limits how much Dex counts")
+        if key == "DPR":
+            said.append(GO.DPR_COUNTS)
+            if not self.levels[self.conceal.get()]:
+                said.append(GO.TRY_CONCEALMENT)
+            if not now and not options:
+                said.append("this shape's damage isn't covered yet")
         self.sub.configure(text=". ".join(x[0].upper() + x[1:] for x in said) + ".")
         for g in GO.GROUPS:
             mine = [o for o in options if o.group == g]
@@ -1348,7 +1438,7 @@ class RaiseNumber(Dialog):
                 continue
             top = self.tree.insert("", "end", text=f"{g} ({len(mine)})", open=True, tags=("group",))
             for o in mine:
-                iid = self.tree.insert(top, "end", text=o.title, values=(f"{o.gain:+d}", o.cost, o.others_text()),
+                iid = self.tree.insert(top, "end", text=o.title, values=(f"{o.gain:+g}", o.cost, o.others_text()),
                                        tags=("enough",) if 0 < short <= o.gain else ())
                 self.options[iid] = o
         if not options and now:
@@ -1363,7 +1453,7 @@ class RaiseNumber(Dialog):
         self.try_btn.configure(state="normal" if o else "disabled")
         if not o:
             return
-        lines = [f"{o.gain:+d}  {o.title}", f"Takes: {o.cost}." ]
+        lines = [f"{o.gain:+g}  {o.title}", f"Takes: {o.cost}." ]
         if o.others:
             lines.append(f"Also changes: {o.others_text()}.")
         if o.notes:

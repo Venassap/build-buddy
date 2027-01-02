@@ -14,6 +14,7 @@ import re
 
 import bb_numbers as N
 import buffs as BF
+import damage as DM
 import gear as G
 import rules as R
 import spells as SP
@@ -24,6 +25,15 @@ NAMES = {"AB": "attack bonus (AB)", "AC": "armour class (AC)", "ACx": "AC in Exp
          "WillS": "Will vs spells", "HP": "hit points (HP)"}
 SHORT = {"AB": "AB", "AC": "AC", "ACx": "AC in Expertise", "Fort": "Fort", "Ref": "Ref", "Will": "Will",
          "FortS": "Fort vs spells", "RefS": "Ref vs spells", "WillS": "Will vs spells", "HP": "HP"}
+# damage per round (the user, 2027-01-02) can be raised, but isn't a goal: it depends on the target's AC and concealment
+RAISES = METRICS + ("DPR",)
+NAMES["DPR"] = SHORT["DPR"] = "damage per round"
+DEFAULT_AC = 50                   # the target's AC when none is saved with the build
+DPR_COUNTS = "It counts every damage line that always applies, and the ones you've ticked on the Numbers tab, like sneak attack"
+TRY_CONCEALMENT = "Many opponents have 50% concealment: set it to see what Blind-Fight is worth"
+# never suggested as the feat to give up: no number shows its worth unless the target's concealment is set, and everyone needs it
+# for harder content and PvP (the user, 2027-01-02)
+KEEP = ("Blind-Fight",)
 SHOWN = ("AB", "AC", "Fort", "Ref", "Will", "HP")       # the side effects an option mentions
 GROUPS = ("Feats", "Abilities and Gifts", "Skills", "Classes", "Buffs", "Buffs from items or friends")
 NOT_COVERED = ("Not covered: better weapons, armour or jewellery than you wear; bonuses that only count against some "
@@ -72,10 +82,10 @@ class Option:
         self.notes = list(notes)
 
     def others_text(self):
-        return ", ".join(f"{k} {v:+d}" for k, v in self.others.items())
+        return ", ".join(f"{k} {v:+g}" for k, v in self.others.items())
 
     def __repr__(self):
-        return f"{self.gain:+d} {self.title} [{self.cost}] {self.others_text()} {' '.join(self.notes)}".rstrip()
+        return f"{self.gain:+g} {self.title} [{self.cost}] {self.others_text()} {' '.join(self.notes)}".rstrip()
 
 
 def clone(b):
@@ -143,6 +153,9 @@ def _measure(p, level, key):
         st = dict(p.b.buffs or {})
         st["active"] = list(st.get("active") or []) + ([mode] if mode else [])
         out["ACx"] = N.Buffed(p, level, state=st).ac()[0]
+    if key == "DPR":
+        found = DM.best_rounds(p.b, n, [DM.setup(p.b)[0] or DEFAULT_AC], conceal=DM.target_concealment(p.b), ticks="both")
+        out["DPR"] = round(found[0], 1) if found else 0
     if isinstance(key, Together):
         out[key] = key.score(out)
     return out
@@ -152,7 +165,7 @@ def prepare(data, build, key, full12):
     """(the copy to measure, the weapon assumed or None): a plain weapon for AB when the Gear tab has none, and every
     ability at its +12 cap when asked (the user: "Assume +12 ability scores from buffs/gear")."""
     b = clone(build)
-    weapon = assumed_weapon(data, build) if key == "AB" or "AB" in getattr(key, "goals", ()) else None
+    weapon = assumed_weapon(data, build) if key in ("AB", "DPR") or "AB" in getattr(key, "goals", ()) else None
     if weapon:
         b.gear["Main hand"] = {"name": "", "base": weapon, "text": ""}
     if full12:
@@ -269,7 +282,7 @@ class Search:
                         b.buffs = was
         shown = [k for k in METRICS if k in SHOWN or k in getattr(self.key, "goals", ())]
         others = {k: m[k] - self.base[k] for k in shown if k != self.key and m[k] != self.base[k]}
-        return m[self.key] - self.base[self.key], others, ticked
+        return round(m[self.key] - self.base[self.key], 1), others, ticked
 
     def done(self, b):
         """The copy to apply: without the weapon and the +12s that were only assumed."""
@@ -330,7 +343,7 @@ class Search:
                         if not p.slot_allows(kind, cid, chain[i], lv)[0]:
                             continue
                         was = b.levels[lv - 1]["feats"].get(k)
-                        if was in chain:
+                        if was in chain or (was is not None and self.d.feat_name(was) in KEEP):
                             continue
                         if [w for w in p.check_feat(chain[i], lv, p.owned_for_pick(lv, k)) if not w.startswith("~")]:
                             continue

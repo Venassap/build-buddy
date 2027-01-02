@@ -743,7 +743,10 @@ breaks Divine Might and Divine Shield too.</p></div></div>""", version))
         "Your ticks are saved with the build."]) + """
 <p><b>Damage per round</b>, under your attacks: click <b>Set AC</b> or <b>Set concealment</b>. Concealment starts at 0%;
 many opponents have 50%, from Improved Invisibility. You see each attack's
-chance to hit and crit, and your average damage a round. It works for fists too.</p>
+chance to hit and crit, and your average damage a round. It works for fists too. <b>Raise it</b> finds
+what would add the most damage.</p>
+<p><b>How often you're hit</b>, under Armour class: type an enemy's AB to see how often their attacks land,
+with your AC and concealment, and with or without Blind-Fight on their side.</p>
 <div class="tip"><b>Gear and buffs</b> count only when you've filled them in (Gear and Buffs tabs). The
 numbers below Attack go on: unarmed attacks, Armour class, saves, and spell and ability DCs.</div>
 </div></div>""", version))

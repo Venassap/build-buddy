@@ -434,6 +434,7 @@ class Phone:
         ac, parts, notes = n.ac()
         chips.append(["AC", ac])
         block("Armour class", f"{ac}" + (f" (naked {n0.ac()[0]})" if more else ""), parts, notes, raises="AC")
+        blocks.append(self._hits(n))
         chips.append(["Fort / Ref / Will", " / ".join(str(x[1]) for x in n.saves())])
         for name, total, parts in n.saves():
             block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])
@@ -467,7 +468,7 @@ class Phone:
         (ac, on), conceal = DM.setup(self.b), DM.target_concealment(self.b)
         rd = {"ac": ac, "conceal": conceal, "levels": DM.CONCEALMENT, "blind": DM.about_concealment(n, conceal) if ac else "",
               "modes": [{"name": m, "less": v, "on": m in on} for m, v in DM.modes(n).items()], "attacks": []}
-        out = {"title": "Damage per round", "total": "", "parts": [], "notes": [], "round": rd}
+        out = {"title": "Damage per round", "total": "", "parts": [], "notes": [], "round": rd, "raises": "DPR"}
         if ac:
             r = DM.per_round(self.b, n, ac, on, conceal=conceal)
             out["total"] = (f"about {int(r.total)} " if r.damage_known else "") + DM.against(ac, conceal)
@@ -475,6 +476,20 @@ class Phone:
                               f"{a.average:.1f}" if r.damage_known else ""] for a in r.attacks]
             out["notes"] = list(r.notes)
         return out
+
+    def _hits(self, n):
+        """How often an enemy hits you, as the desktop's EnemyHits."""
+        ab = DM.enemy_ab(self.b)
+        out = {"title": "How often you're hit", "total": "", "parts": [], "notes": [], "foe": {"ab": ab, "rows": []}}
+        if ab:
+            hits = DM.Taken(n, ab)
+            out["total"] = f"{hits.first} of first attacks at AB {ab}"
+            out["notes"] = [hits.round_text()] + hits.lines() + [DM.TAKEN_NOT_COUNTED]
+            out["foe"]["rows"] = [[f"{a:+d}", DM.percent(x), DM.percent(y)] for a, x, y in hits.rows]
+        return out
+
+    def do_enemy_ab(self, ab):
+        DM.save_enemy_ab(self.b, max(0, min(200, int(ab or 0))))
 
     def do_pick_damage(self, key, name):
         picks = dict(self.b.overrides.get("damage_picks") or {})
@@ -523,6 +538,8 @@ class Phone:
         return {"full": full, "weapon": weapon, "ready": bool(now),
                 "rows": [{"key": k, "name": GO.NAMES[k][0].upper() + GO.NAMES[k][1:], "goal": goals.get(k), "now": now.get(k)}
                          for k in GO.METRICS],
+                "raises": [[k, GO.NAMES[k][0].upper() + GO.NAMES[k][1:]] for k in GO.RAISES],
+                "ac": DM.setup(self.b)[0] or GO.DEFAULT_AC, "conceal": DM.target_concealment(self.b), "levels": DM.CONCEALMENT,
                 "uses": [[k, text, on] for k, text, on, _ in GO.USES], "not_covered": GO.NOT_COVERED}
 
     def do_goals(self, goals, full):
@@ -537,15 +554,21 @@ class Phone:
         return {"title": o.title, "gain": o.gain, "cost": o.cost[0].upper() + o.cost[1:], "others": o.others_text(),
                 "notes": "; ".join(o.notes)}
 
-    def raising(self, key, full):
-        """"What could raise this?": {"now", "goal", "about", "groups": [[name, [option]]]}. Each option's "i" is for found()."""
-        if key not in GO.METRICS:
+    def raising(self, key, full, ac=None, conceal=0):
+        """"What could raise this?": {"now", "goal", "about", "groups": [[name, [option]]]}. Each option's "i" is for found().
+        ac, conceal: the target, for damage per round."""
+        if key not in GO.RAISES:
             raise ValueError(key)
-        options, now, weapon = GO.raise_options(self.d, self.b, key, self.say, None, bool(full))
+        b = GO.clone(self.b)
+        if key == "DPR":
+            DM.save_setup(b, max(1, min(200, int(ac or GO.DEFAULT_AC))), [], max(0, min(100, int(conceal or 0))))
+        options, now, weapon = GO.raise_options(self.d, b, key, self.say, None, bool(full))
         self._found = [o.build for o in options]
         goal = GO.targets(self.b)[0].get(key)
         armour = self.b.gear.get("Armour") or {}
-        about = self._footing(full, weapon if key == "AB" else None)
+        about = self._footing(full, weapon if key in ("AB", "DPR") else None)
+        if key == "DPR":
+            about += f" {GO.DPR_COUNTS}." + ("" if DM.target_concealment(b) else f" {GO.TRY_CONCEALMENT}.") + ("" if now or options else " This shape's damage isn't covered yet.")
         if key in ("AC", "ACx") and not armour.get("text") and not armour.get("base"):
             about += " No armour on the Gear tab: armour limits how much Dex counts."
         groups = []

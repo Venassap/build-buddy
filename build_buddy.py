@@ -26,7 +26,7 @@ import spells as SP
 import screens as SC
 import shortcuts
 import damage as DM
-from dialogs import (About, Companions, DamageRound, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, ClassColour, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
+from dialogs import (About, Companions, DamageRound, EnemyHits, ReachGoals, ShoppingList, LevelGuide, ShareText, ExportSheet, Compare, NameBox, FixPreview, Goals, RaiseNumber, ChoicePicker, ClassColour, BloodlinePicker, ARELITH_SKILL_USES, SteedPicker, FeatPicker, DeityPicker, Enchanter, AssemblyTemplate, RecipePicker, CustomBuff, AddProperty, CompendiumPicker)
 
 import bb_style as ST
 import themes
@@ -2368,6 +2368,17 @@ class App:
             for text, at in ((f"Target's AC: {ac}" if ac else "Set AC\u2026", False),
                              (f"Concealment: {conceal}%" if ac else "Set concealment\u2026", True)):
                 t.window_create("end", window=self.button(t, text, lambda at=at: DamageRound(self, n, at)), padx=3)
+            t.window_create("end", window=self.button(t, "Raise it\u2026", lambda: RaiseNumber(self, "DPR")), padx=3)
+            t.insert("end", "\n\n")
+        def hit_block(n):
+            """How often an enemy hits you, at the AB typed in the window."""
+            ab = DM.enemy_ab(self.build)
+            begin("How often you're hit")
+            t.insert("end", "How often you're hit" + ("\t" if simple else "  "), "big")
+            if ab:
+                t.insert("end", DM.Taken(n, ab).first + "  ", "big")
+            t.window_create("end", window=self.button(t, f"Enemy's AB: {ab}" if ab else "Set enemy's AB\u2026", lambda: EnemyHits(self, n)), padx=3)
+            t.insert("end", "   of first attacks" if ab and not simple else "", "dim")
             t.insert("end", "\n\n")
         goals, full12 = GO.targets(self.build)
         if goals:
@@ -2428,6 +2439,7 @@ class App:
         ac, ac_parts, ac_notes = n.ac()
         summary.append(("AC", str(ac), t.index("end-1c")))
         block("Armour class" + (f"   (naked {n0.ac()[0]})" if geared else " (naked)"), ac, ac_parts, ac_notes, "AC")
+        hit_block(n if geared else N.Geared(p, lv))
         summary.append(("Fort/Ref/Will", "/".join(str(x[1]) for x in n.saves()), t.index("end-1c")))
         for name, total, parts in n.saves():
             block(name, total, parts, raises={"F": "Fort", "R": "Ref", "W": "Will"}[name[0]])

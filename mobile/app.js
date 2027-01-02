@@ -1092,9 +1092,10 @@ function block(b) {
       h("small", {}, "What could raise this?")), "›")));
   if (b.damage) inside.push(damage(b.damage));
   if (b.round) inside.push(round(b.round));
+  if (b.foe) inside.unshift(foe(b.foe));
   if (b.raises) inside.push(h("button", { class: "link", onclick: () => run(() => openRaise(b.raises)) }, "What could raise this?"));
   if (b.choice) inside.push(h("button", { class: "link", onclick: () => run(() => choose(b.choice)) }, b.choice_text));
-  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "set AC and concealment") : ""),
+  return h("details", { open: opened.has(b.title), ontoggle: remember(b.title) }, h("summary", {}, h("b", {}, b.title), b.total || (b.round ? h("span", { class: "info" }, "set AC and concealment") : b.foe ? h("span", { class: "info" }, "set the enemy's AB") : ""),
     b.damage && h("small", {}, `${b.damage.dice}, ${b.damage.average}`)), h("div", {}, inside));
 }
 const damage = d => [h("h2", {}, "Damage " + d.dice), h("p", { class: "small" }, d.average), d.parts.map(part),
@@ -1116,6 +1117,10 @@ function round(r) {
     r.attacks.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Attack", "AB", "Hits", "Crits", "Average"].map(x => h("th", {}, x))),
       r.attacks.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 }
+const foe = f => [h("label", { class: "field" }, h("span", {}, "Enemy's AB"),
+  h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: f.ab ?? "", placeholder: "such as 50", onchange: e => edit("enemy_ab", +e.target.value || null) })),
+  f.rows.length > 0 && h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Their AB", "Hits you", "With Blind-Fight"].map(x => h("th", {}, x))),
+    f.rows.map(a => h("tr", {}, a.map(x => h("td", {}, x))))))];
 const choose = what => sheet(async () => ({ title: "Choose", body: (await ask("choice", what)).map(f => select(f.label, f.value, f.options, v => edit("choice", f.key, v))),
   foot: [h("button", { class: "main", onclick: back }, "Done")] }));
 
@@ -1231,12 +1236,15 @@ function planLines(p) {
 }
 
 async function openRaise(key) {
-  const g = await ask("goals"), names = g.rows.map(r => [r.key, r.name]);
+  const g = await ask("goals"), names = g.raises;
   const full = h("input", { type: "checkbox", onchange: () => find() });
+  const ac = h("input", { type: "number", inputmode: "numeric", min: 1, max: 200, value: g.ac, onchange: () => find() });
+  let conceal = g.conceal;
+  const target = h("div", {}, h("label", { class: "field" }, h("span", {}, "Target's AC"), ac), select("Target's concealment", conceal, g.levels, v => { conceal = +v; find(); }));
   full.checked = g.full;
   const which = select("Raise", key, names, v => { key = v; find(); });
-  const go = await searchSheet("What could raise this?", [which, h("label", { class: "tick" }, full, "Assume +12 to every ability from gear and buffs")], null);
-  const find = () => go(r => raiseLines(r, g.not_covered), "raising", key, full.checked);
+  const go = await searchSheet("What could raise this?", [which, target, h("label", { class: "tick" }, full, "Assume +12 to every ability from gear and buffs")], null);
+  const find = () => { target.hidden = key !== "DPR"; return go(r => raiseLines(r, g.not_covered), "raising", key, full.checked, +ac.value || null, conceal); };
   find();
 }
 function raiseLines(r, not) {

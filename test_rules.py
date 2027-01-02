@@ -5509,6 +5509,44 @@ check("...the damage graph counts it, by each build's own Blind-Fight, and alway
       (DM.best_rounds(_gs.b, _gs.armed, _g50["acs"], conceal=50), 50, 0))
 check("...and says who has Blind-Fight", [CO.blind_fight(x, y).split(",")[0] for x in (_by, _bn) for y in (_by, _bn)],
       ["Both have Blind-Fight", "Yours has Blind-Fight", "The other one has Blind-Fight", "Neither has Blind-Fight"])
+# how often you're hit (damage.Taken)
+class _Def:
+    """A build with this AC, concealment and maybe Epic Dodge."""
+    def __init__(self, ac, conceal=0, ranged=0, dodge=False): self._x = ac, conceal, ranged, dodge
+    def ac(self): return self._x[0], [], []
+    def concealment(self): return self._x[1], "Displacement"
+    def ranged_concealment(self): return max((self._x[2], "Empty Body"), self.concealment())
+    def has(self, f): return f == "Epic Dodge" and self._x[3]
+_t0, _t50, _td = DM.Taken(_Def(55), 50), DM.Taken(_Def(55, 50), 50), DM.Taken(_Def(55, 0, 80, True), 50)
+check("AB 50 against AC 55 hits 80%, 55%, 30% and 5% of the time", [round(x[1], 4) for x in _t0.rows], [0.8, 0.55, 0.3, 0.05])
+check("...half of that against 50% concealment, three quarters with Blind-Fight", [tuple(round(y, 4) for y in x[1:]) for x in _t50.rows[:2]], [(0.4, 0.6), (0.275, 0.4125)])
+check("...Epic Dodge takes the first hit of the round away", (round(_t0.average(), 3), round(_td.average(), 3)), (1.7, 0.76))
+check("...says which AB only hits on a 20, and ranged concealment when there's more of it", (DM.chances(35, 55, 21)[0], DM.chances(36, 55, 21)[0], "AB 35 or less" in _t0.lines()[0],
+      [any("ranged attacks it's 80%" in x for x in t.lines()) for t in (_t50, _td)]), (0.05, 0.1, True, [False, True]))
+_eb = CO.GO.clone(_ga)
+DM.save_enemy_ab(_eb, 50)
+check("...the enemy's AB is saved with the build, and Compare shows it then", (DM.enemy_ab(R.Build.from_json(_eb.to_json())), DM.enemy_ab(_ga),
+      [any("first attack hits you" in r.label for _, rs in CO.rows(D, x, _gb, "gear") for r in rs) for x in (_eb, _ga)]), (50, None, [True, False]))
+check("Concealment that only works against ranged attacks is read from buffs", (_inv.concealment()[0], _inv.ranged_concealment()[0]), (0, 50))
+# "What could raise my damage?" (goals.py's DPR)
+def _dpr(conceal):
+    b = CO.GO.clone(_ga)
+    for lv in b.levels:
+        lv["feats"] = {k: v for k, v in lv["feats"].items() if D.feat_name(v) != "Blind-Fight"}
+    DM.save_setup(b, 40, [], conceal)
+    s = CO.GO.Search(D, b, "DPR")
+    c = CO.GO.clone(s.start)
+    c.levels[29]["feats"]["try"] = D.feat_by_name["Blind-Fight"]["id"]
+    return s.base["DPR"], s.gain(c)[0]
+(_d0, _g0b), (_d5, _g5b) = _dpr(0), _dpr(50)
+check("Raise damage: Blind-Fight adds half as much again against 50% concealment, nothing against none", (_d0 > 5, _g0b, abs(_d5 * 1.5 - _d5 - _g5b) < 0.2), (True, 0, True))
+_bk = CO.GO.clone(_ga)
+_bk.levels[29]["feats"] = {"general": D.feat_by_name["Blind-Fight"]["id"]}
+_ks = CO.GO.Search(D, _bk, "DPR")
+check("...and it's never the feat to give up", [x for c in ("Epic Prowess", "Toughness", "Iron Will", "Dodge") for _, done in _ks.places([D.feat_by_name[c]["id"]])
+      for x in done if x[2] is not None and D.feat_name(x[2]) == "Blind-Fight"], [])
+check("...damage isn't offered as a goal, because it depends on the target", ("DPR" in CO.GO.METRICS, "DPR" in CO.GO.RAISES), (False, True))
+check("...ticked lines count as well as the ones that always do", (lambda w: {d[1] for d in w("both")[0].lines} >= {d[1] for d in w(False)[0].lines})(lambda t: DM.weapons(_gs.b, _gs.armed, ticks=t)), True)
 check("The graph's lines stand out on every theme's panel (3:1)",
       [n for n, t in THM.THEMES.items() if min(THM.contrast(c, t["PANEL"]) for c in THM.LINES[t["LIGHT"]]) < 3], [])
 # a player's list, forum 2026-03-19 (its hawk's and panther's saves are swapped: Hawk 16 / 25 / 13 fits its Dex and Wis)

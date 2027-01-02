@@ -160,6 +160,9 @@ def rows(data, build_a, build_b, mode="full"):
     for name, f in (("Spell resistance", lambda m: m.spell_resistance()[0]), ("Concealment %", lambda m: m.concealment()[0])):
         if f(na) or f(nb):
             sec.append(_num(name, f(na) or None, f(nb) or None))
+    foe = DM.enemy_ab(a.b)
+    if foe:
+        sec.append(_num(f"AB {foe}: first attack hits you %", *[round(100 * DM.Taken(m, foe).rows[0][1]) for m in (na, nb)]))
     ia, ib = na.immunity_totals(), nb.immunity_totals()
     sec += [_num(f"{t} immunity %", ia.get(t), ib.get(t)) for t in sorted(set(ia) | set(ib))]
     if sec:
