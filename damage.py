@@ -27,12 +27,11 @@ NOT_COUNTED = ("Not counted: the target's damage reduction, resistances and immu
 
 # The target's concealment (the user, 2027-01-02: most opponents have Improved Invisibility on). Combat logs, December 2026: it's
 # rolled on every attack before AC, so natural 20s are lost to it too (1,227 attacks lost, their d20s spread evenly from 1 to 20).
-# Blind-Fight (feat text): "gets to reroll its miss chance percentile one time". The text doesn't say melee only, and ranged
-# attacks aren't tested: BLIND_FIGHT_RANGED says so on screen.
+# Blind-Fight (feat text): "gets to reroll its miss chance percentile one time". It works for ranged attacks too: PGCC test 2027-01-02,
+# a longbow with Blind-Fight against Improved Invisibility (50%) lost 26 of 106 shots (24.5%; the reroll makes it 25%).
 # It starts at 0 everywhere (the user, 2027-01-02): a new player who sees low numbers would think the build is broken.
 CONCEALMENT = ((0, "0% (none)"), (10, "10% (Ghostly Visage)"), (20, "20%"), (25, "25% (Ethereal Visage)"), (30, "30% (Blur)"), (40, "40%"),
                (50, "50% (Improved Invisibility, Displacement)"), (80, "80% (Empty Body, ranged attacks only)"))
-BLIND_FIGHT_RANGED = "Blind-Fight is counted for ranged attacks too, but that isn't tested in game yet."
 
 
 def is_single(name):
@@ -219,8 +218,6 @@ def per_round(build, n, ac, on=(), held=None, conceal=0):
     if not held or held[0].slot == "Unarmed":
         unarmed(out, n, ac, less, extras, held[0] if held else None, through)
         return out
-    if conceal and n.has("Blind-Fight") and set(held[0].wa.get("groups") or ()) & {"Missile", "Thrown"}:
-        out.notes.append(BLIND_FIGHT_RANGED)
     missed = {}                                            # the chance that every attack of a hand misses
     for w in held:
         wa = w.wa
@@ -320,7 +317,7 @@ class Taken:
         if self.ranged > self.conceal:
             plain, blind = self.chance(self.ab, self.ranged)
             out.append(f"Against ranged attacks it's {self.ranged}% ({self.ranged_source}): their first one hits {percent(plain)}, or "
-                       f"{percent(blind)} with Blind-Fight. {BLIND_FIGHT_RANGED}")
+                       f"{percent(blind)} with Blind-Fight.")
         if self.dodges:
             out.append("Epic Dodge: you avoid the first attack that would hit you each round. It's counted in the hits a round.")
         return out

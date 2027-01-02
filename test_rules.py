@@ -5518,6 +5518,12 @@ check("...the damage graph counts it, by each build's own Blind-Fight, and alway
       (DM.best_rounds(_gs.b, _gs.armed, _g50["acs"], conceal=50), 50, 0))
 check("...and says who has Blind-Fight", [CO.blind_fight(x, y).split(",")[0] for x in (_by, _bn) for y in (_by, _bn)],
       ["Both have Blind-Fight", "Yours has Blind-Fight", "The other one has Blind-Fight", "Neither has Blind-Fight"])
+# PGCC test 2027-01-02: 26 of 106 longbow shots lost to 50% concealment with Blind-Fight, so the reroll works at range
+_lb = CO.GO.clone(_ga)
+_lb.gear = {"Main hand": {"base": "Longbow", "text": ""}}
+_ln = CO.Side(D, _lb, "gear").armed
+_lr = [DM.per_round(_lb, _Bf(_ln, True), 30, conceal=c).attacks[0].hits for c in (0, 50)]
+check("...Blind-Fight rerolls it for a bow too: about 25% lost, as in the PGCC", (round(1 - _lr[1] / _lr[0], 4), abs(26 / 106 - 0.25) < 0.01), (0.25, True))
 # how often you're hit (damage.Taken)
 class _Def:
     """A build with this AC, concealment and maybe Epic Dodge."""
