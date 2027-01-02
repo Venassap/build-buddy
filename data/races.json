@@ -220,7 +220,7 @@
     "ecl": 3,
     "favored": null,
     "feats_table": "RACE_FEAT_HGIANT",
-    "award_tier": "1",
+    "award_tier": "2",
     "award_base": "6",
     "extra_skill_points": "1",
     "extra_feats_l1": "1"
@@ -623,7 +623,7 @@
     "ecl": 3,
     "favored": null,
     "feats_table": "RACE_FEAT_FIRBOL",
-    "award_tier": "1",
+    "award_tier": "2",
     "award_base": "6",
     "extra_skill_points": null,
     "extra_feats_l1": null
@@ -666,7 +666,7 @@
     "ecl": 3,
     "favored": null,
     "feats_table": "RACE_FEAT_HGIANT",
-    "award_tier": "1",
+    "award_tier": "2",
     "award_base": "6",
     "extra_skill_points": "1",
     "extra_feats_l1": "1"
@@ -752,7 +752,7 @@
     "ecl": 3,
     "favored": null,
     "feats_table": "RACE_FEAT_HGIANT",
-    "award_tier": "1",
+    "award_tier": "2",
     "award_base": "6",
     "extra_skill_points": "1",
     "extra_feats_l1": "1"
@@ -938,7 +938,7 @@
     "id": 61,
     "label": "Gnoll",
     "name": "Gnoll",
-    "player": false,
+    "player": true,
     "abilities": {
      "Str": 2,
      "Dex": 0,
@@ -950,8 +950,8 @@
     "ecl": 1,
     "favored": "7",
     "feats_table": "RACE_FEAT_GNOLL",
-    "award_tier": "4",
-    "award_base": "5",
+    "award_tier": null,
+    "award_base": "-1",
     "extra_skill_points": null,
     "extra_feats_l1": null
    },
@@ -1105,7 +1105,7 @@
     "ecl": 1,
     "favored": "83",
     "feats_table": "RACE_FEAT_GHAG",
-    "award_tier": "2",
+    "award_tier": "3",
     "award_base": "4",
     "extra_skill_points": null,
     "extra_feats_l1": null
@@ -1148,7 +1148,7 @@
     "ecl": 0,
     "favored": "8",
     "feats_table": "RACE_FEAT_GRODDG",
-    "award_tier": "3",
+    "award_tier": "4",
     "award_base": "59",
     "extra_skill_points": null,
     "extra_feats_l1": null
@@ -1917,7 +1917,7 @@
     "ecl": 3,
     "favored": null,
     "feats_table": "RACE_FEAT_HGIANT",
-    "award_tier": "1",
+    "award_tier": "2",
     "award_base": "6",
     "extra_skill_points": "1",
     "extra_feats_l1": "1"
@@ -1960,7 +1960,7 @@
     "ecl": 3,
     "favored": null,
     "feats_table": "RACE_FEAT_HGSTOR",
-    "award_tier": "1",
+    "award_tier": "2",
     "award_base": "6",
     "extra_skill_points": "1",
     "extra_feats_l1": "1"
@@ -3069,7 +3069,7 @@
    "id": 61,
    "label": "Gnoll",
    "name": "Gnoll",
-   "player": false,
+   "player": true,
    "abilities": {
     "Str": 2,
     "Dex": 0,
@@ -3081,8 +3081,8 @@
    "ecl": 1,
    "favored": "7",
    "feats_table": "RACE_FEAT_GNOLL",
-   "award_tier": "4",
-   "award_base": "5",
+   "award_tier": null,
+   "award_base": "-1",
    "extra_skill_points": null,
    "extra_feats_l1": null
   },
@@ -3396,7 +3396,7 @@
    "ecl": 3,
    "favored": null,
    "feats_table": "RACE_FEAT_FIRBOL",
-   "award_tier": "1",
+   "award_tier": "2",
    "award_base": "6",
    "extra_skill_points": null,
    "extra_feats_l1": null
@@ -3501,7 +3501,7 @@
    "ecl": 1,
    "favored": "83",
    "feats_table": "RACE_FEAT_GHAG",
-   "award_tier": "2",
+   "award_tier": "3",
    "award_base": "4",
    "extra_skill_points": null,
    "extra_feats_l1": null
@@ -3564,7 +3564,7 @@
    "ecl": 3,
    "favored": null,
    "feats_table": "RACE_FEAT_HGSTOR",
-   "award_tier": "1",
+   "award_tier": "2",
    "award_base": "6",
    "extra_skill_points": "1",
    "extra_feats_l1": "1"
@@ -3585,7 +3585,7 @@
    "ecl": 3,
    "favored": null,
    "feats_table": "RACE_FEAT_HGIANT",
-   "award_tier": "1",
+   "award_tier": "2",
    "award_base": "6",
    "extra_skill_points": "1",
    "extra_feats_l1": "1"
@@ -3606,7 +3606,7 @@
    "ecl": 3,
    "favored": null,
    "feats_table": "RACE_FEAT_HGIANT",
-   "award_tier": "1",
+   "award_tier": "2",
    "award_base": "6",
    "extra_skill_points": "1",
    "extra_feats_l1": "1"
@@ -3627,7 +3627,7 @@
    "ecl": 3,
    "favored": null,
    "feats_table": "RACE_FEAT_HGIANT",
-   "award_tier": "1",
+   "award_tier": "2",
    "award_base": "6",
    "extra_skill_points": "1",
    "extra_feats_l1": "1"
@@ -3648,7 +3648,7 @@
    "ecl": 3,
    "favored": null,
    "feats_table": "RACE_FEAT_HGIANT",
-   "award_tier": "1",
+   "award_tier": "2",
    "award_base": "6",
    "extra_skill_points": "1",
    "extra_feats_l1": "1"
@@ -3669,7 +3669,7 @@
    "ecl": 0,
    "favored": "8",
    "feats_table": "RACE_FEAT_GRODDG",
-   "award_tier": "3",
+   "award_tier": "4",
    "award_base": "59",
    "extra_skill_points": null,
    "extra_feats_l1": null

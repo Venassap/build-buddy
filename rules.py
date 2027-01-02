@@ -62,11 +62,12 @@ HUMAN_AT_1 = {"Firbolg"}
 # The race each award race is made from (wiki race pages, "Base Race"). Level 1 is picked as that race, so the PGCC lets a Firbolg with
 # Dex 11 have Dodge (Dex 13), taken as a Human with 13 (user, 2026-12-25). It isn't legal: on the game servers such a character gets
 # deleted (an experienced builder, through the user, the same day). So it's an error here, and the error says why.
+# The Gnoll isn't here any more: Arelith update 2027-01-02 made it free, picked as itself at creation (racialtypes.2da, AwardBaseRace none).
 MADE_FROM = {
     "Aquatic Elf": "Moon Elf", "Avariel": "Moon Elf", "Wild Elf": "Moon Elf", "Arctic Dwarf": "Shield Dwarf", "Derro": "Shield Dwarf",
     "Wild Dwarf": "Shield Dwarf", "Forest Gnome": "Rock Gnome", "Ghostwise Halfling": "Lightfoot Halfling", "Fey": "Lightfoot Halfling",
     "Imp": "Lightfoot Halfling", "Gith": "Half-Elf", "Gloaming": "Half-Elf", "Green Hag": "Half-Elf",
-    "Kenku": "Half-Elf", "Gnoll": "Half-Orc", "Minotaur": "Half-Orc", "Ogre": "Half-Orc", "Troglodyte": "Half-Orc",
+    "Kenku": "Half-Elf", "Minotaur": "Half-Orc", "Ogre": "Half-Orc", "Troglodyte": "Half-Orc",
     "Grodd Goblin": "Goblin", "Snow Goblin": "Goblin", "Firbolg": "Human", "Shadovar": "Human", "Deep Imaskari": "Human",
     **{f"{x} Half-Giant": "Human" for x in ("Cloud", "Fire", "Frost", "Stone", "Storm")}}
 

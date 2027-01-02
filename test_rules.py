@@ -3774,6 +3774,15 @@ check("a race's notes don't warn like an item's do (an elf Vampire has Keen Sens
 check("Genasi: Earth Genasi gets Darkvision and +2 Search", [D.feat_name(x) for x in R.Planner(D, _tmpl("Human", "Earth Genasi")).granted_at(1)][-2:],
       ["Darkvision", "Skill Affinity (Search)"])
 _b = R.Build.from_json(_tmpl("Human", "Aasimar", "Guardinal", "NG").to_json())
+# Arelith update 2027-01-02: Gnoll free, Grodd Goblin Minor, Green Hag Normal, Firbolg and the Half-Giants Greater
+with open(os.path.join(HERE, "data", "races.json"), encoding="utf-8") as _f:
+    _tiers = {x["name"]: x["files"].get("award_tier") for x in json.load(_f)["races"] if x.get("files")}
+_words = {"1": "Major", "2": "Greater", "3": "Normal", "4": "Minor"}
+check("Every race's award is the one in the game files", [(n, t, _raced(n).p.race_award()) for n, t in _tiers.items() if n in D.race_by_name and n not in D.templates["templates"]
+      and ((_raced(n).p.race_award() or "").split(" ")[0] or None) != _words.get(t)], [])
+check("...the races the 2027-01-02 update made cheaper", [_raced(n).p.race_award() for n in ("Gnoll", "Grodd Goblin", "Green Hag", "Firbolg", "Storm Half-Giant")],
+      [None, "Minor Award (40,000 points)", "Normal Award (100,000 points)", "Greater Award (400,000 points)", "Greater Award (400,000 points)"])
+check("...and a Gnoll is a Gnoll from level 1, a Minotaur still starts as a Half-Orc", [(_raced(n).p.made_from() or {}).get("name") for n in ("Gnoll", "Minotaur")], [None, "Half-Orc"])
 check("an award subrace is saved and loaded", R.Planner(D, _b).race_label(), "Aasimar (Human, Guardinal Heritage)")
 
 # KenC's Ranger patches (Discord, 2026-12) and the Monk news page (2026-12-17)
